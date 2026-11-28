@@ -44,7 +44,7 @@ Status: this combines explicit user decisions and working story outlines. Specif
 
 ## Final encounter — scratchpad
 
-Provisional working concept: defeat merged Gargle (then called Bargle); he splits into individual forms. The toad cannot be defeated until the other forms are defeated. This second phase is the true final form. Exact phases, individual forms, and encounter rules are not confirmed.
+Provisional working concept: defeat merged Gargle (then called Bargle); he splits into individual forms. The toad cannot be defeated until the other forms are defeated. This second phase is the true final form. The two-phase sequence and toad defeat restriction are directly stated by the user as a scratchpad concept, not a finalized implementation requirement. The individual forms, exact encounter rules, and whether the toad is immune or remains at 1 HP are unresolved.
 
 ## Final encounter — approved combat/narrative constraints
 
@@ -52,4 +52,4 @@ Gargle is the final antagonist; the mysterious benefactor's identity and motives
 
 ## Future game
 
-Paw Quest 2 reveals the Dark Lord as the true nature of corruption and features Leah as a hero. Alice (Flora's younger sister) has concept art requested for possible future incorporation; no role has been fixed.
+Paw Quest 2 reveals the Dark Lord as the true nature of corruption and features Leah as a hero. Alice is Flora's younger sister. The user intends to incorporate her into the quest eventually; chapter, role and whether this is in Paw Quest 1 or a later game are not fixed. A concept sheet was generated from the user's drawing; final artwork and personality are not approved.
