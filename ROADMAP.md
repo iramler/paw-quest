@@ -4,7 +4,7 @@ Last reviewed: 2026-11-28
 
 ## Current milestone: playable Chapter 1 (Angel rescue)
 
-**Next action:** Confirm menu organization, then establish initial enemy/Gaunt numerical data; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; individual enemy values still need initial calibration.
+**Next action:** Establish initial enemy/Gaunt numerical data; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; individual enemy values still need initial calibration.
 
 **Current phase:** Finish implementation-critical design recovery, then establish a browser-based prototype. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
 
@@ -30,7 +30,7 @@ Last reviewed: 2026-11-28
 - [x] Resolve exploration encounter triggers, difficulty/recovery exceptions and saving requirements.
 - [x] Recover core UI design from original conversation summary (16:9, input modes, HUD, battle feedback, quest journal).
 - [x] Confirm initial keyboard/mouse and touch control scheme.
-- [ ] Confirm main menu organization and navigation defaults; defer visual polish.
+- [x] Confirm main menu organization and navigation defaults; visual polish deferred.
 - [ ] Inventory approved character art, animation previews and monster concepts; distinguish approved previews from runtime-ready assets.
 - [ ] Resolve only implementation-blocking gaps; leave nonblocking details in the unresolved register.
 
