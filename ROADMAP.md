@@ -1,0 +1,113 @@
+# Paw Quest RPG — Development roadmap
+
+Last reviewed: 2026-11-28
+
+## Current milestone: playable Chapter 1 (Angel rescue)
+
+**Next action:** Consolidate the original **Monsters & Bestiary** conversation into the existing design documents, especially the gameplay roster, individual enemy statistics, encounter rules, XP and bestiary behavior. Recover exact approved values; label missing values rather than inventing them.
+
+**Current phase:** Finish implementation-critical design recovery, then establish a browser-based prototype. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
+
+## Status conventions
+
+- [x] Completed at the stated scope (design approval is not implementation).
+- [ ] Outstanding or not yet verified.
+- Working defaults may be implemented and tuned after playtesting; they are not validated balance results.
+- The roadmap is a proposed development sequence, not a new source of gameplay specifications.
+
+## 0. Project foundation and design recovery
+
+- [x] GitHub repository established; public visibility accepted.
+- [x] Initial structured design documentation and decision log.
+- [x] Core character and combat working specifications documented: five character profiles, 37 specials, three combos, progression, formulas and balance framework.
+- [x] Chapter 1 monster concept designs approved (15 designs across seven families).
+- [x] Chapters 2–4 narrative direction documented; final encounter scratchpad recorded as provisional.
+- [ ] Recover Monsters & Bestiary gameplay decisions (next action).
+- [ ] Recover Chapter 1 quest flow, maps, NPCs, encounters, Gaunt stats and scripts from the Angel Rescue Chapter conversation.
+- [ ] Recover UI design and exploration decisions relevant to the first playable chapter, including any outstanding difficulty and saving rules.
+- [ ] Inventory approved character art, animation previews and monster concepts; distinguish approved previews from runtime-ready assets.
+- [ ] Resolve only implementation-blocking gaps; leave nonblocking details in the unresolved register.
+
+Exit criteria: Chapter 1 requirements are actionable; remaining gaps are explicitly classified as blockers, documented prototype defaults, or deferred work.
+
+## 1. Technical foundation
+
+- [ ] Verify repository contents and actual GitHub Pages publishing configuration.
+- [ ] Establish engine choice, source/runtime/asset organization, data formats, state and save schema, test strategy.
+- [ ] Implement a minimal browser shell and desktop keyboard/mouse plus landscape touch input foundation.
+- [ ] Establish data-driven character, skill, enemy and balance definitions; keep derived statistics and tunable formulas centralized.
+- [ ] Publish a minimal test build and verify the playable URL.
+
+Exit criteria: A reproducible browser build loads on desktop and landscape mobile; configuration and code are separate; test workflow is documented.
+
+## 2. Combat sandbox
+
+- [ ] Implement Lyra/Halo and a small representative Chapter 1 enemy set with documented stats or explicitly labeled temporary test values.
+- [ ] Implement round resolution, initiative, targeting, attacks, specials, damage/healing, statuses, difficulty, fleeing, victory/defeat, and XP according to approved design.
+- [ ] Implement side-view layout (monsters left facing right; heroes right facing left), initially with placeholders if needed.
+- [ ] Add deterministic tests and developer battle controls; use the production engine for simulation/BR balancing.
+- [ ] Playtest and adjust working defaults where necessary; record changes.
+
+Exit criteria: Repeatable battles can be completed, core rules pass tests, and balance parameters can be changed without rewriting the engine.
+
+## 3. Exploration sandbox
+
+- [ ] Implement map rendering, movement, collision, transitions, NPC dialogue and quest state.
+- [ ] Implement hybrid visible/scripted encounters and combat transitions.
+- [ ] Implement recovery, menu saving, manual slots/autosave and loading according to the current approved specifications.
+- [ ] Test desktop and landscape mobile controls and state persistence.
+
+Exit criteria: A small test map supports movement, dialogue, an encounter, a return to exploration and save/load.
+
+## 4. Chapter 1 production assets and integration
+
+Asset work can overlap with sandbox development once formats and requirements are established.
+
+- [ ] Recover/prepare Lyra, Halo, Angel, required NPCs, monsters and Gaunt assets; verify transparency, scale, orientation and animation mappings.
+- [ ] Create required environment tiles, UI elements and dialogue portraits; track asset provenance and runtime filenames.
+- [ ] Integrate maps, dialogue, quests, recovery points, encounters, Gaunt battle and cleansing, Angel rescue, and chapter ending.
+- [ ] Verify required story triggers, progression and saves across chapter transitions.
+
+Exit criteria: Chapter 1 is playable end-to-end from a new game without developer intervention or missing required assets.
+
+## 5. Chapter 1 playtesting and release
+
+- [ ] Test easy, normal and hard; validate pacing, recovery, difficulty, boss behavior and defeat/retry.
+- [ ] Verify save/load, mobile/desktop, UI readability and quest completion.
+- [ ] Conduct family playtesting; record bugs, feedback and tuning changes.
+- [ ] Publish a stable Chapter 1 build with a version and known issues.
+
+Exit criteria: A stable, accessible Chapter 1 build is ready for its intended players.
+
+## 6. Subsequent chapters (deferred)
+
+- [ ] Chapter 2: shrine and Gargle arc; Tibbons.
+- [ ] Chapter 3: dog village, Silkena, Gargle encounters and combo.
+- [ ] Chapter 4: forest guardian, Spruce and Gargle.
+- [ ] Final chapter/encounter: resolve provisional phase design and final combo implementation.
+
+Do not finalize these chapters prematurely. Reassess after Chapter 1 playtesting.
+
+## Working workflow
+
+1. Start each development session by reviewing this roadmap, the relevant design files, and current repository implementation.
+2. Select the highest-priority actionable task; identify dependencies and actual blockers.
+3. Use topic-specific ChatGPT project conversations for detailed creative or technical work. Save approved decisions to GitHub before treating them as implementation requirements.
+4. After each meaningful session, update relevant design files and the decision log; update this roadmap when task status, next action, or priorities change.
+5. Do not mark an implementation complete based on a conversation or a concept preview alone. Verify committed files and relevant tests or playable behavior.
+6. Keep speculative story ideas and unresolved details out of approved specifications. Do not overwrite newer approved decisions with older ones.
+
+## Canonical references
+
+- [Design index](design/README.md)
+- [Unresolved decisions](design/unresolved-decisions.md)
+- [Decision log](design/decision-log.md)
+- [Technical architecture](design/technical-architecture.md)
+- [Combat and progression](design/combat-and-progression.md)
+- [Game and characters](design/game-and-characters.md)
+- [Story and chapters](design/story-and-chapters.md)
+- [Artwork and interface](design/artwork-and-interface.md)
+
+## Verification note
+
+Initial roadmap status reflects the current design documents and decision log reviewed on 2026-11-28. Production code, binary assets, deployment configuration and runtime behavior have not been comprehensively audited for this roadmap. Unchecked items may already have partial work in conversations or the repository; verify before duplicating work. No gameplay values or story decisions are changed here.
