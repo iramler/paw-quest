@@ -55,9 +55,11 @@ No binary assets are included in this documentation commit. Accepted previews ar
 
 Provisional production specifications from the artwork discussion: PNG RGBA, bottom-center alignment, tightly cropped 256 × 256 standard monster canvas, 512 × 512 large monster canvas, 512 × 512 or larger boss canvas (Gaunt proposed at 512 × 512). Dimensions explicitly provisional pending battle-interface testing. Static sprites initially with code-driven movement/effects; separate aura overlays and purification sprite swap/animation proposed, not finalized. Generate separate palette-swapped PNGs using Python rather than runtime filters (proposed workflow; single base slime sprite and color swaps explicitly approved). Exact filenames, dimensions, frame counts, timings, portrait emotions and animation mappings still require verification.
 
-## UI unresolved
+## Recovered UI specifications — 2026-11-28
 
-Exact combat layout, command menu structure, HUD, quest journal, touch controls, accessibility details and settings require recovery of the original options. Do not infer what a letter-only response selected.
+Source: original UI Design Choice conversation, retrieved user constraints and prior approved summary (not full verbatim transcript). Classic SNES JRPG with modern usability; landscape-only consistent 16:9 viewport; keyboard/mouse and virtual touch D-pad; controller optional if easy. Minimal exploration HUD; single-file party led by Lyra. Select all party actions before round resolution; hidden speed-based initiative. Toggleable enemy HP bars without numerical HP; brief narration and floating combat numbers; adjustable battle speed. Simple quest journal without navigation markers. Portraits for important dialogue, left only per later artwork approval. Three manual slots plus autosave and versioned import/export, per current exploration rules. Later FF1-style side-view orientation supersedes earlier battle presentation.
+
+Original UI summary lists Status, Specials, Upgrades, Quest Log, Save, Settings; later exploration review proposes Party, Specials, Quests, Bestiary, Save, Load, Settings, Title. Both are recorded; final menu grouping/navigation is not yet approved. Preserve access to approved features, including permanent upgrades, bestiary and load. Exact keyboard bindings, touch action buttons, menu navigation and layout geometry remain open; do not infer letter-only choices. Visual polish and exact HUD geometry can wait for prototype.
 
 ## Chapter 1 asset requirements
 
