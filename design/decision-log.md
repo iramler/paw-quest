@@ -100,3 +100,7 @@ Source: Story Scratchpad Setup, 2026-11-26–27; direct user messages, original 
 ## Maintenance
 
 Record new approved decisions with date and source, update the relevant topic file, and move resolved items out of the backlog. Preserve conflicting wording until clarified rather than silently rewriting it.
+
+## Chapter 1 Angel Rescue consolidation — 2026-11-28
+
+Source: Build Angel Rescue Chapter visible conversation and recovered earlier context. Canonical chapter reference: [chapter-1.md](chapter-1.md). Approved opening gates, mandatory mentor reward, Halo recruitment, three minor boosts, Gaunt single-phase heal/AoE and scripted purification/Radiant Blade unlock, safe cave return with Angel escort, village residency/cottage and rest/morning ending. Approved hybrid camera, smooth grid movement, single-file followers, limited wandering, open terrain, mixed boundaries, 40 × 32 village working size, interiors, bush indicator, future bridge/canoe. Later roster and difficulty recovery override earlier hornet/mole and universal spring concepts. Encounter trigger contradiction remains open. Exact Gaunt stats/XP and AI not verified; proposed below-50% heal, fixed amount and cooldown not promoted to approved. Exact map grids, scripts and runtime assets remain pending. No code/art changes.
