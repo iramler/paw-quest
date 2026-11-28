@@ -10,6 +10,10 @@
 - Gargle is the current name of the antagonist formerly called Bargle.
 - The true nature of the corruption (the Dark Lord in Paw Quest 2) is not revealed in Paw Quest 1; the immediate objective is stopping it.
 
+## Alice — established relationship, open role
+
+Alice is Flora's younger sister. The user intends eventual quest incorporation. Her chapter, gameplay function, personality and exact story role remain open; no playable-character slot is established. See [artwork](artwork-and-interface.md).
+
 ## Character progression
 
 - Each character has three types of permanent minor stat-boost items: HP, MP, and that character's primary stat.
