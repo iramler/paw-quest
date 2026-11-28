@@ -25,7 +25,7 @@ Approved identities, roles and specials; internal levels are working proposals e
 | Shadow-Touched Songbird | 3 | Striker | Low HP/ATK, high SPD | None |
 | Gaunt | TBD | Major boss | TBD | Wing Buffet; squeezes Angel to heal himself |
 
-Slimes, brambles and beetles naturally hostile; squirrel, boar and songbird corrupted; Gaunt unique antagonist with cleansing resolution. Iron Beetle appears deeper in Gaunt's cave. No blue slime. Later art names Bramble Branch and Woodland Bird identify the same families, not additional enemies. Later approved art overrides early palette sketches (including robin-like bird and crystalline beetle); Autumn Bramble and Iron Beetle still need runtime palette variants. Gaunt's corrupted and cleansed states are not separate regular encounters.
+Slimes, brambles and beetles naturally hostile; squirrel, boar and songbird corrupted; Gaunt unwilling corruption victim with cleansing resolution; see [Chapter 1](chapter-1.md#gaunt). Iron Beetle appears deeper in Gaunt's cave. No blue slime. Later art names Bramble Branch and Woodland Bird identify the same families, not additional enemies. Later approved art overrides early palette sketches (including robin-like bird and crystalline beetle); Autumn Bramble and Iron Beetle still need runtime palette variants. Gaunt's corrupted and cleansed states are not separate regular encounters.
 
 ## Bestiary descriptions — approved Chapter 1
 
@@ -39,7 +39,7 @@ Slimes, brambles and beetles naturally hostile; squirrel, boar and songbird corr
 - **Iron Beetle:** Their shells are so tough that miners have occasionally mistaken them for valuable ore. The beetles are considerably less enthusiastic about this discovery than the miners.
 - **Shadow-Touched Songbird:** Their cheerful morning songs have been replaced by angry chirps and squawks. The rest of the forest would greatly appreciate having its usual musicians back.
 
-Gaunt description not recovered. Tone: playful, short, tactical hints, no future spoilers; serious where appropriate.
+Gaunt description not recovered; narrative motivation and battle script in [Chapter 1](chapter-1.md). Tone: playful, short, tactical hints, no future spoilers; serious where appropriate.
 
 ## Later variants — approved family/tier existence; mechanics provisional
 
@@ -76,7 +76,7 @@ Flee is party-wide, independent of all stats. Easy 100% first attempt; Normal 75
 | Deep cave | Cave Beetle, Iron Beetle | 2–3 / 4 |
 | Gaunt chamber | Gaunt | Boss |
 
-All animal entries above refer to tier 1. Exact map mapping, encounter weights, quantities and rates deferred until map recovery and playtesting. Global cap six is approved. Existing BR/EDR and XP pacing defaults retained. Prototype can use explicitly labeled temporary enemy values; production Chapter 1 needs initial numerical definitions, Gaunt script and trigger model, but final tuning need not precede sandbox implementation.
+All animal entries above refer to tier 1. Chapter 1 conceptual map recovered in [Chapter 1](chapter-1.md): lower/middle/upper trail, one-time tier-1 boar chest guard (ordinary boar stats), safe foothills, branching cave with deeper Iron Beetle and preboss spring; cave permanently safe after Gaunt. Earlier hornets/moles superseded by this roster. Exact regional mapping, weights, quantities and rates remain provisional. Global cap six is approved. Existing BR/EDR and XP pacing defaults retained. Prototype can use explicitly labeled temporary enemy values; production Chapter 1 needs initial numerical definitions, Gaunt script and trigger model, but final tuning need not precede sandbox implementation.
 
 ## Data-driven implementation direction
 
