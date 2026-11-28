@@ -49,3 +49,6 @@ Gargle is the final antagonist; the mysterious benefactor's identity and motives
 ## Future game
 
 Paw Quest 2 reveals the Dark Lord as the true nature of corruption and features Leah as a hero. Alice is Flora's younger sister. The user intends to incorporate her into the quest eventually; chapter, role and whether this is in Paw Quest 1 or a later game are not fixed. A concept sheet was generated from the user's drawing; final artwork and personality are not approved.
+
+## Chapter 2 opening — approved travel and release integration
+After Chapter 1 completion, interaction with Elder Whiskerpaw initiates Chapter 2 when available. He assigns the investigation and teaches Lyra Homeward and Escape (0 MP, exploration only) in preparation for travel beyond familiar woodland; unlock new route. Exact teaching dialogue deferred. Before release he gives closing dialogue; loading does not automatically relocate the party or initiate a cutscene. See exploration-and-saving.md.
