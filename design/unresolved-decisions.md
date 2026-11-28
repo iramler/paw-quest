@@ -11,7 +11,8 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Chapter 1 | Recovery needed | Full quest flow, maps, NPCs, items, Gaunt stats and scripts |
 | Chapter 2 | Provisional | Town elder/Tibbons employment and Gargle's village role |
 | Chapter 3 | Clarify | Gargle3 encounter vs. true chapter boss; Leah cameo details |
-| Chapter 4 | Contradiction | “First fight against Gargle” vs. earlier chapter fights; intended form/chronology |
+| Chapter 4 | Contradiction | “First fight against Gargle” vs. earlier chapter fights; intended form/chronology and exact boss placement |
+| Chapter 4 | Open story and encounter details | Forest maps, quest progression, enemies, Spruce's knowledge of corruption, boss stats and abilities, recruitment level, Gargle transformation script; Flora introduction not approved here |
 | Final boss | Story detail | Merged/split forms and phase rules, shared battle counter, exact Paw of Unity unlock |
 | Recovery | Clarify | Normal rounding and HP/MP scope, hard exceptions, initial checkpoint |
 | Saving | Implementation detail | Import/export, versioning, exact save schema |
@@ -27,6 +28,10 @@ Character ratings and roles, Spruce HP bonus, 37 specials and costs, three combo
 ## Resolved in monster artwork conversation
 
 15 approved concept designs across seven families (including both Gaunt states); green/amber only, single slime master with palette swaps; three corruption names and visual progression; Cave Beetle crystals; side-view orientation (monsters left/right-facing, heroes right/left-facing); Angel visible in Gaunt battle, Halo palette-swap approach, final assets deferred. Chapter 1 monster concept design complete, not production complete. Proposed 256 × 256 / 512 × 512 canvases and asset paths are not final requirements.
+
+## Resolved in Chapter 4 scratchpad
+
+Forest guardian chapter; Corrupted Spruce as mid-chapter boss, followed by immediate recruitment after cleansing; Gargle defeated and driven by jealousy to willingly embrace full corruption; stop corruption without revealing its true nature (Dark Lord reserved for Paw Quest 2). No new numerical specifications. Encounter chronology remains unresolved.
 
 ## Implementation guardrail
 
