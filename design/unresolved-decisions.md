@@ -4,7 +4,7 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 
 | Area | Status | Needed |
 |---|---|---|
-| Characters | Missing details | Primary-stat item mapping, boost amounts; later chapter recruitment level targets |
+| Characters | Missing details | Boost amounts; later chapter recruitment level targets |
 | Combat edge cases | Implementation detail | Combo interruption on KO, critical roll granularity, direct damage reduction ordering/minimum damage |
 | Fleeing | Resolved | Only randomized encounters; successful flee revives KO at 1 HP; no visible retrigger issue |
 | Monsters | Roster resolved; prototype data needed | Initial individual stats/XP, Disruptor rating or overrides, special MP costs/multipliers/effect magnitudes; Gaunt numerical stats/XP, AI weights, healing parameters and bestiary description not verified; initial calibration needed. Final tuning deferred |
