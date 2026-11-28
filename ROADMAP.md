@@ -4,7 +4,7 @@ Last reviewed: 2026-11-28
 
 ## Current milestone: playable Chapter 1 (Angel rescue)
 
-**Next action:** Establish initial enemy/Gaunt numerical data; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; special parameters, XP and Gaunt still need initial calibration.
+**Next action:** Establish initial enemy/Gaunt numerical data; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; regular specials/AI approved; XP and Gaunt still need initial calibration.
 
 **Current phase:** Finish implementation-critical design recovery, then establish a browser-based prototype. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
 
@@ -28,7 +28,8 @@ Last reviewed: 2026-11-28
 - [x] Establish permanent upgrade magnitudes and application rules.
 - [x] Approve Chapter 1 regular enemy levels and Disruptor archetype.
 - [x] Establish initial regular enemy stat profiles and revised Lyra ratings.
-- [ ] Establish initial enemy XP and special parameters for combat sandbox (temporary labeled test values acceptable); encounter trigger integration resolved.
+- [x] Establish regular enemy specials, AI weights and shared Entangled status.
+- [ ] Establish initial enemy XP for combat sandbox (temporary labeled test values acceptable); encounter trigger integration resolved.
 - [x] Recover Chapter 1 narrative, quest flow, conceptual maps, NPC roles, rewards and Gaunt battle/purification design.
 - [ ] Establish initial Gaunt stats/XP/AI and exact map grids/event scripts for chapter integration; exact historical numbers not verified.
 - [x] Recover Chapter 1 camera, movement, followers, NPC wandering, terrain and doorway rules.
