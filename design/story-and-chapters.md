@@ -31,10 +31,11 @@ Status: this combines explicit user decisions and working story outlines. Specif
 
 ## Chapter 4 — Forest guardian
 
-- Corrupted Spruce is the mid-chapter boss and joins the party after defeat.
-- This chapter includes a fight against Gargle, whom the party beats, leading to jealousy and full corruption.
+- Corrupted Spruce is the mid-chapter boss. After defeat and cleansing, Spruce joins the party immediately.
+- This chapter includes a fight against Gargle, whom the party beats, leading to jealousy and his voluntary embrace of full corruption.
 - The true identity of the corrupting force remains unknown to the characters; the goal is stopping it.
-- The phrase “first fight against Gargle” in the Chapter 4 scratchpad conflicts with earlier Gargle battles; resolve the intended form or encounter chronology before scripting.
+- The phrase “first fight against Gargle” in the Chapter 4 scratchpad conflicts with earlier Gargle battles; resolve the intended form or encounter chronology before scripting. Gargle's exact boss placement and form are not locked by this scratchpad.
+- Provisional: Spruce may provide firsthand knowledge of the corruption's spread or concentration without knowing its true origin. Forest geography, quest progression and encounter scripts remain open. Flora's introduction was suggested but not approved here.
 
 ## Final encounter — scratchpad
 
