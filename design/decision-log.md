@@ -59,6 +59,15 @@ Source: full visible Chapter 3 scratchpad conversation, 2026-11-27.
 - Open: both parents as companions, Leah parental restriction, village jokes, fleeing actor and combat requirements, boss identity/reformation and scripts. Chapter 4 chronology question retained.
 - No new numerical mechanics; existing combo values preserved.
 
+## Chapter 2 scratchpad consolidation — 2026-11-28
+
+Source: full visible Chapter 2 Scratchpad conversation, 2026-11-27.
+
+- Confirmed: Whiskerpaw asks Lyra to investigate unusual animal behavior and Radiant Blade; Lyra and Halo use the new woodland path, with comically easy Chapter 1 enemies.
+- Confirmed: Tibbons is a treasure hunter linking the party to the main region; Angel Slime Shrine linked to special powers is Part 1; Gargle (formerly Bargle) is the Part 2 chapter boss; no forest guardian.
+- Accepted general direction: contrast heroes understanding their powers with Gargle seeking powers he does not naturally possess. The user's positive response supports this theme, not every proposed plot detail.
+- Provisional: Tibbons's employment and elder connection; Gargle meeting the party in the village, researcher/helper characterization, shrine revelations, jealousy and experiment timing, connection to animal behavior, boss form and resolution. No new numerical specifications; later encounter chronology and Chapter 4 contradiction retained.
+
 ## Superseded decisions
 
 - Bargle renamed Gargle. Historical scratchpad wording does not create another antagonist.
