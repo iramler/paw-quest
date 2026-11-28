@@ -60,3 +60,5 @@ After Chapter 1 concluding events autosave; allow continued exploration, grindin
 ## Chapter 1 progression targets — approved working defaults (2026-11-28)
 
 Normal is the primary balance reference. Target levels: start and Halo recruitment 1; lower trail 1–2; middle trail 2–3; optional boar guard 3; upper trail 3–4; foothills and cave entrance 4; deeper cave 4–5; Gaunt 5–6; return and chapter completion 6–7. Balance Gaunt primarily for level 5 with reasonable tactics and resource management, including mandatory Lyra HP reward but neither optional upgrade. Level 6 specials are helpful, not required. No mandatory level gates or deliberate grinding on Normal. These are playtest-adjustable pacing targets, not validated outcomes; exact XP rewards and encounter rates remain open. Existing XP curve and caps unchanged.
+
+Approved regular enemy stat profiles are in monsters-and-bestiary.md. Lyra revised ratings 7/7/8/7/8 (HP/MP/ATK/DEF/SPD); level 5 with mandatory HP upgrade: 106/26/53/47/29. All working defaults subject to playtesting.
