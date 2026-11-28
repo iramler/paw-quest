@@ -4,7 +4,7 @@ Last reviewed: 2026-11-28
 
 ## Current milestone: playable Chapter 1 (Angel rescue)
 
-**Next action:** Resolve visible-contact versus step-threshold encounter integration; recover remaining UI/saving details and establish initial enemy/Gaunt numerical data. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; individual enemy values still need initial calibration.
+**Next action:** Recover remaining UI details and establish initial enemy/Gaunt numerical data; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; individual enemy values still need initial calibration.
 
 **Current phase:** Finish implementation-critical design recovery, then establish a browser-based prototype. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
 
@@ -23,11 +23,12 @@ Last reviewed: 2026-11-28
 - [x] Chapter 1 monster concept designs approved (15 designs across seven families).
 - [x] Chapters 2–4 narrative direction documented; final encounter scratchpad recorded as provisional.
 - [x] Recover Monsters & Bestiary gameplay decisions (roster, bestiary, XP rules, encounter composition and fleeing; missing numerical data explicitly recorded).
-- [ ] Establish initial enemy stats/XP and special parameters for combat sandbox (temporary labeled test values acceptable); resolve encounter trigger integration before exploration sandbox.
+- [ ] Establish initial enemy stats/XP and special parameters for combat sandbox (temporary labeled test values acceptable); encounter trigger integration resolved.
 - [x] Recover Chapter 1 narrative, quest flow, conceptual maps, NPC roles, rewards and Gaunt battle/purification design.
 - [ ] Establish initial Gaunt stats/XP/AI and exact map grids/event scripts for chapter integration; exact historical numbers not verified.
 - [x] Recover Chapter 1 camera, movement, followers, NPC wandering, terrain and doorway rules.
-- [ ] Recover remaining UI design, difficulty recovery exceptions and saving details.
+- [x] Resolve exploration encounter triggers, difficulty/recovery exceptions and saving requirements.
+- [ ] Recover remaining UI design.
 - [ ] Inventory approved character art, animation previews and monster concepts; distinguish approved previews from runtime-ready assets.
 - [ ] Resolve only implementation-blocking gaps; leave nonblocking details in the unresolved register.
 
@@ -56,8 +57,8 @@ Exit criteria: Repeatable battles can be completed, core rules pass tests, and b
 ## 3. Exploration sandbox
 
 - [ ] Implement map rendering, movement, collision, transitions, NPC dialogue and quest state.
-- [ ] Resolve step-threshold integration with visible/scripted encounter baseline; implement confirmed triggers and combat transitions.
-- [ ] Implement recovery, menu saving, manual slots/autosave and loading according to the current approved specifications.
+- [ ] Implement randomized step thresholds and deliberate non-fleeable visible scripted encounters, counters and combat transitions.
+- [ ] Implement recovery, menu saving, manual slots/autosave, versioned JSON import/export and loading according to the current approved specifications.
 - [ ] Test desktop and landscape mobile controls and state persistence.
 
 Exit criteria: A small test map supports movement, dialogue, an encounter, a return to exploration and save/load.
@@ -69,7 +70,7 @@ Asset work can overlap with sandbox development once formats and requirements ar
 - [ ] Recover/prepare Lyra, Halo, Angel, required NPCs, monsters and Gaunt assets; verify transparency, scale, orientation and animation mappings.
 - [ ] Create required environment tiles, UI elements and dialogue portraits; track asset provenance and runtime filenames.
 - [ ] Integrate maps, dialogue, quests, recovery points, encounters, Gaunt battle and cleansing, Angel rescue, and chapter ending.
-- [ ] Verify required story triggers, progression and saves across chapter transitions.
+- [ ] Verify required story triggers, progression and saves across chapter transitions; create reference Chapter 1 completion save and migration regression tests.
 
 Exit criteria: Chapter 1 is playable end-to-end from a new game without developer intervention or missing required assets.
 
@@ -107,6 +108,7 @@ Do not finalize these chapters prematurely. Reassess after Chapter 1 playtesting
 - [Unresolved decisions](design/unresolved-decisions.md)
 - [Decision log](design/decision-log.md)
 - [Technical architecture](design/technical-architecture.md)
+- [Exploration and saving](design/exploration-and-saving.md)
 - [Combat and progression](design/combat-and-progression.md)
 - [Monsters, bestiary and encounters](design/monsters-and-bestiary.md)
 - [Game and characters](design/game-and-characters.md)
@@ -115,4 +117,4 @@ Do not finalize these chapters prematurely. Reassess after Chapter 1 playtesting
 
 ## Verification note
 
-Initial roadmap status reflects the current design documents and decision log reviewed on 2026-11-28. Production code, binary assets, deployment configuration and runtime behavior have not been comprehensively audited for this roadmap. Unchecked items may already have partial work in conversations or the repository; verify before duplicating work. No gameplay values or story decisions are changed here.
+Initial roadmap status reflects the current design documents and decision log reviewed on 2026-11-28. Production code, binary assets, deployment configuration and runtime behavior have not been comprehensively audited for this roadmap. Unchecked items may already have partial work in conversations or the repository; verify before duplicating work. Exploration review decisions consolidated 2026-11-28; implementation remains unverified.
