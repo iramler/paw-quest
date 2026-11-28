@@ -18,7 +18,10 @@ Status: this combines explicit user decisions and working story outlines. Specif
 - First part: Angel slime shrine, linked to special powers.
 - Second part: Gargle, the chapter boss.
 - Do not introduce the forest guardian in this chapter.
-- Provisional: Tibbons may be employed by a nearby town whose elder is an old companion of Whiskerpaw; Gargle may live in that village and meet the party there.
+- Approved narrative direction: contrast Lyra learning to understand her powers with Gargle seeking powers he does not naturally possess; both may investigate ancient sources of power. Chapter 2 is Gargle1 in the later working encounter chronology.
+- Provisional: Tibbons may be employed by a nearby town whose elder is an old companion of Whiskerpaw; the town may serve as a base. Gargle may be present in that village and meet the party before his antagonistic role is revealed (residency not established).
+- Provisional shrine details: revelations about Halo, Radiant Blade or special unlocks; exact discoveries and mechanics are open.
+- Provisional Gargle arc: eccentric scholar researching the shrine, initially helpful, frustrated by others' innate powers; shrine success may intensify jealousy and lead to experiments with another source of magic, potentially connected to animal behavior. His initial motives, timing of experiments, boss form, defeat and departure are open. Do not reveal the forest guardian or settle the later Chapter 4 chronology conflict here.
 
 ## Chapter 3 — Dog village
 
