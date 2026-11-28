@@ -4,11 +4,11 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 
 | Area | Status | Needed |
 |---|---|---|
-| Characters | Missing details | Primary-stat item mapping, boost amounts, travel specials, recruitment level targets |
+| Characters | Missing details | Primary-stat item mapping, boost amounts, recruitment level targets |
 | Combat edge cases | Implementation detail | Combo interruption on KO, critical roll granularity, direct damage reduction ordering/minimum damage |
-| Fleeing | Core resolved; integration detail | Easy 100%; Normal 75/90/100%; Hard 75% each. Post-flee visible contact/retrigger protection unspecified |
+| Fleeing | Resolved | Only randomized encounters; successful flee revives KO at 1 HP; no visible retrigger issue |
 | Monsters | Roster resolved; prototype data needed | Initial individual stats/XP, Disruptor rating or overrides, special MP costs/multipliers/effect magnitudes; Gaunt numerical stats/XP, AI weights, healing parameters and bestiary description not verified; initial calibration needed. Final tuning deferred |
-| Encounter triggers | Implementation-blocking for exploration integration | Earlier step threshold versus visible-contact baseline; determine whether threshold has a role in visible encounters. Exact zone mapping, group weights and frequency are tuning/content details |
+| Encounter triggers | Resolved | Random step thresholds plus deliberate non-fleeable visible scripted encounters; exact rates/weights deferred |
 | Bestiary | Core resolved | Exact UI and undiscovered entry presentation; save schema implementation |
 | Chapter 1 | Narrative/concept recovered; content needed | Exact tile grids, trail geometry, dialogue scripts, NPC species where provisional, slime name discovery, reward magnitudes, chapter transition presentation; see [Chapter 1](chapter-1.md) |
 | Chapter 2 | Provisional / open | Town elder and Tibbons employment; village introduction and Gargle's researcher/helper role; shrine revelations and special unlocks; timing and nature of Gargle's experiments, link to animal behavior, boss form, defeat and transition; maps and scripts |
@@ -17,8 +17,8 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Chapter 4 | Open story and encounter details | Forest maps, quest progression, enemies, Spruce's knowledge of corruption, boss stats and abilities, recruitment level, Gargle transformation script; Flora introduction not approved here |
 | Final boss | Provisional scratchpad concept | Two-phase merged/split sequence with toad defeat gated by all other forms is recorded; confirm final adoption, individual forms, damage immunity vs. 1 HP floor, shared battle counter, exact Paw of Unity unlock | 
 | Alice | Open character and artwork details | Quest/chapter placement, game installment, story and gameplay role, personality, final concept approval and production assets |
-| Recovery | Clarify | Normal rounding and HP/MP scope, hard exceptions including pre-Gaunt spring, initial checkpoint; home save/difficulty object relationship |
-| Saving | Implementation detail | Import/export, versioning, exact save schema |
+| Recovery | Resolved for Chapter 1 | Later Hard exceptions, glow artwork and exact dialogue deferred |
+| Saving | Approved requirements; implementation pending | Versioned JSON schema, migration tests, reference completion save |
 | UI | Recovery needed | HUD, exact battle layout geometry and menus, journal, touch controls, settings |
 | Artwork | Recovery needed | Source asset retrieval/verification, final dimensions, portrait expressions, animation frames and specials; extraction, alpha cleanup, orientation, alignment, manifest, binary upload and engine verification; Angel/Halo final assets and Angel battle placement/targeting; purification effects |
 | Architecture | Recovery needed | Pages configuration, engine, actual file hierarchy, map data model, test implementation |
@@ -26,7 +26,7 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 
 ## Resolved in combat conversation
 
-Character ratings and roles, Spruce HP bonus, 37 specials and costs, three combos, damage and healing rules, buff/debuff duration, initiative and targeting defaults, level cap and XP formulas, encounter model and archetypes, classification multipliers, saving slots/autosave, defeat and post-battle revival defaults, BR and simulation approach. See [combat](combat-and-progression.md), [characters](game-and-characters.md), and [saving](exploration-and-saving.md).
+Character ratings and roles, Spruce HP bonus, 37 specials and costs, three combos, damage and healing rules, buff/debuff duration, initiative and targeting defaults, level cap and XP formulas, encounter model and archetypes, classification multipliers, saving slots/autosave, defeat and post-battle revival defaults (updated by exploration review), BR and simulation approach. See [combat](combat-and-progression.md), [characters](game-and-characters.md), and [saving](exploration-and-saving.md).
 
 ## Resolved in Monsters & Bestiary conversation
 
@@ -50,7 +50,7 @@ Forest guardian chapter; Corrupted Spruce as mid-chapter boss, followed by immed
 
 ## Resolved in Chapter 1 conversation
 
-Ordered opening gates, Halo recruitment, three permanent minor rewards, Gaunt motivation/single-phase abilities and scripted Radiant Blade purification, safe cave and escort return, Angel cottage, mentor ending; Willowbrook 40 × 32 working size, expansion, brook exits, interiors, bush cue, camera/movement/followers/NPC/door rules. See [Chapter 1](chapter-1.md). Encounter trigger conflict remains implementation-blocking for exploration integration; initial enemy/Gaunt data needed for complete combat content, not for sandbox with labeled test values. Exact maps and scripts needed for chapter integration, final tuning and art polish can wait. No exact Gaunt numbers verified.
+Ordered opening gates, Halo recruitment, three permanent minor rewards, Gaunt motivation/single-phase abilities and scripted Radiant Blade purification, safe cave and escort return, Angel cottage, mentor ending; Willowbrook 40 × 32 working size, expansion, brook exits, interiors, bush cue, camera/movement/followers/NPC/door rules. See [Chapter 1](chapter-1.md). Encounter trigger conflict resolved; initial enemy/Gaunt data needed for complete combat content, not for sandbox with labeled test values. Exact maps and scripts needed for chapter integration, final tuning and art polish can wait. No exact Gaunt numbers verified.
 
 ## Implementation guardrail
 
@@ -59,3 +59,6 @@ Approved working defaults may be implemented and adjusted after playtesting. Min
 ## Evidence limitations
 
 Some historical messages are represented only by letter replies without matching option text. This register is not exhaustive; exact missing values require additional evidence or a new decision.
+
+## Resolved in exploration review (2026-11-28)
+Random step encounters supersede visible ordinary contact; deliberate non-fleeable scripted encounters, tutorial NPC, zone boundaries, counter persistence/reset, successful flee revival; difficulty selection/change, home checkpoint, Normal recovery rounding/consumption/glow, no Hard Chapter 1 springs, defeat reset, travel Specials taught at Chapter 2 opening, menu-only saving, stable autosave, portable versioned snapshots, incremental releases and configurable caps/XP cutoff. See exploration-and-saving.md and Chapter 1. No remaining identified exploration design blockers; exact content, UI and technical schema remain implementation work.
