@@ -103,3 +103,5 @@ XP remains open; regular special parameters approved below.
 ## Approved Chapter 1 regular specials and AI (2026-11-28)
 
 All specials cost 3 MP. Tangled Vines: no damage, guaranteed Entangled for one action opportunity, uniform conscious non-entangled target. Thorn Whip: 1.5× single-target physical damage. Reckless Charge: 1× damage to all conscious party members, then own DEF −25%. Harden Shell: own DEF +50%, ATK −50%, no damage; nonphysical. Stat modifiers follow standard three-round nonstacking rules. Green Bramble basic/vines 70/30; Autumn Bramble basic/vines/whip 40/30/30; Boar basic/charge 70/30; Iron Beetle basic/shell 70/30; others basic only. Renormalize eligible actions, including MP and status restrictions; uniform conscious targets. Chapter 1 teaches simple strategies via enemy behavior, not coordinated AI. Values subject to playtesting.
+
+Gaunt approved working SPD: 35 (level 6 party reference); other numerical boss parameters remain open.
