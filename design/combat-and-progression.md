@@ -5,7 +5,7 @@
 - Side-view battles inspired by Final Fantasy 1 supersede the earlier Dragon Quest-style battle presentation. Monsters occupy the left facing right; heroes occupy the right facing left.
 - Combat should allow the player to think through battle order.
 - Fleeing must not be based on one specific character.
-- Flee chance depends on difficulty: Easy 100%; Hard 75% on each attempt. Normal uses the previously selected rule, whose exact parameters are not recovered here.
+- Flee chance depends on difficulty: Easy 100%; Hard 75% on each attempt. Normal: 75%, 90%, 100% on attempts 1, 2, 3. See [monster and encounter rules](monsters-and-bestiary.md) for full behavior.
 - Corrupted animals are to be saved rather than treated simply as creatures to kill.
 - Use three tiers of animal corruption, with Shadow-touched as the lowest tier. The approved artwork sheets establish the names: Shadow-Touched (tier 1), Corrupted (tier 2), Shadowbound (tier 3).
 - Corrupted animal names should identify their corruption state, subject to the agreed tier naming scheme.
@@ -13,7 +13,7 @@
 - Squirrels, boars, woodland birds, bramble beasts/branches, cave beetles, and slimes are established enemy concepts. Random group composition is preferred over overly scripted encounters.
 - Slime artwork uses a single base sprite with palette swaps. Green and amber are established colors; do not use blue.
 - Cave Beetle has approved crystalline features; corrupted animal designs use progressively darker fur/plumage, violet undertones, markings and aura (see artwork).
-- No support enemy was selected at the point of the initial roster discussion; a corrupted support animal was subsequently considered but not confirmed.
+- No regular Chapter 1 enemy heals. Songbirds are approved; higher-tier support abilities are provisional. See [complete roster and bestiary](monsters-and-bestiary.md).
 
 ## Boss-specific decisions
 
@@ -29,7 +29,7 @@ Damage = max(1, round((effective ATK - 0.5 × effective DEF) × ability multipli
 
 Buffs/debuffs last three rounds including casting round; same-stat effects do not stack, stronger takes precedence, reapplication refreshes duration, effects expire at combat end. Tibbons can buff himself. Bosses susceptible to stat debuffs; immune to Silken Cocoon. SPD affects initiative only.
 
-Paw of Unity alone has priority. All other actions including Spruce specials and enemies use effective SPD at round start; ties random, SPD changes affect next round, other effects immediate. Regular combos use faster participant's SPD and consume both turns. KO cancels pending actions; defeated enemy targets automatically retarget living enemies. Target weights Lyra 3, Halo 1, Tibbons 2, Silkena 2, Spruce 4; normalize over conscious present members. Guardian's Call overrides single-target enemy attacks, not AoE.
+Paw of Unity alone has priority. All other actions including Spruce specials and enemies use effective SPD at round start; ties random, SPD changes affect next round, other effects immediate. Regular combos use faster participant's SPD and consume both turns. KO cancels pending actions; defeated enemy targets automatically retarget living enemies. Early ordinary enemies target uniformly at random; later weighted targeting may use these existing defaults. Target weights Lyra 3, Halo 1, Tibbons 2, Silkena 2, Spruce 4; normalize over conscious present members. Guardian's Call overrides single-target enemy attacks, not AoE.
 
 ## Character specials — approved baseline
 
@@ -117,7 +117,7 @@ Spruce has 1.5× maximum HP. Level cap 30; XP to next level = 100L; cumulative X
 
 ## Encounter design — approved baseline
 
-Hybrid: visible ordinary enemies (stationary, wandering or simple patrols), contact triggers battle; one sprite may represent a randomized group. Defeated ordinary enemies disappear until leaving and reentering map. Scripted location, interaction or dialogue encounters; story bosses never respawn. No invisible random encounters; random group composition remains. Enemy chasing optional; complex pathfinding not required. Fixed regional levels, no player scaling.
+Hybrid: visible ordinary enemies (stationary, wandering or simple patrols), contact triggers battle; one sprite may represent a randomized group. Defeated ordinary enemies disappear until leaving and reentering map. Scripted location, interaction or dialogue encounters; story bosses never respawn. No invisible random encounters in this baseline; the recovered earlier step-threshold rule conflicts with this and requires integration clarification (see [encounters](monsters-and-bestiary.md)). Random group composition remains. Enemy chasing optional; complex pathfinding not required. Fixed regional levels, no player scaling.
 
 | Archetype | HP | MP | ATK | DEF | SPD |
 |---|---:|---:|---:|---:|---:|
@@ -125,11 +125,11 @@ Hybrid: visible ordinary enemies (stationary, wandering or simple patrols), cont
 |Brute|9|2|9|5|3|
 |Armored|8|2|5|10|3|
 |Striker|4|4|8|4|10|
-|Caster|4|9|8|3|6|
+|Specialist (formerly Caster)|4|9|8|3|6|
 |Support|5|10|3|5|8|
 |Swarm|3|2|4|3|7|
 
-Support template does not establish a support monster in the roster. Generate baseline stats from assigned level and archetype using progression formulas, then apply configurable multipliers:
+Balanced/Standard, Bruiser/Brute and Guardian/Armored are equivalent labels for existing templates; Disruptor numerical template is not established. Support template does not establish a Chapter 1 support monster. Generate baseline stats from assigned level and archetype using progression formulas, then apply configurable multipliers:
 
 | Stat | Ordinary | Elite | Mini-boss | Major boss |
 |---|---:|---:|---:|---:|
@@ -139,7 +139,7 @@ Support template does not establish a support monster in the roster. Generate ba
 |DEF|0.75|0.90|1|1.10|
 |SPD|0.80|0.90|1|1|
 
-Ordinary 1–2 specials, 1–3 rounds; elite 2–3 specials, 3–5 rounds; mini-boss 4–7 rounds; major boss 3–5 specials, 6–10 rounds. Typical group sizes opening 1–2, early 2–3, middle 3–4, late 3–5. AI weighted random, conditional (e.g. healing below 30% as illustrative), or scripted by round/HP. No instant death, permanent status effects, MP drains or enrage timers; telegraph particularly powerful attacks one round ahead. Fleeing unavailable for bosses/mini-bosses; difficulty rules above govern ordinary encounters; no XP and retain HP/MP losses.
+Ordinary 0–2 specials (Chapter 1 roster explicitly includes basic-attack-only enemies), 1–3 rounds; elite 2–3 specials, 3–5 rounds; mini-boss 4–7 rounds; major boss 3–5 specials, 6–10 rounds. Maximum six enemies including bosses and summons. Typical group sizes opening 1–2, early 2–3, middle 3–4, late 3–5. AI weighted random, conditional (e.g. healing below 30% as illustrative), or scripted by round/HP. No instant death, permanent status effects, MP drains or enrage timers; telegraph particularly powerful attacks one round ahead. Fleeing unavailable for bosses/mini-bosses; difficulty rules above govern ordinary encounters; no XP and retain HP/MP losses.
 
 ## Internal balancing — approved approach, unvalidated calibration
 
@@ -149,6 +149,10 @@ Use actual engine for Monte Carlo simulation (1,000 trials suggested), compare b
 
 XP pacing guidelines: ordinary 10–15%, difficult 20–30%, mini-boss 40–60%, major boss 75–100%, major quest 25–50% of next-level XP; fixed rewards, not dynamic scaling.
 
+## Monster rewards and battle openings
+
+Monsters award XP only; no random drops or currency. Permanent stat boosts are chest/quest rewards. No preemptive attacks or ambushes. See [monster design](monsters-and-bestiary.md) for exact roster, bestiary, encounter and flee rules.
+
 ## Remaining details
 
-See [unresolved decisions](unresolved-decisions.md). Blanket approval authorizes sensible implementation defaults, but does not establish unspecified Normal flee probability, combo interruption behavior, critical roll granularity, damage reduction ordering, exact reference profile or individual enemy stats.
+See [unresolved decisions](unresolved-decisions.md). Blanket approval authorizes sensible implementation defaults, but does not establish combo interruption behavior, critical roll granularity, damage reduction ordering, exact reference profile or individual enemy stats.
