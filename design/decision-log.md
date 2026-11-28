@@ -48,6 +48,17 @@ Source: Chapter 4 Scratchpad, 2026-11-27; direct user statements and surrounding
 - Confirmed the objective is stopping corruption, with its true nature (Dark Lord) unknown until Paw Quest 2.
 - Provisional: Spruce's specific knowledge, forest progression, Flora introduction, exact Gargle boss placement/form and scripts. No new numerical specifications established.
 
+## Chapter 3 scratchpad consolidation — 2026-11-28
+
+Source: full visible Chapter 3 scratchpad conversation, 2026-11-27.
+
+- Approved: Silkena introduced as daughter of at least one former Whiskerpaw companion; innocent preteen Aang–Katara-inspired chemistry with Tibbons motivates their combo.
+- Approved: canine village stereotypes and humor; Leah cameo, slightly older than Lyra, future Paw Quest 2 hero; no Flora.
+- Approved: Gargle2 early, Gargle3 late; fleeing sequence leads to separate true boss, superseding Gargle3 as final boss.
+- Approved: normal boss victory, reformation, Tibbons nearly fails to save party, Silkena intervenes with scripted combo defeating boss and unlocking Silken Ambush.
+- Open: both parents as companions, Leah parental restriction, village jokes, fleeing actor and combat requirements, boss identity/reformation and scripts. Chapter 4 chronology question retained.
+- No new numerical mechanics; existing combo values preserved.
+
 ## Superseded decisions
 
 - Bargle renamed Gargle. Historical scratchpad wording does not create another antagonist.
