@@ -47,7 +47,7 @@ Home full recovery; bed equivalent to inn and initial checkpoint. Both springs: 
 ## Asset checklist (requirements, not verified files)
 - Lyra, Halo four-direction exploration sprites, battle sprites/animations and left-side portraits; Angel pink palette basis, escort/village/battle appearance; parents, Whiskerpaw, concerned villager, rabbit, chipmunk, beaver crew, goat; optional villagers once selected.
 - Nine regular enemies per bestiary (green/amber slime, squirrel, green/autumn bramble, boar, cave/iron beetle, songbird); Gaunt corrupted and cleansed; visible scripted encounter representations; rescue/dispersal effects.
-- Reusable grass, dirt paths, trees, bushes/rustle, flowers, rocks, brook/banks, fences, houses/open/closed doors, fountain, tiny cottage and construction states as needed; interior floors/walls, bed, kitchen, furniture, difficulty/save object, books/maps/portrait/fireplace; cave floor/walls, corruption, treasure chests, fallen trees, springs.
+- Reusable grass, dirt paths, trees, bushes/rustle, flowers, rocks, brook/banks, fences, houses/open/closed doors, fountain, tiny cottage and construction states as needed; interior floors/walls, bed, kitchen, furniture, difficulty-change object (no save function), books/maps/portrait/fireplace; cave floor/walls, corruption, treasure chests, fallen trees, springs.
 - Woodland/cave battle backgrounds, attack/Heal/special/Radiant Blade effects, Wing Buffet, Angel squeeze/heal, purification and chapter transition; HUD HP/MP, commands, dialogue, quest/bestiary/menu/save/settings and landscape touch controls. Audio optional for prototype.
 - Approved concepts/previews do not prove runtime readiness; verify source files, scale, alpha, orientation, frame mapping and manifest before production.
 
