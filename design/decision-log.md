@@ -115,3 +115,7 @@ Original UI Design Choice user constraints and approved conversation summary rec
 ## Player control approval — 2026-11-28
 
 User explicitly accepted proposed keyboard/mouse and mobile controls: arrows/WASD, Enter/Z confirm, Esc/X back, Tab menu, click/tap selection, virtual D-pad, A/B and menu icon; held movement, facing interactions, dialogue/menu movement suspension, context-adaptive controls and optional deferred controller support. Initial layout conceptual only. Menu organization remains next decision. See artwork-and-interface.md.
+
+## Main menu approval — 2026-11-28
+
+User approved Party, Specials, Upgrades, Quests, Bestiary, Save, Load, Settings and Title Screen, including their functions and restrictions. Difficulty displayed but changed only at home; menus pause exploration and are unavailable in combat/mandatory scripts; confirm return to title. Supersedes earlier proposed menu lists. Visual layout and polish deferred. Next: numerical enemy calibration.
