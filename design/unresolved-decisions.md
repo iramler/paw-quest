@@ -4,13 +4,13 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 
 | Area | Status | Needed |
 |---|---|---|
-| Characters | Missing details | Boost amounts; later chapter recruitment level targets |
+| Characters | Missing details | Later chapter recruitment level targets |
 | Combat edge cases | Implementation detail | Combo interruption on KO, critical roll granularity, direct damage reduction ordering/minimum damage |
 | Fleeing | Resolved | Only randomized encounters; successful flee revives KO at 1 HP; no visible retrigger issue |
 | Monsters | Roster resolved; prototype data needed | Initial individual stats/XP, Disruptor rating or overrides, special MP costs/multipliers/effect magnitudes; Gaunt numerical stats/XP, AI weights, healing parameters and bestiary description not verified; initial calibration needed. Final tuning deferred |
 | Encounter triggers | Resolved | Random step thresholds plus deliberate non-fleeable visible scripted encounters; exact rates/weights deferred |
 | Bestiary | Core resolved | Exact UI and undiscovered entry presentation; save schema implementation |
-| Chapter 1 | Narrative/concept recovered; content needed | Exact tile grids, trail geometry, dialogue scripts, NPC species where provisional, slime name discovery, reward magnitudes, chapter transition presentation; see [Chapter 1](chapter-1.md) |
+| Chapter 1 | Narrative/concept recovered; content needed | Exact tile grids, trail geometry, dialogue scripts, NPC species where provisional, slime name discovery, item names, chapter transition presentation; see [Chapter 1](chapter-1.md) |
 | Chapter 2 | Provisional / open | Town elder and Tibbons employment; village introduction and Gargle's researcher/helper role; shrine revelations and special unlocks; timing and nature of Gargle's experiments, link to animal behavior, boss form, defeat and transition; maps and scripts |
 | Chapter 3 | Open story and encounter details | One or both of Silkena's parents as former companions; Leah parental restriction and cameo details; dog village customs; Gargle2/Gargle3 combat requirements, fleeing actor and transition; true boss identity, reformation, combo choreography, maps and quest progression |
 | Chapter 4 | Contradiction | “First fight against Gargle” vs. earlier chapter fights; intended form/chronology and exact boss placement |
@@ -65,3 +65,5 @@ Random step encounters supersede visible ordinary contact; deliberate non-fleeab
 
 ## Resolved in Chapter 1 combat balancing (2026-11-28)
 Chapter 1 milestone levels approved as working defaults: Gaunt 5–6 (level 5 Normal reference, neither optional upgrade required), completion 6–7; Halo recruitment level 1 target. No mandatory level gates or grinding on Normal. Exact enemy/quest XP and encounter pacing remain open. See chapter-1.md.
+
+Permanent upgrade magnitudes and application rules resolved in Decision 2B: HP 5/10/20, MP 2/4/8, ATK 2/4/8, DEF 4/8/16, SPD 2/4/8. See game-and-characters.md.
