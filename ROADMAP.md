@@ -4,7 +4,7 @@ Last reviewed: 2026-11-28
 
 ## Current milestone: playable Chapter 1 (Angel rescue)
 
-**Next action:** Consolidate the original **Monsters & Bestiary** conversation into the existing design documents, especially the gameplay roster, individual enemy statistics, encounter rules, XP and bestiary behavior. Recover exact approved values; label missing values rather than inventing them.
+**Next action:** Recover the original **Build Angel Rescue Chapter** conversation: quest flow, maps, NPCs, Gaunt numerical values and scripts. Then recover UI/exploration details and resolve the visible-contact versus step-threshold encounter integration question. Monster roster and rules recovery is complete; individual enemy values still need initial calibration.
 
 **Current phase:** Finish implementation-critical design recovery, then establish a browser-based prototype. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
 
@@ -22,7 +22,8 @@ Last reviewed: 2026-11-28
 - [x] Core character and combat working specifications documented: five character profiles, 37 specials, three combos, progression, formulas and balance framework.
 - [x] Chapter 1 monster concept designs approved (15 designs across seven families).
 - [x] Chapters 2–4 narrative direction documented; final encounter scratchpad recorded as provisional.
-- [ ] Recover Monsters & Bestiary gameplay decisions (next action).
+- [x] Recover Monsters & Bestiary gameplay decisions (roster, bestiary, XP rules, encounter composition and fleeing; missing numerical data explicitly recorded).
+- [ ] Establish initial enemy stats/XP and special parameters for combat sandbox (temporary labeled test values acceptable); resolve encounter trigger integration before exploration sandbox.
 - [ ] Recover Chapter 1 quest flow, maps, NPCs, encounters, Gaunt stats and scripts from the Angel Rescue Chapter conversation.
 - [ ] Recover UI design and exploration decisions relevant to the first playable chapter, including any outstanding difficulty and saving rules.
 - [ ] Inventory approved character art, animation previews and monster concepts; distinguish approved previews from runtime-ready assets.
@@ -53,7 +54,7 @@ Exit criteria: Repeatable battles can be completed, core rules pass tests, and b
 ## 3. Exploration sandbox
 
 - [ ] Implement map rendering, movement, collision, transitions, NPC dialogue and quest state.
-- [ ] Implement hybrid visible/scripted encounters and combat transitions.
+- [ ] Resolve step-threshold integration with visible/scripted encounter baseline; implement confirmed triggers and combat transitions.
 - [ ] Implement recovery, menu saving, manual slots/autosave and loading according to the current approved specifications.
 - [ ] Test desktop and landscape mobile controls and state persistence.
 
@@ -104,6 +105,7 @@ Do not finalize these chapters prematurely. Reassess after Chapter 1 playtesting
 - [Decision log](design/decision-log.md)
 - [Technical architecture](design/technical-architecture.md)
 - [Combat and progression](design/combat-and-progression.md)
+- [Monsters, bestiary and encounters](design/monsters-and-bestiary.md)
 - [Game and characters](design/game-and-characters.md)
 - [Story and chapters](design/story-and-chapters.md)
 - [Artwork and interface](design/artwork-and-interface.md)
