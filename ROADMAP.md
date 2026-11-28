@@ -4,7 +4,7 @@ Last reviewed: 2026-11-28
 
 ## Current milestone: playable Chapter 1 (Angel rescue)
 
-**Next action:** Recover the original **Build Angel Rescue Chapter** conversation: quest flow, maps, NPCs, Gaunt numerical values and scripts. Then recover UI/exploration details and resolve the visible-contact versus step-threshold encounter integration question. Monster roster and rules recovery is complete; individual enemy values still need initial calibration.
+**Next action:** Resolve visible-contact versus step-threshold encounter integration; recover remaining UI/saving details and establish initial enemy/Gaunt numerical data. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; individual enemy values still need initial calibration.
 
 **Current phase:** Finish implementation-critical design recovery, then establish a browser-based prototype. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
 
@@ -24,8 +24,10 @@ Last reviewed: 2026-11-28
 - [x] Chapters 2–4 narrative direction documented; final encounter scratchpad recorded as provisional.
 - [x] Recover Monsters & Bestiary gameplay decisions (roster, bestiary, XP rules, encounter composition and fleeing; missing numerical data explicitly recorded).
 - [ ] Establish initial enemy stats/XP and special parameters for combat sandbox (temporary labeled test values acceptable); resolve encounter trigger integration before exploration sandbox.
-- [ ] Recover Chapter 1 quest flow, maps, NPCs, encounters, Gaunt stats and scripts from the Angel Rescue Chapter conversation.
-- [ ] Recover UI design and exploration decisions relevant to the first playable chapter, including any outstanding difficulty and saving rules.
+- [x] Recover Chapter 1 narrative, quest flow, conceptual maps, NPC roles, rewards and Gaunt battle/purification design.
+- [ ] Establish initial Gaunt stats/XP/AI and exact map grids/event scripts for chapter integration; exact historical numbers not verified.
+- [x] Recover Chapter 1 camera, movement, followers, NPC wandering, terrain and doorway rules.
+- [ ] Recover remaining UI design, difficulty recovery exceptions and saving details.
 - [ ] Inventory approved character art, animation previews and monster concepts; distinguish approved previews from runtime-ready assets.
 - [ ] Resolve only implementation-blocking gaps; leave nonblocking details in the unresolved register.
 
@@ -100,6 +102,7 @@ Do not finalize these chapters prematurely. Reassess after Chapter 1 playtesting
 
 ## Canonical references
 
+- [Chapter 1 — Angel Rescue](design/chapter-1.md)
 - [Design index](design/README.md)
 - [Unresolved decisions](design/unresolved-decisions.md)
 - [Decision log](design/decision-log.md)
