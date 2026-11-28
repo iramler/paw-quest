@@ -43,6 +43,8 @@ Keep animals recognizable: the heroes rescue them. Gaunt is a unique exception t
 
 Battle orientation: enemies left facing right, heroes right facing left; three-quarter views preferred, symmetric front-facing sprites acceptable. Existing beetle, squirrel and boar artwork faces left and should be flipped; bird and standalone Gaunt face right. Preserve approved designs rather than regenerate solely for orientation. Side-view layout supersedes front-view Dragon Quest presentation; expressive JRPG monster styling remains.
 
+Gameplay roster is separate: nine regular Chapter 1 enemies plus Gaunt. Bramble Branch corresponds to the Bramble Beast family (Green/Autumn Bramble); Woodland Bird corresponds to Songbird. Autumn Bramble and Iron Beetle palette assets remain to be prepared/verified; retain later approved crystalline beetle and robin-like bird designs. See [gameplay roster](monsters-and-bestiary.md). The 15 concept count is unchanged.
+
 ## Alice — provisional character concept
 
 Source: Story Scratchpad Setup, 2026-11-27. The user's drawing depicts a rabbit with pink inner ears, a red dress and yellow decorative motifs. A generated concept sheet interprets these as white fur, a red floral dress with yellow flowers, and brown boots; it includes turnarounds, expressions and pixel-sprite previews. The generated interpretation, boots, personality notes and sprite designs are not explicitly approved. No production dimensions or animation specifications were established. The concept image is not uploaded or verified in GitHub by this documentation update.
