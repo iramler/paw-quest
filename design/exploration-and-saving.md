@@ -13,12 +13,9 @@
 - Saving is associated with an interactable object in Lyra's house rather than requiring a separate special building. Exact interaction and other save locations are not verified.
 - Harder difficulties are expected to require more grinding; no explicit grinding quota is established.
 
-## Chapter 1 map and exploration details
+## Exploration and Chapter 1
 
-- A bush is part of a quest; after the NPC starts the quest, add a subtle visual indicator to the bush.
-- A brook provides future exits: canoe access and crossing to the other side once beavers build a bridge.
-- Beavers can clear more trees if expansion is needed (flexibility, not a fixed map specification).
-- Provide a recovery point just before Gaunt.
+Approved hybrid camera (fixed small interiors, scrolling larger maps), smooth four-direction tile movement, open terrain, nonblocking single-file followers, limited NPC wandering with predictable quest NPCs, automatic open-door entry and decorative closed doors. See [Chapter 1](chapter-1.md) for map-specific requirements, 40 × 32 Willowbrook working size, future bridge/canoe, bush trigger and recovery locations. Home bed full recovery; difficulty-dependent spring rules above supersede earlier universal spring recovery. Home difficulty interactable and existing save interactable retained; whether same object is unresolved.
 
 ## Saving and defeat — approved v1.0 working defaults
 
@@ -28,4 +25,4 @@ Ordinary victory does not restore HP/MP except KO allies revive at 1 HP; level-u
 
 ## Unresolved
 
-Exact maps, movement/input rules, quest triggers, item placement, save import/export and versioning, Normal recovery rounding and HP/MP scope, hard-mode exceptions, and initial checkpoint behavior remain to be specified.
+Exact tile grids, input bindings, save import/export and versioning, Normal recovery rounding and HP/MP scope, hard-mode exceptions, and initial checkpoint behavior remain to be specified.
