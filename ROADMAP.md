@@ -4,7 +4,7 @@ Last reviewed: 2026-11-28
 
 ## Current milestone: playable Chapter 1 (Angel rescue)
 
-**Next action:** Establish initial enemy/Gaunt numerical data; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; regular specials/AI approved; XP and Gaunt still need initial calibration.
+**Next action:** Establish regular enemy XP and encounter pacing; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; regular specials/AI approved; Gaunt initial stats, XP, AI and scripted defeat approved; regular enemy XP and encounter pacing remain.
 
 **Current phase:** Finish implementation-critical design recovery, then establish a browser-based prototype. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
 
@@ -31,7 +31,8 @@ Last reviewed: 2026-11-28
 - [x] Establish regular enemy specials, AI weights and shared Entangled status.
 - [ ] Establish initial enemy XP for combat sandbox (temporary labeled test values acceptable); encounter trigger integration resolved.
 - [x] Recover Chapter 1 narrative, quest flow, conceptual maps, NPC roles, rewards and Gaunt battle/purification design.
-- [ ] Establish initial Gaunt stats/XP/AI and exact map grids/event scripts for chapter integration; exact historical numbers not verified.
+- [x] Establish initial Gaunt and Angel stats, XP, abilities, AI and scripted victory/defeat rules.
+- [ ] Establish exact map grids/event scripts for chapter integration.
 - [x] Recover Chapter 1 camera, movement, followers, NPC wandering, terrain and doorway rules.
 - [x] Resolve exploration encounter triggers, difficulty/recovery exceptions and saving requirements.
 - [x] Recover core UI design from original conversation summary (16:9, input modes, HUD, battle feedback, quest journal).
