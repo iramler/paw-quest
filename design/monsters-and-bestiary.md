@@ -17,11 +17,11 @@ Approved identities, roles and specials; regular enemy internal levels are appro
 | Green Slime | 1 | Balanced | Low HP/ATK, average SPD | None |
 | Amber Slime | 3 | Guardian | Moderate durability, low ATK/SPD | None |
 | Shadow-Touched Squirrel | 2 | Striker | Low HP, high SPD | None |
-| Green Bramble | 2 | Disruptor | Moderate HP, low ATK/SPD, average DEF | Tangled Vines: single party member SPD reduction |
-| Autumn Bramble | 4 | Disruptor | Moderate HP/ATK, average DEF, low SPD | Thorn Whip: enhanced single-target damage |
-| Shadow-Touched Boar | 4 | Bruiser | High HP/ATK, average DEF, low SPD | Reckless Charge: enhanced single-target damage and temporary self DEF reduction |
+| Green Bramble | 2 | Disruptor | Moderate HP, low ATK/SPD, average DEF | Tangled Vines: Entangled for one action opportunity |
+| Autumn Bramble | 4 | Disruptor | Moderate HP/ATK, average DEF, low SPD | Tangled Vines; Thorn Whip: enhanced single-target damage |
+| Shadow-Touched Boar | 4 | Bruiser | High HP/ATK, average DEF, low SPD | Reckless Charge: 1× party-wide damage and temporary self DEF reduction |
 | Cave Beetle | 3 | Guardian | Moderate HP/ATK, high DEF, low SPD | None |
-| Iron Beetle | 5 | Guardian | Moderate HP/ATK, very high DEF, low SPD | Harden Shell: temporary self DEF increase |
+| Iron Beetle | 5 | Guardian | Moderate HP/ATK, very high DEF, low SPD | Harden Shell: temporary self DEF increase and ATK reduction |
 | Shadow-Touched Songbird | 3 | Striker | Low HP/ATK, high SPD | None |
 | Gaunt | TBD | Major boss | TBD | Wing Buffet; squeezes Angel to heal himself |
 
@@ -98,4 +98,8 @@ Exact implementation values override generated archetype baselines; fixed across
 | Shadow-Touched Boar | 4 | 82 | 6 | 33 | 23 | 10 |
 | Iron Beetle | 5 | 86 | 6 | 23 | 49 | 11 |
 
-XP and special parameters remain open.
+XP remains open; regular special parameters approved below.
+
+## Approved Chapter 1 regular specials and AI (2026-11-28)
+
+All specials cost 3 MP. Tangled Vines: no damage, guaranteed Entangled for one action opportunity, uniform conscious non-entangled target. Thorn Whip: 1.5× single-target physical damage. Reckless Charge: 1× damage to all conscious party members, then own DEF −25%. Harden Shell: own DEF +50%, ATK −50%, no damage; nonphysical. Stat modifiers follow standard three-round nonstacking rules. Green Bramble basic/vines 70/30; Autumn Bramble basic/vines/whip 40/30/30; Boar basic/charge 70/30; Iron Beetle basic/shell 70/30; others basic only. Renormalize eligible actions, including MP and status restrictions; uniform conscious targets. Chapter 1 teaches simple strategies via enemy behavior, not coordinated AI. Values subject to playtesting.
