@@ -119,3 +119,7 @@ User explicitly accepted proposed keyboard/mouse and mobile controls: arrows/WAS
 ## Main menu approval — 2026-11-28
 
 User approved Party, Specials, Upgrades, Quests, Bestiary, Save, Load, Settings and Title Screen, including their functions and restrictions. Difficulty displayed but changed only at home; menus pause exploration and are unavailable in combat/mandatory scripts; confirm return to title. Supersedes earlier proposed menu lists. Visual layout and polish deferred. Next: numerical enemy calibration.
+
+## Chapter 1 combat balancing — 2026-11-28
+
+Explicit user approval: Chapter 1 milestone level targets, Gaunt level 5 Normal balancing reference (expected entry 5–6, neither optional upgrade required), completion 6–7. Level 6 specials helpful but not required. No mandatory level gates or grinding on Normal. Working defaults pending engine simulation and playtesting; exact XP rewards not yet approved. See chapter-1.md and combat-and-progression.md.
