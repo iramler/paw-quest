@@ -28,4 +28,4 @@ Manual menu saving anywhere in exploration including dungeons, not combat/cutsce
 Chapter completion autosave after concluding events; continued exploration, grinding, missed treasures, manual save/export available. Unreleased route remains gated. On later release, completed saves retain progression and initiate Chapter 2 by interacting with Whiskerpaw, not automatic relocation/cutscene. Before release he gives closing dialogue. Maintain reference Chapter 1 completion save for migration regression testing and fallback. Global and chapter caps configurable, initially 30 for Chapter 1 and global; XP stops at effective cap, excess discarded, no retroactive level reduction.
 
 ## Deferred implementation details
-Exact tile grids, input bindings, JSON schema/migrations, glow artwork, dialogue, later Hard exceptions and encounter tuning.
+Exact tile grids, control implementation (approved bindings in [UI design](artwork-and-interface.md#player-controls--approved-2026-11-28)), JSON schema/migrations, glow artwork, dialogue, later Hard exceptions and encounter tuning.
