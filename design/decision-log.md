@@ -123,3 +123,5 @@ User approved Party, Specials, Upgrades, Quests, Bestiary, Save, Load, Settings 
 ## Chapter 1 combat balancing — 2026-11-28
 
 Explicit user approval: Chapter 1 milestone level targets, Gaunt level 5 Normal balancing reference (expected entry 5–6, neither optional upgrade required), completion 6–7. Level 6 specials helpful but not required. No mandatory level gates or grinding on Normal. Working defaults pending engine simulation and playtesting; exact XP rewards not yet approved. See chapter-1.md and combat-and-progression.md.
+
+- Chapter 1 combat balancing, Decision 2A (2026-11-28): user approved primary-stat assignments Lyra ATK, Halo SPD, Tibbons ATK, Silkena ATK, Spruce DEF. Reward distribution can address character-specific needs, including extra MP upgrades for Halo. Magnitudes not yet approved.
