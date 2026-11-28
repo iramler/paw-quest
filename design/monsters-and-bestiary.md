@@ -81,3 +81,21 @@ All animal entries above refer to tier 1. Chapter 1 conceptual map recovered in 
 ## Data-driven implementation direction
 
 Monster data: ID/name, family, palette, internal level, archetype, classification, description, optional specials/AI and stat/XP overrides. Shared mechanics; no new engine code for ordinary variants. Exact JSON schema and palette production workflow not locked; later artwork proposal favors pre-generated PNGs rather than requiring runtime recoloring.
+
+## Chapter 1 regular enemy stats — approved working defaults (2026-11-28)
+
+Exact implementation values override generated archetype baselines; fixed across difficulty. Boar guard uses ordinary boar stats. Final tuning deferred to simulation/playtesting.
+
+| Enemy | Level | HP | MP | ATK | DEF | SPD |
+|---|---:|---:|---:|---:|---:|---:|
+| Green Slime | 1 | 30 | 0 | 13 | 13 | 9 |
+| Shadow-Touched Squirrel | 2 | 29 | 0 | 19 | 13 | 16 |
+| Green Bramble | 2 | 39 | 9 | 13 | 17 | 9 |
+| Amber Slime | 3 | 62 | 0 | 13 | 34 | 9 |
+| Shadow-Touched Songbird | 3 | 35 | 0 | 16 | 15 | 20 |
+| Cave Beetle | 3 | 62 | 0 | 20 | 34 | 9 |
+| Autumn Bramble | 4 | 57 | 11 | 20 | 26 | 12 |
+| Shadow-Touched Boar | 4 | 82 | 6 | 33 | 23 | 10 |
+| Iron Beetle | 5 | 86 | 6 | 23 | 49 | 11 |
+
+XP and special parameters remain open.
