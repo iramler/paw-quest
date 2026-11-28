@@ -16,6 +16,18 @@
 - Lyra's travel abilities are specials, not a separate conventional spell system.
 - Halo's Heal animation should match Lyra's Heal animation; verify the actual special roster before finalizing animation mappings.
 
-## Not yet verified
+## Approved character ratings
 
-Exact starting stats, growth curves, primary stats, complete specials and unlock levels, combo costs and effects, and party size/active-party rules need recovery or confirmation. Do not infer these from names or artwork.
+| Character | HP | MP | ATK | DEF | SPD | Role |
+|---|---:|---:|---:|---:|---:|---|
+|Lyra|8|8|8|8|8|All-rounder, intentionally strong|
+|Halo|6|10|5|5|9|Fast healer and revival|
+|Tibbons|5|6|10|4|10|Single-target damage and offensive buffs|
+|Silkena|5|9|8|4|8|AoE and debuffs|
+|Spruce|10|4|8|10|4|Tank and defensive support|
+
+Spruce receives 1.5× maximum HP. Five playable characters; automatic growth and unlocks, no skill trees or manual allocation. Permanent stat-boost items remain approved; exact primary-stat item mapping and boost amounts not recovered. See [combat and progression](combat-and-progression.md) for formulas and all 37 combat specials.
+
+## Planning targets (flexible, not quotas)
+
+Main story 8–12 hours; completionist 12–15 hours; opening vertical slice 30–60 minutes; 5–7 settlements, 7–9 dungeons, 8–10 major bosses, 30–40 enemy varieties, 8–12 optional quests. Chapter recruitment chronology takes precedence over earlier generic pacing suggestions.
