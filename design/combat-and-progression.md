@@ -21,6 +21,134 @@
 - Chapter 3: the chapter's true boss is defeated, reforms, then is defeated by a scripted combo involving Silkena and Tibbons. Tibbons attempts to save the others and nearly fails, prompting Silkena to combo.
 - Chapter 4: corrupted Spruce is the mid-chapter boss and joins after defeat; the party defeats Gargle, contributing to his jealousy and full corruption.
 
-## Unresolved
+## Combat rules — approved v1.0
 
-Damage formula, initiative and command rules, target selection, encounter rates and group weights, exact enemy roster and tiers, XP distribution, bestiary unlocking, stat tables, boss stats and specials, and precise Normal flee mechanics require original decision recovery. This file intentionally does not assign numeric values.
+Traditional turn-based combat; select all party actions before resolution. Commands: Attack (single target, free), Special (MP), Combo, Flee (party-wide). No Defend, equipment, weapon upgrades or conventional combat consumables; permanent stat-boost items remain an exception (see game-and-characters). No elemental affinities or separate physical/magic defenses. HP, MP, ATK, DEF, SPD are the five stats. Specials unlock automatically and remain available.
+
+Damage = max(1, round((effective ATK - 0.5 × effective DEF) × ability multiplier × R × C)), with R in [0.90, 1.10], C = 2 on a critical hit (5% chance), otherwise 1. No misses or evasion. Healing is deterministic, percentage of recipient maximum HP, capped at max HP, independent of ATK; ordinary healing excludes KO allies. Revival succeeds 100%. Healing specials usable during exploration.
+
+Buffs/debuffs last three rounds including casting round; same-stat effects do not stack, stronger takes precedence, reapplication refreshes duration, effects expire at combat end. Tibbons can buff himself. Bosses susceptible to stat debuffs; immune to Silken Cocoon. SPD affects initiative only.
+
+Paw of Unity alone has priority. All other actions including Spruce specials and enemies use effective SPD at round start; ties random, SPD changes affect next round, other effects immediate. Regular combos use faster participant's SPD and consume both turns. KO cancels pending actions; defeated enemy targets automatically retarget living enemies. Target weights Lyra 3, Halo 1, Tibbons 2, Silkena 2, Spruce 4; normalize over conscious present members. Guardian's Call overrides single-target enemy attacks, not AoE.
+
+## Character specials — approved baseline
+
+Damage multipliers refer to standard damage against each target. Multi-hit attacks use 1× per hit. Party healing targets conscious allies unless explicitly revival. MP costs are per use.
+
+### Lyra
+| Level | Special | Effect | MP |
+|---:|---|---|---:|
+|1|Sweeping Slash|All enemies 0.75×|3|
+|3|Heal|One ally 40% HP|3|
+|6|Power Slash|One enemy 1.8×|4|
+|10|Whirlwind|All enemies 1.25×|6|
+|14|Greater Heal|One ally 80% HP|6|
+|20|Healing Wave|Party 30% HP|10|
+|25|Blade Storm|All enemies 2×|12|
+
+### Halo
+| Level | Special | Effect | MP |
+|---:|---|---|---:|
+|1|Heal|One ally 40% HP|3|
+|3|Holy Light|One enemy 2×|3|
+|6|Healing Wave|Party 30% HP|6|
+|9|Greater Heal|One ally 80% HP|5|
+|12|Revive|One KO ally 50% HP|8|
+|16|Radiant Burst|All enemies 1.75×|7|
+|19|Greater Revive|One KO ally 100% HP|12|
+|22|Greater Healing Wave|Party 60% HP|10|
+|26|Miracle|Full party HP including revival, not MP|18|
+
+### Tibbons
+| Level | Special | Effect | MP |
+|---:|---|---|---:|
+|1|Quick Strike|One enemy 1.5×|2|
+|4|Double Strike|One enemy 2 hits|4|
+|7|Encourage|One ally +100% ATK|3|
+|11|Triple Strike|One enemy 3 hits|6|
+|15|Rally|Party +50% ATK|6|
+|20|Rapid Assault|One enemy 4 hits|9|
+|25|Relentless Fury|One enemy 5 hits|12|
+
+### Silkena
+| Level | Special | Effect | MP |
+|---:|---|---|---:|
+|1|Silk Burst|All enemies 1×|3|
+|4|Silken Cocoon|One enemy immobilized 3 rounds; breaks on damage; bosses immune|3|
+|7|Sticky Web|All enemies −25% ATK, −50% SPD|4|
+|11|Silk Storm|All enemies 1.5×|6|
+|15|Tangled Web|All enemies −50% ATK, −75% SPD|6|
+|19|Shatter|All enemies −50% DEF|6|
+|25|Web of Destruction|All enemies 2.5× then −50% ATK, −50% DEF, −75% SPD|18|
+
+Stat debuffs succeed 100%, including bosses.
+
+### Spruce
+| Level | Special | Effect | MP |
+|---:|---|---|---:|
+|1|Heavy Blow|One enemy 1.75×|2|
+|4|Fortify|One ally +100% DEF|3|
+|7|Ground Slam|All enemies 1.25×|4|
+|11|Guardian's Call|Self redirects enemy single-target attacks; +50% DEF|4|
+|15|Protect|Party +50% DEF|6|
+|20|Crushing Blow|One enemy 3×|7|
+|25|Unbreakable|Party 75% incoming damage reduction|12|
+
+## Combos — approved
+
+- Radiant Blade (Lyra + Halo): one enemy, 2× Lyra standard damage + 1× Halo standard damage; party heals 10% max HP. 2 MP each. Early story unlock.
+- Silken Ambush (Tibbons + Silkena): all enemies, per enemy 2× Tibbons standard damage + 1× Silkena standard damage; −25% ATK and −50% SPD for three rounds. 2 MP each. Chapter 3 scripted unlock.
+- Both regular combos require conscious participants and sufficient MP, consume both turns, no cooldown or usage cap. Spruce has no regular combo.
+- Paw of Unity: all five conscious, 0 MP, once per battle, available starting round 5, consumes all five turns, always first. Late-game story unlock. Execution order: Silkena applies −50% ATK, −50% DEF, −75% SPD to all enemies; Tibbons grants party +100% ATK then deals 5× single-target damage; Lyra deals 5× to all enemies; Halo fully heals party HP; Spruce grants party 75% damage reduction. Effects last three rounds, normal nonstacking rules. Intended to virtually secure final victory, not negated by a surprise counter or additional villain.
+
+## Progression — approved working coefficients
+
+See [character ratings](game-and-characters.md). For rating r and level L, stat = round(start + (L−1) × growth).
+
+| Stat | Start | Growth |
+|---|---|---|
+| HP | 10+5r | 2r |
+| MP | 5+2r | 0.25r |
+| ATK | 5+2r | r |
+| DEF | 5+2r | r |
+| SPD | 5+r | 0.5r |
+
+Spruce has 1.5× maximum HP. Level cap 30; XP to next level = 100L; cumulative XP = 50L(L−1). Every member receives full XP including KO members; recruits match Lyra's level and XP. Bosses and quests award XP; no XP for fleeing or unsuccessful encounters. Level-up fully restores HP/MP and revives. Avoid mandatory grinding on normal; harder modes may require more.
+
+## Encounter design — approved baseline
+
+Hybrid: visible ordinary enemies (stationary, wandering or simple patrols), contact triggers battle; one sprite may represent a randomized group. Defeated ordinary enemies disappear until leaving and reentering map. Scripted location, interaction or dialogue encounters; story bosses never respawn. No invisible random encounters; random group composition remains. Enemy chasing optional; complex pathfinding not required. Fixed regional levels, no player scaling.
+
+| Archetype | HP | MP | ATK | DEF | SPD |
+|---|---:|---:|---:|---:|---:|
+|Standard|6|4|6|6|6|
+|Brute|9|2|9|5|3|
+|Armored|8|2|5|10|3|
+|Striker|4|4|8|4|10|
+|Caster|4|9|8|3|6|
+|Support|5|10|3|5|8|
+|Swarm|3|2|4|3|7|
+
+Support template does not establish a support monster in the roster. Generate baseline stats from assigned level and archetype using progression formulas, then apply configurable multipliers:
+
+| Stat | Ordinary | Elite | Mini-boss | Major boss |
+|---|---:|---:|---:|---:|
+|HP|0.75|2|5|10|
+|MP|0.50|1|2|3|
+|ATK|0.65|0.85|1.10|1.25|
+|DEF|0.75|0.90|1|1.10|
+|SPD|0.80|0.90|1|1|
+
+Ordinary 1–2 specials, 1–3 rounds; elite 2–3 specials, 3–5 rounds; mini-boss 4–7 rounds; major boss 3–5 specials, 6–10 rounds. Typical group sizes opening 1–2, early 2–3, middle 3–4, late 3–5. AI weighted random, conditional (e.g. healing below 30% as illustrative), or scripted by round/HP. No instant death, permanent status effects, MP drains or enrage timers; telegraph particularly powerful attacks one round ahead. Fleeing unavailable for bosses/mini-bosses; difficulty rules above govern ordinary encounters; no XP and retain HP/MP losses.
+
+## Internal balancing — approved approach, unvalidated calibration
+
+BR = O × T, O = max(1, ATK − 0.5 DEF_ref), T = HP / max(1, ATK_ref − 0.5 DEF). EDR = sum enemy BR / sum party BR. Reference opponent at same level; exact reference profile unspecified. Initial bands: trivial 0–0.15, easy 0.15–0.30, standard 0.30–0.50, challenging 0.50–0.75, mini-boss 0.75–1.00, major boss 1.00–1.50. Internal only. BR omits healing, buffs, speed, MP, AoE and action economy.
+
+Use actual engine for Monte Carlo simulation (1,000 trials suggested), compare basic attacks, reasonable specials and coordinated strategies. Track win rate, rounds, KO, HP/MP consumption. Initial targets ordinary 99%+ wins and 1–3 median rounds; major boss 90–95%+ wins and 6–10 rounds. All coefficients and targets are playtest-adjustable, not validated.
+
+XP pacing guidelines: ordinary 10–15%, difficult 20–30%, mini-boss 40–60%, major boss 75–100%, major quest 25–50% of next-level XP; fixed rewards, not dynamic scaling.
+
+## Remaining details
+
+See [unresolved decisions](unresolved-decisions.md). Blanket approval authorizes sensible implementation defaults, but does not establish unspecified Normal flee probability, combo interruption behavior, critical roll granularity, damage reduction ordering, exact reference profile or individual enemy stats.
