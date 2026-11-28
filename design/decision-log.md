@@ -17,12 +17,26 @@ Consolidation date: 2026-11-28. Sources are project conversation titles/dates as
 | Set Up GitHub | 2026-11-28 | Repository connection and Pages direction |
 | Consolidation request | 2026-11-28 | Separate unresolved decisions, no invented details, public repository approved |
 
+## Combat and character progression consolidation — 2026-11-28
+
+Source: current combat/character mechanics conversation, recovered decision summary, detailed decision review and explicit blanket approval of outstanding mechanical proposals as v1.0 working specifications pending playtesting.
+
+- Approved: five character rating profiles and Spruce 1.5× HP; 37 individual specials, Radiant Blade, Silken Ambush, Paw of Unity; damage, healing, buffs, initiative, targeting, XP and level cap.
+- Approved working defaults: linear stat growth including MP coefficient 0.25; enemy archetypes and classification multipliers; hybrid visible/scripted encounters; save slots/autosave, defeat and post-victory revival; BR and Monte Carlo balancing. Numerical calibration remains unvalidated.
+- Approved design principle: configurable data separate from engine; automated testing and incremental Chapter 1 prototype.
+- Later explicit decisions preserved: Gargle naming, side-view battles, difficulty recovery/flee, permanent stat-boost items, chapter-specific combo and recruitment events.
+- Missing specifics (not invented): Normal flee rule, higher corruption tiers, exact edge-case rules, item boost values, individual enemy data, final phase and unlock scripts. See unresolved register.
+- Story constraints: Gargle final boss, Paw of Unity intended to secure victory, benefactor reserved for sequel; split-form details remain provisional.
+
 ## Superseded decisions
 
 - Bargle renamed Gargle. Historical scratchpad wording does not create another antagonist.
 - Side-view battle presentation supersedes earlier Dragon Quest-like front-view presentation. Other Dragon Quest inspiration remains.
 - Difficulty-dependent fleeing supersedes a single uniform fleeing rule.
 - Spiders replaced by cave beetles.
+
+- Difficulty-dependent recovery supersedes earlier universally full recovery points.
+- Permanent minor stat-boost items are an exception to the earlier no-consumables rule.
 
 ## Maintenance
 
