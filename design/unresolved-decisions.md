@@ -7,17 +7,17 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Characters | Missing details | Primary-stat item mapping, boost amounts, travel specials, recruitment level targets |
 | Combat edge cases | Implementation detail | Combo interruption on KO, critical roll granularity, direct damage reduction ordering/minimum damage |
 | Fleeing | Core resolved; integration detail | Easy 100%; Normal 75/90/100%; Hard 75% each. Post-flee visible contact/retrigger protection unspecified |
-| Monsters | Roster resolved; prototype data needed | Initial individual stats/XP, Disruptor rating or overrides, special MP costs/multipliers/effect magnitudes; Gaunt values/scripts and description require recovery. Final tuning deferred |
+| Monsters | Roster resolved; prototype data needed | Initial individual stats/XP, Disruptor rating or overrides, special MP costs/multipliers/effect magnitudes; Gaunt numerical stats/XP, AI weights, healing parameters and bestiary description not verified; initial calibration needed. Final tuning deferred |
 | Encounter triggers | Implementation-blocking for exploration integration | Earlier step threshold versus visible-contact baseline; determine whether threshold has a role in visible encounters. Exact zone mapping, group weights and frequency are tuning/content details |
 | Bestiary | Core resolved | Exact UI and undiscovered entry presentation; save schema implementation |
-| Chapter 1 | Recovery needed | Full quest flow, maps, NPCs, items, Gaunt stats and scripts |
+| Chapter 1 | Narrative/concept recovered; content needed | Exact tile grids, trail geometry, dialogue scripts, NPC species where provisional, slime name discovery, reward magnitudes, chapter transition presentation; see [Chapter 1](chapter-1.md) |
 | Chapter 2 | Provisional / open | Town elder and Tibbons employment; village introduction and Gargle's researcher/helper role; shrine revelations and special unlocks; timing and nature of Gargle's experiments, link to animal behavior, boss form, defeat and transition; maps and scripts |
 | Chapter 3 | Open story and encounter details | One or both of Silkena's parents as former companions; Leah parental restriction and cameo details; dog village customs; Gargle2/Gargle3 combat requirements, fleeing actor and transition; true boss identity, reformation, combo choreography, maps and quest progression |
 | Chapter 4 | Contradiction | “First fight against Gargle” vs. earlier chapter fights; intended form/chronology and exact boss placement |
 | Chapter 4 | Open story and encounter details | Forest maps, quest progression, enemies, Spruce's knowledge of corruption, boss stats and abilities, recruitment level, Gargle transformation script; Flora introduction not approved here |
 | Final boss | Provisional scratchpad concept | Two-phase merged/split sequence with toad defeat gated by all other forms is recorded; confirm final adoption, individual forms, damage immunity vs. 1 HP floor, shared battle counter, exact Paw of Unity unlock | 
 | Alice | Open character and artwork details | Quest/chapter placement, game installment, story and gameplay role, personality, final concept approval and production assets |
-| Recovery | Clarify | Normal rounding and HP/MP scope, hard exceptions, initial checkpoint |
+| Recovery | Clarify | Normal rounding and HP/MP scope, hard exceptions including pre-Gaunt spring, initial checkpoint; home save/difficulty object relationship |
 | Saving | Implementation detail | Import/export, versioning, exact save schema |
 | UI | Recovery needed | HUD, exact battle layout geometry and menus, journal, touch controls, settings |
 | Artwork | Recovery needed | Source asset retrieval/verification, final dimensions, portrait expressions, animation frames and specials; extraction, alpha cleanup, orientation, alignment, manifest, binary upload and engine verification; Angel/Halo final assets and Angel battle placement/targeting; purification effects |
@@ -47,6 +47,10 @@ Silkena introduction and family connection; innocent preteen Aang–Katara-inspi
 ## Resolved in Chapter 4 scratchpad
 
 Forest guardian chapter; Corrupted Spruce as mid-chapter boss, followed by immediate recruitment after cleansing; Gargle defeated and driven by jealousy to willingly embrace full corruption; stop corruption without revealing its true nature (Dark Lord reserved for Paw Quest 2). No new numerical specifications. Encounter chronology remains unresolved.
+
+## Resolved in Chapter 1 conversation
+
+Ordered opening gates, Halo recruitment, three permanent minor rewards, Gaunt motivation/single-phase abilities and scripted Radiant Blade purification, safe cave and escort return, Angel cottage, mentor ending; Willowbrook 40 × 32 working size, expansion, brook exits, interiors, bush cue, camera/movement/followers/NPC/door rules. See [Chapter 1](chapter-1.md). Encounter trigger conflict remains implementation-blocking for exploration integration; initial enemy/Gaunt data needed for complete combat content, not for sandbox with labeled test values. Exact maps and scripts needed for chapter integration, final tuning and art polish can wait. No exact Gaunt numbers verified.
 
 ## Implementation guardrail
 
