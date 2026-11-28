@@ -25,7 +25,7 @@ Alice is Flora's younger sister. The user intends eventual quest incorporation. 
 
 | Character | HP | MP | ATK | DEF | SPD | Role |
 |---|---:|---:|---:|---:|---:|---|
-|Lyra|8|8|8|8|8|All-rounder, intentionally strong|
+|Lyra|7|7|8|7|8|Versatile offensive leader; approved working revision 2026-11-28|
 |Halo|6|10|5|5|9|Fast healer and revival|
 |Tibbons|5|6|10|4|10|Single-target damage and offensive buffs|
 |Silkena|5|9|8|4|8|AoE and debuffs|
