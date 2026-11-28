@@ -39,6 +39,15 @@ Source: Monster artwork guidelines conversation, 2026-11-27–28, full visible a
 - Provisional: 256 × 256 standard, 512 × 512 large, 512 × 512 or larger boss canvases; RGBA/bottom-center production workflow, generated PNG variants, separate aura effects, purification animation, proposed repository paths and filenames. No final binary assets or engine integration verified here.
 - Corrected earlier summary: crystals were explicitly praised for Cave Beetle, not required on all corrupted animals. Accepted cleansed Gaunt preview has closed eyes, so suggested amber eye color is not locked. Existing visible/scripted encounter model remains unchanged.
 
+## Chapter 4 scratchpad consolidation — 2026-11-28
+
+Source: Chapter 4 Scratchpad, 2026-11-27; direct user statements and surrounding replies reviewed.
+
+- Confirmed forest guardian chapter, Corrupted Spruce as mid-chapter boss, and immediate recruitment after defeat and cleansing.
+- Confirmed Gargle's defeat, resulting jealousy and voluntary full corruption. The proposed first direct fight conflicts with earlier chapter boss descriptions; preserve the chronology question rather than superseding those entries.
+- Confirmed the objective is stopping corruption, with its true nature (Dark Lord) unknown until Paw Quest 2.
+- Provisional: Spruce's specific knowledge, forest progression, Flora introduction, exact Gargle boss placement/form and scripts. No new numerical specifications established.
+
 ## Superseded decisions
 
 - Bargle renamed Gargle. Historical scratchpad wording does not create another antagonist.
