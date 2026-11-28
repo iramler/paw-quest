@@ -131,3 +131,5 @@ Explicit user approval: Chapter 1 milestone level targets, Gaunt level 5 Normal 
 - Decision 3A (2026-11-28): user approved regular enemy levels Green Slime 1, Squirrel 2, Green Bramble 2, Amber Slime 3, Songbird 3, Cave Beetle 3, Autumn Bramble 4, Boar 4, Iron Beetle 5; Disruptor ratings HP 6, MP 6, ATK 5, DEF 6, SPD 4. Playtest-adjustable; individual stat overrides and XP pending.
 
 - Decision 3 (2026-11-28): user approved Lyra HP/MP/DEF ratings reduced from 8 to 7, ATK/SPD remain 8, and exact nine regular enemy stat profiles in monsters-and-bestiary.md. Working defaults subject to simulation/playtesting; other character ratings unchanged.
+
+- Decision 4 (2026-11-28): user approved regular specials and random AI weights, shared physical-restraint Entangled status, Autumn Bramble inherits Tangled Vines, Reckless Charge 1× AoE with −25% DEF, Thorn Whip 1.5× single target, Harden Shell +50% DEF/−50% ATK; all 3 MP. Chapter 1 emphasizes simple tactical learning. See combat and monster docs. Silkena-specific changes deferred.
