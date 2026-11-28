@@ -17,7 +17,7 @@
 
 ## Boss-specific decisions
 
-- Gaunt: provide a recovery opportunity immediately before the fight. Single-phase boss; basic single-target attack, Wing Buffet targets entire party, special involves squeezing Angel and healing himself. See [Chapter 1](chapter-1.md#gaunt) for approved purification/unlock sequence and provisional AI/heal restrictions; exact stats and XP not recovered.
+- Gaunt: provide a recovery spring immediately before the fight on Easy/Normal; on Hard it is dried up and unavailable. Single-phase boss; basic single-target attack, Wing Buffet targets entire party, special involves squeezing Angel and healing himself. See [Chapter 1](chapter-1.md#gaunt) for approved purification/unlock sequence and provisional AI/heal restrictions; exact stats and XP not recovered.
 - Chapter 3: the chapter's true boss is defeated, reforms, then is defeated by a scripted combo involving Silkena and Tibbons. Tibbons attempts to save the others and nearly fails, prompting Silkena to combo.
 - Chapter 4: corrupted Spruce is the mid-chapter boss and joins after defeat; the party defeats Gargle, contributing to his jealousy and full corruption.
 
