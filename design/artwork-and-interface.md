@@ -43,6 +43,10 @@ Keep animals recognizable: the heroes rescue them. Gaunt is a unique exception t
 
 Battle orientation: enemies left facing right, heroes right facing left; three-quarter views preferred, symmetric front-facing sprites acceptable. Existing beetle, squirrel and boar artwork faces left and should be flipped; bird and standalone Gaunt face right. Preserve approved designs rather than regenerate solely for orientation. Side-view layout supersedes front-view Dragon Quest presentation; expressive JRPG monster styling remains.
 
+## Alice — provisional character concept
+
+Source: Story Scratchpad Setup, 2026-11-27. The user's drawing depicts a rabbit with pink inner ears, a red dress and yellow decorative motifs. A generated concept sheet interprets these as white fur, a red floral dress with yellow flowers, and brown boots; it includes turnarounds, expressions and pixel-sprite previews. The generated interpretation, boots, personality notes and sprite designs are not explicitly approved. No production dimensions or animation specifications were established. The concept image is not uploaded or verified in GitHub by this documentation update.
+
 ## Asset handling
 
 No binary assets are included in this documentation commit. Accepted previews are design references, not proof that production sprite sheets or final files exist in GitHub. The slime package was previously delivered in chat with green/amber PNGs and recolor.py; binary contents and repository presence have not been verified in this consolidation. Other approved concepts still need individual extraction, alpha cleanup, alignment and battle testing.
