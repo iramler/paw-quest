@@ -163,4 +163,4 @@ Monsters award XP only; no random drops or currency. Permanent stat boosts are c
 
 ## Remaining details
 
-See [unresolved decisions](unresolved-decisions.md). Blanket approval authorizes sensible implementation defaults, but does not establish combo interruption behavior, critical roll granularity, damage reduction ordering, exact reference profile or individual enemy stats.
+See [unresolved decisions](unresolved-decisions.md). Blanket approval authorizes sensible implementation defaults, but does not establish combo interruption behavior, critical roll granularity, damage reduction ordering, exact reference profile or remaining boss stats. Chapter 1 regular enemy stats are approved working defaults in monsters-and-bestiary.md.
