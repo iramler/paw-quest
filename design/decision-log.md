@@ -68,6 +68,14 @@ Source: full visible Chapter 2 Scratchpad conversation, 2026-11-27.
 - Accepted general direction: contrast heroes understanding their powers with Gargle seeking powers he does not naturally possess. The user's positive response supports this theme, not every proposed plot detail.
 - Provisional: Tibbons's employment and elder connection; Gargle meeting the party in the village, researcher/helper characterization, shrine revelations, jealousy and experiment timing, connection to animal behavior, boss form and resolution. No new numerical specifications; later encounter chronology and Chapter 4 contradiction retained.
 
+## General story scratchpad consolidation — 2026-11-28
+
+Source: Story Scratchpad Setup, 2026-11-26–27; direct user messages, original Alice drawing and generated concept sheet reviewed.
+
+- Provisional user-authored final encounter: two phases, merged Gargle (historically Bargle) defeated and separated into individual forms; toad cannot be defeated until all other forms are defeated; second phase is the true final form. Scratchpad status retained. Immunity versus 1 HP floor was an assistant suggestion, not a decision. Existing Paw of Unity and final antagonist constraints preserved.
+- Established: Alice is Flora's younger sister; user intends eventual quest incorporation. No chapter, game installment, personality or gameplay role confirmed.
+- Concept sheet generated from user drawing; visual interpretation and personality suggestions remain provisional, not final production artwork. No binary upload or numerical combat specifications in this update.
+
 ## Superseded decisions
 
 - Bargle renamed Gargle. Historical scratchpad wording does not create another antagonist.
