@@ -13,7 +13,8 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Chapter 3 | Open story and encounter details | One or both of Silkena's parents as former companions; Leah parental restriction and cameo details; dog village customs; Gargle2/Gargle3 combat requirements, fleeing actor and transition; true boss identity, reformation, combo choreography, maps and quest progression |
 | Chapter 4 | Contradiction | “First fight against Gargle” vs. earlier chapter fights; intended form/chronology and exact boss placement |
 | Chapter 4 | Open story and encounter details | Forest maps, quest progression, enemies, Spruce's knowledge of corruption, boss stats and abilities, recruitment level, Gargle transformation script; Flora introduction not approved here |
-| Final boss | Story detail | Merged/split forms and phase rules, shared battle counter, exact Paw of Unity unlock |
+| Final boss | Provisional scratchpad concept | Two-phase merged/split sequence with toad defeat gated by all other forms is recorded; confirm final adoption, individual forms, damage immunity vs. 1 HP floor, shared battle counter, exact Paw of Unity unlock | 
+| Alice | Open character and artwork details | Quest/chapter placement, game installment, story and gameplay role, personality, final concept approval and production assets |
 | Recovery | Clarify | Normal rounding and HP/MP scope, hard exceptions, initial checkpoint |
 | Saving | Implementation detail | Import/export, versioning, exact save schema |
 | UI | Recovery needed | HUD, exact battle layout geometry and menus, journal, touch controls, settings |
