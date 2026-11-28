@@ -58,3 +58,7 @@ Provisional production specifications from the artwork discussion: PNG RGBA, bot
 ## UI unresolved
 
 Exact combat layout, command menu structure, HUD, quest journal, touch controls, accessibility details and settings require recovery of the original options. Do not infer what a letter-only response selected.
+
+## Chapter 1 asset requirements
+
+See [chapter asset checklist](chapter-1.md#asset-checklist-requirements-not-verified-files) for characters, NPCs, environment, quest indicators, escort, boss effects and UI. No new artwork or runtime files verified by chapter consolidation.
