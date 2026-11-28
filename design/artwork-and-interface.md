@@ -10,14 +10,44 @@
 - Halo Heal animation should be shared with or match Lyra's. Verify Lyra's actual specials and animation mappings before implementing Halo's full special set.
 - Slimes: single base art with green and amber palette variants; no blue.
 - Bramble branch design accepted.
-- Corrupted animal artwork: crystal features, three corruption levels; darker shadow undertones considered. Three-level preview accepted.
+- Cave Beetle artwork accepted, specifically its crystalline shell features; crystals are not a universal corruption requirement.
+- Squirrel, boar and woodland bird: all three corruption-tier concept designs accepted; progressively darker natural fur/plumage, violet shadow undertones, brighter markings and aura.
 - Bird side-view artwork accepted.
 - Gaunt artwork exists in prior conversations; both corrupted and cleansed versions were accepted.
-- Angel may be represented by a Halo palette swap; this remains an approach rather than a verified final asset.
+- Angel should appear on the Gaunt battle screen; use Halo as the palette-swap basis (pink Angel). Actual Angel/Halo artwork work was explicitly deferred; the comparison-sheet Halo is not a replacement for approved character art.
+
+## Chapter 1 monster artwork — approved concepts (2026-11-27–28)
+
+| Family | Approved designs | Visual reference |
+|---|---|---|
+| Slime | Green, Amber | One master sprite, selective palette swap; no blue |
+| Bramble Branch | Base | Twisted woody body, thorny vines, green leaves, yellow eyes, root feet |
+| Cave Beetle | Base | Purple shell, tan armor, yellow eyes, pale crystals |
+| Squirrel | Shadow-Touched, Corrupted, Shadowbound | Brown fur, bushy tail, progressive violet corruption |
+| Boar | Shadow-Touched, Corrupted, Shadowbound | Brown bristles, tusks, progressive violet corruption |
+| Woodland Bird | Shadow-Touched, Corrupted, Shadowbound | Robin-like orange breast, progressive dark plumage |
+| Gaunt | Corrupted, Cleansed | Vampire bat, large pink-lined ears, cream chest, purple wings, fangs |
+
+15 approved visual designs (including cleansed Gaunt and later-tier variants); not a declaration that every variant appears in Chapter 1. Chapter 1 monster concept design is complete; production and integration remain pending.
+
+| Feature | Shadow-Touched (1) | Corrupted (2) | Shadowbound (3) |
+|---|---|---|---|
+| Natural coloration | Mostly retained | Partly darkened | Nearly black |
+| Violet undertones | Subtle | Pronounced | Dominant |
+| Eyes | Purple glow | Bright purple | Intense purple glow |
+| Markings | Faint | Distinct | Radiant |
+| Aura | Minimal wisps | Visible wisps | Flame-like energy |
+| Silhouette changes | None/minimal | Minor | More pronounced |
+
+Keep animals recognizable: the heroes rescue them. Gaunt is a unique exception to purple corruption eyes: approved corrupted art has glowing red eyes, ragged magenta-purple wings and an aggressive airborne pose; approved cleansed art has lighter lavender wings, a joyful closed-eye expression and golden sparkles. Natural amber eyes were suggested but not shown in the accepted cleansed preview; do not lock that eye color.
+
+Battle orientation: enemies left facing right, heroes right facing left; three-quarter views preferred, symmetric front-facing sprites acceptable. Existing beetle, squirrel and boar artwork faces left and should be flipped; bird and standalone Gaunt face right. Preserve approved designs rather than regenerate solely for orientation. Side-view layout supersedes front-view Dragon Quest presentation; expressive JRPG monster styling remains.
 
 ## Asset handling
 
-No binary assets are included in this documentation commit. Accepted previews are design references, not proof that production sprite sheets or final files exist in GitHub. Asset filenames, dimensions, frame counts, timings, portrait emotions and exact animation mapping must be recovered/verified.
+No binary assets are included in this documentation commit. Accepted previews are design references, not proof that production sprite sheets or final files exist in GitHub. The slime package was previously delivered in chat with green/amber PNGs and recolor.py; binary contents and repository presence have not been verified in this consolidation. Other approved concepts still need individual extraction, alpha cleanup, alignment and battle testing.
+
+Provisional production specifications from the artwork discussion: PNG RGBA, bottom-center alignment, tightly cropped 256 × 256 standard monster canvas, 512 × 512 large monster canvas, 512 × 512 or larger boss canvas (Gaunt proposed at 512 × 512). Dimensions explicitly provisional pending battle-interface testing. Static sprites initially with code-driven movement/effects; separate aura overlays and purification sprite swap/animation proposed, not finalized. Generate separate palette-swapped PNGs using Python rather than runtime filters (proposed workflow; single base slime sprite and color swaps explicitly approved). Exact filenames, dimensions, frame counts, timings, portrait emotions and animation mappings still require verification.
 
 ## UI unresolved
 
