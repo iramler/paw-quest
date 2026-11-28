@@ -22,12 +22,14 @@ Status: this combines explicit user decisions and working story outlines. Specif
 
 ## Chapter 3 — Dog village
 
-- Include a dog village with recognizable stereotypical dog humor.
-- Leah is slightly older than Lyra and appears as a cameo, foreshadowing her role in Paw Quest 2.
-- Gargle appears twice: early with his first transformation and later as Gargle3 (number is an intentional working identifier).
-- The party flees Gargle3 in a sequence linked to the chapter's true boss. Clarify whether Gargle3 is himself an end boss or a preceding encounter; both descriptions appeared in discussion.
-- Defeat the true boss normally; it reforms. Tibbons tries to save the party and nearly fails, prompting Silkena to combine with him in a scripted combo that defeats it.
-- Provisional: Leah wants to investigate but may be prevented by her parents.
+- Introduce Silkena, daughter of at least one former adventuring companion of Elder Whiskerpaw; whether both parents were companions is open.
+- Silkena and Tibbons immediately hit it off; innocent preteen flirtation inspired by Aang and Katara motivates their combo.
+- Dog village retains recognizable canine stereotypes and humor. Leah is slightly older than Lyra, a cameo foreshadowing her hero role in Paw Quest 2. Her parents preventing her from investigating is provisional.
+- No Flora in Chapter 3.
+- Gargle appears twice: Gargle2 (first transformation) early and Gargle3 (second transformation) late, following Gargle1 in Chapter 2. These are intentional working identifiers.
+- The Gargle3 fleeing sequence leads to a separate true chapter boss, superseding the earlier Gargle3 final-boss proposal. Who flees and whether either encounter involves combat remain open.
+- The party defeats the true boss normally; it reforms. Tibbons attempts to save the party and nearly fails; Silkena intervenes with their scripted combo, defeating it and unlocking Silken Ambush at the chapter's conclusion. No second player-controlled boss battle.
+- Boss identity, reformation mechanism, exact scripts, village customs and chapter progression remain open.
 
 ## Chapter 4 — Forest guardian
 
