@@ -73,3 +73,7 @@ Decision 3A resolved: nine regular enemy levels and Disruptor ratings 6/6/5/6/4 
 Decision 3 resolved: Lyra ratings 7/7/8/7/8 and exact nine regular enemy stat profiles approved; see character and monster documents. XP and Gaunt remain open; regular specials subsequently resolved in Decision 4.
 
 Decision 4 resolved: regular specials and AI weights, shared Entangled status. Silkena-specific web interactions and later boss vulnerability deferred; Gaunt parameters and XP remain open.
+
+## Narrative scratchpad — Guiding Light and party defeat (2026-11-28)
+
+Provisional story concept raised by user: ordinary total-party knockouts may feature a mysterious benevolent, goddess-like guiding light connected to Angel Slimes, encouraging the heroes to rise again. Repeated ordinary defeat sequences could foreshadow a later intentionally unwinnable scripted battle whose defeat triggers a distinctive narrative event involving the same presence. Preserve existing checkpoint/recovery mechanics for ordinary defeats. Possible Chapter 2 shrine connection, exact identity, dialogue, visual treatment, frequency and later scripted payoff are not approved. Ensure eventual story is understandable even to players who never suffer an ordinary defeat (recommended constraint). Do not force a Chapter 1 defeat or change Gaunt balance to expose this concept. Defer detailed development to later narrative design; not a prototype blocker.
