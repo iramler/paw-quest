@@ -26,6 +26,7 @@ Last reviewed: 2026-11-28
 - [x] Approve Chapter 1 level targets (Gaunt 5–6, completion 6–7; level 5 Normal boss reference).
 - [x] Approve primary-stat assignments for all five characters.
 - [x] Establish permanent upgrade magnitudes and application rules.
+- [x] Approve Chapter 1 regular enemy levels and Disruptor archetype.
 - [ ] Establish initial enemy stats/XP and special parameters for combat sandbox (temporary labeled test values acceptable); encounter trigger integration resolved.
 - [x] Recover Chapter 1 narrative, quest flow, conceptual maps, NPC roles, rewards and Gaunt battle/purification design.
 - [ ] Establish initial Gaunt stats/XP/AI and exact map grids/event scripts for chapter integration; exact historical numbers not verified.
