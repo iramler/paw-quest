@@ -25,7 +25,7 @@
 
 Traditional turn-based combat; select all party actions before resolution. Commands: Attack (single target, free), Special (MP), Combo, Flee (party-wide). No Defend, equipment, weapon upgrades or conventional combat consumables; permanent stat-boost items remain an exception (see game-and-characters). No elemental affinities or separate physical/magic defenses. HP, MP, ATK, DEF, SPD are the five stats. Specials unlock automatically and remain available.
 
-Damage = max(1, round((effective ATK - 0.5 × effective DEF) × ability multiplier × R × C)), with R in [0.90, 1.10], C = 2 on a critical hit (5% chance), otherwise 1. No misses or evasion. Healing is deterministic, percentage of recipient maximum HP, capped at max HP, independent of ATK; ordinary healing excludes KO allies. Revival succeeds 100%. Healing specials usable during exploration.
+Damage = max(1, round((effective ATK - 0.5 × effective DEF) × ability multiplier × R × C)), with R in [0.90, 1.10], C = 2 on a critical hit (5% chance), otherwise 1. No misses or evasion. All percentage-based healing and recovery (including revival, combos, enemy healing and HP/MP recovery) rounds upward, capped at maximum. Healing is deterministic, percentage of recipient maximum HP, capped at max HP, independent of ATK; ordinary healing excludes KO allies. Revival succeeds 100%. Healing specials usable during exploration.
 
 Buffs/debuffs last three rounds including casting round; same-stat effects do not stack, stronger takes precedence, reapplication refreshes duration, effects expire at combat end. Tibbons can buff himself. Bosses susceptible to stat debuffs; immune to Silken Cocoon. SPD affects initiative only.
 
@@ -113,11 +113,11 @@ See [character ratings](game-and-characters.md). For rating r and level L, stat 
 | DEF | 5+2r | r |
 | SPD | 5+r | 0.5r |
 
-Spruce has 1.5× maximum HP. Level cap 30; XP to next level = 100L; cumulative XP = 50L(L−1). Every member receives full XP including KO members; recruits match Lyra's level and XP. Bosses and quests award XP; no XP for fleeing or unsuccessful encounters. Level-up fully restores HP/MP and revives. Avoid mandatory grinding on normal; harder modes may require more.
+Spruce has 1.5× maximum HP. Global level cap and Chapter 1 cap both configurable, initially 30; effective cap is the lower of global and chapter cap. XP stops at cap, excess discarded; never reduce existing levels retroactively. XP to next level = 100L; cumulative XP = 50L(L−1). Every member receives full XP including KO members; recruits match Lyra's level and XP. Bosses and quests award XP; no XP for fleeing or unsuccessful encounters. Level-up fully restores HP/MP and revives. Avoid mandatory grinding on normal; harder modes may require more.
 
 ## Encounter design — approved baseline
 
-Hybrid: visible ordinary enemies (stationary, wandering or simple patrols), contact triggers battle; one sprite may represent a randomized group. Defeated ordinary enemies disappear until leaving and reentering map. Scripted location, interaction or dialogue encounters; story bosses never respawn. No invisible random encounters in this baseline; the recovered earlier step-threshold rule conflicts with this and requires integration clarification (see [encounters](monsters-and-bestiary.md)). Random group composition remains. Enemy chasing optional; complex pathfinding not required. Fixed regional levels, no player scaling.
+Ordinary encounters use randomized successful-step thresholds by zone; visible scripted encounters (bosses, mini-bosses, guards, story) require deliberate interaction unless automatically initiated by mandatory story scripts. No fleeing from scripted encounters. Random group composition, fixed regional levels and no player scaling retained. See monsters-and-bestiary.md.
 
 | Archetype | HP | MP | ATK | DEF | SPD |
 |---|---:|---:|---:|---:|---:|
@@ -139,7 +139,7 @@ Balanced/Standard, Bruiser/Brute and Guardian/Armored are equivalent labels for 
 |DEF|0.75|0.90|1|1.10|
 |SPD|0.80|0.90|1|1|
 
-Ordinary 0–2 specials (Chapter 1 roster explicitly includes basic-attack-only enemies), 1–3 rounds; elite 2–3 specials, 3–5 rounds; mini-boss 4–7 rounds; major boss 3–5 specials, 6–10 rounds. Maximum six enemies including bosses and summons. Typical group sizes opening 1–2, early 2–3, middle 3–4, late 3–5. AI weighted random, conditional (e.g. healing below 30% as illustrative), or scripted by round/HP. No instant death, permanent status effects, MP drains or enrage timers; telegraph particularly powerful attacks one round ahead. Fleeing unavailable for bosses/mini-bosses; difficulty rules above govern ordinary encounters; no XP and retain HP/MP losses.
+Ordinary 0–2 specials (Chapter 1 roster explicitly includes basic-attack-only enemies), 1–3 rounds; elite 2–3 specials, 3–5 rounds; mini-boss 4–7 rounds; major boss 3–5 specials, 6–10 rounds. Maximum six enemies including bosses and summons. Typical group sizes opening 1–2, early 2–3, middle 3–4, late 3–5. AI weighted random, conditional (e.g. healing below 30% as illustrative), or scripted by round/HP. No instant death, permanent status effects, MP drains or enrage timers; telegraph particularly powerful attacks one round ahead. Fleeing unavailable for all scripted encounters; difficulty rules above govern ordinary encounters; no XP and retain HP/MP losses except KO allies revive at 1 HP on successful flee.
 
 ## Internal balancing — approved approach, unvalidated calibration
 
