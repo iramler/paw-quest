@@ -10,7 +10,7 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Monsters | Recovery needed | Complete gameplay roster and chapter/tier assignments, encounter rates/group probabilities, individual stats and XP, bestiary unlocking |
 | Chapter 1 | Recovery needed | Full quest flow, maps, NPCs, items, Gaunt stats and scripts |
 | Chapter 2 | Provisional | Town elder/Tibbons employment and Gargle's village role |
-| Chapter 3 | Clarify | Gargle3 encounter vs. true chapter boss; Leah cameo details |
+| Chapter 3 | Open story and encounter details | One or both of Silkena's parents as former companions; Leah parental restriction and cameo details; dog village customs; Gargle2/Gargle3 combat requirements, fleeing actor and transition; true boss identity, reformation, combo choreography, maps and quest progression |
 | Chapter 4 | Contradiction | “First fight against Gargle” vs. earlier chapter fights; intended form/chronology and exact boss placement |
 | Chapter 4 | Open story and encounter details | Forest maps, quest progression, enemies, Spruce's knowledge of corruption, boss stats and abilities, recruitment level, Gargle transformation script; Flora introduction not approved here |
 | Final boss | Story detail | Merged/split forms and phase rules, shared battle counter, exact Paw of Unity unlock |
@@ -28,6 +28,10 @@ Character ratings and roles, Spruce HP bonus, 37 specials and costs, three combo
 ## Resolved in monster artwork conversation
 
 15 approved concept designs across seven families (including both Gaunt states); green/amber only, single slime master with palette swaps; three corruption names and visual progression; Cave Beetle crystals; side-view orientation (monsters left/right-facing, heroes right/left-facing); Angel visible in Gaunt battle, Halo palette-swap approach, final assets deferred. Chapter 1 monster concept design complete, not production complete. Proposed 256 × 256 / 512 × 512 canvases and asset paths are not final requirements.
+
+## Resolved in Chapter 3 scratchpad
+
+Silkena introduction and family connection; innocent preteen Aang–Katara-inspired chemistry with Tibbons; canine village humor; Leah cameo and relative age; no Flora; Gargle2 early and Gargle3 late; separate true boss following fleeing sequence; normal victory, reformation, Tibbons's near-failed rescue and Silkena's scripted combo intervention unlocking Silken Ambush. No new numerical mechanics; existing combo values retained.
 
 ## Resolved in Chapter 4 scratchpad
 
