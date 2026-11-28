@@ -25,8 +25,19 @@ Source: current combat/character mechanics conversation, recovered decision summ
 - Approved working defaults: linear stat growth including MP coefficient 0.25; enemy archetypes and classification multipliers; hybrid visible/scripted encounters; save slots/autosave, defeat and post-victory revival; BR and Monte Carlo balancing. Numerical calibration remains unvalidated.
 - Approved design principle: configurable data separate from engine; automated testing and incremental Chapter 1 prototype.
 - Later explicit decisions preserved: Gargle naming, side-view battles, difficulty recovery/flee, permanent stat-boost items, chapter-specific combo and recruitment events.
-- Missing specifics (not invented): Normal flee rule, higher corruption tiers, exact edge-case rules, item boost values, individual enemy data, final phase and unlock scripts. See unresolved register.
+- Missing specifics (not invented): Normal flee rule, higher corruption tiers (subsequently recovered in artwork consolidation below), exact edge-case rules, item boost values, individual enemy data, final phase and unlock scripts. See unresolved register.
 - Story constraints: Gargle final boss, Paw of Unity intended to secure victory, benefactor reserved for sequel; split-form details remain provisional.
+
+## Monster artwork consolidation — 2026-11-28
+
+Source: Monster artwork guidelines conversation, 2026-11-27–28, full visible approval sequence and concept previews reviewed in this consolidation.
+
+- Approved: green/amber only (no blue), single base slime sprite with color swaps; Bramble Branch and crystalline Cave Beetle; squirrel, boar and woodland bird three-tier concepts; corrupted and cleansed Gaunt. 15 designs across seven families, Chapter 1 concept work complete.
+- Recovered exact tier labels: Shadow-Touched (1), Corrupted (2), Shadowbound (3). Progressive dark fur/plumage, violet markings and aura; Gaunt retains unique red corrupted eyes.
+- Approved side-view direction: monsters left facing right, heroes right facing left. Flip existing asymmetric left-facing monster concepts during production. Retain JRPG expressiveness.
+- Angel visible during Gaunt battle; Halo palette-swap approach, final artwork deferred by user. Non-targetability and precise placement were proposals, not approved.
+- Provisional: 256 × 256 standard, 512 × 512 large, 512 × 512 or larger boss canvases; RGBA/bottom-center production workflow, generated PNG variants, separate aura effects, purification animation, proposed repository paths and filenames. No final binary assets or engine integration verified here.
+- Corrected earlier summary: crystals were explicitly praised for Cave Beetle, not required on all corrupted animals. Accepted cleansed Gaunt preview has closed eyes, so suggested amber eye color is not locked. Existing visible/scripted encounter model remains unchanged.
 
 ## Superseded decisions
 
