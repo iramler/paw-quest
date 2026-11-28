@@ -40,6 +40,10 @@ Status: this combines explicit user decisions and working story outlines. Specif
 
 Provisional working concept: defeat merged Gargle (then called Bargle); he splits into individual forms. The toad cannot be defeated until the other forms are defeated. This second phase is the true final form. Exact phases, individual forms, and encounter rules are not confirmed.
 
+## Final encounter — approved combat/narrative constraints
+
+Gargle is the final antagonist; the mysterious benefactor's identity and motives remain for the sequel. Paw of Unity is intended to virtually guarantee final victory, with no additional villain fight afterward. The merged/split concept above remains a working story outline; exact forms, phase mechanics, whether phases share a battle counter, and the precise Paw of Unity unlock event remain unspecified. Preserve a satisfying complete ending.
+
 ## Future game
 
 Paw Quest 2 reveals the Dark Lord as the true nature of corruption and features Leah as a hero. Alice (Flora's younger sister) has concept art requested for possible future incorporation; no role has been fixed.
