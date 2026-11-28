@@ -135,8 +135,9 @@ Ordinary encounters use randomized successful-step thresholds by zone; visible s
 |Specialist (formerly Caster)|4|9|8|3|6|
 |Support|5|10|3|5|8|
 |Swarm|3|2|4|3|7|
+|Disruptor|6|6|5|6|4|
 
-Balanced/Standard, Bruiser/Brute and Guardian/Armored are equivalent labels for existing templates; Disruptor numerical template is not established. Support template does not establish a Chapter 1 support monster. Generate baseline stats from assigned level and archetype using progression formulas, then apply configurable multipliers:
+Balanced/Standard, Bruiser/Brute and Guardian/Armored are equivalent labels for existing templates; Disruptor template approved 2026-11-28 as a playtest-adjustable working default. Support template does not establish a Chapter 1 support monster. Generate baseline stats from assigned level and archetype using progression formulas, then apply configurable multipliers:
 
 | Stat | Ordinary | Elite | Mini-boss | Major boss |
 |---|---:|---:|---:|---:|
