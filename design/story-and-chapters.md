@@ -4,11 +4,7 @@ Status: this combines explicit user decisions and working story outlines. Specif
 
 ## Chapter 1 — Angel rescue
 
-- Rescue Angel; Gaunt is the boss. See combat for Gaunt's accepted mechanics.
-- Gaunt's corrupted and cleansed artwork concepts are approved; Angel should be visible during the battle. Exact Angel placement, targeting and purification sequence remain unspecified. See [artwork](artwork-and-interface.md).
-- End with Elder Whiskerpaw telling the party to rest and see him in the morning.
-- Include the quest bush with its post-trigger visual cue, and the brook with future canoe/bridge exits.
-- Chapter 1 is the initial playable development target.
+See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered quest gates, maps, NPCs, Gaunt battle and purification, Angel residency and morning transition. Narrative concept recovered; exact scripts and production content remain open.
 
 ## Chapter 2 — Angel slime shrine and Gargle
 
