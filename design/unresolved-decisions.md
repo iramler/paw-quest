@@ -4,7 +4,7 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 
 | Area | Status | Needed |
 |---|---|---|
-| Characters | Missing details | Primary-stat item mapping, boost amounts, recruitment level targets |
+| Characters | Missing details | Primary-stat item mapping, boost amounts; later chapter recruitment level targets |
 | Combat edge cases | Implementation detail | Combo interruption on KO, critical roll granularity, direct damage reduction ordering/minimum damage |
 | Fleeing | Resolved | Only randomized encounters; successful flee revives KO at 1 HP; no visible retrigger issue |
 | Monsters | Roster resolved; prototype data needed | Initial individual stats/XP, Disruptor rating or overrides, special MP costs/multipliers/effect magnitudes; Gaunt numerical stats/XP, AI weights, healing parameters and bestiary description not verified; initial calibration needed. Final tuning deferred |
@@ -62,3 +62,6 @@ Some historical messages are represented only by letter replies without matching
 
 ## Resolved in exploration review (2026-11-28)
 Random step encounters supersede visible ordinary contact; deliberate non-fleeable scripted encounters, tutorial NPC, zone boundaries, counter persistence/reset, successful flee revival; difficulty selection/change, home checkpoint, Normal recovery rounding/consumption/glow, no Hard Chapter 1 springs, defeat reset, travel Specials taught at Chapter 2 opening, menu-only saving, stable autosave, portable versioned snapshots, incremental releases and configurable caps/XP cutoff. See exploration-and-saving.md and Chapter 1. No remaining identified exploration design blockers; exact content, UI and technical schema remain implementation work.
+
+## Resolved in Chapter 1 combat balancing (2026-11-28)
+Chapter 1 milestone levels approved as working defaults: Gaunt 5–6 (level 5 Normal reference, neither optional upgrade required), completion 6–7; Halo recruitment level 1 target. No mandatory level gates or grinding on Normal. Exact enemy/quest XP and encounter pacing remain open. See chapter-1.md.
