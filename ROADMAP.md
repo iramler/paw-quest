@@ -23,7 +23,7 @@ Last reviewed: 2026-11-28
 - [x] Chapter 1 monster concept designs approved (15 designs across seven families).
 - [x] Chapters 2–4 narrative direction documented; final encounter scratchpad recorded as provisional.
 - [x] Recover Monsters & Bestiary gameplay decisions (roster, bestiary, XP rules, encounter composition and fleeing; missing numerical data explicitly recorded).
-- [x] Approve Chapter 1 level targets (Gaunt 5–6, completion 6–7; level 5 Normal boss reference).
+- [x] Approve Chapter 1 level targets (Gaunt 6–7, completion 7–8; level 6 Normal boss reference).
 - [x] Approve primary-stat assignments for all five characters.
 - [x] Establish permanent upgrade magnitudes and application rules.
 - [x] Approve Chapter 1 regular enemy levels and Disruptor archetype.
