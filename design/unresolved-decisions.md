@@ -9,7 +9,7 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Fleeing | Recovery needed | Normal difficulty exact probability/rule; post-flee retrigger protection duration |
 | Monsters | Recovery needed | Complete gameplay roster and chapter/tier assignments, encounter rates/group probabilities, individual stats and XP, bestiary unlocking |
 | Chapter 1 | Recovery needed | Full quest flow, maps, NPCs, items, Gaunt stats and scripts |
-| Chapter 2 | Provisional | Town elder/Tibbons employment and Gargle's village role |
+| Chapter 2 | Provisional / open | Town elder and Tibbons employment; village introduction and Gargle's researcher/helper role; shrine revelations and special unlocks; timing and nature of Gargle's experiments, link to animal behavior, boss form, defeat and transition; maps and scripts |
 | Chapter 3 | Open story and encounter details | One or both of Silkena's parents as former companions; Leah parental restriction and cameo details; dog village customs; Gargle2/Gargle3 combat requirements, fleeing actor and transition; true boss identity, reformation, combo choreography, maps and quest progression |
 | Chapter 4 | Contradiction | “First fight against Gargle” vs. earlier chapter fights; intended form/chronology and exact boss placement |
 | Chapter 4 | Open story and encounter details | Forest maps, quest progression, enemies, Spruce's knowledge of corruption, boss stats and abilities, recruitment level, Gargle transformation script; Flora introduction not approved here |
@@ -28,6 +28,10 @@ Character ratings and roles, Spruce HP bonus, 37 specials and costs, three combo
 ## Resolved in monster artwork conversation
 
 15 approved concept designs across seven families (including both Gaunt states); green/amber only, single slime master with palette swaps; three corruption names and visual progression; Cave Beetle crystals; side-view orientation (monsters left/right-facing, heroes right/left-facing); Angel visible in Gaunt battle, Halo palette-swap approach, final assets deferred. Chapter 1 monster concept design complete, not production complete. Proposed 256 × 256 / 512 × 512 canvases and asset paths are not final requirements.
+
+## Resolved in Chapter 2 scratchpad
+
+Whiskerpaw's dual assignment; Lyra and Halo's new woodland route with comically easy returning enemies; Tibbons as treasure hunter and link to the main region; Angel Slime Shrine first, Gargle boss arc second; contrast between understanding innate powers and seeking powers not naturally possessed; no forest guardian. Village meeting and detailed motivation/experiment scripts remain provisional. No new numerical specifications.
 
 ## Resolved in Chapter 3 scratchpad
 
