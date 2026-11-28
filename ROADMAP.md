@@ -4,7 +4,7 @@ Last reviewed: 2026-11-28
 
 ## Current milestone: playable Chapter 1 (Angel rescue)
 
-**Next action:** Establish permanent upgrade magnitudes, then initial enemy/Gaunt numerical data; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; individual enemy values still need initial calibration.
+**Next action:** Establish initial enemy/Gaunt numerical data; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; individual enemy values still need initial calibration.
 
 **Current phase:** Finish implementation-critical design recovery, then establish a browser-based prototype. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
 
@@ -25,7 +25,7 @@ Last reviewed: 2026-11-28
 - [x] Recover Monsters & Bestiary gameplay decisions (roster, bestiary, XP rules, encounter composition and fleeing; missing numerical data explicitly recorded).
 - [x] Approve Chapter 1 level targets (Gaunt 5–6, completion 6–7; level 5 Normal boss reference).
 - [x] Approve primary-stat assignments for all five characters.
-- [ ] Establish permanent upgrade magnitudes.
+- [x] Establish permanent upgrade magnitudes and application rules.
 - [ ] Establish initial enemy stats/XP and special parameters for combat sandbox (temporary labeled test values acceptable); encounter trigger integration resolved.
 - [x] Recover Chapter 1 narrative, quest flow, conceptual maps, NPC roles, rewards and Gaunt battle/purification design.
 - [ ] Establish initial Gaunt stats/XP/AI and exact map grids/event scripts for chapter integration; exact historical numbers not verified.
