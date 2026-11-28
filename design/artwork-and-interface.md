@@ -59,8 +59,20 @@ Provisional production specifications from the artwork discussion: PNG RGBA, bot
 
 Source: original UI Design Choice conversation, retrieved user constraints and prior approved summary (not full verbatim transcript). Classic SNES JRPG with modern usability; landscape-only consistent 16:9 viewport; keyboard/mouse and virtual touch D-pad; controller optional if easy. Minimal exploration HUD; single-file party led by Lyra. Select all party actions before round resolution; hidden speed-based initiative. Toggleable enemy HP bars without numerical HP; brief narration and floating combat numbers; adjustable battle speed. Simple quest journal without navigation markers. Portraits for important dialogue, left only per later artwork approval. Three manual slots plus autosave and versioned import/export, per current exploration rules. Later FF1-style side-view orientation supersedes earlier battle presentation.
 
-Original UI summary lists Status, Specials, Upgrades, Quest Log, Save, Settings; later exploration review proposes Party, Specials, Quests, Bestiary, Save, Load, Settings, Title. Both are recorded; final menu grouping/navigation is not yet approved. Preserve access to approved features, including permanent upgrades, bestiary and load. Exact keyboard bindings, touch action buttons, menu navigation and layout geometry remain open; do not infer letter-only choices. Visual polish and exact HUD geometry can wait for prototype.
+Original UI summary lists Status, Specials, Upgrades, Quest Log, Save, Settings; later exploration review proposes Party, Specials, Quests, Bestiary, Save, Load, Settings, Title. Both are recorded; final menu grouping/navigation is not yet approved. Preserve access to approved features, including permanent upgrades, bestiary and load. Menu grouping and exact layout geometry remain open. Visual polish and exact HUD geometry can wait for prototype.
 
 ## Chapter 1 asset requirements
 
 See [chapter asset checklist](chapter-1.md#asset-checklist-requirements-not-verified-files) for characters, NPCs, environment, quest indicators, escort, boss effects and UI. No new artwork or runtime files verified by chapter consolidation.
+
+## Player controls — approved 2026-11-28
+
+| Action | Keyboard | Touch |
+|---|---|---|
+| Move / navigate | Arrow keys or WASD | Virtual D-pad |
+| Confirm / interact | Enter or Z | A |
+| Cancel / back | Esc or X | B |
+| Open main menu | Tab | Menu icon |
+| Select UI options | Mouse click | Direct tap |
+
+Holding a direction repeats smooth tile movement. Interact with the NPC/object Lyra faces. A advances dialogue and confirms selections; B cancels selections and closes menus. Menus and dialogue suspend exploration movement. Touch controls adapt to context; the exploration D-pad need not occupy the battle screen. Use shared logical actions across input devices; controller support optional and deferred. Initial mobile layout places D-pad lower left, A/B lower right, menu upper right as a conceptual overlay; exact geometry, transparency and art deferred. Approved as initial controls, adjustable after usability testing.
