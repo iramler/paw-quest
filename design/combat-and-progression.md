@@ -2,17 +2,17 @@
 
 ## Approved decisions
 
-- Side-view battles inspired by Final Fantasy 1 supersede the earlier Dragon Quest-style battle presentation. Monster facing must match the side-view layout.
+- Side-view battles inspired by Final Fantasy 1 supersede the earlier Dragon Quest-style battle presentation. Monsters occupy the left facing right; heroes occupy the right facing left.
 - Combat should allow the player to think through battle order.
 - Fleeing must not be based on one specific character.
 - Flee chance depends on difficulty: Easy 100%; Hard 75% on each attempt. Normal uses the previously selected rule, whose exact parameters are not recovered here.
 - Corrupted animals are to be saved rather than treated simply as creatures to kill.
-- Use three tiers of animal corruption, with Shadow-touched as the lowest tier. The exact higher tier names are not recovered; do not guess.
+- Use three tiers of animal corruption, with Shadow-touched as the lowest tier. The approved artwork sheets establish the names: Shadow-Touched (tier 1), Corrupted (tier 2), Shadowbound (tier 3).
 - Corrupted animal names should identify their corruption state, subject to the agreed tier naming scheme.
 - No spiders; use cave beetles instead.
-- Squirrels, birds, bramble beasts, and slimes are established enemy concepts. Random group composition is preferred over overly scripted encounters.
+- Squirrels, boars, woodland birds, bramble beasts/branches, cave beetles, and slimes are established enemy concepts. Random group composition is preferred over overly scripted encounters.
 - Slime artwork uses a single base sprite with palette swaps. Green and amber are established colors; do not use blue.
-- Crystalline features communicate corruption; darker fur/shadow undertones were discussed for stronger forms.
+- Cave Beetle has approved crystalline features; corrupted animal designs use progressively darker fur/plumage, violet undertones, markings and aura (see artwork).
 - No support enemy was selected at the point of the initial roster discussion; a corrupted support animal was subsequently considered but not confirmed.
 
 ## Boss-specific decisions
