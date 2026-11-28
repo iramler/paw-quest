@@ -22,7 +22,7 @@
 
 ## Saving and defeat — approved v1.0 working defaults
 
-Manual saving anywhere in exploration, including dungeons, but not during battle or cutscenes. Three manual slots plus separate autosave; autosave after boss, quest, recruitment, new map or recovery events. Saving independent of recovery checkpoints; retain the home interactable without assuming it is the only save location. Proposed menu baseline: Party, Specials, Quests, Save, Load, Settings, Title.
+Manual saving anywhere in exploration, including dungeons, but not during battle or cutscenes. Three manual slots plus separate autosave; autosave after boss, quest, recruitment, new map or recovery events. Saving independent of recovery checkpoints; retain the home interactable without assuming it is the only save location. Proposed menu baseline: Party, Specials, Quests, Save, Load, Settings, Title. Bestiary is an approved additional exploration menu entry; discovery and defeat counts persist in saves. See [monster rules](monsters-and-bestiary.md).
 
 Ordinary victory does not restore HP/MP except KO allies revive at 1 HP; level-up fully restores HP/MP and revives. Inns/camps provide free full recovery. Defeat returns to most recent recovery checkpoint with full HP/MP, retaining earned XP, levels, quests and defeated bosses; unsuccessful encounter resets, no additional penalty. These are playtest-adjustable defaults. Difficulty-specific recovery rules above override earlier universal full-recovery proposal; Gaunt's explicit recovery opportunity remains. Other boss recovery opportunities must respect difficulty exceptions.
 
