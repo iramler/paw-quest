@@ -64,7 +64,7 @@ Some historical messages are represented only by letter replies without matching
 Random step encounters supersede visible ordinary contact; deliberate non-fleeable scripted encounters, tutorial NPC, zone boundaries, counter persistence/reset, successful flee revival; difficulty selection/change, home checkpoint, Normal recovery rounding/consumption/glow, no Hard Chapter 1 springs, defeat reset, travel Specials taught at Chapter 2 opening, menu-only saving, stable autosave, portable versioned snapshots, incremental releases and configurable caps/XP cutoff. See exploration-and-saving.md and Chapter 1. No remaining identified exploration design blockers; exact content, UI and technical schema remain implementation work.
 
 ## Resolved in Chapter 1 combat balancing (2026-11-28)
-Chapter 1 milestone levels approved as working defaults: Gaunt 5–6 (level 5 Normal reference, neither optional upgrade required), completion 6–7; Halo recruitment level 1 target. No mandatory level gates or grinding on Normal. Exact enemy/quest XP and encounter pacing remain open. See chapter-1.md.
+Chapter 1 milestone levels approved as working defaults: Gaunt 6–7 (level 6 Normal reference, neither optional upgrade required), completion 7–8; Halo recruitment level 1 target. No mandatory level gates or grinding on Normal. Exact enemy/quest XP and encounter pacing remain open. See chapter-1.md.
 
 Permanent upgrade magnitudes and application rules resolved in Decision 2B: HP 5/10/20, MP 2/4/8, ATK 2/4/8, DEF 4/8/16, SPD 2/4/8. See game-and-characters.md.
 
