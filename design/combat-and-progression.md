@@ -115,6 +115,11 @@ See [character ratings](game-and-characters.md). For rating r and level L, stat 
 
 Spruce has 1.5× maximum HP. Global level cap and Chapter 1 cap both configurable, initially 30; effective cap is the lower of global and chapter cap. XP stops at cap, excess discarded; never reduce existing levels retroactively. XP to next level = 100L; cumulative XP = 50L(L−1). Every member receives full XP including KO members; recruits match Lyra's level and XP. Bosses and quests award XP; no XP for fleeing or unsuccessful encounters. Level-up fully restores HP/MP and revives. Avoid mandatory grinding on normal; harder modes may require more.
 
+
+## Chapter 1 progression targets — approved working defaults (2026-11-28)
+
+Normal is the primary balance reference. Target levels: start and Halo recruitment 1; lower trail 1–2; middle trail 2–3; optional boar guard 3; upper trail 3–4; foothills and cave entrance 4; deeper cave 4–5; Gaunt 5–6; return and chapter completion 6–7. Balance Gaunt primarily for level 5 with reasonable tactics and resource management, including mandatory Lyra HP reward but neither optional upgrade. Level 6 specials are helpful, not required. No mandatory level gates or deliberate grinding on Normal. These are playtest-adjustable pacing targets, not validated outcomes; exact XP rewards and encounter rates remain open. Existing XP curve and caps unchanged.
+
 ## Encounter design — approved baseline
 
 Ordinary encounters use randomized successful-step thresholds by zone; visible scripted encounters (bosses, mini-bosses, guards, story) require deliberate interaction unless automatically initiated by mandatory story scripts. No fleeing from scripted encounters. Random group composition, fixed regional levels and no player scaling retained. See monsters-and-bestiary.md.
