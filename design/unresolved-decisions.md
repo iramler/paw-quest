@@ -7,7 +7,7 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Characters | Missing details | Later chapter recruitment level targets |
 | Combat edge cases | Implementation detail | Combo interruption on KO, critical roll granularity, direct damage reduction ordering/minimum damage |
 | Fleeing | Resolved | Only randomized encounters; successful flee revives KO at 1 HP; no visible retrigger issue |
-| Monsters | Roster resolved; prototype data needed | Initial individual stats/XP, individual stat overrides, special MP costs/multipliers/effect magnitudes; Gaunt numerical stats/XP, AI weights, healing parameters and bestiary description not verified; initial calibration needed. Final tuning deferred |
+| Monsters | Roster resolved; prototype data needed | Initial XP, special MP costs/multipliers/effect magnitudes; Gaunt numerical stats/XP, AI weights, healing parameters and bestiary description not verified; initial calibration needed. Final tuning deferred |
 | Encounter triggers | Resolved | Random step thresholds plus deliberate non-fleeable visible scripted encounters; exact rates/weights deferred |
 | Bestiary | Core resolved | Exact UI and undiscovered entry presentation; save schema implementation |
 | Chapter 1 | Narrative/concept recovered; content needed | Exact tile grids, trail geometry, dialogue scripts, NPC species where provisional, slime name discovery, item names, chapter transition presentation; see [Chapter 1](chapter-1.md) |
@@ -68,4 +68,6 @@ Chapter 1 milestone levels approved as working defaults: Gaunt 5–6 (level 5 No
 
 Permanent upgrade magnitudes and application rules resolved in Decision 2B: HP 5/10/20, MP 2/4/8, ATK 2/4/8, DEF 4/8/16, SPD 2/4/8. See game-and-characters.md.
 
-Decision 3A resolved: nine regular enemy levels and Disruptor ratings 6/6/5/6/4 (HP/MP/ATK/DEF/SPD) approved working defaults. Individual stats and XP remain open.
+Decision 3A resolved: nine regular enemy levels and Disruptor ratings 6/6/5/6/4 (HP/MP/ATK/DEF/SPD) approved working defaults. Individual regular stats subsequently approved in Decision 3; XP remains open.
+
+Decision 3 resolved: Lyra ratings 7/7/8/7/8 and exact nine regular enemy stat profiles approved; see character and monster documents. Specials, XP and Gaunt remain open.
