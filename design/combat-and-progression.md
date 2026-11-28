@@ -17,7 +17,7 @@
 
 ## Boss-specific decisions
 
-- Gaunt: provide a recovery opportunity immediately before the fight. His special involves squeezing Angel and healing himself; Wing Buffet affects multiple party members.
+- Gaunt: provide a recovery opportunity immediately before the fight. Single-phase boss; basic single-target attack, Wing Buffet targets entire party, special involves squeezing Angel and healing himself. See [Chapter 1](chapter-1.md#gaunt) for approved purification/unlock sequence and provisional AI/heal restrictions; exact stats and XP not recovered.
 - Chapter 3: the chapter's true boss is defeated, reforms, then is defeated by a scripted combo involving Silkena and Tibbons. Tibbons attempts to save the others and nearly fails, prompting Silkena to combo.
 - Chapter 4: corrupted Spruce is the mid-chapter boss and joins after defeat; the party defeats Gargle, contributing to his jealousy and full corruption.
 
@@ -96,7 +96,7 @@ Stat debuffs succeed 100%, including bosses.
 
 ## Combos — approved
 
-- Radiant Blade (Lyra + Halo): one enemy, 2× Lyra standard damage + 1× Halo standard damage; party heals 10% max HP. 2 MP each. Early story unlock.
+- Radiant Blade (Lyra + Halo): one enemy, 2× Lyra standard damage + 1× Halo standard damage; party heals 10% max HP. 2 MP each. Unlocked by scripted purification after Gaunt's defeat in Chapter 1.
 - Silken Ambush (Tibbons + Silkena): all enemies, per enemy 2× Tibbons standard damage + 1× Silkena standard damage; −25% ATK and −50% SPD for three rounds. 2 MP each. Chapter 3 scripted unlock at the conclusion: normal boss victory, reformation, Tibbons's near-failed rescue, and Silkena's combo intervention defeating the boss without a second player-controlled battle.
 - Both regular combos require conscious participants and sufficient MP, consume both turns, no cooldown or usage cap. Spruce has no regular combo.
 - Paw of Unity: all five conscious, 0 MP, once per battle, available starting round 5, consumes all five turns, always first. Late-game story unlock. Execution order: Silkena applies −50% ATK, −50% DEF, −75% SPD to all enemies; Tibbons grants party +100% ATK then deals 5× single-target damage; Lyra deals 5× to all enemies; Halo fully heals party HP; Spruce grants party 75% damage reduction. Effects last three rounds, normal nonstacking rules. Intended to virtually secure final victory, not negated by a surprise counter or additional villain.
