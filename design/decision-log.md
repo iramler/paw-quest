@@ -25,8 +25,19 @@ Source: current combat/character mechanics conversation, recovered decision summ
 - Approved working defaults: linear stat growth including MP coefficient 0.25; enemy archetypes and classification multipliers; hybrid visible/scripted encounters; save slots/autosave, defeat and post-victory revival; BR and Monte Carlo balancing. Numerical calibration remains unvalidated.
 - Approved design principle: configurable data separate from engine; automated testing and incremental Chapter 1 prototype.
 - Later explicit decisions preserved: Gargle naming, side-view battles, difficulty recovery/flee, permanent stat-boost items, chapter-specific combo and recruitment events.
-- Missing specifics (not invented): Normal flee rule, higher corruption tiers (subsequently recovered in artwork consolidation below), exact edge-case rules, item boost values, individual enemy data, final phase and unlock scripts. See unresolved register.
+- Missing specifics (not invented): Normal flee rule (subsequently recovered in Monsters & Bestiary consolidation), higher corruption tiers (subsequently recovered in artwork consolidation below), exact edge-case rules, item boost values, individual enemy data, final phase and unlock scripts. See unresolved register.
 - Story constraints: Gargle final boss, Paw of Unity intended to secure victory, benefactor reserved for sequel; split-form details remain provisional.
+
+## Monsters & Bestiary consolidation — 2026-11-28
+
+Source: full visible Monsters & Bestiary conversation, including explicit choices and subsequent corrections.
+
+- Recovered nine regular Chapter 1 enemies across six families, plus Gaunt; six future tier variants, descriptions, roles and named specials. Internal levels 1/3 slimes, 2 squirrel, 2/4 brambles, 4 boar, 3/5 beetles, 3 songbird are provisional balance inputs, not final stats.
+- Approved XP-only monster rewards, full encounter XP per participating member including KO, first-defeat full bestiary unlock and persistent counts, no elemental damage or species-group targeting, no regular Chapter 1 healing enemies.
+- Approved weighted mixed groups from beginning, maximum six, overlapping habitats, difficulty-based rarity, fixed stats with story-dependent tables, random early AI and progressively conditional later AI. No ambushes/preemptive attacks.
+- Exact fleeing: Easy 100%; Normal 75%, 90%, 100%; Hard 75% each. Party-wide, no stat dependence, failed attempt forfeits round, no XP on escape.
+- Recovered randomized step threshold and same-zone persistence; conflicts with existing visible-contact/no-invisible baseline. Preserve both with explicit integration question; no trigger change authorized here. Later artwork retained, including bird and beetle visual revisions. Archetype label mappings editorial; no new numeric ratings invented.
+- Individual stats/XP, special parameters, regional weights/rates, Gaunt script and production assets remain open. See [monster design](monsters-and-bestiary.md).
 
 ## Monster artwork consolidation — 2026-11-28
 
