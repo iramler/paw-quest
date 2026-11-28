@@ -7,7 +7,7 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Characters | Missing details | Primary-stat item mapping, boost amounts, travel specials, recruitment level targets |
 | Combat edge cases | Implementation detail | Combo interruption on KO, critical roll granularity, direct damage reduction ordering/minimum damage |
 | Fleeing | Recovery needed | Normal difficulty exact probability/rule; post-flee retrigger protection duration |
-| Monsters | Recovery needed | Higher corruption tier names, complete roster, encounter rates/group probabilities, individual stats and XP, bestiary unlocking |
+| Monsters | Recovery needed | Complete gameplay roster and chapter/tier assignments, encounter rates/group probabilities, individual stats and XP, bestiary unlocking |
 | Chapter 1 | Recovery needed | Full quest flow, maps, NPCs, items, Gaunt stats and scripts |
 | Chapter 2 | Provisional | Town elder/Tibbons employment and Gargle's village role |
 | Chapter 3 | Clarify | Gargle3 encounter vs. true chapter boss; Leah cameo details |
@@ -15,14 +15,18 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Final boss | Story detail | Merged/split forms and phase rules, shared battle counter, exact Paw of Unity unlock |
 | Recovery | Clarify | Normal rounding and HP/MP scope, hard exceptions, initial checkpoint |
 | Saving | Implementation detail | Import/export, versioning, exact save schema |
-| UI | Recovery needed | HUD, battle layout, journal, touch controls, settings |
-| Artwork | Recovery needed | Exact accepted source assets, portrait expressions, dimensions, animation frames and specials |
+| UI | Recovery needed | HUD, exact battle layout geometry and menus, journal, touch controls, settings |
+| Artwork | Recovery needed | Source asset retrieval/verification, final dimensions, portrait expressions, animation frames and specials; extraction, alpha cleanup, orientation, alignment, manifest, binary upload and engine verification; Angel/Halo final assets and Angel battle placement/targeting; purification effects |
 | Architecture | Recovery needed | Pages configuration, engine, actual file hierarchy, map data model, test implementation |
 | Balance | Deferred to playtesting | Stat growth, damage, specials, targeting weights, enemy multipliers, BR reference profile and bands, XP pacing, simulation and actual playtest validation |
 
 ## Resolved in combat conversation
 
 Character ratings and roles, Spruce HP bonus, 37 specials and costs, three combos, damage and healing rules, buff/debuff duration, initiative and targeting defaults, level cap and XP formulas, encounter model and archetypes, classification multipliers, saving slots/autosave, defeat and post-battle revival defaults, BR and simulation approach. See [combat](combat-and-progression.md), [characters](game-and-characters.md), and [saving](exploration-and-saving.md).
+
+## Resolved in monster artwork conversation
+
+15 approved concept designs across seven families (including both Gaunt states); green/amber only, single slime master with palette swaps; three corruption names and visual progression; Cave Beetle crystals; side-view orientation (monsters left/right-facing, heroes right/left-facing); Angel visible in Gaunt battle, Halo palette-swap approach, final assets deferred. Chapter 1 monster concept design complete, not production complete. Proposed 256 × 256 / 512 × 512 canvases and asset paths are not final requirements.
 
 ## Implementation guardrail
 
