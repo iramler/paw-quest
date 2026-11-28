@@ -16,7 +16,7 @@ Alice is Flora's younger sister. The user intends eventual quest incorporation. 
 
 ## Character progression
 
-- Each character has three types of permanent minor stat-boost items: HP, MP, and that character's primary stat.
+- Each character has three types of permanent stat boosts: HP, MP, and that character's primary stat; minor, regular and major tiers. Automatically applied on acquisition, cumulative, no inventory. See [Chapter 1 rewards](chapter-1.md#rewards-and-progression).
 - Multiple copies of these items can be obtained, analogous to seeds in Dragon Quest.
 - Lyra's travel abilities are specials, not a separate conventional spell system.
 - Halo's Heal animation should match Lyra's Heal animation; verify the actual special roster before finalizing animation mappings.
