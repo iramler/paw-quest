@@ -1,0 +1,83 @@
+# Monsters, bestiary and encounters
+
+Source: full Monsters & Bestiary conversation, 2026-11-27; consolidated 2026-11-28. See [combat](combat-and-progression.md) for numerical engine defaults and [artwork](artwork-and-interface.md) for later approved visuals.
+
+## Approved framework
+
+Three narrative origins: naturally hostile, corrupted animals, intentional antagonists. Defeated corrupted animals are rescued, not killed; all three tiers are rescuable and award normal XP and bestiary credit. Naming: Shadow-Touched (1), Corrupted (2), Shadowbound (3). Severity increases from influence to control to near-total takeover. Shared family sprites/animations with palette swaps; no fixed variant count; generally stronger later variants with role-based exceptions. Unique boss art allowed. No spiders; bats, rabbits, mushrooms and other candidate families not selected for Chapter 1.
+
+Flexible archetypes, internal fixed levels, generated baseline stats/XP with individual overrides. No player-level scaling; story milestones may change regional encounter tables, otherwise retain earlier enemies. Use existing numerical ratings and classification multipliers in combat document: Balanced corresponds to Standard, Bruiser to Brute, Guardian to Armored; Striker, Support and Swarm unchanged. Specialist replaces the conceptual Caster label (no magical damage distinction); Disruptor is a role without a recovered numerical template. These label mappings are editorial reconciliation, not new numerical approvals. No elemental or physical/magical damage distinctions, no evasion. Single-target or all-target abilities, no identical-species group targeting. Shared ability mechanics with distinct names/animations/parameters; custom boss scripts permitted. Ordinary early enemies use random ability selection and uniform random targets; later enemies may use weighted conditional abilities and strategic targeting. Existing party target weights are available for more sophisticated AI, not mandatory for early ordinary enemies; Guardian's Call override retained. Rescale eligible ability weights; sufficient MP required. No regular enemy healing in Chapter 1.
+
+## Chapter 1 roster
+
+Approved identities, roles and specials; internal levels are working proposals explicitly subject to balancing, not final values. Qualitative stats are design intent. All ordinary Chapter 1 AI random. Exact HP/MP/ATK/DEF/SPD, XP, special costs/multipliers and effect magnitudes not established here.
+
+| Enemy | Level (provisional) | Role | Qualitative stats | Special |
+|---|---:|---|---|---|
+| Green Slime | 1 | Balanced | Low HP/ATK, average SPD | None |
+| Amber Slime | 3 | Guardian | Moderate durability, low ATK/SPD | None |
+| Shadow-Touched Squirrel | 2 | Striker | Low HP, high SPD | None |
+| Green Bramble | 2 | Disruptor | Moderate HP, low ATK/SPD, average DEF | Tangled Vines: single party member SPD reduction |
+| Autumn Bramble | 4 | Disruptor | Moderate HP/ATK, average DEF, low SPD | Thorn Whip: enhanced single-target damage |
+| Shadow-Touched Boar | 4 | Bruiser | High HP/ATK, average DEF, low SPD | Reckless Charge: enhanced single-target damage and temporary self DEF reduction |
+| Cave Beetle | 3 | Guardian | Moderate HP/ATK, high DEF, low SPD | None |
+| Iron Beetle | 5 | Guardian | Moderate HP/ATK, very high DEF, low SPD | Harden Shell: temporary self DEF increase |
+| Shadow-Touched Songbird | 3 | Striker | Low HP/ATK, high SPD | None |
+| Gaunt | TBD | Major boss | TBD | Wing Buffet; squeezes Angel to heal himself |
+
+Slimes, brambles and beetles naturally hostile; squirrel, boar and songbird corrupted; Gaunt unique antagonist with cleansing resolution. Iron Beetle appears deeper in Gaunt's cave. No blue slime. Later art names Bramble Branch and Woodland Bird identify the same families, not additional enemies. Later approved art overrides early palette sketches (including robin-like bird and crystalline beetle); Autumn Bramble and Iron Beetle still need runtime palette variants. Gaunt's corrupted and cleansed states are not separate regular encounters.
+
+## Bestiary descriptions — approved Chapter 1
+
+- **Green Slime:** Often mistaken for a harmless puddle, these little creatures are surprisingly territorial. Their favorite battle tactic is bouncing into things and hoping for the best.
+- **Amber Slime:** These slimes have absorbed so much tree sap that their bodies have become unusually tough. Unfortunately, being harder to squish hasn't made them any smarter.
+- **Shadow-Touched Squirrel:** Normally more interested in collecting acorns than fighting adventurers, these squirrels have become unusually aggressive. Freeing them from the shadow might be easier than convincing them to share their nuts.
+- **Green Bramble:** These wandering bushes are easily mistaken for ordinary shrubbery. Adventurers who try to walk past them often find themselves tied up in unexpected problems.
+- **Autumn Bramble:** Despite their beautiful autumn colors, these prickly creatures are anything but pleasant. They particularly dislike being mistaken for piles of leaves.
+- **Shadow-Touched Boar:** Normally content to dig around for roots and berries, these boars have started charging at anything that moves. Unfortunately, standing perfectly still doesn't seem to help much either.
+- **Cave Beetle:** These stubborn beetles spend their days crawling through dark tunnels. Their sturdy shells make them difficult to defeat, although turning around seems to be an equally difficult task for them.
+- **Iron Beetle:** Their shells are so tough that miners have occasionally mistaken them for valuable ore. The beetles are considerably less enthusiastic about this discovery than the miners.
+- **Shadow-Touched Songbird:** Their cheerful morning songs have been replaced by angry chirps and squawks. The rest of the forest would greatly appreciate having its usual musicians back.
+
+Gaunt description not recovered. Tone: playful, short, tactical hints, no future spoilers; serious where appropriate.
+
+## Later variants — approved family/tier existence; mechanics provisional
+
+Corrupted and Shadowbound Squirrel (Striker), Boar (Bruiser), Songbird (proposed Support). Corrupted Squirrel: Acorn Toss (enhanced single-target damage); Shadowbound Squirrel special TBD. Boar higher-tier specials TBD. Corrupted Songbird: Restorative Song (single ally healing); Shadowbound Songbird: Chorus of Shadows (all living enemy allies healing). Higher-tier levels, chapters, numerical values and AI details provisional.
+
+Draft descriptions retained from accepted family proposals:
+- **Corrupted Squirrel:** The spreading darkness has made these expert acorn collectors stronger and more aggressive. Their aim is remarkably good, especially considering how little time they spend practicing.
+- **Shadowbound Squirrel:** Almost completely consumed by darkness, these squirrels barely remember their peaceful woodland lives. Somewhere beneath that shadow is a little creature that just wants to collect acorns again.
+- **Corrupted Boar:** The darkness has made these stubborn creatures even stronger and considerably less reasonable. Trees, rocks, and adventurers are all equally unwelcome obstacles.
+- **Shadowbound Boar:** Driven by darkness, these powerful boars charge through the wilderness without ever stopping to forage. Freeing one might be the only way to save both the boar and the surrounding trees.
+- **Corrupted Songbird:** The darkness has given these birds a strange new song that restores the strength of nearby monsters. Unfortunately, they insist on singing it during battles.
+- **Shadowbound Songbird:** Their haunting melodies echo through the wilderness, strengthening creatures under the shadow's influence. Somewhere within them, the memory of a much happier song remains.
+
+## Bestiary and rewards — approved
+
+Exploration menu entry; save persistent discovery and defeat counts, individual entries grouped by family. First defeat unlocks full entry: artwork, name, description, count, maximum HP/MP, abilities, tactical characteristics and XP reward. No elemental weaknesses/resistances. Further victories increment count, no grinding for unlocks. Undiscovered question-mark entries suggested, not explicitly approved. Monsters award XP only, no random drops or currency; permanent boosts from treasure chests (including possible post-boss chests) and quest completion. Every participating party member gets full summed encounter XP, including KO members; no XP for fleeing. Existing quest XP and pacing guidelines retained; exact individual XP not recovered.
+
+## Encounters — approved
+
+Weighted predesigned groups with random quantities/composition; mixed species from beginning; maximum six enemies including summons/bosses. Overlapping adjacent habitats; stronger monsters initially uncommon, weaker ones gradually less frequent; no deliberately rare Chapter 1 encounters. Fixed enemy stats across difficulty; difficulty changes recovery/fleeing, not XP or monster stats. No preemptive attacks or ambushes at any difficulty.
+
+Earlier approved random-step model: configurable random step threshold per zone, count successful movement only in encounter areas, not menus/interactions; persist across screens in same zone, reset on different zone; regenerate after victory or successful flee. Example 12–25 steps was illustrative, not approved range. **Integration conflict:** combat document records hybrid visible contact + scripted encounters and explicitly no invisible random encounters. Retain that baseline pending verification of chronology and whether step thresholds govern visible spawning or another mechanism; do not implement invisible battles on this evidence. Group randomization is compatible with either. No exact post-flee protection duration established.
+
+Flee is party-wide, independent of all stats. Easy 100% first attempt; Normal 75%, 90%, 100% on attempts 1, 2, 3; Hard 75% each attempt, no guarantee. Reset attempts each battle. Failure forfeits party round; enemies act. Success retains HP/MP losses, no XP. Unavailable in boss/mini-boss and designated story encounters.
+
+## Provisional regional plan (not map requirements)
+
+| Zone | Candidate enemies | Typical / max group |
+|---|---|---|
+| Village outskirts | Green Slime, Squirrel | 1 / 2 |
+| Outer woodland | Green Slime, Squirrel, Green Bramble, Songbird | 1–2 / 2 |
+| Deep woodland | Amber Slime, Autumn Bramble, Boar, Songbird | 2 / 3 |
+| Outer cave | Amber Slime, Cave Beetle | 2 / 3 |
+| Deep cave | Cave Beetle, Iron Beetle | 2–3 / 4 |
+| Gaunt chamber | Gaunt | Boss |
+
+All animal entries above refer to tier 1. Exact map mapping, encounter weights, quantities and rates deferred until map recovery and playtesting. Global cap six is approved. Existing BR/EDR and XP pacing defaults retained. Prototype can use explicitly labeled temporary enemy values; production Chapter 1 needs initial numerical definitions, Gaunt script and trigger model, but final tuning need not precede sandbox implementation.
+
+## Data-driven implementation direction
+
+Monster data: ID/name, family, palette, internal level, archetype, classification, description, optional specials/AI and stat/XP overrides. Shared mechanics; no new engine code for ordinary variants. Exact JSON schema and palette production workflow not locked; later artwork proposal favors pre-generated PNGs rather than requiring runtime recoloring.
