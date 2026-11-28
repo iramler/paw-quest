@@ -133,3 +133,5 @@ Explicit user approval: Chapter 1 milestone level targets, Gaunt level 5 Normal 
 - Decision 3 (2026-11-28): user approved Lyra HP/MP/DEF ratings reduced from 8 to 7, ATK/SPD remain 8, and exact nine regular enemy stat profiles in monsters-and-bestiary.md. Working defaults subject to simulation/playtesting; other character ratings unchanged.
 
 - Decision 4 (2026-11-28): user approved regular specials and random AI weights, shared physical-restraint Entangled status, Autumn Bramble inherits Tangled Vines, Reckless Charge 1× AoE with −25% DEF, Thorn Whip 1.5× single target, Harden Shell +50% DEF/−50% ATK; all 3 MP. Chapter 1 emphasizes simple tactical learning. See combat and monster docs. Silkena-specific changes deferred.
+
+- Decision 5A (2026-11-28): explicitly supersedes earlier level targets and Gaunt SPD 30. Gaunt entry 6–7, Normal reference 6, completion 7–8, foothills 4–5, deeper cave 5–6. SPD 35 approved to preserve Halo → Gaunt → Lyra at level 6. Power Slash, Holy Light and Healing Wave foreshadow Radiant Blade. Other boss stats and specials remain provisional. No mandatory grinding or level gate.
