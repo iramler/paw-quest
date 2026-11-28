@@ -6,6 +6,7 @@ Consolidated 2026-11-28 from project conversations. Public repository explicitly
 
 - [Game and characters](game-and-characters.md)
 - [Combat and progression](combat-and-progression.md)
+- [Monsters, bestiary and encounters](monsters-and-bestiary.md)
 - [Exploration, saving and difficulty](exploration-and-saving.md)
 - [Story and chapters](story-and-chapters.md)
 - [Artwork and interface](artwork-and-interface.md)
