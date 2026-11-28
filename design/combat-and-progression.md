@@ -164,3 +164,7 @@ Monsters award XP only; no random drops or currency. Permanent stat boosts are c
 ## Remaining details
 
 See [unresolved decisions](unresolved-decisions.md). Blanket approval authorizes sensible implementation defaults, but does not establish combo interruption behavior, critical roll granularity, damage reduction ordering, exact reference profile or remaining boss stats. Chapter 1 regular enemy stats are approved working defaults in monsters-and-bestiary.md.
+
+## Entangled — approved shared status (2026-11-28)
+
+Physical restraint blocks basic attacks and physical specials, permits innate powers (including Holy Light), healing and nonphysical support. No separate damage types or defenses. Applies to party and enemies, nonstacking, duration ability-defined, clears on KO/battle end. Tangled Vines lasts one action opportunity: if pending physical action is blocked it fails without MP cost; otherwise applies to next opportunity if target already acted. Already-entangled targets ineligible for Vines. Chapter 1 physical: basic attacks, Sweeping Slash, Power Slash, Tangled Vines, Thorn Whip, Reckless Charge; nonphysical: Heal, Holy Light, Healing Wave, Harden Shell. Radiant Blade blocked if Lyra restrained (working implementation default). Flee unaffected. Silkena web interactions and boss vulnerability deferred to relevant chapter; existing specials unchanged. Action eligibility metadata recommended; no eligible action means skip (implementation default).
