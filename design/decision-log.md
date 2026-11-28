@@ -111,3 +111,7 @@ Approved randomized step encounters (supersede ordinary visible contact), visibl
 ## UI recovery and exploration consistency review — 2026-11-28
 
 Original UI Design Choice user constraints and approved conversation summary recovered: classic SNES/modern usability, landscape 16:9, keyboard/mouse, touch D-pad, optional controller, minimalist HUD, hidden speed initiative, numberless toggleable enemy HP bars, brief narration/floating numbers, adjustable battle speed, simple journal without navigation markers, important dialogue portraits. Later side-view orientation and left-only portraits retained. Earlier menu labels and later exploration menu proposal differ; grouping and exact controls remain open. Corrected pre-Gaunt recovery wording to exclude Hard and removed obsolete save function from home difficulty object in asset checklist. No new gameplay defaults approved in this review; numerical calibration pending.
+
+## Player control approval — 2026-11-28
+
+User explicitly accepted proposed keyboard/mouse and mobile controls: arrows/WASD, Enter/Z confirm, Esc/X back, Tab menu, click/tap selection, virtual D-pad, A/B and menu icon; held movement, facing interactions, dialogue/menu movement suspension, context-adaptive controls and optional deferred controller support. Initial layout conceptual only. Menu organization remains next decision. See artwork-and-interface.md.
