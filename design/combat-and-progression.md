@@ -118,7 +118,7 @@ Spruce has 1.5× maximum HP. Global level cap and Chapter 1 cap both configurabl
 
 ## Chapter 1 progression targets — approved working defaults (2026-11-28)
 
-Normal is the primary balance reference. Target levels: start and Halo recruitment 1; lower trail 1–2; middle trail 2–3; optional boar guard 3; upper trail 3–4; foothills and cave entrance 4–5; deeper cave 5–6; Gaunt 6–7; return and chapter completion 7–8. Balance Gaunt primarily for level 6 with reasonable tactics and resource management, including mandatory Lyra HP reward but neither optional upgrade. Power Slash and Healing Wave are intended tools, foreshadowing Radiant Blade alongside Holy Light. Level 5 should be a viable challenge; level 7 easier; level 4 victory is not required. Gaunt SPD 35 gives Halo → Gaunt → Lyra at level 6. No mandatory level gates or deliberate grinding on Normal. These are playtest-adjustable pacing targets, not validated outcomes; XP rewards approved; encounter rates remain open. Existing XP curve and caps unchanged.
+Normal is the primary balance reference. Target levels: start and Halo recruitment 1; lower trail 1–2; middle trail 2–3; optional boar guard 3; upper trail 3–4; foothills and cave entrance 4–5; deeper cave 5–6; Gaunt 6–7; return and chapter completion 7–8. Balance Gaunt primarily for level 6 with reasonable tactics and resource management, including mandatory Lyra HP reward but neither optional upgrade. Power Slash and Healing Wave are intended tools, foreshadowing Radiant Blade alongside Holy Light. Level 5 should be a viable challenge; level 7 easier; level 4 victory is not required. Gaunt SPD 35 gives Halo → Gaunt → Lyra at level 6. No mandatory level gates or deliberate grinding on Normal. These are playtest-adjustable pacing targets, not validated outcomes; XP rewards and regional pacing targets approved; concrete group tables and step thresholds remain open. Existing XP curve and caps unchanged.
 
 Permanent upgrades use fixed additive bonuses after intrinsic growth modifiers; see [approved upgrade magnitudes and application rules](game-and-characters.md#permanent-upgrade-magnitudes--approved-working-defaults-2026-11-28).
 
@@ -147,7 +147,7 @@ Balanced/Standard, Bruiser/Brute and Guardian/Armored are equivalent labels for 
 |DEF|0.75|0.90|1|1.10|
 |SPD|0.80|0.90|1|1|
 
-Ordinary 0–2 specials (Chapter 1 roster explicitly includes basic-attack-only enemies), 1–3 rounds; elite 2–3 specials, 3–5 rounds; mini-boss 4–7 rounds; major boss 3–5 specials, 6–10 rounds. Maximum six enemies including bosses and summons. Typical group sizes opening 1–2, early 2–3, middle 3–4, late 3–5. AI weighted random, conditional (e.g. healing below 30% as illustrative), or scripted by round/HP. No instant death, permanent status effects, MP drains or enrage timers; telegraph particularly powerful attacks one round ahead. Fleeing unavailable for all scripted encounters; difficulty rules above govern ordinary encounters; no XP and retain HP/MP losses except KO allies revive at 1 HP on successful flee.
+Ordinary 0–2 specials (Chapter 1 roster explicitly includes basic-attack-only enemies), 1–3 rounds; elite 2–3 specials, 3–5 rounds; mini-boss 4–7 rounds; major boss 3–5 specials, 6–10 rounds. Maximum six enemies including bosses and summons. General group-size guidelines opening 1–2, early 2–3, middle 3–4, late 3–5; specific Chapter 1 regional distributions and ordinary cap of four supersede these guidelines locally. AI weighted random, conditional (e.g. healing below 30% as illustrative), or scripted by round/HP. No instant death, permanent status effects, MP drains or enrage timers; telegraph particularly powerful attacks one round ahead. Fleeing unavailable for all scripted encounters; difficulty rules above govern ordinary encounters; no XP and retain HP/MP losses except KO allies revive at 1 HP on successful flee.
 
 ## Internal balancing — approved approach, unvalidated calibration
 
@@ -163,7 +163,7 @@ Monsters award XP only; no random drops or currency. Permanent stat boosts are c
 
 ## Remaining details
 
-See [unresolved decisions](unresolved-decisions.md). Blanket approval authorizes sensible implementation defaults, but does not establish combo interruption behavior, critical roll granularity, damage reduction ordering, exact reference profile or remaining boss stats. Chapter 1 regular enemy stats are approved working defaults in monsters-and-bestiary.md.
+See [unresolved decisions](unresolved-decisions.md). Blanket approval authorizes sensible implementation defaults, but does not establish combo interruption behavior, critical roll granularity, damage reduction ordering, exact BR reference profile or captive-safe automatic retarget behavior. Chapter 1 regular enemy and Gaunt/Angel stats are approved working defaults; see the numerical sections in monsters-and-bestiary.md and below.
 
 ## Entangled — approved shared status (2026-11-28)
 
