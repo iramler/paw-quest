@@ -1,6 +1,6 @@
 import {deriveStats,damage,heal,awardXp,cumulativeXp} from './calculations.js';
 const alive=xs=>xs.filter(x=>x.hp>0);
-export const effectiveStat=(actor,stat)=>actor.stats[stat]*(1+(actor.modifiers?.[stat]?.fraction??0));
+export const effectiveStat=(actor,stat)=>actor.stats[stat]*(1+(actor.modifiers?.[stat]?.fraction??0))*(stat==='def'?(actor.defendMultiplier??1):1);
 export function applyModifier(actor,stat,fraction,round,duration){
  actor.modifiers??={};
  const old=actor.modifiers[stat];
@@ -17,7 +17,7 @@ export function chooseEnemyAction(actor,opponents,data,rng){
  const s=data.skills[id],targets=alive(opponents).filter(t=>!s.status||!t.entangled);
  return {skill:id,target:s.target==='enemy'?targets[Math.floor(rng()*targets.length)].id:undefined};
 }
-function clearEffects(a){delete a.entangled;delete a.modifiers;}
+function clearEffects(a){delete a.entangled;delete a.modifiers;delete a.defendMultiplier;}
 
 export function startPartyBattle(data,heroes,enemies){
  if(!heroes.length||heroes.length>2||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
@@ -37,7 +37,7 @@ export function startPartyBattle(data,heroes,enemies){
  return {party,foes,round:0,outcome:'active',log:[]};
 }
 export function availableSkills(actor,data){
- return ['attack',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
+ return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
 }
 export function resolvePartyRound(previous,commands,data,rng){
  if(previous.outcome!=='active')return previous;
@@ -53,7 +53,15 @@ export function resolvePartyRound(previous,commands,data,rng){
   }
  }
  const state=structuredClone(previous);state.round++;state.log.push('Round '+state.round);
- const order=[...alive(state.party).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
+ for(const a of alive(state.party)){
+  const command=commands.find(c=>c.actor===a.id);
+  if(command.skill==='defend'&&!a.entangled){
+   a.defendMultiplier=skills.defend.defenseMultiplier;
+   delete a.entangled;
+   state.log.push(a.name+' defends (double effective DEF).');
+  }
+ }
+ const order=[...alive(state.party).filter(a=>!a.defendMultiplier).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
  // Fisher-Yates before stable speed sort gives uniform tie ordering.
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
  order.sort((a,b)=>effectiveStat(b.a,'spd')-effectiveStat(a.a,'spd'));
@@ -80,6 +88,7 @@ export function resolvePartyRound(previous,commands,data,rng){
   }
   for(const [stat,fraction] of Object.entries(s.selfModifiers??{})){applyModifier(a,stat,fraction,state.round,balance.modifierRounds);state.log.push(a.name+' '+stat.toUpperCase()+' modifier '+(fraction*100)+'%.');}
  }
+ for(const a of state.party)delete a.defendMultiplier;
  for(const a of [...state.party,...state.foes])for(const [stat,m] of Object.entries(a.modifiers??{}))if(m.expires<=state.round)delete a.modifiers[stat];
  if(!alive(state.party).length){state.outcome='defeat';state.log.push('Defeat.');}
  else if(!alive(state.foes).length){
