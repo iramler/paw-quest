@@ -96,7 +96,7 @@ Stat debuffs succeed 100%, including bosses.
 
 ## Combos — approved
 
-- Radiant Blade (Lyra + Halo): one enemy, 2× Lyra standard damage + 1× Halo standard damage; party heals 10% max HP. 2 MP each. Unlocked by scripted purification after Gaunt's defeat in Chapter 1.
+- Radiant Blade (Lyra + Halo): one enemy, 2× Lyra standard damage + 1× Halo standard damage; party heals 10% max HP. 3 MP each. Unlocked by scripted purification after Gaunt's defeat in Chapter 1.
 - Silken Ambush (Tibbons + Silkena): all enemies, per enemy 2× Tibbons standard damage + 1× Silkena standard damage; −25% ATK and −50% SPD for three rounds. 2 MP each. Chapter 3 scripted unlock at the conclusion: normal boss victory, reformation, Tibbons's near-failed rescue, and Silkena's combo intervention defeating the boss without a second player-controlled battle.
 - Both regular combos require conscious participants and sufficient MP, consume both turns, no cooldown or usage cap. Spruce has no regular combo.
 - Paw of Unity: all five conscious, 0 MP, once per battle, available starting round 5, consumes all five turns, always first. Late-game story unlock. Execution order: Silkena applies −50% ATK, −50% DEF, −75% SPD to all enemies; Tibbons grants party +100% ATK then deals 5× single-target damage; Lyra deals 5× to all enemies; Halo fully heals party HP; Spruce grants party 75% damage reduction. Effects last three rounds, normal nonstacking rules. Intended to virtually secure final victory, not negated by a surprise counter or additional villain.
@@ -183,3 +183,6 @@ User identified Mute (blocks spells), Paralyze (blocks all actions), and possibl
 
 ### Difficulty-dependent level-up recovery — 2026-11-29
 Approved: Easy fully restores HP/MP; Normal fully restores HP and adds only the increase in maximum MP; Hard adds only the increases in maximum HP/MP. Apply total growth across multiple levels, capped at new maxima. KO heroes leveling up revive under the same rules (Hard minimum 1 HP); KO heroes not leveling up revive at 1 HP after victory. Permanent upgrades unchanged; explicit story recovery remains independent. Supersedes universal full restoration. Manual Gaunt baseline: L6 +5 HP defeat round 14 (122 boss HP); L7 +5 HP victory round 14; L6 no upgrade victory round 16 and level 7. All four Angel heals used each time; Angel unharmed. No boss balance changes. Simulation and browser verification pending.
+
+### Radiant Blade MP cost revision
+Approved working default: 3 MP per participant (supersedes 2 each). Rationale: cost sharing with Halo's larger MP pool while limiting repeated use and preserving independent actions. Damage, healing, unlock and action consumption unchanged. Post-purification encounter-chain balance remains to be tested; Gaunt unchanged.

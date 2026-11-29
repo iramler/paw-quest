@@ -6,7 +6,7 @@
         "lyra",
         "halo"
       ],
-      "mpEach": 2,
+      "mpEach": 3,
       "target": "enemy",
       "multipliers": [
         2,
