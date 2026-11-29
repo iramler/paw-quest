@@ -55,7 +55,7 @@ Draft descriptions retained from accepted family proposals:
 
 ## Bestiary and rewards — approved
 
-Exploration menu entry; save persistent discovery and defeat counts, individual entries grouped by family. First defeat unlocks full entry: artwork, name, description, count, maximum HP/MP, abilities, tactical characteristics and XP reward. No elemental weaknesses/resistances. Further victories increment count, no grinding for unlocks. Undiscovered question-mark entries suggested, not explicitly approved. Monsters award XP only, no random drops or currency; permanent boosts from treasure chests (including possible post-boss chests) and quest completion. Every participating party member gets full summed encounter XP, including KO members; no XP for fleeing. Existing quest XP and pacing guidelines retained; exact individual XP not recovered.
+Exploration menu entry; save persistent discovery and defeat counts, individual entries grouped by family. First defeat unlocks full entry: artwork, name, description, count, maximum HP/MP, abilities, tactical characteristics and XP reward. No elemental weaknesses/resistances. Further victories increment count, no grinding for unlocks. Undiscovered question-mark entries suggested, not explicitly approved. Monsters award XP only, no random drops or currency; permanent boosts from treasure chests (including possible post-boss chests) and quest completion. Every participating party member gets full summed encounter XP, including KO members; no XP for fleeing. Existing quest XP and pacing guidelines retained; Chapter 1 individual XP approved below.
 
 ## Encounters — approved
 
@@ -76,7 +76,7 @@ Flee is party-wide, independent of all stats. Easy 100% first attempt; Normal 75
 | Deep cave | Cave Beetle, Iron Beetle | 2–3 / 4 |
 | Gaunt chamber | Gaunt | Boss |
 
-All animal entries above refer to tier 1. Chapter 1 conceptual map recovered in [Chapter 1](chapter-1.md): lower/middle/upper trail, one-time tier-1 boar chest guard (ordinary boar stats), safe foothills, branching cave with deeper Iron Beetle and preboss spring; cave permanently safe after Gaunt. Earlier hornets/moles superseded by this roster. Exact regional mapping, weights, quantities and rates remain provisional. Global cap six is approved. Existing BR/EDR and XP pacing defaults retained. Prototype can use explicitly labeled temporary enemy values; production Chapter 1 needs regular enemy XP, encounter tables and event implementation, but final tuning need not precede sandbox implementation.
+All animal entries above refer to tier 1. Chapter 1 conceptual map recovered in [Chapter 1](chapter-1.md): lower/middle/upper trail, one-time tier-1 boar chest guard (ordinary boar stats), safe foothills, branching cave with deeper Iron Beetle and preboss spring; cave permanently safe after Gaunt. Earlier hornets/moles superseded by this roster. Earlier regional plan superseded by approved marginal targets below; exact group tables and step rates remain open. Global cap six is approved. Existing BR/EDR and XP pacing defaults retained. Prototype can use explicitly labeled temporary enemy values; production Chapter 1 needs concrete encounter tables and event implementation, but final tuning need not precede sandbox implementation.
 
 ## Data-driven implementation direction
 
@@ -98,10 +98,24 @@ Exact implementation values override generated archetype baselines; fixed across
 | Shadow-Touched Boar | 4 | 82 | 6 | 33 | 23 | 10 |
 | Iron Beetle | 5 | 86 | 6 | 23 | 49 | 11 |
 
-XP remains open; regular special parameters approved below.
+XP approved below; regular special parameters approved below.
 
 ## Approved Chapter 1 regular specials and AI (2026-11-28)
 
 All specials cost 3 MP. Tangled Vines: no damage, guaranteed Entangled for one action opportunity, uniform conscious non-entangled target. Thorn Whip: 1.5× single-target physical damage. Reckless Charge: 1× damage to all conscious party members, then own DEF −25%. Harden Shell: own DEF +50%, ATK −50%, no damage; nonphysical. Stat modifiers follow standard three-round nonstacking rules. Green Bramble basic/vines 70/30; Autumn Bramble basic/vines/whip 40/30/30; Boar basic/charge 70/30; Iron Beetle basic/shell 70/30; others basic only. Renormalize eligible actions, including MP and status restrictions; uniform conscious targets. Chapter 1 teaches simple strategies via enemy behavior, not coordinated AI. Values subject to playtesting.
 
 Approved working defaults (2026-11-28): Gaunt L6 HP/MP/ATK/DEF/SPD 500/30/60/50/35, 600 XP per participating hero, all difficulties. Angel is a targetable nonhostile enemy-side combatant, L3 50/12/5/20/10, zero XP, critical-hit immune (reusable property default false). Enemy-side AoE includes Angel. Wibble costs 0 MP and has no mechanical effect; dialogue reflects remaining MP proportion, from nervous to exhausted (exact text adjustable). Gaunt basic targets a uniform conscious hero; Wing Buffet is 1× physical damage to all conscious heroes, 4 Gaunt MP, no secondary effect. Forced healing restores 20% of Gaunt max HP (100), consumes his turn and 3 Angel MP, no Gaunt MP or hardcoded use cap; four uses at initial MP, consecutive uses allowed, Angel's own turn unaffected. At action time: above 50% HP basic/Buffet 80/20; at or below 50% with sufficient Angel MP heal 100%; otherwise basic/Buffet 20/80. Insufficient Buffet MP defaults to basic. Victory requires Gaunt KO and Angel conscious. Angel KO interrupts pending actions and takes priority over simultaneous Gaunt KO; scripted unavoidable enraged Wing Buffet knocks out both heroes, normal defeat/checkpoint recovery and encounter reset. Not a playable second phase. No fleeing. Numerical balance pending simulation/playtesting; opening warning and exact dialogue pending.
+
+## Chapter 1 XP and encounter pacing — approved working defaults (2026-11-28)
+
+Regular enemy fixed XP: Green Slime 6; Shadow-Touched Squirrel 12; Green Bramble 12; Amber Slime 18; Shadow-Touched Songbird 18; Cave Beetle 18; Autumn Bramble 24; Shadow-Touched Boar 24; Iron Beetle 30. Baseline 6 × internal level, stored individually; 5 × level is an alternative for playtesting, not active. Guard boar is ordinary, not a miniboss, awards 24 XP and guards Halo +2 MP. Gaunt 600 XP. No separate Chapter 1 quest XP; later chapters may award quest XP.
+
+| Region | Group size weights (1/2/3/4 enemies, %) | Target species frequencies (%) |
+|---|---|---|
+| Lower woodland | 70/30/0/0 | Green Slime 75, Squirrel 25 |
+| Middle woodland | 30/60/10/0 | Green Slime 30, Squirrel 30, Green Bramble 25, Songbird 15 |
+| Upper woodland | 10/60/30/0 | Squirrel 10, Green Bramble 15, Songbird 15, Amber Slime 20, Autumn Bramble 25, Boar 15 |
+| Outer cave | 0/60/40/0 | Amber Slime 45, Cave Beetle 55 |
+| Deep cave | 0/30/60/10 | Amber Slime 20, Cave Beetle 50, Iron Beetle 30 |
+
+Animal names refer to Shadow-Touched variants. Normal targets are marginal frequencies for weighted predefined groups, not independent random draws. Chapter 1 ordinary cap four, engine cap six unchanged. Expected XP per encounter from these marginals: 9.75, 19.98, 41.58, 43.2, 60.48 respectively (arithmetic recalculated). Approximate target 45 regular battles before Gaunt on Normal, no mandatory grinding; exact group tables and step thresholds calibrated with map geometry and simulation. No fixed quota. Difficulty-specific adjustments not newly approved.
