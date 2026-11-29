@@ -131,3 +131,6 @@ Do not finalize these chapters prematurely. Reassess after Chapter 1 playtesting
 ## Verification note
 
 Initial roadmap status reflects the current design documents and decision log reviewed on 2026-11-28. Production code, binary assets, deployment configuration and runtime behavior have not been comprehensively audited for this roadmap. Unchecked items may already have partial work in conversations or the repository; verify before duplicating work. Exploration review decisions consolidated 2026-11-28. Complete main tree audited 2026-11-29; only static landing page and Markdown present at audit. Pages configuration/live deployment not verified. Architecture approved; sandbox plan documented, not implemented.
+
+## Foundation implementation in progress
+Feature branch establishes shell, RNG, directory conventions and test workflow. No completion boxes changed pending execution and browser/Pages verification. Combat data and engine remain next work.

@@ -145,3 +145,6 @@ Reviewed current roadmap, gameplay/UI/exploration/technical docs and complete ma
 
 ## Technical architecture approval — 2026-11-29
 User explicitly chose Option A: vanilla JavaScript ES modules, HTML/CSS and Canvas 2D, no full game framework initially. Shared headless combat engine and Node testing/simulation direction retained. Begin dedicated technical foundation conversation; verify deployment settings, establish modules/data/tests, then build combat engine and sandbox. Captive-safe retargeting remains an open combat edge case before boss sandbox acceptance. No code or assets changed.
+
+## Foundation implementation started — 2026-11-29
+Feature branch scaffold: Node 22, dependency-free static server, native test runner, Mulberry32 RNG, versioned JSON convention, separate sandbox and unchanged landing page. These are technical defaults, not gameplay changes. Tests and deployment verification pending.

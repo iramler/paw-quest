@@ -1,0 +1,2 @@
+# Data contracts
+Use versioned JSON objects with schemaVersion and records keyed by stable lowercase snake_case IDs. IDs are not display names. Separate characters, enemies, skills, combos, balance and encounters. Validate references and numeric fields before engine use. Approved gameplay values must be transcribed and tested in the combat milestone; no placeholder balance values are authoritative.

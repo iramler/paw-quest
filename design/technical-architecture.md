@@ -40,3 +40,6 @@ Audit of complete main tree: root index.html is static preview 0.0.1, README.md,
 - Browser smoke test on desktop and real landscape mobile before marking playable. Preserve stable landing page until sandbox verified; no production release implied.
 
 The user explicitly selected Option A: vanilla JavaScript, HTML, CSS and Canvas 2D, no full game framework initially. Shared headless engine, Node tests and seeded simulations are the development direction. Remaining implementation details and the sandbox checklist are working plans, not new gameplay decisions. Start in a dedicated Technical Foundation & Game Implementation conversation.
+
+## Foundation implementation defaults
+Node 22+, native ES modules, root-relative directory organization (relative URL references), sandbox/index.html, src/engine, src/ui, src/data, assets, tests and tools. JSON schemaVersion and stable snake_case IDs; engine receives validated data and injected Mulberry32 RNG (uint32 seed). No gameplay values introduced. Native HTML controls and placeholder Canvas. Save schema and combat state contract remain pending. CI and browser/Pages verification required before acceptance.
