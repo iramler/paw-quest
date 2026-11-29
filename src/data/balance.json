@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "records": {
+    "growth": {
+      "hp": [
+        10,
+        5,
+        2
+      ],
+      "mp": [
+        5,
+        2,
+        0.25
+      ],
+      "atk": [
+        5,
+        2,
+        1
+      ],
+      "def": [
+        5,
+        2,
+        1
+      ],
+      "spd": [
+        5,
+        1,
+        0.5
+      ]
+    },
+    "globalCap": 30,
+    "chapterCap": 30,
+    "xpCoefficient": 100,
+    "defenseFactor": 0.5,
+    "variance": [
+      0.9,
+      1.1
+    ],
+    "criticalChance": 0.05,
+    "criticalMultiplier": 2,
+    "modifierRounds": 3,
+    "upgrades": {
+      "hp": [
+        5,
+        10,
+        20
+      ],
+      "mp": [
+        2,
+        4,
+        8
+      ],
+      "atk": [
+        2,
+        4,
+        8
+      ],
+      "def": [
+        4,
+        8,
+        16
+      ],
+      "spd": [
+        2,
+        4,
+        8
+      ]
+    },
+    "flee": {
+      "easy": [
+        1
+      ],
+      "normal": [
+        0.75,
+        0.9,
+        1
+      ],
+      "hard": [
+        0.75
+      ]
+    },
+    "gaunt": {
+      "threshold": 0.5,
+      "heal": 0.2,
+      "angelMpCost": 3,
+      "healthyWeights": {
+        "attack": 80,
+        "wing_buffet": 20
+      },
+      "lowWeights": {
+        "attack": 20,
+        "wing_buffet": 80
+      }
+    }
+  }
+}

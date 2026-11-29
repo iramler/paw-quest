@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "records": {
+    "guard_boar": {
+      "enemies": [
+        "shadow_touched_boar"
+      ],
+      "scripted": true
+    },
+    "gaunt": {
+      "enemies": [
+        "gaunt",
+        "angel"
+      ],
+      "scripted": true
+    }
+  }
+}
