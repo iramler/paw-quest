@@ -1,4 +1,5 @@
 import {deriveStats,damage,heal,awardXp,cumulativeXp} from './calculations.js';
+import {gauntAction,angelWibble,gauntOutcome} from './gaunt.js';
 const alive=xs=>xs.filter(x=>x.hp>0);
 export const effectiveStat=(actor,stat)=>actor.stats[stat]*(1+(actor.modifiers?.[stat]?.fraction??0))*(stat==='def'?(actor.defendMultiplier??1):1);
 export function applyModifier(actor,stat,fraction,round,duration){
@@ -19,7 +20,7 @@ export function chooseEnemyAction(actor,opponents,data,rng){
 }
 function clearEffects(a){delete a.entangled;delete a.modifiers;delete a.defendMultiplier;}
 
-export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false}={}){
+export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,radiantUnlocked=false}={}){
  if(!Object.hasOwn(data.balance.flee,difficulty))throw new RangeError('Invalid difficulty');
  if(!heroes.length||heroes.length>2||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
  const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={}})=>{
@@ -27,18 +28,24 @@ export function startPartyBattle(data,heroes,enemies,{difficulty='normal',script
   const stats=deriveStats(def,level,data.balance,bonuses);
   return {id,definition:id,name:def.name,level,xp,bonuses,stats,hp:stats.hp,mp:stats.mp};
  });
+ const boss=enemies.includes('gaunt')||enemies.includes('angel');
+ if(boss&&(enemies.length!==2||!enemies.includes('gaunt')||!enemies.includes('angel')||!party.some(a=>a.id==='lyra')||!party.some(a=>a.id==='halo')))throw new Error('Gaunt requires Lyra, Halo and Angel');
  const counts=new Map(),seen=new Map();
  for(const id of enemies)counts.set(id,(counts.get(id)??0)+1);
  const foes=enemies.map((id,i)=>{
-  const def=data.enemies[id];if(!def||['gaunt','angel'].includes(id))throw new Error('Unsupported enemy');
+  const def=data.enemies[id];if(!def)throw new Error('Unsupported enemy');
   const ordinal=seen.get(id)??0;seen.set(id,ordinal+1);
   const name=def.name+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
   return {id:'enemy_'+i,definition:id,name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
  });
- return {party,foes,round:0,outcome:'active',log:[],difficulty,scripted,fleeAttempts:0};
+ return {party,foes,round:0,outcome:'active',log:boss?['Protect Angel! Defeat Gaunt without knocking her out.']:[],difficulty,scripted:scripted||boss,fleeAttempts:0,boss,radiantUnlocked:!boss&&radiantUnlocked};
 }
 export function availableSkills(actor,data){
  return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
+}
+export function canRadiant(state,data){
+ const combo=data.combos?.radiant_blade;
+ return !!(combo&&state.radiantUnlocked&&state.outcome==='active'&&combo.participants.every(id=>state.party.some(a=>a.id===id&&a.hp>0&&a.mp>=combo.mpEach))&&!state.party.find(a=>a.id==='lyra').entangled);
 }
 export function fleeChance(state,data){
  if(state.scripted||state.outcome!=='active')return 0;
@@ -61,9 +68,11 @@ export function resolvePartyRound(previous,commands,data,rng){return resolveRoun
 function resolveRound(previous,commands,data,rng,forfeit){
  if(previous.outcome!=='active')return previous;
  const {balance,skills}=data;
- const active=forfeit?[]:alive(previous.party);
- if(commands.length!==active.length||new Set(commands.map(c=>c.actor)).size!==active.length)throw new Error('Choose one action per conscious hero');
- for(const c of commands){
+ const combo=commands.length===1&&commands[0].skill==='radiant_blade';
+ if(combo&&(!canRadiant(previous,data)||!alive(previous.foes).some(a=>a.id===commands[0].target)))throw new Error('Unavailable combo or target');
+ const active=forfeit||combo?[]:alive(previous.party);
+ if(!combo&&(commands.length!==active.length||new Set(commands.map(c=>c.actor)).size!==active.length))throw new Error('Choose one action per conscious hero');
+ for(const c of (combo?[]:commands)){
   const actor=active.find(a=>a.id===c.actor);
   if(!actor||!availableSkills(actor,data).includes(c.skill))throw new Error('Unavailable action');
   const target=skills[c.skill].target;
@@ -72,7 +81,7 @@ function resolveRound(previous,commands,data,rng,forfeit){
   }
  }
  const state=structuredClone(previous);state.round++;state.log.push('Round '+state.round);
- for(const a of (forfeit?[]:alive(state.party))){
+ for(const a of (forfeit||combo?[]:alive(state.party))){
   const command=commands.find(c=>c.actor===a.id);
   if(command.skill==='defend'&&!a.entangled){
    a.defendMultiplier=skills.defend.defenseMultiplier;
@@ -81,14 +90,30 @@ function resolveRound(previous,commands,data,rng,forfeit){
   }
  }
  const order=[...(forfeit?[]:alive(state.party)).filter(a=>!a.defendMultiplier).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
+ if(combo){const participants=state.party.filter(a=>data.combos.radiant_blade.participants.includes(a.id));order.push({a:participants.reduce((a,b)=>effectiveStat(a,'spd')>=effectiveStat(b,'spd')?a:b),hero:true,combo:true});}
  // Fisher-Yates before stable speed sort gives uniform tie ordering.
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
  order.sort((a,b)=>effectiveStat(b.a,'spd')-effectiveStat(a.a,'spd'));
- for(const {a,hero} of order){
+ for(const {a,hero,combo:joint} of order){
   if(!alive(state.party).length||!alive(state.foes).length)break;
+  if(state.boss&&state.foes.some(f=>f.definition==='gaunt'&&!f.hp))break;
+  if(joint){
+   const def=data.combos.radiant_blade,participants=def.participants.map(id=>state.party.find(p=>p.id===id));
+   const blocked=participants.some(p=>!p.hp||p.mp<def.mpEach)||participants[0].entangled;
+   for(const p of participants)delete p.entangled;
+   if(blocked){state.log.push('Radiant Blade is interrupted!');continue;}
+   const target=alive(state.foes).find(f=>f.id===commands[0].target)??alive(state.foes)[0];
+   state.log.push('Lyra and Halo unleash Radiant Blade!');
+   let total=0;participants.forEach((p,i)=>{p.mp-=def.mpEach;total+=damage(effectiveStat(p,'atk'),effectiveStat(target,'def'),def.multipliers[i],balance,rng,target.criticalImmune).amount;});
+   target.hp=Math.max(0,target.hp-total);if(!target.hp)clearEffects(target);state.log.push(target.name+' takes '+total+' damage.');
+   for(const p of alive(state.party))p.hp=heal(p.hp,p.stats.hp,def.heal);
+   continue;
+  }
   if(!a.hp)continue;
+  if(state.boss&&a.definition==='angel'){angelWibble(a,state);continue;}
   const allies=hero?state.party:state.foes, opponents=hero?state.foes:state.party;
-  const c=hero?commands.find(c=>c.actor===a.id):chooseEnemyAction(a,opponents,data,rng);
+  const c=hero?commands.find(c=>c.actor===a.id):(state.boss&&a.definition==='gaunt'?gauntAction(a,state,data,rng):chooseEnemyAction(a,opponents,data,rng));
+  if(state.boss&&a.definition==='gaunt'&&!c)continue;
   const restrained=!!a.entangled;if(restrained)delete a.entangled;
   if(!c||(restrained&&skills[c.skill].physical)){
    const action=c?.skill;
@@ -110,16 +135,19 @@ function resolveRound(previous,commands,data,rng,forfeit){
    if(s.status==='entangled'&&t.hp>0){t.entangled=true;state.log.push(t.name+' becomes tangled in vines!');}
    if(s.heal!==undefined){const before=t.hp;t.hp=heal(t.hp,t.stats.hp,s.heal);state.log.push(t.name+' recovers '+(t.hp-before)+' HP.');}
   }
+  if(state.boss&&state.foes.some(f=>!f.hp))break;
   for(const [stat,fraction] of Object.entries(s.selfModifiers??{})){applyModifier(a,stat,fraction,state.round,balance.modifierRounds);state.log.push(a.name+' '+stat.toUpperCase()+' modifier '+(fraction*100)+'%.');}
  }
  for(const a of state.party)delete a.defendMultiplier;
  for(const a of [...state.party,...state.foes])for(const [stat,m] of Object.entries(a.modifiers??{}))if(m.expires<=state.round)delete a.modifiers[stat];
- if(!alive(state.party).length){state.outcome='defeat';state.log.push('Defeat.');}
- else if(!alive(state.foes).length){
+ const bossResult=state.boss?gauntOutcome(state):null;
+ if(bossResult==='defeat'||!alive(state.party).length){state.outcome='defeat';state.log.push('Defeat.');}
+ else if(bossResult==='victory'||!alive(state.foes).length){
   state.outcome='victory';const xp=state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
   state.log.push('Victory! Each hero earns '+xp+' XP.');
   for(const a of state.party){const p=awardXp(a,xp,balance);a.level=p.level;a.xp=p.xp;if(p.leveledUp){a.stats=deriveStats(data.characters[a.definition],a.level,balance,a.bonuses);a.hp=a.stats.hp;a.mp=a.stats.mp;state.log.push(a.name+' reaches level '+a.level+'.');}else if(!a.hp){a.hp=1;state.log.push(a.name+' recovers to 1 HP.');}}
  }
+ if(state.boss&&state.outcome==='victory'){state.radiantUnlocked=true;state.log.push('Halo’s light flows into Lyra’s blade. Gaunt is purified! Radiant Blade unlocked.');}
  if(state.outcome!=='active')for(const a of [...state.party,...state.foes])clearEffects(a);
  return state;
 }

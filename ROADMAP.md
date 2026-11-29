@@ -165,3 +165,6 @@ User reported effects appear to work, with difficulty isolating all effects manu
 
 ## Difficulty, flee and permanent rewards increment
 Implemented combat difficulty configuration (unchanged enemy stats/XP), party-wide flee probabilities, scripted prohibition, enemy-only failed escape rounds, successful escape cleanup and 1 HP KO revival. Corrected ordinary victory KO revival to match approved exploration rules. Added immutable permanent reward application and sandbox-only reward tester; restart resets sandbox rewards. Recovery/checkpoints and persistent reward acquisition remain exploration work. CI/browser acceptance pending. Entangled message PR #8 passed CI and merged.
+
+## Gaunt and Radiant Blade increment
+User confirmed all six difficulty/flee/reward browser checks. Implemented Gaunt encounter module, Angel Wibble, conditional forced healing, captive KO precedence, victory XP and purification unlock event; Radiant Blade joint action and sandbox pre/post purification controls. Working defaults: independent damage rolls per combo component, interruption consumes both opportunities but no MP, no automatic retarget to captive after Gaunt KO (battle ends immediately). Wibble and warning text provisional. Sandbox unlock flag is not persistent; exploration will own story persistence. CI and browser acceptance pending; numerical balance not yet validated.
