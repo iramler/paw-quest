@@ -59,3 +59,6 @@ Core PR #2 merged after updated CI passed. Basic one-hero/one-enemy attack-only 
 
 ### Basic combat verification — 2026-11-29
 PR #3 merged after CI run 46267746160 passed. User confirmed all six live browser acceptance checks: initial Lyra and slime resources, attack round, victory XP and disabled Attack, restart, and deterministic seed replay. Basic one-on-one desktop slice accepted. Multi-combatant engine, specials, comprehensive validation and landscape mobile testing remain outstanding.
+
+## Party combat increment
+Added separate multi-combatant engine and configurable browser sandbox for Lyra/Halo, levels 1–8, up to six regular enemies, six hero specials, action validation, initiative, retargeting, healing and full XP. Legacy one-on-one module retained for regression tests pending consolidation. Enemy basic attacks only in this increment; bosses excluded. Dead healing target skips without MP cost and enemy retarget selects first living opponent (working defaults). CI and browser verification pending.

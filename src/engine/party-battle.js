@@ -1,0 +1,62 @@
+import {deriveStats,damage,heal,awardXp,cumulativeXp} from './calculations.js';
+const alive=xs=>xs.filter(x=>x.hp>0);
+export function startPartyBattle(data,heroes,enemies){
+ if(!heroes.length||heroes.length>2||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
+ const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={}})=>{
+  const def=data.characters[id];if(!def)throw new Error('Unknown hero');
+  const stats=deriveStats(def,level,data.balance,bonuses);
+  return {id,definition:id,name:def.name,level,xp,bonuses,stats,hp:stats.hp,mp:stats.mp};
+ });
+ const foes=enemies.map((id,i)=>{
+  const def=data.enemies[id];if(!def||['gaunt','angel'].includes(id))throw new Error('Unsupported enemy');
+  return {id:'enemy_'+i,definition:id,name:def.name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
+ });
+ return {party,foes,round:0,outcome:'active',log:[]};
+}
+export function availableSkills(actor,data){
+ return ['attack',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
+}
+export function resolvePartyRound(previous,commands,data,rng){
+ if(previous.outcome!=='active')return previous;
+ const {balance,skills}=data;
+ const active=alive(previous.party);
+ if(commands.length!==active.length||new Set(commands.map(c=>c.actor)).size!==active.length)throw new Error('Choose one action per conscious hero');
+ for(const c of commands){
+  const actor=active.find(a=>a.id===c.actor);
+  if(!actor||!availableSkills(actor,data).includes(c.skill))throw new Error('Unavailable action');
+  const target=skills[c.skill].target;
+  if(target==='enemy'||target==='ally'){
+   if(!alive(target==='enemy'?previous.foes:previous.party).some(a=>a.id===c.target))throw new Error('Invalid target');
+  }
+ }
+ const state=structuredClone(previous);state.round++;state.log.push('Round '+state.round);
+ const order=[...alive(state.party).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
+ // Fisher-Yates before stable speed sort gives uniform tie ordering.
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+ order.sort((a,b)=>b.a.stats.spd-a.a.stats.spd);
+ for(const {a,hero} of order){
+  if(!alive(state.party).length||!alive(state.foes).length)break;
+  if(!a.hp)continue;
+  const allies=hero?state.party:state.foes, opponents=hero?state.foes:state.party;
+  const c=hero?commands.find(c=>c.actor===a.id):{skill:'attack',target:alive(opponents)[Math.floor(rng()*alive(opponents).length)].id};
+  const s=skills[c.skill];let targets;
+  if(s.target==='enemy')targets=[alive(opponents).find(t=>t.id===c.target)??alive(opponents)[0]];
+  if(s.target==='enemies')targets=alive(opponents);
+  if(s.target==='ally')targets=alive(allies).filter(t=>t.id===c.target);
+  if(s.target==='allies')targets=alive(allies);
+  if(!targets?.length){state.log.push(a.name+' has no valid target.');continue;}
+  a.mp-=s.mp;
+  state.log.push(a.name+' uses '+c.skill.replace(/^(lyra|halo)_/,'').replaceAll('_',' ')+'.');
+  for(const t of targets){
+   if(s.multiplier!==undefined){const hit=damage(a.stats.atk,t.stats.def,s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
+   if(s.heal!==undefined){const before=t.hp;t.hp=heal(t.hp,t.stats.hp,s.heal);state.log.push(t.name+' recovers '+(t.hp-before)+' HP.');}
+  }
+ }
+ if(!alive(state.party).length){state.outcome='defeat';state.log.push('Defeat.');}
+ else if(!alive(state.foes).length){
+  state.outcome='victory';const xp=state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
+  state.log.push('Victory! Each hero earns '+xp+' XP.');
+  for(const a of state.party){const p=awardXp(a,xp,balance);a.level=p.level;a.xp=p.xp;if(p.leveledUp){a.stats=deriveStats(data.characters[a.definition],a.level,balance,a.bonuses);a.hp=a.stats.hp;a.mp=a.stats.mp;state.log.push(a.name+' reaches level '+a.level+'.');}}
+ }
+ return state;
+}
