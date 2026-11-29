@@ -19,7 +19,8 @@ export function chooseEnemyAction(actor,opponents,data,rng){
 }
 function clearEffects(a){delete a.entangled;delete a.modifiers;delete a.defendMultiplier;}
 
-export function startPartyBattle(data,heroes,enemies){
+export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false}={}){
+ if(!Object.hasOwn(data.balance.flee,difficulty))throw new RangeError('Invalid difficulty');
  if(!heroes.length||heroes.length>2||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
  const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={}})=>{
   const def=data.characters[id];if(!def)throw new Error('Unknown hero');
@@ -34,15 +35,33 @@ export function startPartyBattle(data,heroes,enemies){
   const name=def.name+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
   return {id:'enemy_'+i,definition:id,name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
  });
- return {party,foes,round:0,outcome:'active',log:[]};
+ return {party,foes,round:0,outcome:'active',log:[],difficulty,scripted,fleeAttempts:0};
 }
 export function availableSkills(actor,data){
  return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
 }
-export function resolvePartyRound(previous,commands,data,rng){
+export function fleeChance(state,data){
+ if(state.scripted||state.outcome!=='active')return 0;
+ const rates=data.balance.flee[state.difficulty??'normal'];return rates[Math.min(state.fleeAttempts??0,rates.length-1)];
+}
+export function attemptFlee(previous,data,rng){
+ if(previous.outcome!=='active'||previous.scripted)throw new Error('Cannot flee');
+ const state=structuredClone(previous),chance=fleeChance(state,data);
+ state.fleeAttempts=(state.fleeAttempts??0)+1;
+ if(chance===1||rng()<chance){
+  state.outcome='fled';state.log.push('The party escapes!');
+  for(const a of state.party){if(!a.hp)a.hp=1;}
+  for(const a of [...state.party,...state.foes])clearEffects(a);
+  return state;
+ }
+ state.log.push('Escape failed! The enemies attack.');
+ return resolveRound(state,[],data,rng,true);
+}
+export function resolvePartyRound(previous,commands,data,rng){return resolveRound(previous,commands,data,rng,false);}
+function resolveRound(previous,commands,data,rng,forfeit){
  if(previous.outcome!=='active')return previous;
  const {balance,skills}=data;
- const active=alive(previous.party);
+ const active=forfeit?[]:alive(previous.party);
  if(commands.length!==active.length||new Set(commands.map(c=>c.actor)).size!==active.length)throw new Error('Choose one action per conscious hero');
  for(const c of commands){
   const actor=active.find(a=>a.id===c.actor);
@@ -53,7 +72,7 @@ export function resolvePartyRound(previous,commands,data,rng){
   }
  }
  const state=structuredClone(previous);state.round++;state.log.push('Round '+state.round);
- for(const a of alive(state.party)){
+ for(const a of (forfeit?[]:alive(state.party))){
   const command=commands.find(c=>c.actor===a.id);
   if(command.skill==='defend'&&!a.entangled){
    a.defendMultiplier=skills.defend.defenseMultiplier;
@@ -61,7 +80,7 @@ export function resolvePartyRound(previous,commands,data,rng){
    state.log.push(a.name+' defends (double effective DEF).');
   }
  }
- const order=[...alive(state.party).filter(a=>!a.defendMultiplier).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
+ const order=[...(forfeit?[]:alive(state.party)).filter(a=>!a.defendMultiplier).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
  // Fisher-Yates before stable speed sort gives uniform tie ordering.
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
  order.sort((a,b)=>effectiveStat(b.a,'spd')-effectiveStat(a.a,'spd'));
@@ -99,7 +118,7 @@ export function resolvePartyRound(previous,commands,data,rng){
  else if(!alive(state.foes).length){
   state.outcome='victory';const xp=state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
   state.log.push('Victory! Each hero earns '+xp+' XP.');
-  for(const a of state.party){const p=awardXp(a,xp,balance);a.level=p.level;a.xp=p.xp;if(p.leveledUp){a.stats=deriveStats(data.characters[a.definition],a.level,balance,a.bonuses);a.hp=a.stats.hp;a.mp=a.stats.mp;state.log.push(a.name+' reaches level '+a.level+'.');}}
+  for(const a of state.party){const p=awardXp(a,xp,balance);a.level=p.level;a.xp=p.xp;if(p.leveledUp){a.stats=deriveStats(data.characters[a.definition],a.level,balance,a.bonuses);a.hp=a.stats.hp;a.mp=a.stats.mp;state.log.push(a.name+' reaches level '+a.level+'.');}else if(!a.hp){a.hp=1;state.log.push(a.name+' recovers to 1 HP.');}}
  }
  if(state.outcome!=='active')for(const a of [...state.party,...state.foes])clearEffects(a);
  return state;

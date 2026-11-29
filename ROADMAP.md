@@ -162,3 +162,6 @@ All playable characters may Defend from level 1, at zero MP, without a target. C
 
 ## Combat browser review — 2026-11-29
 User reported effects appear to work, with difficulty isolating all effects manually; checklist marked all 15. Provisionally accepted regular combat, enemy labels and Defend, supported by passing CI. Improved Entangled battle messages at user request; message regression CI pending. Mobile and quantitative balance verification remain outstanding.
+
+## Difficulty, flee and permanent rewards increment
+Implemented combat difficulty configuration (unchanged enemy stats/XP), party-wide flee probabilities, scripted prohibition, enemy-only failed escape rounds, successful escape cleanup and 1 HP KO revival. Corrected ordinary victory KO revival to match approved exploration rules. Added immutable permanent reward application and sandbox-only reward tester; restart resets sandbox rewards. Recovery/checkpoints and persistent reward acquisition remain exploration work. CI/browser acceptance pending. Entangled message PR #8 passed CI and merged.
