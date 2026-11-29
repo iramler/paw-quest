@@ -112,3 +112,6 @@ Added separate multi-combatant engine and configurable browser sandbox for Lyra/
 
 ## Regular enemy specials increment
 Party combat PR #4 passed CI run 46268457596 and all six user browser acceptance checks. Implemented weighted regular enemy AI, MP and target eligibility, Entangled one-opportunity restraint, temporary nonstacking stat modifiers and status display. Effective stats retain fractional precision until final damage rounding; weaker modifiers do not refresh stronger ones (working implementation defaults). CI and browser acceptance of enemy specials pending. Bosses, combos, flee and mobile verification remain outstanding.
+
+## Future shared status effects — 2026-11-29
+User identified Mute (blocks spells), Paralyze (blocks all actions), and possible Sleep (like Paralyze, but ends when hit). Mute and Paralyze are future design directions; Sleep is provisional. No Chapter 1 implementation or enemy assignment authorized. Durations, application chances, immunities, removal rules, stacking, interaction with party-wide fleeing and combos, and exact spell classification remain unresolved. For Sleep, clarify whether any hit or only damaging hits wake the target. Extend action metadata to distinguish spells from other nonphysical actions when needed; do not infer that all nonphysical abilities are spells. Existing Entangled rules unchanged.
