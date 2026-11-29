@@ -17,7 +17,7 @@ function render(){
  get('combo').replaceChildren();
  if(canRadiant(state,data)){
   const target=el('select');target.setAttribute('aria-label','Radiant Blade target');for(const f of state.foes.filter(f=>f.hp>0))target.append(option(f.id,f.name));
-  const button=el('button','Radiant Blade (2 MP each)');button.addEventListener('click',()=>{try{state=resolvePartyRound(state,[{skill:'radiant_blade',target:target.value}],data,rng);render();}catch(e){get('status').textContent=e.message;}});
+  const button=el('button','Radiant Blade ('+data.combos.radiant_blade.mpEach+' MP each)');button.addEventListener('click',()=>{try{state=resolvePartyRound(state,[{skill:'radiant_blade',target:target.value}],data,rng);render();}catch(e){get('status').textContent=e.message;}});
   get('combo').append(target,button);
  }
  get('commands').replaceChildren();get('attack').disabled=state.outcome!=='active';

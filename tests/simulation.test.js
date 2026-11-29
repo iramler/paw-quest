@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {simulate,scenarios} from '../tools/simulate.mjs';
+test('simulation deterministic and complete',()=>{for(const c of scenarios()){const a=simulate(c,{trials:3,seed:42});assert.deepEqual(a,simulate(c,{trials:3,seed:42}));assert.equal(a.totals.victory+a.totals.defeat+a.totals.fled+a.totals.timeout,3);if(c.enemies.includes('angel'))assert.equal(a.totals.angelSurvived,3);}});

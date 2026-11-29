@@ -11,3 +11,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - name: Run seeded balance simulations
+        run: npm run --silent simulate -- 1000 42 starting-resources > simulation.json
+      - name: Print simulation summary
+        run: node -e 'for(const r of require("./simulation.json").results) console.log(JSON.stringify(r))'

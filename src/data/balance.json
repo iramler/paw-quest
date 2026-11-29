@@ -81,7 +81,7 @@
     },
     "gaunt": {
       "threshold": 0.5,
-      "heal": 0.2,
+      "heal": 0.175,
       "angelMpCost": 3,
       "healthyWeights": {
         "attack": 80,
