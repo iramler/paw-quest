@@ -10,7 +10,7 @@ Flexible archetypes, internal fixed levels, generated baseline stats/XP with ind
 
 ## Chapter 1 roster
 
-Approved identities, roles and specials; regular enemy internal levels are approved working defaults (2026-11-28), subject to playtesting, not final values. Qualitative stats are design intent. All ordinary Chapter 1 AI random. Exact HP/MP/ATK/DEF/SPD, XP, special costs/multipliers and effect magnitudes not established here.
+Approved identities, roles and specials; regular enemy internal levels are approved working defaults (2026-11-28), subject to playtesting, not final values. Qualitative stats are design intent. All ordinary Chapter 1 AI random. Exact HP/MP/ATK/DEF/SPD, XP, special costs/multipliers and effects are approved working defaults in the numerical sections below.
 
 | Enemy | Level (working default) | Role | Qualitative stats | Special |
 |---|---:|---|---|---|
@@ -55,7 +55,7 @@ Draft descriptions retained from accepted family proposals:
 
 ## Bestiary and rewards — approved
 
-Exploration menu entry; save persistent discovery and defeat counts, individual entries grouped by family. First defeat unlocks full entry: artwork, name, description, count, maximum HP/MP, abilities, tactical characteristics and XP reward. No elemental weaknesses/resistances. Further victories increment count, no grinding for unlocks. Undiscovered question-mark entries suggested, not explicitly approved. Monsters award XP only, no random drops or currency; permanent boosts from treasure chests (including possible post-boss chests) and quest completion. Every participating party member gets full summed encounter XP, including KO members; no XP for fleeing. Existing quest XP and pacing guidelines retained; Chapter 1 individual XP approved below.
+Exploration menu entry; save persistent discovery and defeat counts, individual entries grouped by family. First defeat unlocks full entry: artwork, name, description, count, maximum HP/MP, abilities, tactical characteristics and XP reward. No elemental weaknesses/resistances. Further victories increment count, no grinding for unlocks. Undiscovered question-mark entries suggested, not explicitly approved. Monsters award XP only, no random drops or currency; permanent boosts from treasure chests (including possible post-boss chests) and quest completion. Every participating party member gets full summed encounter XP, including KO members; no XP for fleeing. General pacing guidelines retained; Chapter 1 has no quest XP and individual XP is approved below.
 
 ## Encounters — approved
 
