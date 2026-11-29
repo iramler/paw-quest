@@ -26,9 +26,13 @@ export function startPartyBattle(data,heroes,enemies){
   const stats=deriveStats(def,level,data.balance,bonuses);
   return {id,definition:id,name:def.name,level,xp,bonuses,stats,hp:stats.hp,mp:stats.mp};
  });
+ const counts=new Map(),seen=new Map();
+ for(const id of enemies)counts.set(id,(counts.get(id)??0)+1);
  const foes=enemies.map((id,i)=>{
   const def=data.enemies[id];if(!def||['gaunt','angel'].includes(id))throw new Error('Unsupported enemy');
-  return {id:'enemy_'+i,definition:id,name:def.name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
+  const ordinal=seen.get(id)??0;seen.set(id,ordinal+1);
+  const name=def.name+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
+  return {id:'enemy_'+i,definition:id,name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
  });
  return {party,foes,round:0,outcome:'active',log:[]};
 }
