@@ -16,7 +16,7 @@ export function angelWibble(actor,state){
 }
 export function gauntOutcome(state){
  const angel=state.foes.find(a=>a.definition==='angel'),gaunt=state.foes.find(a=>a.definition==='gaunt');
- if(!angel.hp){state.log.push('Angel collapses! Gaunt unleashes an enraged Wing Buffet!');for(const a of state.party)a.hp=0;return 'defeat';}
+ if(!angel.hp){state.log.push('Angel collapses! Gaunt unleashes an enraged Wing Buffet!');for(const a of state.party){if(a.hp>0)state.log.push(a.name+' is knocked out!');a.hp=0;}return 'defeat';}
  if(!gaunt.hp)return 'victory';
  return null;
 }
