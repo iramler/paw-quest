@@ -188,3 +188,6 @@ Implemented combat difficulty configuration (unchanged enemy stats/XP), party-wi
 
 ## Gaunt and Radiant Blade increment
 User confirmed all six difficulty/flee/reward browser checks. Implemented Gaunt encounter module, Angel Wibble, conditional forced healing, captive KO precedence, victory XP and purification unlock event; Radiant Blade joint action and sandbox pre/post purification controls. Working defaults: independent damage rolls per combo component, interruption consumes both opportunities but no MP, no automatic retarget to captive after Gaunt KO (battle ends immediately). Wibble and warning text provisional. Sandbox unlock flag is not persistent; exploration will own story persistence. CI and browser acceptance pending; numerical balance not yet validated.
+
+### Radiant Blade browser regression
+User observed false vine messages during Iron Beetle combo test. Fixed duplicate individual initiative entries during joint actions and added regression coverage for surviving enemies. No balance changes; browser retest pending.

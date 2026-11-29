@@ -89,7 +89,7 @@ function resolveRound(previous,commands,data,rng,forfeit){
    state.log.push(a.name+' defends (double effective DEF).');
   }
  }
- const order=[...(forfeit?[]:alive(state.party)).filter(a=>!a.defendMultiplier).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
+ const order=[...(forfeit||combo?[]:alive(state.party)).filter(a=>!a.defendMultiplier).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
  if(combo){const participants=state.party.filter(a=>data.combos.radiant_blade.participants.includes(a.id));order.push({a:participants.reduce((a,b)=>effectiveStat(a,'spd')>=effectiveStat(b,'spd')?a:b),hero:true,combo:true});}
  // Fisher-Yates before stable speed sort gives uniform tie ordering.
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
@@ -115,6 +115,7 @@ function resolveRound(previous,commands,data,rng,forfeit){
   const c=hero?commands.find(c=>c.actor===a.id):(state.boss&&a.definition==='gaunt'?gauntAction(a,state,data,rng):chooseEnemyAction(a,opponents,data,rng));
   if(state.boss&&a.definition==='gaunt'&&!c)continue;
   const restrained=!!a.entangled;if(restrained)delete a.entangled;
+  if(!c&&!restrained){throw new Error('Missing action for '+a.name);}
   if(!c||(restrained&&skills[c.skill].physical)){
    const action=c?.skill;
    state.log.push(action==='defend'?a.name+' is too tangled to defend!':!action||action==='attack'?a.name+' struggles against the vines and cannot attack!':a.name+' cannot use '+action.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')+' while tangled in vines!');
