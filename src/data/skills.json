@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "records": {
+    "attack": {
+      "mp": 0,
+      "target": "enemy",
+      "multiplier": 1,
+      "physical": true
+    },
+    "sweeping_slash": {
+      "level": 1,
+      "mp": 3,
+      "target": "enemies",
+      "multiplier": 0.75,
+      "physical": true
+    },
+    "lyra_heal": {
+      "level": 3,
+      "mp": 3,
+      "target": "ally",
+      "heal": 0.4,
+      "physical": false
+    },
+    "power_slash": {
+      "level": 6,
+      "mp": 4,
+      "target": "enemy",
+      "multiplier": 1.8,
+      "physical": true
+    },
+    "halo_heal": {
+      "level": 1,
+      "mp": 3,
+      "target": "ally",
+      "heal": 0.4,
+      "physical": false
+    },
+    "holy_light": {
+      "level": 3,
+      "mp": 3,
+      "target": "enemy",
+      "multiplier": 2,
+      "physical": false
+    },
+    "healing_wave": {
+      "level": 6,
+      "mp": 6,
+      "target": "allies",
+      "heal": 0.3,
+      "physical": false
+    },
+    "tangled_vines": {
+      "mp": 3,
+      "target": "enemy",
+      "status": "entangled",
+      "opportunities": 1,
+      "physical": true
+    },
+    "thorn_whip": {
+      "mp": 3,
+      "target": "enemy",
+      "multiplier": 1.5,
+      "physical": true
+    },
+    "reckless_charge": {
+      "mp": 3,
+      "target": "enemies",
+      "multiplier": 1,
+      "physical": true,
+      "selfModifiers": {
+        "def": -0.25
+      }
+    },
+    "harden_shell": {
+      "mp": 3,
+      "target": "self",
+      "physical": false,
+      "selfModifiers": {
+        "def": 0.5,
+        "atk": -0.5
+      }
+    },
+    "wing_buffet": {
+      "mp": 4,
+      "target": "enemies",
+      "multiplier": 1,
+      "physical": true
+    },
+    "wibble": {
+      "mp": 0,
+      "target": "self",
+      "physical": false
+    }
+  }
+}

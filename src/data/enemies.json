@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "records": {
+    "green_slime": {
+      "name": "Green Slime",
+      "level": 1,
+      "stats": {
+        "hp": 30,
+        "mp": 0,
+        "atk": 13,
+        "def": 13,
+        "spd": 9
+      },
+      "xp": 6,
+      "ai": {
+        "attack": 100
+      }
+    },
+    "shadow_touched_squirrel": {
+      "name": "Shadow-Touched Squirrel",
+      "level": 2,
+      "stats": {
+        "hp": 29,
+        "mp": 0,
+        "atk": 19,
+        "def": 13,
+        "spd": 16
+      },
+      "xp": 12,
+      "ai": {
+        "attack": 100
+      }
+    },
+    "green_bramble": {
+      "name": "Green Bramble",
+      "level": 2,
+      "stats": {
+        "hp": 39,
+        "mp": 9,
+        "atk": 13,
+        "def": 17,
+        "spd": 9
+      },
+      "xp": 12,
+      "ai": {
+        "attack": 70,
+        "tangled_vines": 30
+      }
+    },
+    "amber_slime": {
+      "name": "Amber Slime",
+      "level": 3,
+      "stats": {
+        "hp": 62,
+        "mp": 0,
+        "atk": 13,
+        "def": 34,
+        "spd": 9
+      },
+      "xp": 18,
+      "ai": {
+        "attack": 100
+      }
+    },
+    "shadow_touched_songbird": {
+      "name": "Shadow-Touched Songbird",
+      "level": 3,
+      "stats": {
+        "hp": 35,
+        "mp": 0,
+        "atk": 16,
+        "def": 15,
+        "spd": 20
+      },
+      "xp": 18,
+      "ai": {
+        "attack": 100
+      }
+    },
+    "cave_beetle": {
+      "name": "Cave Beetle",
+      "level": 3,
+      "stats": {
+        "hp": 62,
+        "mp": 0,
+        "atk": 20,
+        "def": 34,
+        "spd": 9
+      },
+      "xp": 18,
+      "ai": {
+        "attack": 100
+      }
+    },
+    "autumn_bramble": {
+      "name": "Autumn Bramble",
+      "level": 4,
+      "stats": {
+        "hp": 57,
+        "mp": 11,
+        "atk": 20,
+        "def": 26,
+        "spd": 12
+      },
+      "xp": 24,
+      "ai": {
+        "attack": 40,
+        "tangled_vines": 30,
+        "thorn_whip": 30
+      }
+    },
+    "shadow_touched_boar": {
+      "name": "Shadow-Touched Boar",
+      "level": 4,
+      "stats": {
+        "hp": 82,
+        "mp": 6,
+        "atk": 33,
+        "def": 23,
+        "spd": 10
+      },
+      "xp": 24,
+      "ai": {
+        "attack": 70,
+        "reckless_charge": 30
+      }
+    },
+    "iron_beetle": {
+      "name": "Iron Beetle",
+      "level": 5,
+      "stats": {
+        "hp": 86,
+        "mp": 6,
+        "atk": 23,
+        "def": 49,
+        "spd": 11
+      },
+      "xp": 30,
+      "ai": {
+        "attack": 70,
+        "harden_shell": 30
+      }
+    },
+    "gaunt": {
+      "name": "Gaunt",
+      "level": 6,
+      "stats": {
+        "hp": 500,
+        "mp": 30,
+        "atk": 60,
+        "def": 50,
+        "spd": 35
+      },
+      "xp": 600,
+      "ai": null,
+      "script": "gaunt"
+    },
+    "angel": {
+      "name": "Angel",
+      "level": 3,
+      "stats": {
+        "hp": 50,
+        "mp": 12,
+        "atk": 5,
+        "def": 20,
+        "spd": 10
+      },
+      "xp": 0,
+      "ai": {
+        "wibble": 100
+      },
+      "hostile": false,
+      "criticalImmune": true
+    }
+  }
+}

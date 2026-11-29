@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "records": {
+    "lyra": {
+      "name": "Lyra",
+      "ratings": {
+        "hp": 7,
+        "mp": 7,
+        "atk": 8,
+        "def": 7,
+        "spd": 8
+      },
+      "primaryStat": "atk",
+      "skills": [
+        "sweeping_slash",
+        "lyra_heal",
+        "power_slash"
+      ]
+    },
+    "halo": {
+      "name": "Halo",
+      "ratings": {
+        "hp": 6,
+        "mp": 10,
+        "atk": 5,
+        "def": 5,
+        "spd": 9
+      },
+      "primaryStat": "spd",
+      "skills": [
+        "halo_heal",
+        "holy_light",
+        "healing_wave"
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "records": {
+    "radiant_blade": {
+      "participants": [
+        "lyra",
+        "halo"
+      ],
+      "mpEach": 2,
+      "target": "enemy",
+      "multipliers": [
+        2,
+        1
+      ],
+      "heal": 0.1,
+      "unlock": "gaunt_purification"
+    }
+  }
+}

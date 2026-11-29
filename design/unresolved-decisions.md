@@ -95,3 +95,8 @@ Verification: GitHub Actions run 46263032148 completed successfully, including n
 
 ## Deployment verification — 2026-11-29
 User screenshot confirms Pages publishes main / (root). PR #1 merged after successful CI. User confirmed all five desktop smoke checks at https://iramler.github.io/paw-quest/sandbox/: load, placeholder rendering, sample generation, seed reset reproducibility, and return to landing page. Landscape mobile remains unverified; concrete gameplay data and state schemas remain outstanding. Proceed with Chapter 1 combat data and shared engine; no gameplay changes.
+
+## Chapter 1 core implementation increment
+Versioned JSON transcribes level 1–8 hero abilities, nine regular enemies, Gaunt/Angel, guard fixture, Radiant Blade and core balance coefficients. Pure calculations cover derived stats, cumulative XP/cap, damage, healing and upgrade magnitudes. XP state uses cumulative XP; critical rolls are per damage calculation (working technical default, multi-hit/area granularity remains to be reviewed). Full battle state, level-up resource restoration, upgrade acquisition, action legality, data validation, later unlocks and regional encounter groups remain outstanding. No balance changes. CI pending.
+
+Core calculation CI run 46267090004 passed. Updated checkout and setup-node actions to current stable releases to address legacy Node runtime warning; game test runtime remains Node 22. Updated workflow verification pending.

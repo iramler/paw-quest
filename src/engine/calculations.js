@@ -1,0 +1,35 @@
+// Pure calculations; callers supply validated definitions and injected RNG.
+export function deriveStats(character, level, balance, bonuses = {}) {
+ if (!Number.isInteger(level) || level < 1) throw new RangeError('Invalid level');
+ return Object.fromEntries(Object.entries(balance.growth).map(([stat,[base,start,growth]])=>{
+  const r=character.ratings[stat];
+  return [stat,Math.round(base+start*r+(level-1)*growth*r)+(bonuses[stat]??0)];
+ }));
+}
+export function cumulativeXp(level,balance){
+ return balance.xpCoefficient*level*(level-1)/2;
+}
+export function awardXp(progress, amount, balance){
+ if(!Number.isSafeInteger(amount)||amount<0) throw new RangeError('Invalid XP');
+ const cap=Math.min(balance.globalCap,balance.chapterCap);
+ if(progress.level>=cap) return {...progress,leveledUp:false};
+ const xp=Math.min(progress.xp+amount,cumulativeXp(cap,balance));
+ let level=progress.level;
+ while(level<cap&&xp>=cumulativeXp(level+1,balance)) level++;
+ return {level,xp,leveledUp:level>progress.level};
+}
+export function damage(atk,def,multiplier,balance,rng,criticalImmune=false){
+ const [lo,hi]=balance.variance;
+ const variance=lo+(hi-lo)*rng();
+ const critical=!criticalImmune&&rng()<balance.criticalChance;
+ return {amount:Math.max(1,Math.round((atk-balance.defenseFactor*def)*multiplier*variance*(critical?balance.criticalMultiplier:1))),critical};
+}
+export function heal(current,max,fraction){
+ return Math.min(max,current+Math.ceil(max*fraction));
+}
+export function upgradeAmount(character,stat,tier,balance){
+ if(!['hp','mp',character.primaryStat].includes(stat)) throw new RangeError('Invalid upgrade stat');
+ const index=['minor','regular','major'].indexOf(tier);
+ if(index<0) throw new RangeError('Invalid upgrade tier');
+ return balance.upgrades[stat][index];
+}
