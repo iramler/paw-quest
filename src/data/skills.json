@@ -90,6 +90,12 @@
       "mp": 0,
       "target": "self",
       "physical": false
+    },
+    "defend": {
+      "mp": 0,
+      "target": "self",
+      "physical": false,
+      "defenseMultiplier": 2
     }
   }
 }
