@@ -7,7 +7,7 @@ const option=(value,text)=>{const e=el('option',text);e.value=value;return e;};
 const name=id=>id.replace(/^(lyra|halo)_/,'').replaceAll('_',' ');
 async function load(n){const r=await fetch(new URL('../data/'+n+'.json',import.meta.url));if(!r.ok)throw new Error('Cannot load '+n);const d=await r.json();if(d.schemaVersion!==1)throw new Error('Unsupported schema');return d.records;}
 function render(){
- get('fighters').replaceChildren(...[...state.foes,...state.party].map(f=>el('div',f.name+' ['+f.id+'] HP '+f.hp+'/'+f.stats.hp+' MP '+f.mp+'/'+f.stats.mp+(f.level?' Lv '+f.level+' XP '+f.xp:''))));
+ get('fighters').replaceChildren(...[...state.foes,...state.party].map(f=>el('div',f.name+' ['+f.id+'] HP '+f.hp+'/'+f.stats.hp+' MP '+f.mp+'/'+f.stats.mp+(f.level?' Lv '+f.level+' XP '+f.xp:'')+(f.entangled?' | Entangled':'')+Object.entries(f.modifiers??{}).map(([stat,m])=>' | '+stat.toUpperCase()+' '+(m.fraction*100)+'%').join(''))));
  get('status').textContent='Round '+state.round+' | '+state.outcome;
  get('log').replaceChildren(...state.log.map(x=>el('li',x)));
  get('commands').replaceChildren();get('attack').disabled=state.outcome!=='active';

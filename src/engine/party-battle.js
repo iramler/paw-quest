@@ -1,5 +1,24 @@
 import {deriveStats,damage,heal,awardXp,cumulativeXp} from './calculations.js';
 const alive=xs=>xs.filter(x=>x.hp>0);
+export const effectiveStat=(actor,stat)=>actor.stats[stat]*(1+(actor.modifiers?.[stat]?.fraction??0));
+export function applyModifier(actor,stat,fraction,round,duration){
+ actor.modifiers??={};
+ const old=actor.modifiers[stat];
+ if(!old||Math.abs(fraction)>=Math.abs(old.fraction))actor.modifiers[stat]={fraction,expires:round+duration-1};
+ else if(old.fraction===fraction)old.expires=round+duration-1;
+}
+export function chooseEnemyAction(actor,opponents,data,rng){
+ const eligible=Object.entries(data.enemies[actor.definition].ai).filter(([id,w])=>{
+  const s=data.skills[id];return w>0&&actor.mp>=s.mp&&(!actor.entangled||!s.physical)&&(!s.status||alive(opponents).some(t=>!t.entangled));
+ });
+ if(!eligible.length)return null;
+ let roll=eligible.length===1?0:rng()*eligible.reduce((sum,[,w])=>sum+w,0);
+ let id=eligible.at(-1)[0];for(const [key,w] of eligible){if(roll<w){id=key;break;}roll-=w;}
+ const s=data.skills[id],targets=alive(opponents).filter(t=>!s.status||!t.entangled);
+ return {skill:id,target:s.target==='enemy'?targets[Math.floor(rng()*targets.length)].id:undefined};
+}
+function clearEffects(a){delete a.entangled;delete a.modifiers;}
+
 export function startPartyBattle(data,heroes,enemies){
  if(!heroes.length||heroes.length>2||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
  const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={}})=>{
@@ -33,30 +52,37 @@ export function resolvePartyRound(previous,commands,data,rng){
  const order=[...alive(state.party).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
  // Fisher-Yates before stable speed sort gives uniform tie ordering.
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
- order.sort((a,b)=>b.a.stats.spd-a.a.stats.spd);
+ order.sort((a,b)=>effectiveStat(b.a,'spd')-effectiveStat(a.a,'spd'));
  for(const {a,hero} of order){
   if(!alive(state.party).length||!alive(state.foes).length)break;
   if(!a.hp)continue;
   const allies=hero?state.party:state.foes, opponents=hero?state.foes:state.party;
-  const c=hero?commands.find(c=>c.actor===a.id):{skill:'attack',target:alive(opponents)[Math.floor(rng()*alive(opponents).length)].id};
+  const c=hero?commands.find(c=>c.actor===a.id):chooseEnemyAction(a,opponents,data,rng);
+  const restrained=!!a.entangled;if(restrained)delete a.entangled;
+  if(!c||(restrained&&skills[c.skill].physical)){state.log.push(a.name+' is Entangled and loses the action.');continue;}
   const s=skills[c.skill];let targets;
   if(s.target==='enemy')targets=[alive(opponents).find(t=>t.id===c.target)??alive(opponents)[0]];
   if(s.target==='enemies')targets=alive(opponents);
   if(s.target==='ally')targets=alive(allies).filter(t=>t.id===c.target);
   if(s.target==='allies')targets=alive(allies);
+  if(s.target==='self')targets=[a];
   if(!targets?.length){state.log.push(a.name+' has no valid target.');continue;}
   a.mp-=s.mp;
   state.log.push(a.name+' uses '+c.skill.replace(/^(lyra|halo)_/,'').replaceAll('_',' ')+'.');
   for(const t of targets){
-   if(s.multiplier!==undefined){const hit=damage(a.stats.atk,t.stats.def,s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
+   if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
+   if(s.status==='entangled'&&t.hp>0){t.entangled=true;state.log.push(t.name+' is Entangled.');}
    if(s.heal!==undefined){const before=t.hp;t.hp=heal(t.hp,t.stats.hp,s.heal);state.log.push(t.name+' recovers '+(t.hp-before)+' HP.');}
   }
+  for(const [stat,fraction] of Object.entries(s.selfModifiers??{})){applyModifier(a,stat,fraction,state.round,balance.modifierRounds);state.log.push(a.name+' '+stat.toUpperCase()+' modifier '+(fraction*100)+'%.');}
  }
+ for(const a of [...state.party,...state.foes])for(const [stat,m] of Object.entries(a.modifiers??{}))if(m.expires<=state.round)delete a.modifiers[stat];
  if(!alive(state.party).length){state.outcome='defeat';state.log.push('Defeat.');}
  else if(!alive(state.foes).length){
   state.outcome='victory';const xp=state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
   state.log.push('Victory! Each hero earns '+xp+' XP.');
   for(const a of state.party){const p=awardXp(a,xp,balance);a.level=p.level;a.xp=p.xp;if(p.leveledUp){a.stats=deriveStats(data.characters[a.definition],a.level,balance,a.bonuses);a.hp=a.stats.hp;a.mp=a.stats.mp;state.log.push(a.name+' reaches level '+a.level+'.');}}
  }
+ if(state.outcome!=='active')for(const a of [...state.party,...state.foes])clearEffects(a);
  return state;
 }
