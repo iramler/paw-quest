@@ -94,7 +94,7 @@
     "defend": {
       "mp": 0,
       "target": "self",
-      "physical": false,
+      "physical": true,
       "defenseMultiplier": 2
     }
   }

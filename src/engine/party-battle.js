@@ -55,7 +55,7 @@ export function resolvePartyRound(previous,commands,data,rng){
  const state=structuredClone(previous);state.round++;state.log.push('Round '+state.round);
  for(const a of alive(state.party)){
   const command=commands.find(c=>c.actor===a.id);
-  if(command.skill==='defend'){
+  if(command.skill==='defend'&&!a.entangled){
    a.defendMultiplier=skills.defend.defenseMultiplier;
    delete a.entangled;
    state.log.push(a.name+' defends (double effective DEF).');
