@@ -104,9 +104,9 @@ function resolveRound(previous,commands,data,rng,forfeit){
    if(blocked){state.log.push('Radiant Blade is interrupted!');continue;}
    const target=alive(state.foes).find(f=>f.id===commands[0].target)??alive(state.foes)[0];
    state.log.push('Lyra and Halo unleash Radiant Blade!');
-   let total=0;participants.forEach((p,i)=>{p.mp-=def.mpEach;total+=damage(effectiveStat(p,'atk'),effectiveStat(target,'def'),def.multipliers[i],balance,rng,target.criticalImmune).amount;});
-   target.hp=Math.max(0,target.hp-total);if(!target.hp)clearEffects(target);state.log.push(target.name+' takes '+total+' damage.');
-   for(const p of alive(state.party))p.hp=heal(p.hp,p.stats.hp,def.heal);
+   let total=0,crits=0;participants.forEach((p,i)=>{p.mp-=def.mpEach;const hit=damage(effectiveStat(p,'atk'),effectiveStat(target,'def'),def.multipliers[i],balance,rng,target.criticalImmune);total+=hit.amount;crits+=Number(hit.critical);});
+   target.hp=Math.max(0,target.hp-total);if(!target.hp)clearEffects(target);state.log.push(target.name+' takes '+total+' damage'+(crits?' ('+crits+' critical hit'+(crits===1?'':'s')+'!)':'.'));
+   for(const p of alive(state.party)){const before=p.hp;p.hp=heal(p.hp,p.stats.hp,def.heal);state.log.push(p.name+' recovers '+(p.hp-before)+' HP.');}
    continue;
   }
   if(!a.hp)continue;
