@@ -33,3 +33,12 @@ export function upgradeAmount(character,stat,tier,balance){
  if(index<0) throw new RangeError('Invalid upgrade tier');
  return balance.upgrades[stat][index];
 }
+
+// Apply an acquired permanent reward without mutating the incoming character.
+export function applyUpgrade(actor,character,stat,tier,balance){
+ const amount=upgradeAmount(character,stat,tier,balance),next=structuredClone(actor);
+ next.bonuses??={};next.bonuses[stat]=(next.bonuses[stat]??0)+amount;
+ next.stats=deriveStats(character,next.level,balance,next.bonuses);
+ if(stat==='hp'||stat==='mp')next[stat]=Math.min(next.stats[stat],next[stat]+amount);
+ return next;
+}
