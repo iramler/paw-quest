@@ -208,3 +208,6 @@ Approved working default: 3 MP per participant (supersedes 2 each). Rationale: c
 
 ### Gaunt balance — 2026-11-29
 User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all other mechanics unchanged. Working default pending human playtesting. Normal fully restored level 6 with mandatory +5 HP: specials 45.5%, coordinated 62.6% wins; level 7: 99.3%, 98.3%. At 75% MP and full HP coordinated wins 11.8% and 96.9%, respectively. 1,000 trials per configuration, seeded heuristic policies, not optimal play. Level 5 victory not expected; level 6 challenging, level 7 forgiving. Early NPC should explain penalty-free defeat and suggest gaining experience; exact placement/dialogue pending. Full dungeon pacing and human playtests remain open.
+
+## Village visual identity — 2026-11-29
+Approved rustic woodland storybook theme for Willowbrook: timber cottages, mossy roofs, natural paths, flowers, modest fountain, brook and warm palette. Each village should have distinct environmental and architectural identity within a consistent overall style. Other suggested village themes remain unassigned possibilities. Exact tile geometry, cottage count and interior furniture are working defaults. Exploration PR #15 passed CI and all ten user acceptance checks; Willowbrook layout preview is next.
