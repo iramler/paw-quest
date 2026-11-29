@@ -1,34 +1,27 @@
 import {createRng} from '../engine/rng.js';
-import {startBattle,attackRound} from '../engine/battle.js';
-const get=id=>document.getElementById(id);
-const ctx=document.querySelector('canvas').getContext('2d');
-let state,rng,hero,enemy,balance;
-async function load(name){
- const response=await fetch(new URL('../data/'+name+'.json',import.meta.url));
- if(!response.ok) throw new Error('Cannot load '+name);
- const data=await response.json();
- if(data.schemaVersion!==1) throw new Error('Unsupported schema');
- return data.records;
-}
+import {startPartyBattle,resolvePartyRound,availableSkills} from '../engine/party-battle.js';
+const get=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d');
+let data,state,rng;
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
+const option=(value,text)=>{const e=el('option',text);e.value=value;return e;};
+const name=id=>id.replace(/^(lyra|halo)_/,'').replaceAll('_',' ');
+async function load(n){const r=await fetch(new URL('../data/'+n+'.json',import.meta.url));if(!r.ok)throw new Error('Cannot load '+n);const d=await r.json();if(d.schemaVersion!==1)throw new Error('Unsupported schema');return d.records;}
 function render(){
- get('fighters').textContent=[state.enemy,state.hero].map(f=>f.name+': HP '+f.hp+'/'+f.stats.hp+' | MP '+f.mp+'/'+f.stats.mp).join(' • ');
- get('status').textContent='Round '+state.round+' | '+state.outcome+' | Lyra level '+state.hero.level+' | XP '+state.hero.xp;
- get('attack').disabled=state.outcome!=='active';
- get('log').replaceChildren(...state.log.map(line=>{const li=document.createElement('li');li.textContent=line;return li;}));
- ctx.clearRect(0,0,640,240);
- for(const [f,x,color] of [[state.enemy,80,'#80ad67'],[state.hero,480,'#f5e8c9']]){
-  ctx.globalAlpha=f.hp>0?1:.25;ctx.fillStyle=color;ctx.fillRect(x,100,80,80);
-  ctx.globalAlpha=1;ctx.fillStyle='#f5e8c9';ctx.font='16px system-ui';ctx.fillText(f.name,x-10,90);
+ get('fighters').replaceChildren(...[...state.foes,...state.party].map(f=>el('div',f.name+' ['+f.id+'] HP '+f.hp+'/'+f.stats.hp+' MP '+f.mp+'/'+f.stats.mp+(f.level?' Lv '+f.level+' XP '+f.xp:''))));
+ get('status').textContent='Round '+state.round+' | '+state.outcome;
+ get('log').replaceChildren(...state.log.map(x=>el('li',x)));
+ get('commands').replaceChildren();get('attack').disabled=state.outcome!=='active';
+ if(state.outcome==='active')for(const a of state.party.filter(a=>a.hp>0)){
+  const box=el('fieldset'),skill=el('select'),target=el('select');box.dataset.actor=a.id;
+  box.append(el('legend',a.name));skill.setAttribute('aria-label',a.name+' action');target.setAttribute('aria-label',a.name+' target');
+  for(const id of availableSkills(a,data))skill.append(option(id,name(id)+' ('+data.skills[id].mp+' MP)'));
+  const update=()=>{const t=data.skills[skill.value].target;target.replaceChildren();target.disabled=!['enemy','ally'].includes(t);if(!target.disabled)for(const f of (t==='enemy'?state.foes:state.party).filter(f=>f.hp>0))target.append(option(f.id,f.name+' ['+f.id+']'));};
+  skill.addEventListener('change',update);box.append(skill,target);get('commands').append(box);update();
  }
+ ctx.clearRect(0,0,640,240);
+ for(const [group,right] of [[state.foes,false],[state.party,true]])group.forEach((f,i)=>{const x=(right?440:20)+(i%2)*90,y=25+Math.floor(i/2)*72;ctx.globalAlpha=f.hp?1:.25;ctx.fillStyle=right?'#f5e8c9':'#80ad67';ctx.fillRect(x,y,45,40);ctx.globalAlpha=1;ctx.fillStyle='#f5e8c9';ctx.font='11px system-ui';ctx.fillText(f.name,x,y+53,85);});
 }
-function reset(){
- try{rng=createRng(get('seed').valueAsNumber);state=startBattle(hero,enemy,balance);render();}
- catch(error){get('status').textContent=error.message;get('attack').disabled=true;}
-}
+function reset(){try{const level=get('level').valueAsNumber;if(!Number.isInteger(level)||level<1||level>8)throw new Error('Choose level 1–8');const heroes=[{id:'lyra',level}];if(get('halo').checked)heroes.push({id:'halo',level});const foes=[...get('groups').querySelectorAll('select')].map(s=>s.value).filter(Boolean);const nextRng=createRng(get('seed').valueAsNumber);state=startPartyBattle(data,heroes,foes);rng=nextRng;render();}catch(e){get('status').textContent=e.message;}}
 get('reset').addEventListener('click',reset);
-get('attack').addEventListener('click',()=>{state=attackRound(state,{hero,enemy,balance,rng});render();});
-try{
- const [characters,enemies,b]=await Promise.all(['characters','enemies','balance'].map(load));
- hero=characters.lyra;enemy=enemies.green_slime;balance=b;
- get('reset').disabled=false;reset();
-}catch(error){get('status').textContent=error.message;}
+get('attack').addEventListener('click',()=>{try{const commands=[...get('commands').querySelectorAll('fieldset')].map(b=>{const [s,t]=b.querySelectorAll('select');return {actor:b.dataset.actor,skill:s.value,target:t.value};});state=resolvePartyRound(state,commands,data,rng);render();}catch(e){get('status').textContent=e.message;}});
+try{const keys=['characters','enemies','skills','balance'];data=Object.fromEntries(await Promise.all(keys.map(async k=>[k,await load(k)])));for(let i=0;i<6;i++){const s=el('select');s.setAttribute('aria-label','Enemy slot '+(i+1));s.append(option('','Empty'));for(const [id,e] of Object.entries(data.enemies))if(!['gaunt','angel'].includes(id))s.append(option(id,e.name));s.value=i===0?'green_slime':'';get('groups').append(s);}get('reset').disabled=false;reset();}catch(e){get('status').textContent=e.message;}
