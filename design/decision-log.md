@@ -211,3 +211,6 @@ User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all 
 
 ## Village visual identity — 2026-11-29
 Approved rustic woodland storybook theme for Willowbrook: timber cottages, mossy roofs, natural paths, flowers, modest fountain, brook and warm palette. Each village should have distinct environmental and architectural identity within a consistent overall style. Other suggested village themes remain unassigned possibilities. Exact tile geometry, cottage count and interior furniture are working defaults. Exploration PR #15 passed CI and all ten user acceptance checks; Willowbrook layout preview is next.
+
+### Willowbrook western bank
+Approved expansion from 40 × 32 to 48 × 32 tiles by adding eight western columns. Preserve existing village geometry; western bank visible but inaccessible in Chapter 1. Reserve future bridge and canoe access; development details deferred.
