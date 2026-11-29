@@ -1,12 +1,12 @@
 # Paw Quest RPG — Development roadmap
 
-Last reviewed: 2026-11-28
+Last reviewed: 2026-11-29
 
 ## Current milestone: playable Chapter 1 (Angel rescue)
 
-**Next action:** Review implementation readiness and begin technical foundation; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; regular specials/AI approved; Gaunt initial stats, XP, AI and scripted defeat approved; regular enemy XP and regional encounter pacing targets approved. Concrete tables and step thresholds remain integration work.
+**Next action:** Approve technical architecture proposal, then begin dedicated technical foundation and combat sandbox; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; regular specials/AI approved; Gaunt initial stats, XP, AI and scripted defeat approved; regular enemy XP and regional encounter pacing targets approved. Concrete tables and step thresholds remain integration work.
 
-**Current phase:** Finish implementation-critical design recovery, then establish a browser-based prototype. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
+**Current phase:** Gameplay design ready for technical foundation; architecture approval pending. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
 
 ## Status conventions
 
@@ -40,13 +40,16 @@ Last reviewed: 2026-11-28
 - [x] Confirm initial keyboard/mouse and touch control scheme.
 - [x] Confirm main menu organization and navigation defaults; visual polish deferred.
 - [ ] Inventory approved character art, animation previews and monster concepts; distinguish approved previews from runtime-ready assets.
-- [ ] Resolve only implementation-blocking gaps; leave nonblocking details in the unresolved register.
+- [x] Final gameplay readiness review: no major gameplay blocker for foundation; remaining implementation edge cases and integration work classified.
+- [ ] Confirm captive-safe automatic retarget rule before Gaunt sandbox acceptance.
 
 Exit criteria: Chapter 1 requirements are actionable; remaining gaps are explicitly classified as blockers, documented prototype defaults, or deferred work.
 
 ## 1. Technical foundation
 
-- [ ] Verify repository contents and actual GitHub Pages publishing configuration.
+- [x] Audit complete main repository tree and existing static landing page; no engine, runtime assets, tests or workflow files.
+- [ ] Verify actual GitHub Pages publishing source and live URL (settings unavailable through connector).
+- [ ] Approve proposed vanilla JS / HTML / CSS / Canvas architecture and shared Node test/simulation approach.
 - [ ] Establish engine choice, source/runtime/asset organization, data formats, state and save schema, test strategy.
 - [ ] Implement a minimal browser shell and desktop keyboard/mouse plus landscape touch input foundation.
 - [ ] Establish data-driven character, skill, enemy and balance definitions; keep derived statistics and tunable formulas centralized.
@@ -56,10 +59,10 @@ Exit criteria: A reproducible browser build loads on desktop and landscape mobil
 
 ## 2. Combat sandbox
 
-- [ ] Implement Lyra/Halo and a small representative Chapter 1 enemy set with documented stats or explicitly labeled temporary test values.
+- [ ] Implement Lyra/Halo, all nine regular Chapter 1 enemies, guard boar and Gaunt/Angel fixtures using approved numerical defaults; level 1–8 presets and configurable upgrades/resources.
 - [ ] Implement round resolution, initiative, targeting, attacks, specials, damage/healing, statuses, difficulty, fleeing, victory/defeat, and XP according to approved design.
 - [ ] Implement side-view layout (monsters left facing right; heroes right facing left), initially with placeholders if needed.
-- [ ] Add deterministic tests and developer battle controls; use the production engine for simulation/BR balancing.
+- [ ] Add deterministic mechanics tests, developer battle controls, seeded headless simulations (1,000 trials/scenario default), reports and reproducibility metadata; use the same production engine. See technical architecture for proposed acceptance criteria.
 - [ ] Playtest and adjust working defaults where necessary; record changes.
 
 Exit criteria: Repeatable battles can be completed, core rules pass tests, and balance parameters can be changed without rewriting the engine.
@@ -127,4 +130,4 @@ Do not finalize these chapters prematurely. Reassess after Chapter 1 playtesting
 
 ## Verification note
 
-Initial roadmap status reflects the current design documents and decision log reviewed on 2026-11-28. Production code, binary assets, deployment configuration and runtime behavior have not been comprehensively audited for this roadmap. Unchecked items may already have partial work in conversations or the repository; verify before duplicating work. Exploration review decisions consolidated 2026-11-28; implementation remains unverified.
+Initial roadmap status reflects the current design documents and decision log reviewed on 2026-11-28. Production code, binary assets, deployment configuration and runtime behavior have not been comprehensively audited for this roadmap. Unchecked items may already have partial work in conversations or the repository; verify before duplicating work. Exploration review decisions consolidated 2026-11-28. Complete main tree audited 2026-11-29; only static landing page and Markdown present at audit. Pages configuration/live deployment not verified. Architecture and sandbox plan proposed, not implemented.
