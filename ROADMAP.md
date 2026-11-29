@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-11-29
 
-## Current milestone: playable Chapter 1 (Angel rescue)
+## Current milestone: playable Chapter 1 (The First Ember)
 
 **Next action:** Begin dedicated Technical Foundation & Game Implementation conversation; verify Pages publishing and establish the browser shell, data and test foundation; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; regular specials/AI approved; Gaunt initial stats, XP, AI and scripted defeat approved; regular enemy XP and regional encounter pacing targets approved. Concrete tables and step thresholds remain integration work.
 
@@ -116,7 +116,7 @@ Do not finalize these chapters prematurely. Reassess after Chapter 1 playtesting
 
 ## Canonical references
 
-- [Chapter 1 — Angel Rescue](design/chapter-1.md)
+- [Chapter 1 — The First Ember](design/chapter-1.md)
 - [Design index](design/README.md)
 - [Unresolved decisions](design/unresolved-decisions.md)
 - [Decision log](design/decision-log.md)
