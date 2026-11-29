@@ -4,9 +4,9 @@ Last reviewed: 2026-11-29
 
 ## Current milestone: playable Chapter 1 (Angel rescue)
 
-**Next action:** Approve technical architecture proposal, then begin dedicated technical foundation and combat sandbox; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; regular specials/AI approved; Gaunt initial stats, XP, AI and scripted defeat approved; regular enemy XP and regional encounter pacing targets approved. Concrete tables and step thresholds remain integration work.
+**Next action:** Begin dedicated Technical Foundation & Game Implementation conversation; verify Pages publishing and establish the browser shell, data and test foundation; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; regular specials/AI approved; Gaunt initial stats, XP, AI and scripted defeat approved; regular enemy XP and regional encounter pacing targets approved. Concrete tables and step thresholds remain integration work.
 
-**Current phase:** Gameplay design ready for technical foundation; architecture approval pending. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
+**Current phase:** Gameplay design ready; vanilla JavaScript architecture approved; technical foundation is next. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
 
 ## Status conventions
 
@@ -49,7 +49,7 @@ Exit criteria: Chapter 1 requirements are actionable; remaining gaps are explici
 
 - [x] Audit complete main repository tree and existing static landing page; no engine, runtime assets, tests or workflow files.
 - [ ] Verify actual GitHub Pages publishing source and live URL (settings unavailable through connector).
-- [ ] Approve proposed vanilla JS / HTML / CSS / Canvas architecture and shared Node test/simulation approach.
+- [x] Approve vanilla JS / HTML / CSS / Canvas architecture and shared Node test/simulation approach.
 - [ ] Establish engine choice, source/runtime/asset organization, data formats, state and save schema, test strategy.
 - [ ] Implement a minimal browser shell and desktop keyboard/mouse plus landscape touch input foundation.
 - [ ] Establish data-driven character, skill, enemy and balance definitions; keep derived statistics and tunable formulas centralized.
@@ -130,4 +130,4 @@ Do not finalize these chapters prematurely. Reassess after Chapter 1 playtesting
 
 ## Verification note
 
-Initial roadmap status reflects the current design documents and decision log reviewed on 2026-11-28. Production code, binary assets, deployment configuration and runtime behavior have not been comprehensively audited for this roadmap. Unchecked items may already have partial work in conversations or the repository; verify before duplicating work. Exploration review decisions consolidated 2026-11-28. Complete main tree audited 2026-11-29; only static landing page and Markdown present at audit. Pages configuration/live deployment not verified. Architecture and sandbox plan proposed, not implemented.
+Initial roadmap status reflects the current design documents and decision log reviewed on 2026-11-28. Production code, binary assets, deployment configuration and runtime behavior have not been comprehensively audited for this roadmap. Unchecked items may already have partial work in conversations or the repository; verify before duplicating work. Exploration review decisions consolidated 2026-11-28. Complete main tree audited 2026-11-29; only static landing page and Markdown present at audit. Pages configuration/live deployment not verified. Architecture approved; sandbox plan documented, not implemented.
