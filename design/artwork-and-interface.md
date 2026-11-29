@@ -80,3 +80,6 @@ Holding a direction repeats smooth tile movement. Interact with the NPC/object L
 ## Main menu — approved 2026-11-28
 
 Nine entries in order: Party (stats, levels, XP, progression); Specials (learned abilities and combos, use eligible exploration specials, disable unavailable actions); Upgrades (permanent bonuses by character, not inventory); Quests (current objectives and completed quests); Bestiary (discovered monsters); Save (manual slots/export); Load (manual slots/autosave/import); Settings (battle speed, enemy HP bars, preferences); Title Screen (return with confirmation). Display difficulty but do not change it here; change only at Lyra's home. Menu pauses exploration and is unavailable in battles and mandatory scripted events. Exact submenu layouts, fonts, colors, effects and animations deferred. Mockup stats and portraits are illustrative only.
+
+## Enemy instance labels (2026-11-29)
+User requested alphabetical labels for repeated species. Assign A–F independently per species in encounter order when multiple instances exist; singleton species remain unsuffixed. Labels remain stable through KO and appear in target selection, combatant displays and logs. Internal IDs remain unchanged.

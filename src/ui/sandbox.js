@@ -7,7 +7,7 @@ const option=(value,text)=>{const e=el('option',text);e.value=value;return e;};
 const name=id=>id.replace(/^(lyra|halo)_/,'').replaceAll('_',' ');
 async function load(n){const r=await fetch(new URL('../data/'+n+'.json',import.meta.url));if(!r.ok)throw new Error('Cannot load '+n);const d=await r.json();if(d.schemaVersion!==1)throw new Error('Unsupported schema');return d.records;}
 function render(){
- get('fighters').replaceChildren(...[...state.foes,...state.party].map(f=>el('div',f.name+' ['+f.id+'] HP '+f.hp+'/'+f.stats.hp+' MP '+f.mp+'/'+f.stats.mp+(f.level?' Lv '+f.level+' XP '+f.xp:'')+(f.entangled?' | Entangled':'')+Object.entries(f.modifiers??{}).map(([stat,m])=>' | '+stat.toUpperCase()+' '+(m.fraction*100)+'%').join(''))));
+ get('fighters').replaceChildren(...[...state.foes,...state.party].map(f=>el('div',f.name+' HP '+f.hp+'/'+f.stats.hp+' MP '+f.mp+'/'+f.stats.mp+(f.level?' Lv '+f.level+' XP '+f.xp:'')+(f.entangled?' | Entangled':'')+Object.entries(f.modifiers??{}).map(([stat,m])=>' | '+stat.toUpperCase()+' '+(m.fraction*100)+'%').join(''))));
  get('status').textContent='Round '+state.round+' | '+state.outcome;
  get('log').replaceChildren(...state.log.map(x=>el('li',x)));
  get('commands').replaceChildren();get('attack').disabled=state.outcome!=='active';
@@ -15,7 +15,7 @@ function render(){
   const box=el('fieldset'),skill=el('select'),target=el('select');box.dataset.actor=a.id;
   box.append(el('legend',a.name));skill.setAttribute('aria-label',a.name+' action');target.setAttribute('aria-label',a.name+' target');
   for(const id of availableSkills(a,data))skill.append(option(id,name(id)+' ('+data.skills[id].mp+' MP)'));
-  const update=()=>{const t=data.skills[skill.value].target;target.replaceChildren();target.disabled=!['enemy','ally'].includes(t);if(!target.disabled)for(const f of (t==='enemy'?state.foes:state.party).filter(f=>f.hp>0))target.append(option(f.id,f.name+' ['+f.id+']'));};
+  const update=()=>{const t=data.skills[skill.value].target;target.replaceChildren();target.disabled=!['enemy','ally'].includes(t);if(!target.disabled)for(const f of (t==='enemy'?state.foes:state.party).filter(f=>f.hp>0))target.append(option(f.id,f.name));};
   skill.addEventListener('change',update);box.append(skill,target);get('commands').append(box);update();
  }
  ctx.clearRect(0,0,640,240);
