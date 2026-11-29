@@ -90,3 +90,5 @@ No major gameplay design blocker for technical foundation. Architecture choice s
 
 ## Foundation verification outstanding
 Confirm Pages source and live sandbox URL; execute CI and desktop/landscape mobile smoke tests. Define concrete data validation, combat state and save schema in their implementation milestones. No new gameplay blocker introduced.
+
+Verification: GitHub Actions run 46263032148 completed successfully, including npm test on Node 22, for commit fd558cfc. Browser, mobile and Pages verification remain outstanding; foundation not accepted yet.

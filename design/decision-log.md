@@ -148,3 +148,5 @@ User explicitly chose Option A: vanilla JavaScript ES modules, HTML/CSS and Canv
 
 ## Foundation implementation started — 2026-11-29
 Feature branch scaffold: Node 22, dependency-free static server, native test runner, Mulberry32 RNG, versioned JSON convention, separate sandbox and unchanged landing page. These are technical defaults, not gameplay changes. Tests and deployment verification pending.
+
+Verification: GitHub Actions run 46263032148 completed successfully, including npm test on Node 22, for commit fd558cfc. Browser, mobile and Pages verification remain outstanding; foundation not accepted yet.

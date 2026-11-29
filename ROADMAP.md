@@ -134,3 +134,5 @@ Initial roadmap status reflects the current design documents and decision log re
 
 ## Foundation implementation in progress
 Feature branch establishes shell, RNG, directory conventions and test workflow. No completion boxes changed pending execution and browser/Pages verification. Combat data and engine remain next work.
+
+Verification: GitHub Actions run 46263032148 completed successfully, including npm test on Node 22, for commit fd558cfc. Browser, mobile and Pages verification remain outstanding; foundation not accepted yet.
