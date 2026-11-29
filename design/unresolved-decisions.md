@@ -103,3 +103,6 @@ Core calculation CI run 46267090004 passed. Updated checkout and setup-node acti
 
 ## Basic combat vertical slice
 Core PR #2 merged after updated CI passed. Basic one-hero/one-enemy attack-only engine and browser integration implemented on feature branch; immutable round snapshots, injected RNG, SPD initiative and random ties, KO cancellation, victory XP and level-up restoration. Placeholder visuals; restart resets progression intentionally. Multi-target, specials, combos, flee, boss scripts, persistence and mobile verification remain outstanding. CI and live smoke test pending.
+
+### Basic combat verification — 2026-11-29
+PR #3 merged after CI run 46267746160 passed. User confirmed all six live browser acceptance checks: initial Lyra and slime resources, attack round, victory XP and disabled Attack, restart, and deterministic seed replay. Basic one-on-one desktop slice accepted. Multi-combatant engine, specials, comprehensive validation and landscape mobile testing remain outstanding.
