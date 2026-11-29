@@ -4,10 +4,10 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 
 | Area | Status | Needed |
 |---|---|---|
-| Characters | Missing details | Later chapter recruitment level targets |
+| Characters | Chapter 1 resolved | Later chapter recruitment level targets deferred |
 | Combat edge cases | Implementation detail | Combo interruption on KO, critical roll granularity, direct damage reduction ordering/minimum damage |
 | Fleeing | Resolved | Only randomized encounters; successful flee revives KO at 1 HP; no visible retrigger issue |
-| Monsters | Roster resolved; prototype data needed | Concrete encounter tables and step thresholds; Gaunt bestiary description and exact dialogue pending. Gaunt stats/XP/AI/healing resolved; final tuning deferred |
+| Monsters | Chapter 1 numerical defaults approved | Concrete weighted encounter tables and step thresholds belong to map integration; Gaunt bestiary description and dialogue deferred. Final tuning after simulation. |
 | Encounter triggers | Resolved | Random step thresholds plus deliberate non-fleeable visible scripted encounters; exact rates/weights deferred |
 | Bestiary | Core resolved | Exact UI and undiscovered entry presentation; save schema implementation |
 | Chapter 1 | Narrative/concept recovered; content needed | Exact tile grids, trail geometry, dialogue scripts, NPC species where provisional, slime name discovery, item names, chapter transition presentation; see [Chapter 1](chapter-1.md) |
@@ -20,7 +20,7 @@ As of 2026-11-28, combat conversation mechanical proposals are approved as v1.0 
 | Recovery | Resolved for Chapter 1 | Later Hard exceptions, glow artwork and exact dialogue deferred |
 | Saving | Approved requirements; implementation pending | Versioned JSON schema, migration tests, reference completion save |
 | UI | Core, controls and menu approved | 16:9 landscape, virtual D-pad, keyboard/mouse, minimalist HUD, hidden initiative, toggleable numberless enemy HP bars, narration/numbers, adjustable speed, quest journal and portraits recovered. Action bindings and nine-entry menu approved in artwork-and-interface.md; exact geometry, submenu layout and visual polish deferred. No identified UI design blocker. |
-| Artwork | Recovery needed | Source asset retrieval/verification, final dimensions, portrait expressions, animation frames and specials; extraction, alpha cleanup, orientation, alignment, manifest, binary upload and engine verification; Angel/Halo final assets and Angel battle placement/targeting; purification effects |
+| Artwork | Recovery needed | Source asset retrieval/verification, final dimensions, portrait expressions, animation frames and specials; extraction, alpha cleanup, orientation, alignment, manifest, binary upload and engine verification; Angel/Halo final assets and Angel battle placement (targetability approved); purification effects |
 | Architecture | Recovery needed | Pages configuration, engine, actual file hierarchy, map data model, test implementation |
 | Balance | Deferred to playtesting | Stat growth, damage, specials, targeting weights, enemy multipliers, BR reference profile and bands, XP pacing, simulation and actual playtest validation |
 
@@ -30,7 +30,7 @@ Character ratings and roles, Spruce HP bonus, 37 specials and costs, three combo
 
 ## Resolved in Monsters & Bestiary conversation
 
-Nine regular Chapter 1 enemies plus Gaunt; six later corruption variants; approved descriptions, origins, roles and named specials; XP-only monster rewards, full XP including KO, first-defeat bestiary unlock, fixed stats, weighted mixed groups, six-enemy cap, overlapping habitats, difficulty-based rarity, no ambushes, exact difficulty flee rules. See [monster design](monsters-and-bestiary.md). Higher-tier mechanics, numerical enemy definitions and exact regional tables remain provisional or deferred. No need to reopen roster.
+Nine regular Chapter 1 enemies plus Gaunt; six later corruption variants; approved descriptions, origins, roles and named specials; XP-only monster rewards, full XP including KO, first-defeat bestiary unlock, fixed stats, weighted mixed groups, six-enemy cap, overlapping habitats, difficulty-based rarity, no ambushes, exact difficulty flee rules. See [monster design](monsters-and-bestiary.md). Higher-tier mechanics, numerical enemy definitions and exact regional tables remain provisional or deferred. No need to reopen roster; Chapter 1 numerical definitions were subsequently approved in combat balancing below.
 
 ## Resolved in monster artwork conversation
 
@@ -50,7 +50,7 @@ Forest guardian chapter; Corrupted Spruce as mid-chapter boss, followed by immed
 
 ## Resolved in Chapter 1 conversation
 
-Ordered opening gates, Halo recruitment, three permanent minor rewards, Gaunt motivation/single-phase abilities and scripted Radiant Blade purification, safe cave and escort return, Angel cottage, mentor ending; Willowbrook 40 × 32 working size, expansion, brook exits, interiors, bush cue, camera/movement/followers/NPC/door rules. See [Chapter 1](chapter-1.md). Encounter trigger conflict resolved; initial enemy/Gaunt data needed for complete combat content, not for sandbox with labeled test values. Exact maps and scripts needed for chapter integration, final tuning and art polish can wait. No exact Gaunt numbers verified.
+Ordered opening gates, Halo recruitment, three permanent minor rewards, Gaunt motivation/single-phase abilities and scripted Radiant Blade purification, safe cave and escort return, Angel cottage, mentor ending; Willowbrook 40 × 32 working size, expansion, brook exits, interiors, bush cue, camera/movement/followers/NPC/door rules. See [Chapter 1](chapter-1.md). Encounter trigger conflict resolved; initial enemy/Gaunt data needed for complete combat content, not for sandbox with labeled test values. Exact maps and scripts needed for chapter integration, final tuning and art polish can wait. Historical recovery status only: superseded by the approved Chapter 1 combat balancing decisions below.
 
 ## Implementation guardrail
 
@@ -64,7 +64,7 @@ Some historical messages are represented only by letter replies without matching
 Random step encounters supersede visible ordinary contact; deliberate non-fleeable scripted encounters, tutorial NPC, zone boundaries, counter persistence/reset, successful flee revival; difficulty selection/change, home checkpoint, Normal recovery rounding/consumption/glow, no Hard Chapter 1 springs, defeat reset, travel Specials taught at Chapter 2 opening, menu-only saving, stable autosave, portable versioned snapshots, incremental releases and configurable caps/XP cutoff. See exploration-and-saving.md and Chapter 1. No remaining identified exploration design blockers; exact content, UI and technical schema remain implementation work.
 
 ## Resolved in Chapter 1 combat balancing (2026-11-28)
-Chapter 1 milestone levels approved as working defaults: Gaunt 6–7 (level 6 Normal reference, neither optional upgrade required), completion 7–8; Halo recruitment level 1 target. No mandatory level gates or grinding on Normal. Exact enemy/quest XP and encounter pacing remain open. See chapter-1.md.
+Chapter 1 milestone levels approved as working defaults: Gaunt 6–7 (level 6 Normal reference, neither optional upgrade required), completion 7–8; Halo recruitment level 1 target. No mandatory level gates or grinding on Normal. At that decision stage XP and pacing were open; subsequently resolved in Decision 6 below. See chapter-1.md.
 
 Permanent upgrade magnitudes and application rules resolved in Decision 2B: HP 5/10/20, MP 2/4/8, ATK 2/4/8, DEF 4/8/16, SPD 2/4/8. See game-and-characters.md.
 
@@ -84,3 +84,6 @@ Approved working defaults (2026-11-28): Gaunt L6 HP/MP/ATK/DEF/SPD 500/30/60/50/
 Remaining implementation detail: safe single-target retarget behavior when only Angel remains or a queued target becomes invalid; do not silently assume an exception to shared targeting rules. Bestiary text and exact dialogue deferred. Regular enemy/quest XP and regional composition targets subsequently resolved in Decision 6; concrete tables and step thresholds remain implementation work.
 
 Decision 6A–F resolved: fixed regular XP (6 × level baseline), ordinary guard boar 24 XP, no Chapter 1 quest XP, regional group sizes and species marginal targets, approximately 45 regular battles before Gaunt on Normal. See monsters-and-bestiary.md. Exact predefined groups and step thresholds pending map implementation and calibration.
+
+## Implementation readiness review — 2026-11-29
+No major gameplay design blocker for technical foundation. Architecture choice awaiting user approval. Before Gaunt sandbox acceptance, explicitly settle automatic retargeting when a queued hostile target is KO and Angel remains; do not silently redirect attacks to the nonhostile captive. Other edge cases (combo KO interruption, critical granularity, modifier rounding and damage reduction) can be documented as implementation defaults with deterministic tests; elevate only if they materially alter approved mechanics. Concrete regional tables, map grids, quest scripts, production art, save migrations and final balance belong to later milestones. Current main tree contains static index.html and Markdown only; no runtime engine/assets/tests/workflow files. Pages settings not accessible through connector; verify publishing source and live site during foundation.
