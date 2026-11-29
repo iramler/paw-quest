@@ -214,3 +214,6 @@ Approved rustic woodland storybook theme for Willowbrook: timber cottages, mossy
 
 ### Willowbrook western bank
 Approved expansion from 40 × 32 to 48 × 32 tiles by adding eight western columns. Preserve existing village geometry; western bank visible but inaccessible in Chapter 1. Reserve future bridge and canoe access; development details deferred.
+
+### Willowbrook artwork and future growth
+User approved proceeding with woodland artwork and future southward expansion if needed. Initial procedural Canvas pixel art is a working visual implementation, separate from collision. Roof colors and decorative details are implementation defaults, not locked art. Concept image is reference only.
