@@ -1,4 +1,6 @@
-# Chapter 1 — Angel Rescue
+# Chapter 1 — The First Ember
+
+Official chapter title approved 2026-11-29. Angel's Rescue remains the internal quest name. The title subtly foreshadows both Lyra's emerging powers and the growing corruption; its dual meaning is not explicitly explained to players.
 
 Source: Build Angel Rescue Chapter conversation, 2026-11-26 onward; consolidated 2026-11-28. Approved narrative and map concepts below; working defaults are tunable. Exact scripts, tile coordinates and numerical values not evidenced are not canon. Shared rules: [combat](combat-and-progression.md), [characters](game-and-characters.md), [monsters](monsters-and-bestiary.md), [exploration](exploration-and-saving.md), [artwork](artwork-and-interface.md).
 
