@@ -2,7 +2,9 @@
 
 Status: this combines explicit user decisions and working story outlines. Specific dialogue, map layouts, encounter scripts and transitions are not final unless stated.
 
-## Chapter 1 — Angel rescue
+## Chapter 1 — The First Ember
+
+Internal quest name: Angel's Rescue.
 
 See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered quest gates, maps, NPCs, Gaunt battle and purification, Angel residency and morning transition. Narrative concept recovered; exact scripts and production content remain open.
 
