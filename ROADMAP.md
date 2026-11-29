@@ -4,9 +4,9 @@ Last reviewed: 2026-11-29
 
 ## Current milestone: playable Chapter 1 (The First Ember)
 
-**Next action:** Begin dedicated Technical Foundation & Game Implementation conversation; verify Pages publishing and establish the browser shell, data and test foundation; exploration encounter, recovery, difficulty and saving design resolved. Chapter 1 narrative and conceptual maps are documented in design/chapter-1.md. Monster roster and rules recovery is complete; regular enemy stats approved; regular specials/AI approved; Gaunt initial stats, XP, AI and scripted defeat approved; regular enemy XP and regional encounter pacing targets approved. Concrete tables and step thresholds remain integration work.
+**Next action:** Verify Willowbrook layout preview, then integrate woodland artwork, opening quest and recruitment. Encounter tables and step thresholds remain integration work.
 
-**Current phase:** Gameplay design ready; vanilla JavaScript architecture approved; technical foundation is next. Later chapter narrative details are deferred unless they affect Chapter 1 architecture.
+**Current phase:** Chapter 1 exploration and story integration. Combat and initial exploration foundations implemented.
 
 ## Status conventions
 
@@ -69,7 +69,8 @@ Exit criteria: Repeatable battles can be completed, core rules pass tests, and b
 
 ## 3. Exploration sandbox
 
-- [ ] Implement map rendering, movement, collision, transitions, NPC dialogue and quest state.
+- [x] Implement basic map rendering, movement, collision, transitions and NPC dialogue (PR #15; user confirmed all ten checks).
+- [ ] Implement quest state and scripted interactions.
 - [ ] Implement randomized step thresholds and deliberate non-fleeable visible scripted encounters, counters and combat transitions.
 - [ ] Implement recovery, menu saving, manual slots/autosave, versioned JSON import/export and loading according to the current approved specifications.
 - [ ] Test desktop and landscape mobile controls and state persistence.
@@ -184,3 +185,6 @@ Approved working default: 3 MP per participant (supersedes 2 each). Rationale: c
 
 ### Gaunt balance — 2026-11-29
 User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all other mechanics unchanged. Working default pending human playtesting. Normal fully restored level 6 with mandatory +5 HP: specials 45.5%, coordinated 62.6% wins; level 7: 99.3%, 98.3%. At 75% MP and full HP coordinated wins 11.8% and 96.9%, respectively. 1,000 trials per configuration, seeded heuristic policies, not optimal play. Level 5 victory not expected; level 6 challenging, level 7 forgiving. Early NPC should explain penalty-free defeat and suggest gaining experience; exact placement/dialogue pending. Full dungeon pacing and human playtests remain open.
+
+## Exploration acceptance and Willowbrook layout
+PR #15 merged after CI run 46322050520 passed. User confirmed all ten browser checklist items, including touch controls; exact device/orientation not separately recorded. Willowbrook preview adds 40 × 32 geometry and two interiors, pending CI and browser layout acceptance. No story progression yet.
