@@ -42,3 +42,9 @@ export function applyUpgrade(actor,character,stat,tier,balance){
  if(stat==='hp'||stat==='mp')next[stat]=Math.min(next.stats[stat],next[stat]+amount);
  return next;
 }
+
+// Apply level growth to resources using the selected difficulty.
+export function levelUpResources(actor,newStats,difficulty){
+ if(!['easy','normal','hard'].includes(difficulty))throw new RangeError('Invalid difficulty');
+ return {hp:difficulty==='hard'?Math.min(newStats.hp,Math.max(1,actor.hp+newStats.hp-actor.stats.hp)):newStats.hp,mp:difficulty==='easy'?newStats.mp:Math.min(newStats.mp,actor.mp+newStats.mp-actor.stats.mp)};
+}

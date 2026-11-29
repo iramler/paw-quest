@@ -1,4 +1,4 @@
-import {deriveStats,damage,heal,awardXp,cumulativeXp} from './calculations.js';
+import {deriveStats,damage,heal,awardXp,cumulativeXp,levelUpResources} from './calculations.js';
 import {gauntAction,angelWibble,gauntOutcome} from './gaunt.js';
 const alive=xs=>xs.filter(x=>x.hp>0);
 export const effectiveStat=(actor,stat)=>actor.stats[stat]*(1+(actor.modifiers?.[stat]?.fraction??0))*(stat==='def'?(actor.defendMultiplier??1):1);
@@ -146,7 +146,7 @@ function resolveRound(previous,commands,data,rng,forfeit){
  else if(bossResult==='victory'||!alive(state.foes).length){
   state.outcome='victory';const xp=state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
   state.log.push('Victory! Each hero earns '+xp+' XP.');
-  for(const a of state.party){const p=awardXp(a,xp,balance);a.level=p.level;a.xp=p.xp;if(p.leveledUp){a.stats=deriveStats(data.characters[a.definition],a.level,balance,a.bonuses);a.hp=a.stats.hp;a.mp=a.stats.mp;state.log.push(a.name+' reaches level '+a.level+'.');}else if(!a.hp){a.hp=1;state.log.push(a.name+' recovers to 1 HP.');}}
+  for(const a of state.party){const p=awardXp(a,xp,balance);a.level=p.level;a.xp=p.xp;if(p.leveledUp){const stats=deriveStats(data.characters[a.definition],a.level,balance,a.bonuses);Object.assign(a,levelUpResources(a,stats,state.difficulty??'normal'),{stats});state.log.push(a.name+' reaches level '+a.level+'.');}else if(!a.hp){a.hp=1;state.log.push(a.name+' recovers to 1 HP.');}}
  }
  if(state.boss&&state.outcome==='victory'){state.radiantUnlocked=true;state.log.push('Halo’s light flows into Lyra’s blade. Gaunt is purified! Radiant Blade unlocked.');}
  if(state.outcome!=='active')for(const a of [...state.party,...state.foes])clearEffects(a);
