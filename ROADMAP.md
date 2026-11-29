@@ -159,3 +159,6 @@ Party combat PR #4 passed CI run 46268457596 and all six user browser acceptance
 
 ## Defend command — approved 2026-11-29
 All playable characters may Defend from level 1, at zero MP, without a target. Consumes the action opportunity at round start before speed-based actions, doubles effective DEF multiplicatively with temporary modifiers for the current round only, permits critical hits, can be repeated, and is blocked while Entangled. An already-entangled hero attempting Defend receives no stance and loses the next speed-ordered action opportunity; restraint applied after a successful stance persists to the next opportunity without canceling existing protection. No generic enemy Defend. Supersedes earlier no-Defend decision. Automated and browser verification pending.
+
+## Combat browser review — 2026-11-29
+User reported effects appear to work, with difficulty isolating all effects manually; checklist marked all 15. Provisionally accepted regular combat, enemy labels and Defend, supported by passing CI. Improved Entangled battle messages at user request; message regression CI pending. Mobile and quantitative balance verification remain outstanding.

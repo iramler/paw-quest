@@ -71,7 +71,12 @@ export function resolvePartyRound(previous,commands,data,rng){
   const allies=hero?state.party:state.foes, opponents=hero?state.foes:state.party;
   const c=hero?commands.find(c=>c.actor===a.id):chooseEnemyAction(a,opponents,data,rng);
   const restrained=!!a.entangled;if(restrained)delete a.entangled;
-  if(!c||(restrained&&skills[c.skill].physical)){state.log.push(a.name+' is Entangled and loses the action.');continue;}
+  if(!c||(restrained&&skills[c.skill].physical)){
+   const action=c?.skill;
+   state.log.push(action==='defend'?a.name+' is too tangled to defend!':!action||action==='attack'?a.name+' struggles against the vines and cannot attack!':a.name+' cannot use '+action.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')+' while tangled in vines!');
+   state.log.push(a.name+' breaks free from the vines!');continue;
+  }
+  if(restrained)state.log.push(a.name+' breaks free from the vines!');
   const s=skills[c.skill];let targets;
   if(s.target==='enemy')targets=[alive(opponents).find(t=>t.id===c.target)??alive(opponents)[0]];
   if(s.target==='enemies')targets=alive(opponents);
@@ -83,7 +88,7 @@ export function resolvePartyRound(previous,commands,data,rng){
   state.log.push(a.name+' uses '+c.skill.replace(/^(lyra|halo)_/,'').replaceAll('_',' ')+'.');
   for(const t of targets){
    if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
-   if(s.status==='entangled'&&t.hp>0){t.entangled=true;state.log.push(t.name+' is Entangled.');}
+   if(s.status==='entangled'&&t.hp>0){t.entangled=true;state.log.push(t.name+' becomes tangled in vines!');}
    if(s.heal!==undefined){const before=t.hp;t.hp=heal(t.hp,t.stats.hp,s.heal);state.log.push(t.name+' recovers '+(t.hp-before)+' HP.');}
   }
   for(const [stat,fraction] of Object.entries(s.selfModifiers??{})){applyModifier(a,stat,fraction,state.round,balance.modifierRounds);state.log.push(a.name+' '+stat.toUpperCase()+' modifier '+(fraction*100)+'%.');}
