@@ -179,3 +179,6 @@ All playable characters may Defend from level 1, at zero MP, without a target. C
 
 ## Future shared status effects — 2026-11-29
 User identified Mute (blocks spells), Paralyze (blocks all actions), and possible Sleep (like Paralyze, but ends when hit). Mute and Paralyze are future design directions; Sleep is provisional. No Chapter 1 implementation or enemy assignment authorized. Durations, application chances, immunities, removal rules, stacking, interaction with party-wide fleeing and combos, and exact spell classification remain unresolved. For Sleep, clarify whether any hit or only damaging hits wake the target. Extend action metadata to distinguish spells from other nonphysical actions when needed; do not infer that all nonphysical abilities are spells. Existing Entangled rules unchanged.
+
+## Combat browser review — 2026-11-29
+User reported effects appear to work, with difficulty isolating all effects manually; checklist marked all 15. Provisionally accepted regular combat, enemy labels and Defend, supported by passing CI. Improved Entangled battle messages at user request; message regression CI pending. Mobile and quantitative balance verification remain outstanding.
