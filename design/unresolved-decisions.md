@@ -92,3 +92,6 @@ No major gameplay design blocker for technical foundation. Architecture choice s
 Confirm Pages source and live sandbox URL; execute CI and desktop/landscape mobile smoke tests. Define concrete data validation, combat state and save schema in their implementation milestones. No new gameplay blocker introduced.
 
 Verification: GitHub Actions run 46263032148 completed successfully, including npm test on Node 22, for commit fd558cfc. Browser, mobile and Pages verification remain outstanding; foundation not accepted yet.
+
+## Deployment verification — 2026-11-29
+User screenshot confirms Pages publishes main / (root). PR #1 merged after successful CI. User confirmed all five desktop smoke checks at https://iramler.github.io/paw-quest/sandbox/: load, placeholder rendering, sample generation, seed reset reproducibility, and return to landing page. Landscape mobile remains unverified; concrete gameplay data and state schemas remain outstanding. Proceed with Chapter 1 combat data and shared engine; no gameplay changes.

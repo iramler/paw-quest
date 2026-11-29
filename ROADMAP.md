@@ -48,12 +48,12 @@ Exit criteria: Chapter 1 requirements are actionable; remaining gaps are explici
 ## 1. Technical foundation
 
 - [x] Audit complete main repository tree and existing static landing page; no engine, runtime assets, tests or workflow files.
-- [ ] Verify actual GitHub Pages publishing source and live URL (settings unavailable through connector).
+- [x] Verify actual GitHub Pages publishing source and live URL (user screenshot and desktop smoke test).
 - [x] Approve vanilla JS / HTML / CSS / Canvas architecture and shared Node test/simulation approach.
 - [ ] Establish engine choice, source/runtime/asset organization, data formats, state and save schema, test strategy.
-- [ ] Implement a minimal browser shell and desktop keyboard/mouse plus landscape touch input foundation.
+- [ ] Implement a minimal browser shell and desktop keyboard/mouse plus landscape touch input foundation (desktop verified; mobile pending).
 - [ ] Establish data-driven character, skill, enemy and balance definitions; keep derived statistics and tunable formulas centralized.
-- [ ] Publish a minimal test build and verify the playable URL.
+- [x] Publish a minimal test build and verify the sandbox URL (desktop scaffold, not playable combat).
 
 Exit criteria: A reproducible browser build loads on desktop and landscape mobile; configuration and code are separate; test workflow is documented.
 
@@ -136,3 +136,6 @@ Initial roadmap status reflects the current design documents and decision log re
 Feature branch establishes shell, RNG, directory conventions and test workflow. No completion boxes changed pending execution and browser/Pages verification. Combat data and engine remain next work.
 
 Verification: GitHub Actions run 46263032148 completed successfully, including npm test on Node 22, for commit fd558cfc. Browser, mobile and Pages verification remain outstanding; foundation not accepted yet.
+
+## Deployment verification — 2026-11-29
+User screenshot confirms Pages publishes main / (root). PR #1 merged after successful CI. User confirmed all five desktop smoke checks at https://iramler.github.io/paw-quest/sandbox/: load, placeholder rendering, sample generation, seed reset reproducibility, and return to landing page. Landscape mobile remains unverified; concrete gameplay data and state schemas remain outstanding. Proceed with Chapter 1 combat data and shared engine; no gameplay changes.

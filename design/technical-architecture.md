@@ -45,3 +45,6 @@ The user explicitly selected Option A: vanilla JavaScript, HTML, CSS and Canvas 
 Node 22+, native ES modules, root-relative directory organization (relative URL references), sandbox/index.html, src/engine, src/ui, src/data, assets, tests and tools. JSON schemaVersion and stable snake_case IDs; engine receives validated data and injected Mulberry32 RNG (uint32 seed). No gameplay values introduced. Native HTML controls and placeholder Canvas. Save schema and combat state contract remain pending. CI and browser/Pages verification required before acceptance.
 
 Verification: GitHub Actions run 46263032148 completed successfully, including npm test on Node 22, for commit fd558cfc. Browser, mobile and Pages verification remain outstanding; foundation not accepted yet.
+
+## Deployment verification — 2026-11-29
+User screenshot confirms Pages publishes main / (root). PR #1 merged after successful CI. User confirmed all five desktop smoke checks at https://iramler.github.io/paw-quest/sandbox/: load, placeholder rendering, sample generation, seed reset reproducibility, and return to landing page. Landscape mobile remains unverified; concrete gameplay data and state schemas remain outstanding. Proceed with Chapter 1 combat data and shared engine; no gameplay changes.
