@@ -1,8 +1,8 @@
-import {deriveStats,damage,awardXp,cumulativeXp} from './calculations.js';
+import {deriveStats,damage,awardXp,cumulativeXp,levelUpResources} from './calculations.js';
 // Basic-attack-only vertical slice. No UI or RNG ownership.
-export function startBattle(hero,enemy,balance,{level=1,xp=cumulativeXp(level,balance),bonuses={}}={}){
+export function startBattle(hero,enemy,balance,{level=1,xp=cumulativeXp(level,balance),bonuses={},difficulty='normal'}={}){
  const stats=deriveStats(hero,level,balance,bonuses);
- return {round:0,outcome:'active',hero:{name:hero.name,stats,hp:stats.hp,mp:stats.mp,level,xp,bonuses},enemy:{name:enemy.name,stats:{...enemy.stats},hp:enemy.stats.hp,mp:enemy.stats.mp,criticalImmune:enemy.criticalImmune??false},log:[]};
+ return {difficulty,round:0,outcome:'active',hero:{name:hero.name,stats,hp:stats.hp,mp:stats.mp,level,xp,bonuses},enemy:{name:enemy.name,stats:{...enemy.stats},hp:enemy.stats.hp,mp:enemy.stats.mp,criticalImmune:enemy.criticalImmune??false},log:[]};
 }
 export function attackRound(previous,{hero,enemy,balance,rng}){
  if(previous.outcome!=='active') return previous;
@@ -25,8 +25,8 @@ export function attackRound(previous,{hero,enemy,balance,rng}){
     h.level=progress.level;h.xp=progress.xp;
     state.log.push('Earned '+enemy.xp+' XP.');
     if(progress.leveledUp){
-     h.stats=deriveStats(hero,h.level,balance,h.bonuses);
-     h.hp=h.stats.hp;h.mp=h.stats.mp;
+     const stats=deriveStats(hero,h.level,balance,h.bonuses);
+     Object.assign(h,levelUpResources(h,stats,state.difficulty??'normal'),{stats});
      state.log.push('Level up! Level '+h.level+'.');
     }
    }

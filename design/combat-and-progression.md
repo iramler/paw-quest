@@ -113,7 +113,7 @@ See [character ratings](game-and-characters.md). For rating r and level L, stat 
 | DEF | 5+2r | r |
 | SPD | 5+r | 0.5r |
 
-Spruce has 1.5× maximum HP. Global level cap and Chapter 1 cap both configurable, initially 30; effective cap is the lower of global and chapter cap. XP stops at cap, excess discarded; never reduce existing levels retroactively. XP to next level = 100L; cumulative XP = 50L(L−1). Every member receives full XP including KO members; recruits match Lyra's level and XP. Bosses award XP; quests may award XP in later chapters but not Chapter 1; no XP for fleeing or unsuccessful encounters. Level-up fully restores HP/MP and revives. Avoid mandatory grinding on normal; harder modes may require more.
+Spruce has 1.5× maximum HP. Global level cap and Chapter 1 cap both configurable, initially 30; effective cap is the lower of global and chapter cap. XP stops at cap, excess discarded; never reduce existing levels retroactively. XP to next level = 100L; cumulative XP = 50L(L−1). Every member receives full XP including KO members; recruits match Lyra's level and XP. Bosses award XP; quests may award XP in later chapters but not Chapter 1; no XP for fleeing or unsuccessful encounters. Level-up recovery and revival depend on difficulty (see approved rules below). Avoid mandatory grinding on normal; harder modes may require more.
 
 
 ## Chapter 1 progression targets — approved working defaults (2026-11-28)
@@ -180,3 +180,6 @@ All playable characters may Defend from level 1, at zero MP, without a target. C
 
 ## Future shared status effects — 2026-11-29
 User identified Mute (blocks spells), Paralyze (blocks all actions), and possible Sleep (like Paralyze, but ends when hit). Mute and Paralyze are future design directions; Sleep is provisional. No Chapter 1 implementation or enemy assignment authorized. Durations, application chances, immunities, removal rules, stacking, interaction with party-wide fleeing and combos, and exact spell classification remain unresolved. For Sleep, clarify whether any hit or only damaging hits wake the target. Extend action metadata to distinguish spells from other nonphysical actions when needed; do not infer that all nonphysical abilities are spells. Existing Entangled rules unchanged.
+
+### Difficulty-dependent level-up recovery — 2026-11-29
+Approved: Easy fully restores HP/MP; Normal fully restores HP and adds only the increase in maximum MP; Hard adds only the increases in maximum HP/MP. Apply total growth across multiple levels, capped at new maxima. KO heroes leveling up revive under the same rules (Hard minimum 1 HP); KO heroes not leveling up revive at 1 HP after victory. Permanent upgrades unchanged; explicit story recovery remains independent. Supersedes universal full restoration. Manual Gaunt baseline: L6 +5 HP defeat round 14 (122 boss HP); L7 +5 HP victory round 14; L6 no upgrade victory round 16 and level 7. All four Angel heals used each time; Angel unharmed. No boss balance changes. Simulation and browser verification pending.
