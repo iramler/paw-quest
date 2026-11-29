@@ -4,7 +4,7 @@ Consolidated 2026-11-28 from project conversations. Public repository explicitly
 
 ## Documents
 
-- [Chapter 1 — Angel Rescue](chapter-1.md)
+- [Chapter 1 — The First Ember](chapter-1.md)
 
 - [Game and characters](game-and-characters.md)
 - [Combat and progression](combat-and-progression.md)
