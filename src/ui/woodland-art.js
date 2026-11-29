@@ -1,0 +1,18 @@
+// Original procedural pixel artwork. Rendering only; collision stays in map data.
+export const cottages=[{x:16,y:3,w:8,h:5,door:20,roof:'#557b38'},{x:33,y:3,w:8,h:5,door:37,roof:'#80618b'},{x:16,y:19,w:7,h:5,door:19,roof:'#b28b42'},{x:36,y:19,w:7,h:5,door:39,roof:'#a65e42'}];
+export function woodlandTile(map,x,y){if(cottages.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return 'g';if(x>=27&&x<=29&&y>=13&&y<=15)return 'fountain';return map.tiles[y][x];}
+const hash=(x,y,n=0)=>((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(n+1,83492791))>>>0);
+function rect(c,color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h);}
+function tile(c,t,x,y,px,py,now){const h=hash(x,y);rect(c,t==='~'?'#367f9e':t==='.'?'#c8ad79':'#83a955',px,py,32,32);
+if(t==='~'){for(let i=0;i<5;i++){let a=hash(x,y,i);rect(c,i%2?'#63b0bc':'#4595af',px+a%24,py+((a>>>8)+Math.floor(now/220))%29,6,2);}return;}
+if(t==='.'){for(let i=0;i<8;i++){let a=hash(x,y,i);rect(c,i%2?'#b99b68':'#dfc28c',px+a%28,py+(a>>>8)%28,3,2);}return;}
+for(let i=0;i<9;i++){let a=hash(x,y,i);rect(c,i%2?'#719744':'#a3be68',px+a%30,py+(a>>>8)%30,2,3);}
+if(t==='g'&&h%9===0){rect(c,'#f7e3a1',px+12,py+14,4,4);rect(c,'#e7a4b4',px+10,py+15,8,2);rect(c,'#f7e3a1',px+13,py+12,2,8);}
+if(t==='#'){rect(c,'#456336',px+4,py+25,25,5);rect(c,'#785331',px+13,py+17,6,13);for(const [a,b,w,k] of [[6,6,20,17],[2,12,28,10],[10,2,13,12]])rect(c,'#365c35',px+a,py+b,w,k);rect(c,'#548044',px+7,py+7,18,13);rect(c,'#79a04c',px+10,py+4,10,6);rect(c,'#649044',px+4,py+14,9,5);}
+}
+function cottage(c,b,x,y){const w=b.w*32,h=b.h*32;rect(c,'#617a40',x+5,y+h-5,w-4,8);rect(c,'#60432d',x+8,y+66,w-16,h-66);rect(c,'#e5cc9a',x+13,y+70,w-26,h-78);for(let i=16;i<w-12;i+=48)rect(c,'#8c603c',x+i,y+72,6,h-80);rect(c,'#483e32',x,y+8,w,70);rect(c,b.roof,x+4,y+4,w-8,65);for(let j=10;j<68;j+=10){rect(c,'#00000022',x+4,y+j,w-8,2);for(let i=8+(j%20);i<w-8;i+=20)rect(c,'#00000018',x+i,y+j,2,9);}rect(c,'#c5aa76',x+8,y+4,w-16,3);rect(c,'#5c4935',x,y+70,w,8);const dx=(b.door-b.x)*32;rect(c,'#62442c',x+dx+3,y+h-37,26,37);rect(c,'#a57948',x+dx+7,y+h-33,18,30);rect(c,'#f5cf75',x+dx+20,y+h-17,3,3);for(const wx of [25,w-49]){rect(c,'#67472d',x+wx,y+91,24,25);rect(c,'#f5d27e',x+wx+4,y+95,16,17);rect(c,'#805c37',x+wx+11,y+95,3,17);rect(c,'#805c37',x+wx+4,y+102,16,3);rect(c,'#765238',x+wx-2,y+117,28,6);rect(c,'#df9ca5',x+wx+2,y+115,5,4);rect(c,'#f2d17b',x+wx+14,y+115,5,4);}}
+export function drawWoodland(c,map,cam,now){const ox=Math.floor(-cam.x*32),oy=Math.floor(-cam.y*32);for(let y=Math.max(0,Math.floor(cam.y));y<Math.min(map.tiles.length,Math.ceil(cam.y+12));y++)for(let x=Math.max(0,Math.floor(cam.x));x<Math.min(map.tiles[y].length,Math.ceil(cam.x+20));x++){const t=woodlandTile(map,x,y);tile(c,t==='fountain'?'.':t,x,y,ox+x*32,oy+y*32,now);if(t==='~'){for(const d of [-1,1])if(map.tiles[y][x+d]&&map.tiles[y][x+d]!=='~'){rect(c,'#a5a18a',ox+x*32+(d<0?0:27),oy+y*32,5,32);}}}
+for(const b of cottages)cottage(c,b,ox+b.x*32,oy+b.y*32);
+const fx=ox+27*32,fy=oy+13*32;rect(c,'#686e60',fx,fy+8,96,80);rect(c,'#b5b5a0',fx+4,fy+4,88,80);rect(c,'#478ca8',fx+12,fy+12,72,64);rect(c,'#80c5d1',fx+16,fy+16,64,4);rect(c,'#a5a89a',fx+37,fy+22,22,42);rect(c,'#d0d0b9',fx+30,fy+20,36,10);rect(c,'#a5dce0',fx+45,fy+5,6,17);
+}
+export function drawInterior(c,map,cam){for(let y=0;y<map.tiles.length;y++)for(let x=0;x<map.tiles[y].length;x++){const px=Math.floor((x-cam.x)*32),py=Math.floor((y-cam.y)*32),t=map.tiles[y][x];rect(c,t==='#'?'#826044':t==='d'?'#a57948':'#d4b080',px,py,32,32);if(t==='.'){rect(c,'#b99568',px,py+15,32,1);rect(c,'#b99568',px+(y%2?8:24),py,1,15);rect(c,'#b99568',px+(y%2?24:8),py+16,1,16);}else if(t==='#'){rect(c,'#b48a5c',px,py,32,5);rect(c,'#65472f',px,py+27,32,5);}}}

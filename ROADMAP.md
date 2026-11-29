@@ -188,3 +188,6 @@ User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all 
 
 ## Exploration acceptance and Willowbrook layout
 PR #15 merged after CI run 46322050520 passed. User confirmed all ten browser checklist items, including touch controls; exact device/orientation not separately recorded. Willowbrook preview adds 40 × 32 geometry and two interiors, pending CI and browser layout acceptance. No story progression yet.
+
+## Willowbrook artwork increment
+PR #17 passed CI and merged; map now 48 × 32 with isolated western bank. Southward expansion remains possible. Initial procedural woodland pixel artwork and interior floor/wall rendering on feature branch; no collision changes. Concept reference not a runtime tileset. Character sprites, furniture, visual acceptance and quest scripting outstanding.
