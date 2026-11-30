@@ -467,8 +467,9 @@ First repeats tutorial A–E; second:
 
 No gameplay consequences for skipping; no duplicate Heartstone.
 
-## Remaining Willowbrook work (not approved yet)
-NPC artwork/sprites, precise coordinates and movement patterns, unspecified repeat dialogue, post-chapter dialogue. Finn/Poppy assigned to first/second child respectively as a staging convention. Preserve approved Lyra/Halo assets. No gameplay code changes in this documentation update.
+## Willowbrook implementation notes
+
+Scenes 01–05 are implemented. Finn and Poppy share the dragon exchange regardless of which sibling Lyra approaches. The working staging keeps the residents at predictable locations. Hazel's quest exchange is available after the mentor assigns the task, and her approved repeat line is available until discovery. Idle and post-chapter lines await approval. For Thimble’s yes/no choice and the mirror, the buttons use the approved prompts. Lyra briefly steps away from the bed using her walk sheet, and her kneel uses a small pose offset of the approved sprite. Opening music, chirps and fanfare use short synthesized cues. Final NPC sprites, portraits and bespoke gesture frames remain separate artwork tasks.
 
 ## Later scenes — provisional drafts retained
 

@@ -42,3 +42,10 @@ The initial woodland implementation uses a single zone across the three combat m
 Newly drawn Lower and Middle thresholds are 6/7/8 steps with weights 2/1/1. Upper draws uniformly from 9–12 steps. These increase each mean by 50% without changing group composition. An interval already in progress stays intact on load. Regular XP awards apply when the battle is won. Existing saved XP is preserved.
 
 Normal level-ups restore full HP and add half the new maximum MP, rounded up and capped at that level’s maximum. Apply the MP recovery in order for every level gained. Easy and Hard level-up behavior and the spring, house and defeat rules retain their previous values.
+
+
+### Willowbrook opening checkpoints
+
+A new game opens at Lyra’s bed on Normal. The mirror changes difficulty without restarting story progress, and the home bed offers full recovery once the rescue quest and farewell are complete. Dialogue and the short title presentation suspend exploration. Autosave records completed story beats, including the wake, chapter title, Hazel’s tip, discovery and farewell. It also records dinner rotation, difficulty and home recovery. Reloading during a scene resumes the preceding checkpoint. The Heartstone and tutorial result are committed together with authorization so a reload during the mentor scene cannot duplicate the reward.
+
+The version 1 format now includes opening and title completion, dinner index, Heartstone and tutorial status. Legacy saves skip the two new introductory presentations and begin at the first dinner. Authorized saves retain the existing boost and access. An older save on a newly occupied resident or bookshelf tile is moved to a free adjacent tile. Existing follower, combat, treasure, checkpoint and encounter data retain their prior meaning.

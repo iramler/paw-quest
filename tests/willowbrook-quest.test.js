@@ -1,83 +1,211 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {maps} from '../src/data/willowbrook.js';
-import {newGame, findTarget, interactVillage, walkVillage, changeDifficulty, serializeSave, parseSave} from '../src/engine/willowbrook.js';
+import {maps,villageMap} from '../src/data/willowbrook.js';
+import {scripts,dinners} from '../src/data/willowbrook-dialogue.js';
+import {directions,walkable} from '../src/engine/exploration.js';
+import {newGame,findTarget,interactVillage,dialogueChoices,walkVillage,changeDifficulty,serializeSave,parseSave,objectives} from '../src/engine/willowbrook.js';
 
 const load = name => JSON.parse(readFileSync(new URL('../src/data/'+name+'.json',import.meta.url))).records;
 const data = {characters:load('characters'),balance:load('balance')};
-const at = (s,mapId,x,y,facing) => ({...s,mapId,x,y,facing,dialogue:null});
-function speak(state) {
-  state = interactVillage(state,data);
-  while (state.dialogue) state=interactVillage(state,data);
+const at = (s,mapId,x,y,facing) => ({...s,mapId,x,y,facing});
+const act = (s,selection) => interactVillage(s,data,maps,selection);
+const roundtrip = s=>parseSave(serializeSave(s),data);
+const elder = s=>at(s,'elder',6,3,'up');
+const hazel = s=>at(s,'village',41,14,'up');
+const bush = s=>at(s,'village',44,14,'up');
+const exit = s=>at(s,'village',45,14,'right');
+const bed = s=>at(s,'home',2,3,'up');
+
+function advance(state) {
+  while (state.dialogue && !dialogueChoices(state.dialogue)) state=act(state);
   return state;
 }
+function leaveHome(state) {
+  return walkVillage(at(state,'home',7,7,'down'),'down');
+}
+function playStart() {
+  return act(leaveHome(advance(newGame(data))));
+}
+function escort() {
+  const assigned=advance(act(elder(playStart())));
+  const tipped=advance(act(hazel(assigned)));
+  return advance(act(bush(tipped)));
+}
+function authorize(choice=1) {
+  return advance(act(advance(act(elder(escort()))),choice));
+}
 
-test('ordered Willowbrook quest gates, escort transition and exactly one HP reward',()=>{
-  let s=newGame(data,'normal');
-  const hp=s.party[0].stats.hp;
-  const parent=interactVillage(at(s,'home',4,3,'down'),data);
-  assert.equal(parent.dialogue.lines[0][0],'father');
-  const elder = state=>at(state,'elder',6,3,'up');
-  const duck = state=>at(state,'village',32,15,'down');
-  const bush = state=>at(state,'village',44,14,'up');
-  const exit = state=>at(state,'village',45,14,'right');
-  assert.equal(s.mapId,'home');
-  assert.equal(speak(duck(s)).quest,'opening');
-  assert.equal(speak(bush(s)).quest,'opening');
-  assert.equal(walkVillage(exit(s),'right').x,45);
-  s=speak(elder(s));
-  assert.equal(s.quest,'looking');
-  assert.equal(speak(bush(s)).quest,'looking');
-  s=speak(duck(s));
-  assert.equal(s.quest,'tipped');
-  s=speak(bush(s));
-  assert.deepEqual([s.quest,s.party.length,s.followers[0].id],['escort',1,'halo']);
-  s=walkVillage(at(s,'village',37,8,'up'),'up');
-  assert.equal(s.mapId,'elder');
-  assert.deepEqual(s.followers,[{id:'halo',x:6,y:5}]);
-  s=speak(elder(s));
-  assert.equal(s.quest,'ready');
-  assert.equal(s.party[0].hp,hp+5);
-  assert.equal(s.party[0].stats.hp,hp+5);
-  assert.deepEqual(s.party.map(p=>[p.id,p.level,p.xp]),[['lyra',1,0],['halo',1,0]]);
-  assert.deepEqual(speak(elder(s)).party,s.party);
-  assert.equal(walkVillage(exit(s),'right').mapId,'lower');
-  assert.equal(speak(bush(s)).followers.length,1);
-  assert.deepEqual(parseSave(serializeSave(s),data),s);
+test('starts on Normal and plays the wake and first title only once per save',()=>{
+  let state=newGame(data);
+  assert.equal(state.difficulty,'normal');
+  assert.equal(state.mapId,'home');
+  assert.equal(state.dialogue.lines,scripts.wake);
+  assert.equal(walkVillage(state,'down'),state);
+  assert.throws(()=>serializeSave(state),/Finish the scene/);
+  state=roundtrip(advance(state));
+  assert.equal(state.opening.wakeSeen,true);
+  assert.equal(state.opening.titleSeen,false);
+  state=leaveHome(state);
+  assert.equal(state.mapId,'village');
+  assert.equal(state.chapterTitle,true);
+  assert.equal(walkVillage(state,'right'),state);
+  assert.throws(()=>serializeSave(state),/Finish the scene/);
+  state=roundtrip(act(state));
+  assert.equal(state.opening.titleSeen,true);
+  assert.equal(leaveHome(state).chapterTitle,false);
 });
-test('bed recovery and home-only difficulty preserve progress, and portable saves reject incompatible input',()=>{
-  let s=newGame(data,'easy');
-  s.party[0].hp=1;
-  s.party[0].mp=0;
-  s=speak(at(s,'home',2,3,'up'));
-  assert.equal(s.party[0].hp,s.party[0].stats.hp);
-  assert.equal(s.party[0].mp,s.party[0].stats.mp);
-  assert.deepEqual(s.checkpoint,{mapId:'home',x:3,y:3});
-  const v=at(s,'village',20,8,'right');
-  assert.equal(changeDifficulty(v,'hard'),v);
-  const hard=changeDifficulty(s,'hard');
-  assert.equal(hard.difficulty,'hard');
-  assert.deepEqual(hard.party,s.party);
-  assert.throws(()=>parseSave(serializeSave({...s,x:-1}),data),/Invalid Willowbrook/);
-  assert.throws(()=>parseSave(serializeSave({...s,quest:'ready'}),data),/progress data/);
+
+test('optional household lines, dinner order across saves, and mirror changes',()=>{
+  let state=advance(newGame(data));
+  assert.equal(act(at(state,'home',11,3,'left')).dialogue.lines,scripts.mom);
+  assert.equal(act(at(state,'home',4,2,'up')).dialogue.lines[0][1], 'Stories about brave adventurers. Maybe someday someone will write a book about me!');
+  assert.equal(act(at(state,'home',11,3,'up')).dialogue.lines[0][1],"I wonder what's for dinner.");
+  assert.equal(act(bed(state)).dialogue.lines[0][1],'I just woke up!');
+  const meals=[...dinners,dinners[0]];
+  for (const food of meals) {
+    state=act(at(state,'home',4,3,'down'));
+    assert.equal(state.dialogue.lines[0][1],`Are you planning on being home for dinner? We're having ${food}.`);
+    state=roundtrip(advance(state));
+  }
+  state=act(at(state,'home',12,3,'right'));
+  assert.deepEqual(dialogueChoices(state.dialogue),['Easy','Normal','Hard']);
+  assert.equal(state.dialogue.lines[0][1],'What kind of adventure am I ready for?');
+  const changed=roundtrip(act(state,2));
+  assert.equal(changed.difficulty,'hard');
+  assert.equal(changed.quest,state.quest);
+  assert.deepEqual(changed.party,state.party);
+  const outside=exit(changed);
+  assert.equal(changeDifficulty(outside,'easy'),outside);
+});
+
+test('mentor, Hazel, bush and Buck enforce the ordered recruitment sequence',()=>{
+  let state=playStart();
+  assert.equal(act(hazel(state)).dialogue,null);
+  assert.equal(act(bush(state)).dialogue,null);
+  assert.equal(act(exit(state)).dialogue.lines,scripts.buckBefore);
+  assert.equal(walkVillage(exit(state),'right').x,45);
+  state=advance(act(elder(state)));
+  assert.equal(state.quest,'looking');
+  assert.equal(act(bush(state)).dialogue,null);
+  assert.equal(act(exit(state)).dialogue.lines,scripts.buckLooking);
+  state=roundtrip(advance(act(hazel(state))));
+  assert.equal(state.quest,'tipped');
+  assert.equal(act(hazel(state)).dialogue.lines,scripts.hazelRepeat);
+  const discovery=act(bush(state));
+  assert.equal(discovery.dialogue.lines,scripts.discovery);
+  state=roundtrip(advance(discovery));
+  assert.deepEqual([state.quest,state.party.length,state.followers[0].id],['escort',1,'halo']);
+  assert.equal(act(bush(state)).dialogue,null);
+  assert.equal(act(exit(state)).dialogue.lines,scripts.buckEscort);
+  assert.equal(walkVillage(exit(state),'right').x,45);
+  state=walkVillage(at(state,'village',37,8,'up'),'up');
+  assert.equal(state.mapId,'elder');
+  assert.deepEqual(state.followers,[{id:'halo',x:6,y:5}]);
+});
+
+test('Heartstone is applied before either tutorial choice and departure waits for farewell',()=>{
+  for (const choice of [0,1]) {
+    const before=escort();
+    const hp=before.party[0].stats.hp;
+    const prompt=advance(act(elder(before)));
+    assert.deepEqual(dialogueChoices(prompt.dialogue),['Yes, please!', "I think I'm ready!"]);
+    assert.equal(prompt.opening.heartstone,true);
+    assert.equal(prompt.party[0].stats.hp,hp+5);
+    assert.equal(prompt.party[0].hp,hp+5);
+    assert.equal(act(prompt),prompt);
+    let s=act(prompt,choice);
+    assert.equal(s.quest,'escort');
+    assert.equal(walkVillage(exit(s),'right').x,45);
+    assert.deepEqual(s.dialogue.lines,choice===0
+      ? [...scripts.tutorialYes,...scripts.tutorial,...scripts.farewell]
+      : [...scripts.tutorialNo,...scripts.farewell]);
+    s=roundtrip(advance(s));
+    assert.equal(s.quest,'ready');
+    assert.equal(s.opening.tutorial,choice===0?'completed':'declined');
+    assert.equal(objectives[s.quest],'Investigate the woods with Halo.');
+    assert.deepEqual(s.party.map(p=>[p.id,p.level,p.xp]),[['lyra',1,0],['halo',1,0]]);
+    assert.equal(findTarget(at(s,'village',45,14,'up')).id,'buck');
+    const menu=advance(act(elder(s)));
+    assert.deepEqual(dialogueChoices(menu.dialogue),['Remind me about adventuring.','Just saying hello!']);
+    assert.equal(act(menu,0).dialogue.lines,scripts.tutorial);
+    assert.equal(act(menu,1).dialogue.lines,scripts.mentorHello);
+    assert.deepEqual(advance(act(menu,0)).party,s.party);
+    assert.equal(walkVillage(exit(s),'right').mapId,'lower');
+  }
+});
+
+test('bed refusal leaves resources alone, and bed acceptance fully restores the party',()=>{
+  const state=authorize();
+  const spent={...state,party:state.party.map(hero=>({...hero,hp:1,mp:0}))};
+  const prompt=act(bed(spent));
+  assert.deepEqual(dialogueChoices(prompt.dialogue),['Yes','No']);
+  assert.deepEqual(act(prompt,1).party,spent.party);
+  assert.deepEqual(roundtrip(act(prompt,0)).party,state.party);
+});
+
+test('Thimble branches without reward and the foxes repeat No until Yes',()=>{
+  const state=playStart();
+  const thimble=s=>at(s,'village',20,9,'right');
+  assert.equal(act(thimble(state)).dialogue.lines,scripts.thimbleBefore);
+  const asked=advance(act(thimble({...state,quest:'looking'})));
+  for (const [choice,script] of [[0,'thimbleYes'],[1,'thimbleNo']]) {
+    const choiceResult=act(asked,choice);
+    assert.deepEqual(choiceResult.dialogue.lines,[...scripts[script],...scripts.thimbleThanks]);
+    assert.deepEqual(advance(choiceResult).party,state.party);
+  }
+  let dragon=advance(act(at(state,'village',25,12,'up')));
+  assert.equal(dragon.dialogue.lines,scripts.foxes);
+  for (let i=0;i<3;i++) {
+    dragon=advance(act(dragon,1));
+    assert.equal(dragon.dialogue.lines,scripts.foxNo);
+    assert.deepEqual(dialogueChoices(dragon.dialogue),['Yes','No']);
+    assert.equal(act(dragon),dragon);
+  }
+  assert.equal(act(dragon,0).dialogue.lines,scripts.foxYes);
+});
+
+test('all nine outdoor residents are reachable, and Moss has four separate flowers',()=>{
+  const map=maps.village;
+  const reachable=new Set(), queue=[[20,8]];
+  while (queue.length) {
+    const [x,y]=queue.pop(), key=x+','+y;
+    if (reachable.has(key)||!walkable(map,x,y)) continue;
+    reachable.add(key);
+    for (const [dx,dy] of Object.values(directions)) queue.push([x+dx,y+dy]);
+  }
+  const residents=map.npcs.filter(n=>!n.object);
+  assert.equal(residents.length,9);
+  for (const npc of residents) {
+    assert.ok(Object.values(directions).some(([dx,dy])=>reachable.has((npc.x+dx)+','+(npc.y+dy))),npc.id);
+  }
+  assert.equal(map.art.filter(item=>item.art==='garden-flower').length,4);
+  assert.equal(walkable(map,46,14),false);
+  assert.equal(walkable(villageMap('ready'),46,14),true);
+});
+
+test('opening saves migrate without repeated scenes or reward, and malformed progress is rejected',()=>{
+  const state=authorize();
+  const {opening:discard,...legacy}=state;
+  const restored=roundtrip(legacy);
+  assert.equal(restored.opening.tutorial,'legacy');
+  assert.equal(restored.opening.wakeSeen,true);
+  assert.equal(!!leaveHome(restored).chapterTitle,false);
+  assert.deepEqual(restored.party,state.party);
+  assert.notEqual(roundtrip(at(legacy,'village',21,9,'down')).y,9);
+  assert.throws(()=>roundtrip({...state,x:-1}),/Invalid Willowbrook/);
+  assert.throws(()=>roundtrip({...state,opening:{...state.opening,heartstone:false}}),/progress data/);
   assert.throws(()=>parseSave('{"format":"paw-quest","version":999}',data),/Unsupported/);
-  assert.throws(()=>serializeSave(interactVillage(at(s,'home',2,3,'up'),data)),/Finish the conversation/);
-  const roamingTile=at(s,'village',19,11,'right');
-  assert.equal(parseSave(serializeSave(roamingTile),data).x,19);
 });
-test('all blocking scenery footprints and transitions leave a route to required interactions',()=>{
+
+test('blocking scenery retains collision and old kitchen saves still load',()=>{
   for (const [id,map] of Object.entries(maps)) {
     for (const item of map.art.filter(i=>i.block)) {
       const [x,y,w,h]=item.block;
       for (let i=x;i<x+w;i++) for (let j=y;j<y+h;j++) assert.equal(map.tiles[j][i],'#',id+' '+item.art);
     }
   }
-});
-
-
-test('the kitchen furniture blocks movement and old counter saves still load',()=>{
-  const state=newGame(data,'normal');
+  const state=advance(newGame(data));
   for (const x of [8,9,11]) {
     const next=walkVillage(at(state,'home',x,3,'up'),'up');
     assert.deepEqual([next.x,next.y],[x,3]);
@@ -87,8 +215,7 @@ test('the kitchen furniture blocks movement and old counter saves still load',()
   const table=walkVillage(at(state,'home',11,7,'up'),'up');
   assert.deepEqual([table.x,table.y],[11,7]);
   assert.equal(walkVillage(table,'left').x,10);
-  assert.equal(findTarget(at(state,'home',12,3,'right')).id,'difficulty-book');
+  assert.equal(findTarget(at(state,'home',12,3,'right')).id,'mirror');
   const old=at(state,'home',10,2,'down');
-  const restored=parseSave(serializeSave(old),data);
-  assert.deepEqual(restored,{...old,x:11,y:3});
+  assert.deepEqual(roundtrip(old),{...old,x:11,y:3});
 });

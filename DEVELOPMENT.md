@@ -22,3 +22,8 @@ The Willowbrook gameplay link continues east after the opening mentor quest. The
 Run `node tools/simulate-trail.mjs 200 42000` to reproduce the route simulation. An optional comma-separated six-number argument replaces the minimum/maximum interval for each region, in Lower/Middle/Upper order, for that simulation only. Runtime groups and intervals live in `src/data/encounters.json`. The simulator uses production maps, step handling, combat, and recovery with a fixed coordinated attack/heal policy. It retries from the checkpoint after a defeat and does not choose to flee. Regular battle averages include encounters on retraced paths and exclude the optional scripted guard.
 
 The version 1 envelope remains compatible. A random sequence seed is optional in stored legacy saves and is assigned when exploration resumes. A Woodland save preserves zone step progress, spring use, checkpoint, battle-earned resources, and bestiary counts. Combat is transient and cannot be saved mid-encounter.
+
+
+### Willowbrook completion milestone
+
+Implemented the approved new-game sequence, all permanent residents and their specified branches, household objects and dinner rotation, Halo's discovery and return, one-time Heartstone, tutorial and farewell. The fullscreen toggle is available in exploration and combat, with a browser-window fallback and portrait phone rotate prompt. The existing woodland route remains playable. Browser emulation and physical-device acceptance are tracked separately.

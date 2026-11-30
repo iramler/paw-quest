@@ -94,3 +94,10 @@ Style A is approved for Willowbrook and supersedes the earlier 16-bit environmen
 ### Woodland runtime art and input
 
 The active Willowbrook direction is the low-resolution pixel environment. The Woodland Trail uses the same perspective, character scale, palette and nearest-neighbor rendering with original woodland props, a rocky Foothills texture and woodland battle backdrop. Lyra and Halo use their approved sheets. Woodland NPC and enemy sprites are provisional runtime assets, indexed separately from story and combat stats. The gamepad’s visible focus ring is shared by exploration menus and the battle command and target panels.
+
+
+## Willowbrook fullscreen and presentation
+
+The expand icon stays in the header in exploration and combat. Supported browsers can hide browser chrome with element fullscreen. When denied or unavailable, the game fills the browser viewport and can still toggle back. A landscape lock is requested on supported touch browsers when entering native fullscreen. The rotate prompt remains available on portrait phones. Canvas scaling maintains the 16:9 frame and nearest-neighbor rendering. The layout reacts to the available viewport and safe-area insets.
+
+The Willowbrook NPC art mapping is separate from the dialogue and quest identifiers. Parents, Whiskerpaw, Hazel and Pebble use preview sprites. Thimble, Finn and Poppy, Moss, Dock, Eugene and Buck have provisional pixel sprites. Lyra and Halo use their approved sheets and portraits. The mirror, four garden blooms, bush indicator and ember overlay use the established environment palette.

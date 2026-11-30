@@ -136,7 +136,7 @@ Approved working default: 3 MP per participant (supersedes 2 each). Rationale: c
 Historical level-6 benchmark. User approved 17.5% max HP per forced heal (then 88 HP), superseding 20%; all other mechanics unchanged. Working default pending human playtesting. Normal fully restored level 6 with mandatory +5 HP: specials 45.5%, coordinated 62.6% wins; level 7: 99.3%, 98.3%. At 75% MP and full HP coordinated wins 11.8% and 96.9%, respectively. 1,000 trials per configuration, seeded heuristic policies, not optimal play. Level 5 victory not expected; level 6 challenging, level 7 forgiving. Early NPC should explain penalty-free defeat and suggest gaining experience; exact placement/dialogue pending. Full dungeon pacing and human playtests remain open.
 
 ### Willowbrook opening implementation
-How Lyra learns the slimes' names remains open. The opening uses narrator identification at recruitment and Whiskerpaw deciphers Halo's pantomime. No additional Willowbrook quest gate or numerical decision was introduced. Woodland encounter thresholds and future save migrations remain later integration work.
+Lyra names Halo in the implemented [approved opening](dialogue/chapter-1.md). Angel’s naming remains open with the cave dialogue. Final Willowbrook NPC sprites, portraits, bespoke gestures and post-chapter dialogue remain open. Physical phone/tablet fullscreen, orientation locking, browser chrome and physical-controller behavior remain playtest items.
 
 ### After Woodland Trail integration
 

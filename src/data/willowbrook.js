@@ -56,6 +56,10 @@ for (const y of [3,7,10,14,18,22,26,29]) {
   if (y%2===0) villageArt.push(scenery('bank-rocks',7.44,y-.75,.83,.66));
 }
 grid[13][44] = '#';
+// This garden has four separate blooms, using the existing pixel palette.
+for (const [x,y] of [[25.2,22.1],[25.85,22.1],[25.43,22.65],[26.05,22.65]]) {
+  villageArt.push(scenery('garden-flower',x,y,.48,.58));
+}
 villageArt.push(scenery('shrub', 43.5, 12.5, 2, 1.5, 13.85));
 villageArt.push(scenery('sign', 42.9, 15.85, 1.15, 1.25, 16.85));
 grid[16][43] = '#';
@@ -75,7 +79,8 @@ const homeArt = [
   {...scenery('hearth', 11.85, .1, 2.15, 3), block:[12,1,2,2]},
   {...scenery('table', 10.03, 4.61, 2.94, 2.38), block:[10,5,3,2]},
   {...scenery('sofa', 1.25, 4.95, 3.7, 2.2), block:[1,6,4,1]},
-  {...scenery('difficulty-book', 12.8, 2.72, 1.05, 1.45), block:[13,3,1,1]},
+  {...scenery('mirror', 12.88, 2.51, 1.14, 1.43), block:[13,3,1,1]},
+  {...scenery('books', 3.85, .12, 1.18, 1.74), block:[4,1,1,1]},
   {...scenery('blue-rug', 5.85, 4.2, 3.4, 3.55), ground:true},
   {...scenery('rug', 1.2, 3.35, 3, 1.7), ground:true},
 ];
@@ -93,21 +98,27 @@ export const maps = {
   village: {
     name: 'Willowbrook', tiles: grid.map(row => row.join('')), art: villageArt,
     npcs: [
-      actor('duck', 'Mallow', 32, 16, 'left'),
-      {...actor('rabbit', 'Bramble', 19, 11, 'right'), roam:[[19,11],[19,12],[20,12],[20,11]]},
-      {...actor('mouse', 'Pip', 25, 18, 'up'), roam:[[25,18],[26,18],[26,19],[25,19]]},
-      actor('tortoise', 'Alder', 34, 18, 'left'),
+      {...actor('thimble','Thimble',21,9,'left'),art:'hedgehog'},
+      {...actor('pebble','Pebble',34,18,'left'),art:'tortoise'},
+      {...actor('hazel','Hazel',41,13,'right'),art:'rabbit'},
+      {...actor('finn','Finn',25,11,'right'),art:'fox'},
+      {...actor('poppy','Poppy',26,11,'left'),art:'fox'},
+      {...actor('moss','Moss',26,23,'up'),art:'badger'},
+      {...actor('dock','Dock',12,14,'left'),art:'otter'},
+      {...actor('eugene','Eugene',24,12,'right'),art:'raccoon'},
+      {...actor('buck','Buck',46,14,'left'),art:'deer'},
       {id:'bush',name:'Bush',x:44,y:13,object:true},
       {id:'sign',name:'Trail sign',x:43,y:16,object:true},
-      {id:'exit',name:'Woodland trail',x:46,y:14,object:true},
     ],
     doors: [{x:20,y:7,map:'home',toX:7,toY:7},{x:37,y:7,map:'elder',toX:6,toY:5}],
   },
   home: {
     name: 'Lyra’s home', tiles: interior(15,9,7,homeArt,[6,1,1,2]), art: homeArt,
-    npcs:[actor('mother','Mother',10,3),actor('father','Father',4,4,'right'),
+    npcs:[actor('mother','Mom',10,3),actor('father','Dad',4,4,'right'),
       {id:'bed',name:'Lyra’s bed',x:2,y:2,object:true},
-      {id:'difficulty-book',name:'Difficulty book',x:13,y:3,object:true}],
+      {id:'mirror',name:'Change Difficulty',x:13,y:3,object:true},
+      {id:'bookshelf',name:'Bookshelf',x:4,y:1,object:true},
+      {id:'kitchen',name:'Kitchen',x:9,y:2,object:true}],
     doors:[{x:7,y:8,map:'village',toX:20,toY:8}],
   },
   elder: {
@@ -118,3 +129,9 @@ export const maps = {
     doors:[{x:6,y:6,map:'village',toX:37,toY:8}],
   },
 };
+
+// Keep the path clear on every return once the farewell is complete.
+export function villageMap(quest, village = maps.village) {
+  if (quest !== 'ready') return village;
+  return {...village,npcs:village.npcs.map(npc=>npc.id==='buck' ? {...npc,x:45,y:13,facing:'down'} : npc)};
+}
