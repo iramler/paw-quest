@@ -80,8 +80,8 @@ const homeArt = [
   {...scenery('hearth', 11.85, .1, 2.15, 3), block:[12,1,2,2]},
   {...scenery('table', 10.03, 4.61, 2.94, 2.38), block:[10,5,3,2]},
   {...scenery('sofa', 1.25, 4.95, 3.7, 2.2), block:[1,6,4,1]},
-  {...scenery('mirror', mirrorPosition.x+.28, mirrorPosition.y-.62, .84, 1.17), block:[mirrorPosition.x,mirrorPosition.y,1,1]},
-  {...scenery('books', 3.85, .12, 1.18, 1.74), block:[4,1,1,1]},
+  {...scenery('mirror', mirrorPosition.x+.24, mirrorPosition.y-.78, .84, 1.17), block:[mirrorPosition.x,mirrorPosition.y,1,1]},
+  {...scenery('books', 4.10, .12, 1.18, 1.74), block:[4,1,1,1]},
   {...scenery('blue-rug', 5.85, 4.2, 3.4, 3.55), ground:true},
   {...scenery('rug', 1.2, 3.35, 3, 1.7), ground:true},
 ];
