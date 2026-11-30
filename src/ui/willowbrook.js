@@ -73,6 +73,12 @@ function heading(text,back) {
   if (back) button('Back',back,header);
   panel.append(header);
 }
+function menuChoices() {
+  return [...panel.querySelectorAll('button:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox])')];
+}
+function firstMenuChoice(choices) {
+  return choices.find(choice=>!choice.closest('header'))??choices[0];
+}
 function show(mode) {
   scene=mode;
   panel.dataset.mode=mode;
@@ -83,6 +89,12 @@ function show(mode) {
   byId('menu').hidden=!state || mode==='title' || mode==='new' || mode==='title-load';
   byId('dialogue').hidden=true;
   byId('prompt').hidden=true;
+  // Let the caller add controls and set an explicit default before choosing a fallback.
+  queueMicrotask(()=>{
+    if (scene===mode&&!panel.hidden&&!panel.contains(document.activeElement)) {
+      firstMenuChoice(menuChoices())?.focus({preventScroll:true});
+    }
+  });
 }
 function enterGame(nextState) {
   state=previous=nextState;
@@ -313,12 +325,12 @@ function cancel() {
   clearMovement();
 }
 function padMenu(direction) {
-  const options=[...panel.querySelectorAll('button:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox])')];
+  const options=menuChoices();
   if (!options.length) return;
   const current=document.activeElement;
   const index=options.indexOf(current);
   if (direction==='confirm') {
-    (options[index]??options.find(option=>!option.closest('header'))??options[0]).click();
+    (options[index]??firstMenuChoice(options)).click();
     return;
   }
   const horizontal=direction==='left'||direction==='right';

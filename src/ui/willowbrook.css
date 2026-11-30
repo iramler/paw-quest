@@ -56,4 +56,6 @@ p{margin:.45em 0 .85em}
   #screen:has(#dialogue:not([hidden])) .pad{visibility:hidden}
 }
 
-#panel input:focus-visible{outline:2px solid #f7d28b;outline-offset:2px}
+/* Gamepad navigation moves DOM focus without enabling the browser's keyboard focus ring. */
+#panel button:focus,#panel input:focus{outline:3px solid #f7d28b;outline-offset:2px}
+#panel button:focus{background:#59623c}
