@@ -129,7 +129,30 @@ Glasses perched on head.
 **Pebble:** Now, if only I could remember what I needed them for...
 
 ### C — Hazel the Rabbit
-Looks toward bush.
+
+#### Before visiting Whiskerpaw
+
+*Hazel is staring intently at the nearby bush.*
+
+**Lyra:** Good morning, Hazel!
+
+**Hazel:** Hmm?
+
+*Hazel turns toward Lyra.*
+
+**Hazel:** Oh! Good morning, Lyra. Sorry, I was a little distracted.
+
+**Lyra:** Is everything okay?
+
+**Hazel:** Oh, yes. I'm sure it's nothing.
+
+*Hazel turns back toward the bush.*
+
+Player control resumes. The bush interaction indicator remains inactive; this conversation does not trigger Halo's discovery.
+
+#### After visiting Whiskerpaw, before Halo discovery
+
+*Hazel looks toward the bush.*
 
 **Hazel:** Oh, Lyra! Perhaps you can help me.
 
