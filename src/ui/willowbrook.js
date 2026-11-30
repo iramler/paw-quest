@@ -251,12 +251,23 @@ function submenu(entry) {
       try {localStorage.setItem('paw-quest.settings',JSON.stringify(settings));}
       catch {inform('This browser couldn’t save preferences.');}
     };
-    const speed=row(), label=document.createElement('label'), select=document.createElement('select');
-    label.htmlFor=select.id='battle-speed';label.textContent='Battle speed';
-    for (const [value,name] of [[.75,'Slow'],[1,'Normal'],[1.5,'Fast']]) select.add(new Option(name,value));
-    select.value=settings.battleSpeed;
-    select.onchange=()=>{settings={...settings,battleSpeed:Number(select.value)};persist();};
-    speed.append(label,select);
+    const speed=document.createElement('fieldset');
+    speed.className='row';
+    const legend=document.createElement('legend');
+    legend.textContent='Battle Speed';
+    speed.append(legend);
+    for (const [value,name] of [[.75,'Slow'],[1,'Normal'],[1.5,'Fast']]) {
+      const label=document.createElement('label'), choice=document.createElement('input');
+      choice.type='radio';
+      choice.name='battle-speed';
+      choice.value=value;
+      choice.checked=settings.battleSpeed===value;
+      choice.onchange=()=>{settings={...settings,battleSpeed:value};persist();};
+      label.append(choice,' '+name);
+      speed.append(label);
+    }
+    panel.append(speed);
+    speed.querySelector(':checked')?.focus({preventScroll:true});
     const hp=row(), checkbox=document.createElement('input'), bars=document.createElement('label');
     checkbox.type='checkbox';checkbox.id='enemy-hp-bars';checkbox.checked=settings.enemyBars;
     bars.htmlFor=checkbox.id;bars.textContent='Show enemy HP bars';
@@ -302,22 +313,16 @@ function cancel() {
   clearMovement();
 }
 function padMenu(direction) {
-  const options=[...panel.querySelectorAll('button:not(:disabled),select:not(:disabled),input[type=checkbox]:not(:disabled)')];
+  const options=[...panel.querySelectorAll('button:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox])')];
   if (!options.length) return;
   const current=document.activeElement;
   const index=options.indexOf(current);
   if (direction==='confirm') {
-    if (current instanceof HTMLSelectElement) return;
     (options[index]??options.find(option=>!option.closest('header'))??options[0]).click();
     return;
   }
   const horizontal=direction==='left'||direction==='right';
   const offset=direction==='up'||direction==='left' ? -1 : 1;
-  if (horizontal && current instanceof HTMLSelectElement) {
-    current.selectedIndex=(current.selectedIndex+offset+current.options.length)%current.options.length;
-    current.dispatchEvent(new Event('change',{bubbles:true}));
-    return;
-  }
   const step=!horizontal && current.closest('.menu-grid') ? offset*3 : offset;
   options[index<0?0:(index+step+options.length)%options.length].focus();
 }
