@@ -27,7 +27,7 @@ const scripts = {
   ],
   rescue:[
     ['elder','What happened, little one?'],
-    ['halo','Glooop!'], 
+    ['halo','Glooop!'],
     ['','The little slime beats her wings, then clasps them around an imaginary companion.'],
     ['lyra','A chicken snatched your friend? Wait … a bat?'],
     ['elder','That sounds like Gaunt. He keeps to the cave past the foothills. He’s usually peaceful.'],

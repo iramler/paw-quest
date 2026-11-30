@@ -16,6 +16,12 @@ const controls={
 const skillLabels={sweeping_slash:'Sweeping Slash',lyra_heal:'Heal',halo_heal:'Heal',power_slash:'Power Slash',holy_light:'Holy Light',healing_wave:'Healing Wave'};
 const entries=['Party','Specials','Upgrades','Quests','Bestiary','Save','Load','Settings','Title Screen'];
 const held=new Map();
+let queuedDirection;
+function clearMovement() { held.clear(); queuedDirection=undefined; }
+function pressDirection(input, direction) {
+  if (!held.has(input)) queuedDirection=direction;
+  held.set(input,direction);
+}
 const delay=140;
 const saveKey=slot=>'paw-quest.save.'+slot;
 const activeMaps={...maps};
@@ -67,7 +73,7 @@ function show(mode) {
   panel.dataset.mode=mode;
   panel.hidden=false;
   panel.replaceChildren();
-  held.clear();
+  clearMovement();
   touch.hidden=true;
   byId('menu').hidden=!state || mode==='title' || mode==='new' || mode==='title-load';
   byId('dialogue').hidden=true;
@@ -85,7 +91,7 @@ function enterGame(nextState) {
     }
   }
   started=performance.now()-delay;
-  held.clear();
+  clearMovement();
   scene='play';
   panel.hidden=true;
   touch.hidden=false;
@@ -266,7 +272,7 @@ function act() {
   if (!state.dialogue && findTarget(state,activeMaps)?.id==='compass') {difficultyMenu(true);return;}
   const before=state;
   state=interactVillage(state,data,activeMaps);
-  if (state.dialogue) held.clear();
+  if (state.dialogue) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.dialogue?.next==='rest')) save('auto');
   renderDialogue();
 }
@@ -282,7 +288,7 @@ function cancel() {
     state={...state,dialogue:null};
     renderDialogue();
   }
-  held.clear();
+  clearMovement();
 }
 function handleKey(event) {
   const k=event.key.length===1?event.key.toLowerCase():event.key;
@@ -299,7 +305,11 @@ function handleKey(event) {
     }
     return;
   }
-  if (scene==='play'&&controls[k]) {event.preventDefault();held.set(k,controls[k]);return;}
+  if (scene==='play'&&controls[k]) {
+    event.preventDefault();
+    if (!state.dialogue) pressDirection(k,controls[k]);
+    return;
+  }
   if (k==='Tab' && scene==='play' && !state.dialogue) {event.preventDefault();if(!event.repeat)menu();return;}
   if (['Escape','x'].includes(k)) {event.preventDefault();if(!event.repeat)cancel();return;}
   if (scene==='play' && ['z','Enter'].includes(k)) {event.preventDefault();if(!event.repeat)act();}
@@ -316,16 +326,18 @@ function roam(now) {
 }
 function frame(now) {
   if (scene==='play' && !state.dialogue) {
-    if (held.size && now-started>=delay) {
+    if ((queuedDirection || held.size) && now-started>=delay) {
       previous=state;
-      state=walkVillage(state,[...held.values()].at(-1),activeMaps);
+      const direction=queuedDirection ?? [...held.values()].at(-1);
+      queuedDirection=undefined;
+      state=walkVillage(state,direction,activeMaps);
       started=now;
       if (state.mapId!==previous.mapId) {
         previous=state;
         byId('location').textContent=maps[state.mapId].name;
         save('auto');
       }
-      if (state.dialogue) {held.clear();renderDialogue();}
+      if (state.dialogue) {clearMovement();renderDialogue();}
     }
     if (state.mapId==='village') roam(now);
   }
@@ -369,15 +381,15 @@ try {
   try {settings={...settings,...JSON.parse(localStorage.getItem('paw-quest.settings'))};} catch { /* Defaults work without storage. */ }
   addEventListener('keydown',handleKey);
   addEventListener('keyup',event=>held.delete(event.key.length===1?event.key.toLowerCase():event.key));
-  addEventListener('blur',()=>held.clear());
+  addEventListener('blur',clearMovement);
   addEventListener('pagehide',()=>cancelAnimationFrame(lastFrame));
   addEventListener('pageshow',event=>{if(event.persisted)lastFrame=requestAnimationFrame(frame);});
   for (const b of document.querySelectorAll('[data-dir]')) {
     b.onpointerdown=event=>{
       if (scene!=='play'||state.dialogue) return;
-      event.preventDefault();b.setPointerCapture(event.pointerId);held.set(event.pointerId,b.dataset.dir);
+      event.preventDefault();b.setPointerCapture(event.pointerId);pressDirection(event.pointerId,b.dataset.dir);
     };
-    for (const type of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(type,()=>{held.clear();});
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(type,event=>held.delete(event.pointerId));
   }
   byId('confirm').onclick=byId('next').onclick=act;
   byId('cancel').onclick=cancel;
