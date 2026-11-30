@@ -16,6 +16,8 @@ function speak(state) {
 test('ordered Willowbrook quest gates, escort transition and exactly one HP reward',()=>{
   let s=newGame(data,'normal');
   const hp=s.party[0].stats.hp;
+  const parent=interactVillage(at(s,'home',4,3,'down'),data);
+  assert.equal(parent.dialogue.lines[0][0],'father');
   const elder = state=>at(state,'elder',6,3,'up');
   const duck = state=>at(state,'village',32,15,'down');
   const bush = state=>at(state,'village',44,14,'up');

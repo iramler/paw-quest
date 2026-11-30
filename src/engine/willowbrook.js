@@ -118,7 +118,7 @@ export function interactVillage(state, data, activeMaps = maps) {
     ? 'The woodland trail is open. Your Willowbrook playtest ends here.'
     : 'Better finish up in Willowbrook before heading into the woods.');
   if (id === 'bed') return say(state,'','Lyra rests. The party’s HP and MP are fully restored.','rest');
-  return flavor[id] ? say(state,people[id] ?? target.name,flavor[id]) : state;
+  return flavor[id] ? say(state,people[id] ? id : target.name,flavor[id]) : state;
 }
 export function walkVillage(state, direction, activeMaps = maps) {
   if (state.mapId === 'village' && state.quest === 'ready' && state.x === 45 && state.y === 14 && direction === 'right') {

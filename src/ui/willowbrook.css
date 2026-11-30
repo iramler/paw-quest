@@ -7,7 +7,7 @@ header a{font:bold 1.27rem Georgia,serif;text-decoration:none;color:#ffdf9b}
 #location{font-size:.9rem;color:#e4d6b7}
 #menu{margin-left:auto}
 #screen{position:relative;isolation:isolate;aspect-ratio:16/9;border:1px solid #a29164;border-radius:10px;overflow:hidden;background:#25241d;box-shadow:0 14px 52px #14150fa8}
-canvas{display:block;width:100%;height:100%}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 button,select,.file-button{background:#424b32;color:#fff2cf;border:1px solid #b9a878;padding:.48em .8em;border-radius:6px;font:inherit;cursor:pointer;touch-action:manipulation}
 button:hover,.file-button:hover,button:focus-visible,select:focus-visible,.file-button:focus-within{background:#59623c;outline:2px solid #f7d28b;outline-offset:1px}
 button:disabled{opacity:.46;cursor:default}
@@ -25,7 +25,7 @@ p{margin:.45em 0 .85em}
 .choice small{display:block;margin-top:.15em;color:#eee2c3}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #dialogue{position:absolute;z-index:2;bottom:4%;left:4%;right:4%;min-height:21%;display:flex;align-items:center;gap:1em;background:#25291ff7;border:1px solid #c0ae7b;border-radius:9px;padding:.6em .85em;box-shadow:0 5px 14px #14150fb0}
-#dialogue img{width:9%;max-height:75px;object-fit:contain}
+#dialogue img{width:9%;max-height:75px;object-fit:contain;image-rendering:pixelated}
 #dialogue strong{color:#ffdf9b;font-family:Georgia,serif;font-size:1.11em}
 #dialogue p{margin:.23em 0}
 #next{margin-left:auto;font-size:1.15em}

@@ -47,6 +47,12 @@ for (const [x,y] of [[14,6],[17,10],[23,8],[32,9],[35,10],[22,12],[35,17],[24,20
 for (const [x,y] of [[7,4],[7,13],[7,23],[12,7],[13,17],[12,26],[45,25],[15,22]]) {
   villageArt.push(scenery('reeds', x, y - .1, 1, 1));
 }
+// Small shoreline stones mark the water's edge without expanding the bank.
+for (const y of [3,7,10,14,18,22,26,29]) {
+  const east=grid[y].indexOf('g',8);
+  villageArt.push(scenery('bank-rocks',east-.74,y+.16,.89,.69));
+  if (y%2===0) villageArt.push(scenery('bank-rocks',7.44,y-.75,.83,.66));
+}
 grid[13][44] = '#';
 villageArt.push(scenery('shrub', 43.5, 12.5, 2, 1.5, 13.85));
 villageArt.push(scenery('sign', 42.9, 15.85, 1.15, 1.25, 16.85));
