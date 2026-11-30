@@ -14,7 +14,8 @@
       "xp": 6,
       "ai": {
         "attack": 100
-      }
+      },
+      "description": "Often mistaken for a harmless puddle, these little creatures are surprisingly territorial. Their favorite battle tactic is bouncing into things and hoping for the best."
     },
     "shadow_touched_squirrel": {
       "name": "Shadow-Touched Squirrel",
@@ -29,7 +30,8 @@
       "xp": 12,
       "ai": {
         "attack": 100
-      }
+      },
+      "description": "Normally more interested in collecting acorns than fighting adventurers, these squirrels have become unusually aggressive. Freeing them from the shadow might be easier than convincing them to share their nuts."
     },
     "green_bramble": {
       "name": "Green Bramble",
@@ -45,7 +47,8 @@
       "ai": {
         "attack": 70,
         "tangled_vines": 30
-      }
+      },
+      "description": "These wandering bushes are easily mistaken for ordinary shrubbery. Adventurers who try to walk past them often find themselves tied up in unexpected problems."
     },
     "amber_slime": {
       "name": "Amber Slime",
@@ -60,7 +63,8 @@
       "xp": 18,
       "ai": {
         "attack": 100
-      }
+      },
+      "description": "These slimes have absorbed so much tree sap that their bodies have become unusually tough. Unfortunately, being harder to squish hasn't made them any smarter."
     },
     "shadow_touched_songbird": {
       "name": "Shadow-Touched Songbird",
@@ -75,7 +79,8 @@
       "xp": 18,
       "ai": {
         "attack": 100
-      }
+      },
+      "description": "Their cheerful morning songs have been replaced by angry chirps and squawks. The rest of the forest would greatly appreciate having its usual musicians back."
     },
     "cave_beetle": {
       "name": "Cave Beetle",
@@ -90,7 +95,8 @@
       "xp": 18,
       "ai": {
         "attack": 100
-      }
+      },
+      "description": "These stubborn beetles spend their days crawling through dark tunnels. Their sturdy shells make them difficult to defeat, although turning around seems to be an equally difficult task for them."
     },
     "autumn_bramble": {
       "name": "Autumn Bramble",
@@ -107,7 +113,8 @@
         "attack": 40,
         "tangled_vines": 30,
         "thorn_whip": 30
-      }
+      },
+      "description": "Despite their beautiful autumn colors, these prickly creatures are anything but pleasant. They particularly dislike being mistaken for piles of leaves."
     },
     "shadow_touched_boar": {
       "name": "Shadow-Touched Boar",
@@ -123,7 +130,8 @@
       "ai": {
         "attack": 70,
         "reckless_charge": 30
-      }
+      },
+      "description": "Normally content to dig around for roots and berries, these boars have started charging at anything that moves. Unfortunately, standing perfectly still doesn't seem to help much either."
     },
     "iron_beetle": {
       "name": "Iron Beetle",
@@ -139,7 +147,8 @@
       "ai": {
         "attack": 70,
         "harden_shell": 30
-      }
+      },
+      "description": "Their shells are so tough that miners have occasionally mistaken them for valuable ore. The beetles are considerably less enthusiastic about this discovery than the miners."
     },
     "gaunt": {
       "name": "Gaunt",

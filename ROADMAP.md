@@ -1,12 +1,12 @@
 # Paw Quest RPG — Development roadmap
 
-Last reviewed: 2026-11-29
+Last reviewed: 2026-11-30
 
 ## Current milestone: playable Chapter 1 (The First Ember)
 
-**Next action:** Playtest the Willowbrook opening and then integrate the lower Woodland Trail, encounter groups and step thresholds.
+**Next action:** Playtest the continuous route to Gaunt’s Cave, then implement the cave interior and calibrate the combined pre-Gaunt route.
 
-**Current phase:** Chapter 1 exploration and story integration. Combat and initial exploration foundations implemented.
+**Current phase:** Chapter 1 is playable from the Willowbrook opening through the exterior of Gaunt’s Cave. Cave integration and Chapter 1 release testing remain.
 
 ## Status conventions
 
@@ -30,7 +30,8 @@ Last reviewed: 2026-11-29
 - [x] Establish initial regular enemy stat profiles and revised Lyra ratings.
 - [x] Establish regular enemy specials, AI weights and shared Entangled status.
 - [x] Establish initial enemy XP and regional encounter pacing targets; encounter trigger integration resolved.
-- [ ] Construct weighted predefined encounter groups and calibrate step thresholds against actual maps.
+- [x] Implement weighted Woodland Trail groups and calibrate working step thresholds against actual maps.
+- [ ] Implement cave groups and calibrate combined pre-Gaunt pacing.
 - [x] Recover Chapter 1 narrative, quest flow, conceptual maps, NPC roles, rewards and Gaunt battle/purification design.
 - [x] Establish initial Gaunt and Angel stats, XP, abilities, AI and scripted victory/defeat rules.
 - [ ] Establish exact map grids/event scripts for chapter integration.
@@ -76,6 +77,14 @@ Exit criteria: Repeatable battles can be completed, core rules pass tests, and b
 - [ ] Test desktop and landscape mobile controls and state persistence.
 
 Exit criteria: A small test map supports movement, dialogue, an encounter, a return to exploration and save/load.
+
+## Woodland Trail milestone
+
+- [x] Willowbrook functionally accepted on a provisional basis. NPC sprite improvements remain an artwork task.
+- [x] Lower, Middle and Upper Woodland, optional boar clearing, blocked Chapter 2 spur, recovery spring, and safe Rocky Foothills.
+- [x] Integrated party combat, persistent progress, recovery, saving and menu-driven input through the cave entrance.
+- [ ] Replace provisional woodland NPCs and battle enemy sprites with approved production assets as available.
+- [ ] Human playtest Upper Woodland attrition and tune both cave and woodland together against approximately 45 regular pre-Gaunt battles.
 
 ## 4. Chapter 1 production assets and integration
 

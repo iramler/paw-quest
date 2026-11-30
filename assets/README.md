@@ -12,3 +12,7 @@ Keep runtime sprites separate from original artwork. Use lowercase snake_case fi
 ## Halo’s approved sprites
 
 `halo/overworld/` contains the approved v0.2 four-direction sheet and hover timing, plus a dialogue crop from the front-facing frame. `halo/battle/` contains the approved v0.2 sheet and row mapping. The combat sandbox uses those poses and shares the mint-green Heal effect between Lyra and Halo.
+
+## Woodland Trail
+
+`trail/` contains keyed original pixel-art props and provisional woodland NPC/enemy sprites. The foothill texture and battle backdrop use the same runtime pixel density as Willowbrook, including existing tree art. Replace NPC images by asset ID without changing their dialogue or collision. Approved Lyra and Halo source sheets remain in their respective directories.

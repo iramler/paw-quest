@@ -42,7 +42,7 @@ test('ordered Willowbrook quest gates, escort transition and exactly one HP rewa
   assert.equal(s.party[0].stats.hp,hp+5);
   assert.deepEqual(s.party.map(p=>[p.id,p.level,p.xp]),[['lyra',1,0],['halo',1,0]]);
   assert.deepEqual(speak(elder(s)).party,s.party);
-  assert.match(walkVillage(exit(s),'right').dialogue.lines[0][1],/trail is open/i);
+  assert.equal(walkVillage(exit(s),'right').mapId,'lower');
   assert.equal(speak(bush(s)).followers.length,1);
   assert.deepEqual(parseSave(serializeSave(s),data),s);
 });

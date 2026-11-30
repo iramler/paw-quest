@@ -7,6 +7,8 @@ import {
 import {createPainter,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterAsset} from './sprite-sheet.js';
+import {recordTravel,beginEncounter,finishEncounter} from '../engine/woodland.js';
+import {createTrailBattle,createBattleSession,enemySprite,trailSkills} from './trail-battle.js';
 
 const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
@@ -33,6 +35,8 @@ const activeMaps={...maps};
 let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
 let settings={battleSpeed:1,enemyBars:true};
 let roaming=[];
+let battleSession,battlePainter;
+const encounterSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 
 function inform(message) {
   notice.textContent=message;
@@ -82,11 +86,12 @@ function firstMenuChoice(choices) {
 function show(mode) {
   scene=mode;
   panel.dataset.mode=mode;
+  if(mode!=='battle')panel.setAttribute('aria-label','Game menu');
   panel.hidden=false;
   panel.replaceChildren();
   clearMovement();
   touch.hidden=true;
-  byId('menu').hidden=!state || mode==='title' || mode==='new' || mode==='title-load';
+  byId('menu').hidden=!state || mode==='title' || mode==='new' || mode==='title-load' || mode==='battle';
   byId('dialogue').hidden=true;
   byId('prompt').hidden=true;
   // Let the caller add controls and set an explicit default before choosing a fallback.
@@ -97,7 +102,9 @@ function show(mode) {
   });
 }
 function enterGame(nextState) {
-  state=previous=nextState;
+  state=previous=nextState.encounter.seed===undefined
+    ? {...nextState,encounter:{...nextState.encounter,seed:encounterSeed()}} : nextState;
+  activeMaps.middle={...maps.middle,npcs:maps.middle.npcs.filter(n=>!n.guard||!state.scriptedDefeats.includes(n.id))};
   if (state.mapId==='village') {
     for (const npc of roaming) {
       if (npc.x!==state.x || npc.y!==state.y) continue;
@@ -157,7 +164,7 @@ function difficultyMenu(changing) {
   line('You can change this by opening the difficulty book in Lyra’s home.');
   for (const [id,description] of Object.entries(difficulties)) {
     const b=button(id[0].toUpperCase()+id.slice(1)+(id==='normal'?' · Default':''),()=>{
-      const proceed=()=>{enterGame(changing?changeDifficulty(state,id):newGame(data,id));save('auto');};
+      const proceed=()=>{enterGame(changing?changeDifficulty(state,id):{...newGame(data,id),encounter:{zone:null,steps:0,threshold:null,seed:encounterSeed()}});save('auto');};
       if (!changing && stored('auto')) {
         show('replace-auto');
         heading('Start a new game?',()=>difficultyMenu(false));
@@ -173,7 +180,7 @@ function difficultyMenu(changing) {
   }
 }
 function menu() {
-  if (!state || state.dialogue) return;
+  if (!state || state.dialogue || scene==='battle') return;
   if (scene!=='play') {enterGame(state);return;}
   show('menu');
   heading('Menu',()=>enterGame(state));
@@ -257,7 +264,21 @@ function submenu(entry) {
     line(objectives[state.quest]);
     if (state.quest==='ready') line('Completed · Helped Halo and brought her to Whiskerpaw.');
   }
-  if (entry==='Bestiary') line('You haven’t encountered any monsters yet.');
+  if (entry==='Bestiary') {
+    if (!state.bestiary.length) line('You haven’t encountered any monsters yet.');
+    for (const record of state.bestiary){
+      const foe=data.enemies[record.id];
+      if (!foe) continue;
+      const listing=row();
+      const art=document.createElement('img');
+      art.className='bestiary-sprite';art.src=enemySprite(record.id);art.alt='';
+      if (record.defeated) listing.append(art);
+      line(foe.name+(record.defeated?' · Defeated '+record.defeated:' · Seen'),listing);
+      if (record.defeated&&foe.description) line(foe.description);
+      if (record.defeated) line('HP '+foe.stats.hp+' · MP '+foe.stats.mp+' · '+foe.xp+' XP · '+
+        Object.keys(foe.ai??{}).map(id=>trailSkills[id]??id.replaceAll('_',' ')).join(', '),listing);
+    }
+  }
   if (entry==='Settings') {
     const persist=()=>{
       try {localStorage.setItem('paw-quest.settings',JSON.stringify(settings));}
@@ -303,14 +324,21 @@ function renderDialogue() {
 }
 function act() {
   if (scene!=='play'||performance.now()-started<delay) return;
-  if (!state.dialogue && findTarget(state,activeMaps)?.id==='difficulty-book') {difficultyMenu(true);return;}
+  const target=!state.dialogue&&findTarget(state,activeMaps);
+  if (target?.id==='difficulty-book') {difficultyMenu(true);return;}
+  if (target?.guard) {startBattle(data.encounters[target.id],target.id);return;}
   const before=state;
   state=interactVillage(state,data,activeMaps);
+  if (state.mapId!==before.mapId) {
+    const moved=recordTravel(before,state,data);
+    enterGame(moved.state);save('auto');return;
+  }
   if (state.dialogue) clearMovement();
-  if (!state.dialogue && (before.quest!==state.quest || before.dialogue?.next==='rest')) save('auto');
+  if (!state.dialogue && (before.quest!==state.quest || ['rest','spring','treasure'].includes(before.dialogue?.next))) save('auto');
   renderDialogue();
 }
 function cancel() {
+  if (scene==='battle') {battleSession.back();return;}
   if (scene==='title') return;
   if (!state) {title();return;}
   if (scene!=='play') {
@@ -403,7 +431,9 @@ function frame(now) {
       previous=state;
       const direction=queuedDirection ?? [...held.values()].at(-1);
       queuedDirection=undefined;
-      state=walkVillage(state,direction,activeMaps);
+      const travel=recordTravel(previous,walkVillage(state,direction,activeMaps),data);
+      state=travel.state;
+      if (travel.encounter) startBattle(travel.encounter);
       started=now;
       if (state.mapId!==previous.mapId) {
         walkStarted=null;
@@ -418,6 +448,12 @@ function frame(now) {
       if (state.dialogue) {clearMovement();renderDialogue();}
     }
     if (state.mapId==='village') roam(now);
+  }
+  if (scene==='battle') {
+    battleSession.update(now);
+    battlePainter(battleSession.current,battleSession.animation,now,settings);
+    lastFrame=requestAnimationFrame(frame);
+    return;
   }
   const current=state??{mapId:'village',quest:'opening'};
   const map=activeMaps[current.mapId];
@@ -449,14 +485,44 @@ function frame(now) {
   painter(map,current,x,y,cast,now);
   lastFrame=requestAnimationFrame(frame);
 }
+function renderBattle() {
+  show('battle');
+  const view=battleSession.view(),battle=battleSession.current;
+  panel.setAttribute('aria-label','Battle commands');
+  const heading=document.createElement('h2');heading.textContent=view.title;
+  panel.append(heading);
+  const resources=panel.appendChild(document.createElement('p'));
+  resources.className='battle-resources';
+  resources.textContent=battle.party.map(hero=>hero.name+' HP '+hero.hp+'/'+hero.stats.hp+' · MP '+hero.mp+'/'+hero.stats.mp+
+    (hero.entangled?' · Entangled':'')).join('  |  ');
+  if (view.recent.length) {
+    const log=panel.appendChild(document.createElement('p'));
+    log.className='battle-log';log.setAttribute('aria-live','polite');
+    log.textContent=view.recent.join(' ');
+  }
+  const controls=row();
+  for(const [label,action,disabled] of view.choices) button(label,action,controls).disabled=!!disabled;
+}
+function startBattle(encounter,guardId) {
+  const begun=beginEncounter(state,encounter,data);
+  state=begun.state;
+  battleSession=createBattleSession({...begun,data,render:renderBattle,speed:settings.battleSpeed,finish:battle=>{
+    const next=finishEncounter(state,battle,guardId);
+    enterGame(next);save('auto');
+    if (battle.outcome==='defeat') inform('You wake fully recovered at your resting place. Your progress is safe.');
+    if (guardId&&battle.outcome==='victory') inform('The boar shakes off the shadow and trots away.');
+  }});
+  renderBattle();
+}
 try {
   const [art,...records]=await Promise.all([
     createPainter(byId('world')),
-    ...['characters','balance','skills'].map(name=>fetch(new URL('../data/'+name+'.json',import.meta.url))
+    ...['characters','balance','skills','enemies','encounters','combos'].map(name=>fetch(new URL('../data/'+name+'.json',import.meta.url))
       .then(response=>{if(!response.ok)throw new Error('Couldn’t load '+name);return response.json();})),
   ]);
   painter=art;
-  data={characters:records[0].records,balance:records[1].records,skills:records[2].records};
+  data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
+  battlePainter=await createTrailBattle(byId('world'),[...new Set(['lower','middle','upper'].flatMap(region=>data.encounters[region].groups.flatMap(group=>group.enemies)))]);
   try {settings={...settings,...JSON.parse(localStorage.getItem('paw-quest.settings'))};} catch { /* Defaults work without storage. */ }
   addEventListener('keydown',handleKey);
   addEventListener('keyup',event=>held.delete(event.key.length===1?event.key.toLowerCase():event.key));

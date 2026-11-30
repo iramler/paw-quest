@@ -90,3 +90,7 @@ All playable characters may Defend from level 1, at zero MP, without a target. C
 ## Willowbrook painterly storybook direction
 
 Style A is approved for Willowbrook and supersedes the earlier 16-bit environmental target. Use illustrated, textured woodland assets with soft outlines, warm light, mossy timber cottages and consistent perspective. Keep Lyra's calico markings, purple cape and dark trousers, Halo's mottled purple-green body, wings and halo, and Whiskerpaw's gray squirrel features, brown robe, glasses and beard. The game's approved controls and landscape framing still apply.
+
+### Woodland runtime art and input
+
+The active Willowbrook direction is the low-resolution pixel environment. The Woodland Trail uses the same perspective, character scale, palette and nearest-neighbor rendering with original woodland props, a rocky Foothills texture and woodland battle backdrop. Lyra and Halo use their approved sheets. Woodland NPC and enemy sprites are provisional runtime assets, indexed separately from story and combat stats. The gamepad’s visible focus ring is shared by exploration menus and the battle command and target panels.

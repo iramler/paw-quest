@@ -14,3 +14,11 @@ Willowbrook uses browser-local slots and a separate autosave. The version 1 port
 
 ### Willowbrook controller input
 Connect a standard-mapped gamepad and press a button while the game tab is focused. Use the D-pad or left stick for movement and menus, A / Cross for confirm, B / Circle for back, and Menu / Options to open or close the pause menu. Browser file pickers can require mouse, keyboard or touch input.
+
+### Woodland Trail
+
+The Willowbrook gameplay link continues east after the opening mentor quest. The independent combat sandbox remains available for isolated testing. Load an older Willowbrook save with Continue or Load.
+
+Run `node tools/simulate-trail.mjs 200 42000` to reproduce the route simulation. An optional comma-separated six-number argument replaces the minimum/maximum interval for each region, in Lower/Middle/Upper order, for that simulation only. Runtime groups and intervals live in `src/data/encounters.json`. The simulator uses production maps, step handling, combat, and recovery with a fixed coordinated attack/heal policy. It retries from the checkpoint after a defeat and does not choose to flee. Regular battle averages include encounters on retraced paths and exclude the optional scripted guard.
+
+The version 1 envelope remains compatible. A random sequence seed is optional in stored legacy saves and is assigned when exploration resumes. A Woodland save preserves zone step progress, spring use, checkpoint, battle-earned resources, and bestiary counts. Combat is transient and cannot be saved mid-encounter.

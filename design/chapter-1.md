@@ -76,3 +76,9 @@ User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all 
 
 ### Western bank layout revision
 Approved 48 × 32 working map dimensions, adding eight columns west of the original layout. The opposite bank is inaccessible in Chapter 1; reserve future bridge and canoe access. No new quest or building commitments.
+
+### Woodland Trail implementation — 2026-11-30
+
+Willowbrook functionality is provisionally accepted following the playtest. Keep its current pixel environment, controls, and approved Lyra and Halo art. Other Willowbrook NPC sprites remain an artwork task.
+
+The east exit connects three winding woodland maps to a safe Rocky Foothills map. Middle Woodland has a reconnecting optional clearing with the deliberate, non-fleeable boar challenge and separately opened Halo +2 MP chest. Lower Woodland has both tutorials. The Chapter 2 spur is blocked physically and narratively by the beavers’ fallen trees. The Upper Woodland spring is just before the Foothills. Gaunt’s Cave entrance ends the playable route for this milestone.

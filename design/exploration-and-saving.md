@@ -32,3 +32,7 @@ Exact tile grids, control implementation (approved bindings in [UI design](artwo
 
 ### Difficulty-dependent level-up recovery — 2026-11-29
 Approved: Easy fully restores HP/MP; Normal fully restores HP and adds only the increase in maximum MP; Hard adds only the increases in maximum HP/MP. Apply total growth across multiple levels, capped at new maxima. KO heroes leveling up revive under the same rules (Hard minimum 1 HP); KO heroes not leveling up revive at 1 HP after victory. Permanent upgrades unchanged; explicit story recovery remains independent. Supersedes universal full restoration. Manual Gaunt baseline: L6 +5 HP defeat round 14 (122 boss HP); L7 +5 HP victory round 14; L6 no upgrade victory round 16 and level 7. All four Angel heals used each time; Angel unharmed. No boss balance changes. Simulation and browser verification pending.
+
+### Woodland persistence
+
+The initial woodland implementation uses a single zone across the three combat maps and Rocky Foothills. Safe exploration in the Foothills freezes encounter progress. Loading restores the saved threshold, step count, random seed, bestiary records, chest, guard, spring usage and checkpoint. Leaving the zone or defeat resets the encounter interval and available spring uses. Older version 1 Willowbrook saves resume with the new route available according to their original quest flag. The spring consumed at full resources still establishes the checkpoint.

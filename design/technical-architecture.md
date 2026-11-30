@@ -83,3 +83,7 @@ Approved: Easy fully restores HP/MP; Normal fully restores HP and adds only the 
 
 ### Combat feedback and initial simulations
 Radiant Blade browser checks all passed; scripted Angel defeat confirmed in log. Level-up recovery CI passed, manual verification deferred. Added combo healing/critical and scripted KO messages without mechanical changes. Initial seeded CLI uses production engine, three heuristic policies, boss levels 5–8 with/without +5 HP, and sample regular encounters. Default 1000 trials per scenario, JSON output, 100-round timeout, ending resources include victory recovery. Policies are technical working defaults, not optimal play; no flee policy, encounter-chain resource depletion, pre-reward KO/resource metrics or full regional sampling yet. CI and numerical results pending; no balance changes.
+
+### Woodland vertical slice
+
+Chapter 1 exploration uses the existing exploration screen and production party combat engine. The trail data declares paths, collision, interactables, doorway links and weighted encounter groups. Battle state is transient. The round engine accepts persistent HP and MP and returns progression to exploration on victory, flight or defeat. The combat screen has focusable command and target buttons with gamepad, keyboard and pointer input. Bestiary data is persisted per species and updated on return to exploration. The independent sandboxes remain outside the play route.

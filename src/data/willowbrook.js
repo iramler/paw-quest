@@ -1,3 +1,5 @@
+import {woodlandMaps} from './woodland.js';
+
 const width = 48;
 const height = 32;
 const grid = Array.from({length: height}, (_, y) => Array.from({length: width}, (_, x) => {
@@ -87,6 +89,7 @@ const elderArt = [
 ];
 const actor = (id, name, x, y, facing = 'down') => ({id, name, x, y, facing});
 export const maps = {
+  ...woodlandMaps,
   village: {
     name: 'Willowbrook', tiles: grid.map(row => row.join('')), art: villageArt,
     npcs: [

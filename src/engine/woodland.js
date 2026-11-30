@@ -1,0 +1,90 @@
+import {maps} from '../data/willowbrook.js';
+import {startPartyBattle} from './party-battle.js';
+import {createRng} from './rng.js';
+import {applyUpgrade, heal} from './calculations.js';
+
+export const springId='trail_spring';
+const home={mapId:'home',x:3,y:3};
+const springCheckpoint={mapId:'upper',x:40,y:8};
+export const springAppearance=state=>state.difficulty==='hard'?'spring-dry':
+  state.difficulty==='normal'&&state.springs[springId]?'spring-used':'spring';
+const emptyCounter=(zone,seed)=>({zone,steps:0,threshold:null,seed});
+const partyFields=({id,definition,name,level,xp,bonuses,stats,hp,mp})=>
+  ({id,definition,name,level,xp,bonuses,stats,hp,mp});
+
+function nextRoll(counter) {
+  const seed=counter.seed??0;
+  return [createRng(seed)(),{...counter,seed:(seed+0x6D2B79F5)>>>0}];
+}
+export function sampleGroup(groups,random) {
+  let ticket=random*groups.reduce((sum,group)=>sum+group.weight,0);
+  return groups.find(group=>(ticket-=group.weight)<0).enemies;
+}
+function setThreshold(counter,table) {
+  const [random,next]=nextRoll(counter);
+  const [minimum,maximum]=table.steps;
+  return {...next,threshold:minimum+Math.floor(random*(maximum-minimum+1))};
+}
+
+export function recordTravel(previous,next,data) {
+  const before=maps[previous.mapId].zone??null;
+  const zone=maps[next.mapId].zone??null;
+  if (before!==zone) {
+    return {state:{...next,springs:{},encounter:emptyCounter(zone,previous.encounter.seed)},encounter:null};
+  }
+  const region=maps[next.mapId].region;
+  if (!region||previous.mapId!==next.mapId||previous.steps===next.steps) return {state:next,encounter:null};
+  const table=data.encounters[region];
+  let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table) : next.encounter;
+  counter={...counter,steps:counter.steps+1};
+  if (counter.steps<counter.threshold) return {state:{...next,encounter:counter},encounter:null};
+  const [random,rolled]=nextRoll(counter);
+  return {
+    state:{...next,encounter:rolled},
+    encounter:{enemies:sampleGroup(table.groups,random),scripted:false},
+  };
+}
+
+export function beginEncounter(state,encounter,data) {
+  const [random,counter]=nextRoll(state.encounter);
+  const battle=startPartyBattle(data,state.party,encounter.enemies,{difficulty:state.difficulty,scripted:encounter.scripted});
+  return {state:{...state,encounter:counter},battle,rng:createRng(Math.floor(random*0x100000000))};
+}
+
+export function finishEncounter(state,battle,guardId) {
+  if (battle.outcome==='active') throw new Error('Finish the battle before returning to exploration');
+  const victories=battle.outcome==='victory';
+  const bestiary=new Map(state.bestiary.map(entry=>[entry.id,entry]));
+  for(const foe of battle.foes){
+    const old=bestiary.get(foe.definition)??{id:foe.definition,seen:0,defeated:0};
+    bestiary.set(foe.definition,{...old,seen:old.seen+1,defeated:old.defeated+Number(victories&&foe.hp===0)});
+  }
+  const next={
+    ...state,party:battle.party.map(partyFields),bestiary:[...bestiary.values()],
+    encounter:emptyCounter(maps[state.mapId].zone??null,state.encounter.seed),
+    scriptedDefeats:victories&&guardId&&!state.scriptedDefeats.includes(guardId)
+      ? [...state.scriptedDefeats,guardId] : state.scriptedDefeats,
+  };
+  if (battle.outcome!=='defeat') return next;
+  const checkpoint=state.difficulty==='hard'?home:state.checkpoint;
+  return {
+    ...next,...checkpoint,checkpoint,springs:{},facing:'down',
+    encounter:emptyCounter(maps[checkpoint.mapId].zone??null,state.encounter.seed),
+    followers:next.followers.map(follower=>({...follower,x:checkpoint.x,y:checkpoint.y})),
+    party:next.party.map(hero=>({...hero,hp:hero.stats.hp,mp:hero.stats.mp})),
+  };
+}
+export function recoverAtSpring(state) {
+  if (springAppearance(state)!=='spring') return state;
+  const fraction=state.difficulty==='easy'?1:.5;
+  return {
+    ...state,checkpoint:{...springCheckpoint},
+    springs:state.difficulty==='normal'?{...state.springs,[springId]:true}:state.springs,
+    party:state.party.map(hero=>({...hero,hp:heal(hero.hp,hero.stats.hp,fraction),mp:heal(hero.mp,hero.stats.mp,fraction)})),
+  };
+}
+export function collectGuardedTreasure(state,data) {
+  if (!state.scriptedDefeats.includes('guard_boar')||state.treasures.includes('boar_treasure')) return state;
+  return {...state,treasures:[...state.treasures,'boar_treasure'],
+    party:state.party.map(hero=>hero.id==='halo'?applyUpgrade(hero,data.characters.halo,'mp','minor',data.balance):hero)};
+}

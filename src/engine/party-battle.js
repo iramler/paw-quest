@@ -23,10 +23,10 @@ function clearEffects(a){delete a.entangled;delete a.modifiers;delete a.defendMu
 export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,radiantUnlocked=false}={}){
  if(!Object.hasOwn(data.balance.flee,difficulty))throw new RangeError('Invalid difficulty');
  if(!heroes.length||heroes.length>2||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
- const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={}})=>{
+ const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={},hp,mp})=>{
   const def=data.characters[id];if(!def)throw new Error('Unknown hero');
   const stats=deriveStats(def,level,data.balance,bonuses);
-  return {id,definition:id,name:def.name,level,xp,bonuses,stats,hp:stats.hp,mp:stats.mp};
+  return {id,definition:id,name:def.name,level,xp,bonuses,stats,hp:hp??stats.hp,mp:mp??stats.mp};
  });
  const boss=enemies.includes('gaunt')||enemies.includes('angel');
  if(boss&&(enemies.length!==2||!enemies.includes('gaunt')||!enemies.includes('angel')||!party.some(a=>a.id==='lyra')||!party.some(a=>a.id==='halo')))throw new Error('Gaunt requires Lyra, Halo and Angel');
@@ -135,7 +135,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   a.mp-=s.mp;
   state.log.push(a.name+' uses '+c.skill.replace(/^(lyra|halo)_/,'').replaceAll('_',' ')+'.');
   for(const t of targets){
-   if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);events?.push({type:'damage',actor:t.id,defeated:!t.hp});state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
+   if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);events?.push({type:'damage',actor:t.id,defeated:!t.hp,amount:hit.amount,critical:hit.critical});state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
    if(s.status==='entangled'&&t.hp>0){t.entangled=true;state.log.push(t.name+' becomes tangled in vines!');}
    if(s.heal!==undefined){const before=t.hp;t.hp=heal(t.hp,t.stats.hp,s.heal);state.log.push(t.name+' recovers '+(t.hp-before)+' HP.');}
   }
