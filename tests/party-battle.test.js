@@ -33,7 +33,7 @@ for (const [first,second,skill] of [
    {actor:first,skill:'attack',target:'enemy_0'},
    {actor:second,skill,target:'enemy_0'},
   ],data,()=>.5,events);
-  assert.deepEqual(events.filter(e=>e.type==='action').slice(0,2),[
+  assert.deepEqual(events.filter(e=>e.type==='action').slice(0,2).map(({state,...event})=>event),[
    {type:'action',actor:first,skill:'attack',targets:['enemy_0']},
    {type:'action',actor:second,skill,targets:['enemy_2']},
   ]);

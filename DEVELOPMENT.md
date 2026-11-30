@@ -38,3 +38,7 @@ Verification for PR #29: 67 Node tests and the seeded combat CI job passed. A 10
 - **PQ-004** — Scene 05 presents the approved urgent Wibble as a nonverbal caption and animation before Whiskerpaw responds. The scene also captions his approved change in expression using the existing art.
 - **PQ-005** — The existing combat engine reselects a living enemy when the queued target falls. Regression tests verify the resulting action target and MP cost for Attack, Holy Light, and Power Slash when both heroes select the same enemy. A special queued after the final enemy falls uses no MP.
 - **PQ-006** — The mirror is beside Lyra’s bed, and Lyra looks toward it during the opening. Version 1 saves on the newly occupied tile resume one step south.
+
+### PQ-005 — Battle playback timing
+
+The playtest report was traced to presentation. The woodland battle and combat sandbox both drew the resolved round while replaying its actions. They now use combatant snapshots taken at each action and impact. Canvas sprites, resource readouts, damage numbers, healing, and status changes advance together. A multi-target action presents its hits in one impact. Victory, revival and Continue become available after the final impact completes. The existing battle log layout remains in use, with the settled round's messages shown after its playback.

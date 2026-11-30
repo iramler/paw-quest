@@ -1,5 +1,6 @@
 import {lyraBattlePoses} from './lyra-art.js';
 import {loadCharacterSheet} from './sprite-sheet.js';
+import {createBattlePlayback} from './battle-playback.js';
 import {drawHealing} from './healing-art.js';
 import {availableSkills,attemptFlee,fleeChance,resolvePartyRound} from '../engine/party-battle.js';
 
@@ -22,15 +23,15 @@ export async function createTrailBattle(canvas,enemyIds) {
   ]);
   const ctx=canvas.getContext('2d'),sprites=Object.fromEntries(monsters);
   const starts={lyra:{x:520,y:229},halo:{x:660,y:244}};
-  return function draw(battle,animation,now,settings){
+  return function draw(battle,frame,now,settings){
     ctx.setTransform(1,0,0,1,0,0);
     ctx.imageSmoothingEnabled=false;
     ctx.fillStyle=forest;
     ctx.fillRect(0,0,768,432);
     ctx.drawImage(backdrop,0,0,768,432);
-    const elapsed=animation?Math.max(0,(now-animation.start)*settings.battleSpeed):0;
-    const event=animation?.events[Math.floor(elapsed/330)];
-    const phase=(elapsed%330)/330;
+    const event=frame?.action;
+    const damage=frame?.damage??[];
+    const phase=frame?.progress??0;
     const hpBar=(x,y,ratio,color)=>{
       ctx.fillStyle='#272c26';ctx.fillRect(x-27,y,54,6);
       ctx.fillStyle=color;ctx.fillRect(x-26,y+1,52*ratio,4);
@@ -56,10 +57,11 @@ export async function createTrailBattle(canvas,enemyIds) {
     for(const hero of battle.party){
       const {x,y}=starts[hero.id];
       groundShadow(x,y,30);
-      const action=event?.actor===hero.id?event:null;
+      const action=hero.hp>0 && (damage.find(hit=>hit.actor===hero.id)??(event?.actor===hero.id?event:null));
+      const posePhase=action?.type==='action'?frame.actionProgress:phase;
       if (hero.id==='lyra'){
         const {image,manifest}=lyra,poses=action?lyraBattlePoses([action]):[];
-        const pose=poses[Math.min(poses.length-1,Math.floor(phase*poses.length))]
+        const pose=poses[Math.min(poses.length-1,Math.floor(posePhase*poses.length))]
           ??(!hero.hp?'defeated':battle.outcome==='victory'&&!event?'raise':'idle');
         const [col,row]=manifest.poses[pose];
         ctx.drawImage(image,col*128,row*128,128,128,x-65,y-116,128,128);
@@ -67,7 +69,7 @@ export async function createTrailBattle(canvas,enemyIds) {
         const {image,manifest}=halo;
         const pose=action?.type==='damage'?'hurt':action?.skill==='defend'?'guard':
           action?.skill==='attack'?'attack':action?'cast':!hero.hp?'defeated':battle.outcome==='victory'&&!event?'victory':'idle';
-        const col=pose==='defeated'?3:action?Math.min(3,Math.floor(phase*4)):
+        const col=pose==='defeated'?3:action?Math.min(3,Math.floor(posePhase*4)):
           [0,1,2,1][Math.floor(now/manifest.frameMs)%4];
         ctx.drawImage(image,col*128,manifest.rows.indexOf(pose)*128,128,128,x-63,y-100,128,128);
       }
@@ -75,30 +77,33 @@ export async function createTrailBattle(canvas,enemyIds) {
       ctx.fillStyle='#fff4d9';ctx.font='bold 14px system-ui';ctx.textAlign='center';
       ctx.fillText(hero.name,x,y+33);
     }
-    if (event?.type==='damage'&&positions[event.actor]) {
-      const {x,y}=positions[event.actor];
-      ctx.fillStyle=event.critical?'#ffd978':'#fff5df';
+    for (const hit of damage) {
+      const {x,y}=positions[hit.actor];
+      ctx.fillStyle=hit.critical?'#ffd978':'#fff5df';
       ctx.strokeStyle='#322a27';ctx.lineWidth=3;ctx.font='bold 20px system-ui';ctx.textAlign='center';
-      const label=String(event.amount),rise=y-54-phase*20;
+      const label=String(hit.amount),rise=y-54-phase*20;
       ctx.strokeText(label,x,rise);ctx.fillText(label,x,rise);
     }
-    if (['lyra_heal','halo_heal','healing_wave'].includes(event?.skill)) {
-      drawHealing(ctx,event.targets.map(id=>({x:starts[id].x,y:starts[id].y-40})),phase,event.skill==='healing_wave');
+    if (frame?.healing) {
+      drawHealing(ctx,event.targets.map(id=>({x:positions[id].x,y:positions[id].y-40})),phase,event.skill==='healing_wave');
     }
   };
 }
 
 export function createBattleSession({battle,rng,data,render,finish,speed}) {
-  let current=battle,selection=[],animation=null,phase='command',choice=null;
+  let current=battle,selection=[],playback=null,frame=null,started=0,phase='command',choice=null,recent=[],logStart=0;
   const targetType=skill=>data.skills[skill].target;
   const living=()=>current.party.filter(hero=>hero.hp>0);
   const actor=()=>living()[selection.length];
   const targets=skill=>(targetType(skill)==='enemy'?current.foes:current.party).filter(f=>f.hp>0);
   const perform=action=>{
-    const events=[],before=current.log.length;
+    const before=current,events=[];
+    logStart=before.log.length;
     current=action(events);
+    playback=createBattlePlayback(before,events);
+    frame=playback.frame(0);
+    started=performance.now();
     selection=[];choice=null;phase='animation';
-    animation={events,start:performance.now(),lines:current.log.slice(before)};
     render();
   };
   const queue=(skill,target)=>{
@@ -111,11 +116,19 @@ export function createBattleSession({battle,rng,data,render,finish,speed}) {
     else queue(skill);
   };
   return {
-    get current(){return current;},get animation(){return animation;},
+    get displayed(){return frame?.state??current;},get frame(){return frame;},
     update(now){
-      if(phase==='animation'&&now-animation.start>=Math.max(650,animation.events.length*330)/speed){
+      if(!playback)return false;
+      const elapsed=(now-started)*speed;
+      if(elapsed>=playback.duration){
+        recent=current.log.slice(logStart).slice(-4);
+        playback=frame=null;
         phase=current.outcome==='active'?'command':'result';render();
+        return false;
       }
+      const before=frame.state;
+      frame=playback.frame(elapsed);
+      return before!==frame.state;
     },
     back(){
       if(phase==='target'||phase==='special'){phase='command';choice=null;render();}
@@ -123,7 +136,6 @@ export function createBattleSession({battle,rng,data,render,finish,speed}) {
     },
     view(){
       const hero=actor();
-      const recent=animation?.lines.slice(-4)??[];
       const view={title:'Woodland Encounter',recent,choices:[]};
       if(phase==='animation') return {...view,title:'Battle in progress'};
       if(phase==='result')return {...view,title:{victory:'Victory!',defeat:'The party fell',fled:'Escaped!'}[current.outcome],

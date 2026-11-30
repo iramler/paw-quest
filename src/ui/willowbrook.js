@@ -480,8 +480,8 @@ function frame(now) {
   ambientElapsed=advanceAmbient(ambientElapsed,now-(previousFrameTime??now),scene,state);
   previousFrameTime=now;
   if (scene==='battle') {
-    battleSession.update(now);
-    battlePainter(battleSession.current,battleSession.animation,now,settings);
+    if(battleSession.update(now))updateBattleResources();
+    battlePainter(battleSession.displayed,battleSession.frame,now,settings);
     lastFrame=requestAnimationFrame(frame);
     return;
   }
@@ -539,16 +539,20 @@ function frame(now) {
   }
   lastFrame=requestAnimationFrame(frame);
 }
+function updateBattleResources() {
+  panel.querySelector('.battle-resources').textContent=battleSession.displayed.party.map(hero=>
+    hero.name+' HP '+hero.hp+'/'+hero.stats.hp+' · MP '+hero.mp+'/'+hero.stats.mp+
+    (hero.entangled?' · Entangled':'')).join('  | ');
+}
 function renderBattle() {
   show('battle');
-  const view=battleSession.view(),battle=battleSession.current;
+  const view=battleSession.view();
   panel.setAttribute('aria-label','Battle commands');
   const heading=document.createElement('h2');heading.textContent=view.title;
   panel.append(heading);
   const resources=panel.appendChild(document.createElement('p'));
   resources.className='battle-resources';
-  resources.textContent=battle.party.map(hero=>hero.name+' HP '+hero.hp+'/'+hero.stats.hp+' · MP '+hero.mp+'/'+hero.stats.mp+
-    (hero.entangled?' · Entangled':'')).join('  |  ');
+  updateBattleResources();
   if (view.recent.length) {
     const log=panel.appendChild(document.createElement('p'));
     log.className='battle-log';log.setAttribute('aria-live','polite');

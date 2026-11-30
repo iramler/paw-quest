@@ -33,9 +33,10 @@ function benchmark(build,level,{hp=1,mp=1,spring=false,atk=0,bonusMp=0,tactics='
       const events=[];
       battle=resolvePartyRound(battle,policy(battle,tactics,battleData),battleData,rng,events);
       for(const event of events){
-        if(!battleData.characters[event.actor])continue;
-        if(event.type==='action')totals.mpSpent+=battleData.skills[event.skill]?.mp??0;
-        if(event.type==='damage')totals.damageTaken+=event.amount??0;
+        if(event.type==='action'&&battleData.characters[event.actor])totals.mpSpent+=battleData.skills[event.skill]?.mp??0;
+        if(event.type==='impact')for(const hit of event.damage??[]){
+          if(battleData.characters[hit.actor])totals.damageTaken+=hit.amount;
+        }
       }
     }
     totals.rounds+=battle.round;
