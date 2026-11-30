@@ -1,9 +1,11 @@
-import {maps} from '../data/willowbrook.js';
-import {directions, walkable} from '../engine/exploration.js';
+import {maps,villageMap} from '../data/willowbrook.js';
+import {directions} from '../engine/exploration.js';
 import {
-  difficulties, objectives, people, newGame, changeDifficulty, findTarget,
+  difficulties, objectives, people, newGame, dialogueChoices, findTarget,
   interactVillage, walkVillage, serializeSave, parseSave,
 } from '../engine/willowbrook.js';
+import {createOpeningAudio} from './willowbrook-audio.js';
+import {setupFullscreen} from './fullscreen.js';
 import {createPainter,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterAsset} from './sprite-sheet.js';
@@ -33,8 +35,9 @@ const delay=140;
 const saveKey=slot=>'paw-quest.save.'+slot;
 const activeMaps={...maps};
 let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
-let settings={battleSpeed:1,enemyBars:true};
-let roaming=[];
+let settings={battleSpeed:1,enemyBars:true,sound:true};
+const openingAudio=createOpeningAudio();
+let titleUntil=0,dialogueSince=0;
 let battleSession,battlePainter;
 const encounterSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 
@@ -42,13 +45,6 @@ function inform(message) {
   notice.textContent=message;
   clearTimeout(messageTimer);
   messageTimer=setTimeout(()=>{notice.textContent='';},5500);
-}
-function resetRoaming() {
-  roaming=maps.village.npcs.filter(n=>n.roam).map(n=>({...n,index:0,from:n,moved:0}));
-  updateVillageMap();
-}
-function updateVillageMap() {
-  activeMaps.village={...maps.village,npcs:maps.village.npcs.map(n=>roaming.find(r=>r.id===n.id)??n)};
 }
 function button(label,action,parent=panel) {
   const b=document.createElement('button');
@@ -105,22 +101,13 @@ function enterGame(nextState) {
   state=previous=nextState.encounter.seed===undefined
     ? {...nextState,encounter:{...nextState.encounter,seed:encounterSeed()}} : nextState;
   activeMaps.middle={...maps.middle,npcs:maps.middle.npcs.filter(n=>!n.guard||!state.scriptedDefeats.includes(n.id))};
-  if (state.mapId==='village') {
-    for (const npc of roaming) {
-      if (npc.x!==state.x || npc.y!==state.y) continue;
-      npc.index=(npc.index+1)%npc.roam.length;
-      [npc.x,npc.y]=npc.roam[npc.index];
-      npc.from={x:npc.x,y:npc.y};
-      npc.moved=0;
-    }
-  }
   started=performance.now()-delay;
   walkStarted=null;
   clearMovement();
   scene='play';
   panel.hidden=true;
   touch.hidden=false;
-  byId('menu').hidden=false;
+  byId('chapter-title').hidden=true;
   byId('location').textContent=maps[state.mapId].name;
   renderDialogue();
 }
@@ -155,32 +142,22 @@ function title() {
   line('Chapter 1 · Willowbrook');
   const actions=row();
   if (stored('auto')) button('Continue',latestAutosave,actions);
-  button('New Game',()=>difficultyMenu(false),actions);
+  button('New Game',requestNewGame,actions);
   button('Load',()=>slots(false,true),actions);
 }
-function difficultyMenu(changing) {
-  show(changing?'difficulty':'new');
-  heading('Choose difficulty',changing?()=>enterGame(state):title);
-  line('You can change this by opening the difficulty book in Lyra’s home.');
-  for (const [id,description] of Object.entries(difficulties)) {
-    const b=button(id[0].toUpperCase()+id.slice(1)+(id==='normal'?' · Default':''),()=>{
-      const proceed=()=>{enterGame(changing?changeDifficulty(state,id):{...newGame(data,id),encounter:{zone:null,steps:0,threshold:null,seed:encounterSeed()}});save('auto');};
-      if (!changing && stored('auto')) {
-        show('replace-auto');
-        heading('Start a new game?',()=>difficultyMenu(false));
-        line('Starting over replaces your autosave. Your three manual slots stay available.');
-        button('Start New Game',proceed);
-      } else proceed();
-    });
-    b.className='choice';
-    const small=document.createElement('small');
-    small.textContent=description;
-    b.append(small);
-    if (id===(changing?state.difficulty:'normal')) b.focus({preventScroll:true});
-  }
+function requestNewGame() {
+  const start=()=>{
+    if (settings.sound) openingAudio.play('morning');
+    enterGame(newGame(data));
+  };
+  if (!stored('auto')) {start();return;}
+  show('replace-auto');
+  heading('Start a new game?',title);
+  line('Starting over replaces your autosave when the opening finishes. Your three manual slots stay available.');
+  button('Start New Game',start);
 }
 function menu() {
-  if (!state || state.dialogue || scene==='battle') return;
+  if (!state || state.dialogue || state.chapterTitle || scene==='battle') return;
   if (scene!=='play') {enterGame(state);return;}
   show('menu');
   heading('Menu',()=>enterGame(state));
@@ -301,6 +278,11 @@ function submenu(entry) {
     }
     panel.append(speed);
     speed.querySelector(':checked')?.focus({preventScroll:true});
+    const audio=row(), sound=document.createElement('input'), soundLabel=document.createElement('label');
+    sound.type='checkbox';sound.id='opening-sound';sound.checked=settings.sound;
+    soundLabel.htmlFor=sound.id;soundLabel.textContent='Play opening sounds';
+    sound.onchange=()=>{settings={...settings,sound:sound.checked};if (!sound.checked) openingAudio.stop();persist();};
+    audio.append(sound,soundLabel);
     const hp=row(), checkbox=document.createElement('input'), bars=document.createElement('label');
     checkbox.type='checkbox';checkbox.id='enemy-hp-bars';checkbox.checked=settings.enemyBars;
     bars.htmlFor=checkbox.id;bars.textContent='Show enemy HP bars';
@@ -309,32 +291,68 @@ function submenu(entry) {
   }
 }
 function renderDialogue() {
+  byId('menu').hidden=!!(state.dialogue||state.chapterTitle);
   if (lastDialogue===state.dialogue && !dialogue.hidden) return;
   lastDialogue=state.dialogue;
+  dialogueSince=performance.now();
   dialogue.hidden=!lastDialogue;
   if (!lastDialogue) return;
   const [speaker,text]=lastDialogue.lines[lastDialogue.page];
   byId('speaker').textContent=people[speaker]??speaker;
-  if (speaker==='halo' && state.quest!=='ready') byId('speaker').textContent='Winged slime';
   byId('line').textContent=text;
+  if (settings.sound&&speaker==='notification'&&lastDialogue.next==='escort') openingAudio.play('recruit');
   const portrait=byId('portrait');
-  portrait.hidden=!Object.hasOwn(people,speaker);
+  portrait.hidden=!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);
+  const actor=maps[state.mapId].npcs.find(npc=>npc.id===speaker);
   if (!portrait.hidden) portrait.src=['lyra','halo'].includes(speaker)
-    ? characterAsset(speaker,'overworld/portrait.png') : spriteUrl(speaker);
+    ? characterAsset(speaker,'overworld/portrait.png') : spriteUrl(actor?.art??speaker);
+  const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);
+  byId('next').hidden=!!choices;
+  row.hidden=!choices;
+  row.replaceChildren();
+  if (choices) {
+    const details=['A more forgiving adventure.','A balanced adventuring experience.','A more challenging adventure.'];
+    for (const [index,label] of choices.entries()) {
+      const b=button(label,()=>act(index),row);
+      if (lastDialogue.choice==='mirror') {
+        const hint=document.createElement('small');
+        hint.textContent=details[index];
+        b.append(hint);
+        b.setAttribute('aria-pressed',String(label.toLowerCase()===state.difficulty));
+      }
+    }
+    const selected=row.querySelector('[aria-pressed=true]')??row.firstElementChild;
+    if (selected) selected.focus({preventScroll:true});
+  }
 }
-function act() {
-  if (scene!=='play'||performance.now()-started<delay) return;
+function act(selection) {
+  if (scene!=='play') return;
+  if (state.chapterTitle) {finishTitle();return;}
+  if (performance.now()-started<delay) return;
   const target=!state.dialogue&&findTarget(state,activeMaps);
-  if (target?.id==='difficulty-book') {difficultyMenu(true);return;}
   if (target?.guard) {startBattle(data.encounters[target.id],target.id);return;}
   const before=state;
-  state=interactVillage(state,data,activeMaps);
+  state=interactVillage(state,data,activeMaps,selection);
   if (state.mapId!==before.mapId) {
-    const moved=recordTravel(before,state,data);
-    enterGame(moved.state);save('auto');return;
+    enterGame(recordTravel(before,state,data).state);
+    save('auto');
+    return;
   }
+  if (state===before) return;
   if (state.dialogue) clearMovement();
-  if (!state.dialogue && (before.quest!==state.quest || ['rest','spring','treasure'].includes(before.dialogue?.next))) save('auto');
+  if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
+      before.difficulty!==state.difficulty || before.dialogue?.lines[0][0]==='father' ||
+      ['spring','treasure'].includes(before.dialogue?.next) || before.dialogue?.choice==='rest' && selection===0)) save('auto');
+  renderDialogue();
+}
+function finishTitle() {
+  if (!state?.chapterTitle) return;
+  state=interactVillage(state,data);
+  previous=state;
+  byId('chapter-title').hidden=true;
+  byId('skip-chapter').blur();
+  clearMovement();
+  save('auto');
   renderDialogue();
 }
 function cancel() {
@@ -346,14 +364,19 @@ function cancel() {
     if (back) back.click(); else enterGame(state);
     return;
   }
-  if (state.dialogue && !state.dialogue.next) {
+  if (state.chapterTitle) {finishTitle();return;}
+  if (state.dialogue && !state.dialogue.next && !['tutorial','dragons'].includes(state.dialogue.choice)) {
+    const before=state;
     state={...state,dialogue:null};
+    if (before.dialogue.lines[0][0]==='father') save('auto');
     renderDialogue();
   }
   clearMovement();
 }
 function padMenu(direction) {
-  const options=menuChoices();
+  const options=scene==='play'
+    ? [...byId('dialogue-choices').querySelectorAll('button')]
+    : menuChoices();
   if (!options.length) return;
   const current=document.activeElement;
   const index=options.indexOf(current);
@@ -378,12 +401,12 @@ function pollGamepad(now) {
   } else if (pad.cancel && (!same || !previous.cancel)) {
     cancel();
   } else if (pad.confirm && (!same || !previous.confirm)) {
-    if (scene==='play') act(); else padMenu('confirm');
+    if (scene==='play'&&!dialogueChoices(state.dialogue)) act(); else padMenu('confirm');
   }
   if (!pad.direction) {held.delete('gamepad');return;}
   const changed=!same||pad.direction!==previous.direction;
-  if (scene==='play') {
-    if (!state.dialogue && (changed || held.has('gamepad'))) pressDirection('gamepad',pad.direction);
+  if (scene==='play'&&!dialogueChoices(state.dialogue)) {
+    if (!state.dialogue && !state.chapterTitle && (changed || held.has('gamepad'))) pressDirection('gamepad',pad.direction);
   } else if (changed || now>=padRepeatAt) {
     padMenu(pad.direction);
     padRepeatAt=now+(changed?350:125);
@@ -392,6 +415,11 @@ function pollGamepad(now) {
 
 function handleKey(event) {
   const k=event.key.length===1?event.key.toLowerCase():event.key;
+  if (event.target===byId('fullscreen')&&['Enter',' '].includes(k)) return;
+  if (scene==='play'&&dialogueChoices(state.dialogue)) {
+    if (controls[k]) {event.preventDefault();padMenu(controls[k]);return;}
+    if (k==='z'||k==='Enter') {event.preventDefault();if(!event.repeat)padMenu('confirm');return;}
+  }
   if (event.target.matches('select,input') && !['Escape','Tab'].includes(k)) return;
   if (scene!=='play' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','z'].includes(k)) {
     const options=[...panel.querySelectorAll('button:not(:disabled)')];
@@ -407,26 +435,17 @@ function handleKey(event) {
   }
   if (scene==='play'&&controls[k]) {
     event.preventDefault();
-    if (!state.dialogue) pressDirection(k,controls[k]);
+    if (!state.dialogue&&!state.chapterTitle) pressDirection(k,controls[k]);
     return;
   }
-  if (k==='Tab' && scene==='play' && !state.dialogue) {event.preventDefault();if(!event.repeat)menu();return;}
+  if (k==='Tab' && scene==='play' && !state.dialogue&&!state.chapterTitle) {event.preventDefault();if(!event.repeat)menu();return;}
   if (['Escape','x'].includes(k)) {event.preventDefault();if(!event.repeat)cancel();return;}
   if (scene==='play' && ['z','Enter'].includes(k)) {event.preventDefault();if(!event.repeat)act();}
 }
-function roam(now) {
-  for (const npc of roaming) {
-    if (now-npc.moved<2100+(npc.id==='mouse'?450:0)) continue;
-    const index=(npc.index+1)%npc.roam.length, [x,y]=npc.roam[index];
-    if (state.x===x && state.y===y || previous.x===x && previous.y===y ||
-        state.followers.some(f=>f.x===x&&f.y===y) || !walkable(activeMaps.village,x,y)) continue;
-    const facing=Object.keys(directions).find(key=>directions[key][0]===x-npc.x&&directions[key][1]===y-npc.y);
-    Object.assign(npc,{index,from:{x:npc.x,y:npc.y},x,y,moved:now,facing});
-  }
-}
 function frame(now) {
   pollGamepad(now);
-  if (scene==='play' && !state.dialogue) {
+  if (scene==='play'&&state.chapterTitle&&now>=titleUntil) finishTitle();
+  if (scene==='play' && !state.dialogue&&!state.chapterTitle) {
     if ((queuedDirection || held.size) && now-started>=delay) {
       previous=state;
       const direction=queuedDirection ?? [...held.values()].at(-1);
@@ -439,7 +458,14 @@ function frame(now) {
         walkStarted=null;
         previous=state;
         byId('location').textContent=maps[state.mapId].name;
-        save('auto');
+        if (state.chapterTitle) {
+          titleUntil=now+3000;
+          if (settings.sound) openingAudio.play('village');
+          byId('chapter-title').hidden=false;
+          byId('skip-chapter').focus({preventScroll:true});
+          clearMovement();
+          renderDialogue();
+        } else save('auto');
       } else if (previous.x!==state.x||previous.y!==state.y) {
         walkStarted??=now;
       } else {
@@ -447,7 +473,6 @@ function frame(now) {
       }
       if (state.dialogue) {clearMovement();renderDialogue();}
     }
-    if (state.mapId==='village') roam(now);
   }
   if (scene==='battle') {
     battleSession.update(now);
@@ -456,33 +481,57 @@ function frame(now) {
     return;
   }
   const current=state??{mapId:'village',quest:'opening'};
-  const map=activeMaps[current.mapId];
+  const map=current.mapId==='village' ? villageMap(current.quest,activeMaps.village) : activeMaps[current.mapId];
   const progress=Math.min(1,Math.max(0,(now-started)/delay));
   const mix=(from,to,t=progress)=>from+(to-from)*t;
   const x=state?mix(previous.x,state.x):28.6, y=state?mix(previous.y,state.y):14.2;
+  const openingPage=state?.dialogue?.lines[state.dialogue.page];
+  const effect=openingPage?.[2];
+  const beat=Math.min(1,Math.max(0,(now-dialogueSince)/390));
   const cast=map.npcs.filter(n=>!n.object).map(n=>{
-    const t=n.from?Math.min(1,(now-n.moved)/225):1;
     const faces=state?.dialogue && Math.abs(n.x-state.x)+Math.abs(n.y-state.y)===1;
     const reverse={up:'down',down:'up',left:'right',right:'left'};
-    return {...n,x:n.from?mix(n.from.x,n.x,t):n.x,y:n.from?mix(n.from.y,n.y,t):n.y,moving:t<1,
-      facing:faces?reverse[state.facing]:n.facing};
+    const gesture=(n.id==='thimble'&&effect==='hat'||n.id==='pebble'&&effect==='glasses'||n.id==='elder'&&effect==='inspect')?
+      Math.sin(beat*Math.PI)*.11:0;
+    return {...n,y:n.y-gesture,facing:faces?reverse[state.facing]:n.facing};
   });
   if (state) {
     const target=findTarget(state,activeMaps);
     const prompt=byId('prompt');
-    prompt.hidden=scene!=='play'||!!state.dialogue||!target;
+    prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!target||target.id==='bush'&&state.quest!=='tipped'||target.id==='hazel'&&!['looking','tipped'].includes(state.quest);
     if (!prompt.hidden && prompt.textContent!==target.name) prompt.textContent=target.name;
     for (const follower of state.followers) {
       const old=previous.followers.find(p=>p.id===follower.id)??follower;
       const dx=follower.x-old.x,dy=follower.y-old.y;
       const facing=Object.keys(directions).find(k=>directions[k][0]===dx&&directions[k][1]===dy)??state.facing;
-      cast.push({id:follower.id,x:mix(old.x,follower.x),y:mix(old.y,follower.y),facing,moving:progress<1&&(dx!==0||dy!==0)});
+      const showingDoor=effect==='toward-door';
+      const hop=['flutter','toward-door'].includes(effect)||openingPage?.[0]==='halo' ? Math.sin(beat*Math.PI)*.28 : 0;
+      cast.push({id:follower.id,x:mix(old.x,follower.x),
+        y:mix(old.y,follower.y)+(showingDoor?Math.sin(beat*Math.PI)*.75:0)-hop,
+        facing:showingDoor&&beat<.5?'down':facing,moving:progress<1&&(dx!==0||dy!==0)});
+
     }
-    if (state.quest==='tipped'&&state.dialogue?.next==='escort') cast.push({id:'halo',x:44,y:13.53,facing:'down'});
+    if (state.dialogue?.next==='escort'&&state.dialogue.page>=3) {
+      const approach=state.dialogue.page>=9;
+      const movement=effect==='emerge'||effect==='approach'?beat:1;
+      const hx=approach?mix(44,state.x,movement):44;
+      const hy=approach?mix(13.65,state.y,movement):mix(13.15,13.65,movement);
+      cast.push({id:'halo',x:hx,y:hy-(effect==='flutter'?Math.sin(beat*Math.PI)*.35:0),facing:'down'});
+    }
     if (progress===1 || scene!=='play' || state.dialogue) walkStarted=null;
-    cast.push({id:'lyra',x,y,facing:state.facing,walkElapsed:walkStarted===null?null:now-walkStarted});
+    const openingWalk=effect==='wake'&&beat<1;
+    const look=effect==='look-mirror'?'right':state.facing;
+    cast.push({id:'lyra',x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
+      crouching:effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }
-  painter(map,current,x,y,cast,now);
+  const reveal=state?.chapterTitle ? Math.max(0,Math.min(1,(titleUntil-now)/500)) : 0;
+  painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now);
+  if (effect==='wake'&&beat<1) {
+    const canvas=byId('world'), ctx=canvas.getContext('2d');
+    ctx.resetTransform();
+    ctx.fillStyle='rgba(0,0,0,'+(1-beat)+')';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
   lastFrame=requestAnimationFrame(frame);
 }
 function renderBattle() {
@@ -531,15 +580,17 @@ try {
   addEventListener('pageshow',event=>{if(event.persisted)lastFrame=requestAnimationFrame(frame);});
   for (const b of document.querySelectorAll('[data-dir]')) {
     b.onpointerdown=event=>{
-      if (scene!=='play'||state.dialogue) return;
+      if (scene!=='play'||state.dialogue||state.chapterTitle) return;
       event.preventDefault();b.setPointerCapture(event.pointerId);pressDirection(event.pointerId,b.dataset.dir);
     };
     for (const type of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(type,event=>held.delete(event.pointerId));
   }
-  byId('confirm').onclick=byId('next').onclick=act;
+  byId('confirm').onclick=()=>dialogueChoices(state?.dialogue)?padMenu('confirm'):act();
+  byId('next').onclick=()=>act();
+  byId('skip-chapter').onclick=finishTitle;
   byId('cancel').onclick=cancel;
   byId('menu').onclick=menu;
-  resetRoaming();
+  setupFullscreen(document.querySelector('main'),byId('fullscreen'),inform);
   title();
   lastFrame=requestAnimationFrame(frame);
 } catch (error) {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {maps} from '../src/data/willowbrook.js';
 import {walkable,directions} from '../src/engine/exploration.js';
-import {newGame,walkVillage,interactVillage,parseSave,serializeSave} from '../src/engine/willowbrook.js';
+import {newGame,dialogueChoices,walkVillage,interactVillage,parseSave,serializeSave} from '../src/engine/willowbrook.js';
 import {recordTravel,beginEncounter,finishEncounter,recoverAtSpring,collectGuardedTreasure,springAppearance} from '../src/engine/woodland.js';
 import {attemptFlee,resolvePartyRound,availableSkills} from '../src/engine/party-battle.js';
 
@@ -11,9 +11,11 @@ const data=Object.fromEntries(['characters','balance','skills','enemies','encoun
   key,JSON.parse(readFileSync(new URL('../src/data/'+key+'.json',import.meta.url))).records,
 ]));
 function depart(difficulty='normal'){
-  let s={...newGame(data,difficulty),quest:'escort',mapId:'elder',x:6,y:3,facing:'up',followers:[{id:'halo',x:6,y:4}]};
-  s=interactVillage(s,data);
+  let s=newGame(data,difficulty);
   while(s.dialogue) s=interactVillage(s,data);
+  s={...s,opening:{...s.opening,titleSeen:true},quest:'escort',mapId:'elder',x:6,y:3,facing:'up',followers:[{id:'halo',x:6,y:4}]};
+  s=interactVillage(s,data);
+  while(s.dialogue) s=interactVillage(s,data,maps,dialogueChoices(s.dialogue)?1:undefined);
   s={...s,mapId:'village',x:45,y:14,facing:'right'};
   return recordTravel(s,walkVillage(s,'right'),data).state;
 }

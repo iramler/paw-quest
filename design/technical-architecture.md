@@ -87,3 +87,8 @@ Radiant Blade browser checks all passed; scripted Angel defeat confirmed in log.
 ### Woodland vertical slice
 
 Chapter 1 exploration uses the existing exploration screen and production party combat engine. The trail data declares paths, collision, interactables, doorway links and weighted encounter groups. Battle state is transient. The round engine accepts persistent HP and MP and returns progression to exploration on victory, flight or defeat. The combat screen has focusable command and target buttons with gamepad, keyboard and pointer input. Bestiary data is persisted per species and updated on return to exploration. The independent sandboxes remain outside the play route.
+
+
+### Willowbrook scripted opening
+
+Approved lines and visual cue IDs live in `src/data/willowbrook-dialogue.js`. The Willowbrook engine advances pages and validated choice indices, applies story effects and gates travel. The UI renders the current page and visual cue, routes keyboard, pointer, touch and standard gamepad input through the same engine and saves between completed scenes. The fullscreen controller uses browser fullscreen and orientation events with a viewport CSS fallback. The battle model and encounter data use the existing implementation.

@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {data as combatData,policy} from './simulate.mjs';
 import {maps} from '../src/data/willowbrook.js';
 import {walkable,directions} from '../src/engine/exploration.js';
-import {newGame,interactVillage,walkVillage} from '../src/engine/willowbrook.js';
+import {newGame,dialogueChoices,interactVillage,walkVillage} from '../src/engine/willowbrook.js';
 import {recordTravel,beginEncounter,finishEncounter,recoverAtSpring,collectGuardedTreasure} from '../src/engine/woodland.js';
 import {resolvePartyRound} from '../src/engine/party-battle.js';
 
@@ -36,9 +36,11 @@ function route(state,target) {
 }
 
 function travel(seed,difficulty,exploratory) {
-  let state={...newGame(data,difficulty),quest:'escort',mapId:'elder',x:6,y:3,facing:'up',followers:[{id:'halo',x:6,y:4}]};
+  let state=newGame(data,difficulty);
+  while(state.dialogue) state=interactVillage(state,data);
+  state={...state,opening:{...state.opening,titleSeen:true},quest:'escort',mapId:'elder',x:6,y:3,facing:'up',followers:[{id:'halo',x:6,y:4}]};
   state=interactVillage(state,data);
-  while(state.dialogue)state=interactVillage(state,data);
+  while(state.dialogue)state=interactVillage(state,data,maps,dialogueChoices(state.dialogue)?1:undefined);
   state={...state,mapId:'village',x:45,y:14,encounter:{...state.encounter,seed}};
   const result={finished:false,battles:0,defeats:0,springs:0,guardWins:0,defeatRegions:{},peakHpLoss:0,peakMpLoss:0,regions:{},regularByRegion:{},specials:0,actions:0};
   const restored=()=>state.party.reduce((a,h)=>[a[0]+h.hp,a[1]+h.mp,a[2]+h.stats.hp,a[3]+h.stats.mp],[0,0,0,0]);

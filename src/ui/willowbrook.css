@@ -1,14 +1,13 @@
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#22231b;color:#f9edcf}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 15%,#3d4631,#22231b 75%)}
-main{width:min(100% - 28px,980px);margin:auto;padding-top:clamp(6px,3vh,30px)}
+main{margin:auto}
 header{display:flex;align-items:center;gap:16px;min-height:42px;margin-bottom:7px}
 header a{font:bold 1.27rem Georgia,serif;text-decoration:none;color:#ffdf9b}
 #location{font-size:.9rem;color:#e4d6b7}
-#menu{margin-left:auto}
 #screen{position:relative;isolation:isolate;aspect-ratio:16/9;border:1px solid #a29164;border-radius:10px;overflow:hidden;background:#25241d;box-shadow:0 14px 52px #14150fa8}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-button,select,.file-button{background:#424b32;color:#fff2cf;border:1px solid #b9a878;padding:.48em .8em;border-radius:6px;font:inherit;cursor:pointer;touch-action:manipulation}
+button,select,.file-button{background:#424b32;color:#fff2cf;border:1px solid #b9a878;padding:.48em .8em;border-radius:6px;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:hover,.file-button:hover,button:focus-visible,select:focus-visible,.file-button:focus-within{background:#59623c;outline:2px solid #f7d28b;outline-offset:1px}
 button:disabled{opacity:.46;cursor:default}
 [hidden]{display:none!important}
@@ -40,20 +39,13 @@ p{margin:.45em 0 .85em}
 .actions{display:flex;gap:4px}
 @media (pointer:coarse){.touch{display:flex}.keys{display:none}}
 @media (orientation:landscape) and (max-height:600px){
-  main{width:min(100% - 12px,calc((100dvh - 50px) * 16 / 9));padding-top:3px;font-size:.84rem}
+  main{font-size:.84rem}
   header{min-height:32px;margin-bottom:3px}
-  #notice{margin:.1em 0}
   #panel{padding:10px 20px;gap:.33em}
   #panel h2,#panel p{margin:.16em 0}
 }
 @media (orientation:portrait) and (max-width:700px) and (pointer:coarse){
-  #screen,#menu,#location,#notice{display:none}
   .rotate{display:block;padding:12px;background:#424b32;border-radius:6px}
-}
-
-@media (pointer:coarse){
-  #dialogue{bottom:23%}
-  #screen:has(#dialogue:not([hidden])) .pad{visibility:hidden}
 }
 
 /* Gamepad navigation moves DOM focus without enabling the browser's keyboard focus ring. */
@@ -70,3 +62,78 @@ p{margin:.45em 0 .85em}
   #panel[data-mode=battle]{max-height:46%;padding:5px 8px}
   #panel[data-mode=battle] button{padding:.3em .55em}
 }
+
+body{overflow:hidden}
+main{
+  --side:12px;
+  --gutter-left:max(var(--side),env(safe-area-inset-left));
+  --gutter-right:max(var(--side),env(safe-area-inset-right));
+  --gutter-top:max(4px,env(safe-area-inset-top));
+  --gutter-bottom:max(4px,env(safe-area-inset-bottom));
+  --chrome:92px;
+  width:min(980px,calc(100% - var(--gutter-left) - var(--gutter-right)),calc((100dvh - var(--chrome) - var(--gutter-top) - var(--gutter-bottom)) * 16 / 9));
+  min-width:0;
+  padding-top:var(--gutter-top);
+}
+main>header{min-height:40px;gap:clamp(6px,2vw,16px)}
+main>header a{white-space:nowrap}
+#location{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fullscreen{margin-left:auto;flex:none;width:40px;height:40px;padding:5px;display:grid;place-items:center}
+#menu{margin-left:0}
+#fullscreen .collapse,#fullscreen[aria-pressed=true] .expand{display:none}
+#fullscreen[aria-pressed=true] .collapse{display:block}
+main:is(:fullscreen,:-webkit-full-screen,.viewport-fill){
+  width:100%;height:100dvh;max-width:none;display:grid;grid-template-rows:40px minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);justify-items:center;
+  padding:var(--gutter-top) var(--gutter-right) var(--gutter-bottom) var(--gutter-left);
+  background:#22231b;
+}
+main.viewport-fill{position:fixed;inset:0;z-index:10}
+main:is(:fullscreen,:-webkit-full-screen,.viewport-fill)>header{width:100%;margin:0}
+main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) #screen{
+  margin:auto;
+  width:min(100%,calc((100dvh - 40px - var(--gutter-top) - var(--gutter-bottom)) * 16 / 9));
+}
+main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
+#notice{
+  position:absolute;z-index:7;top:calc(var(--gutter-top) + 42px);left:50%;transform:translateX(-50%);
+  width:max-content;max-width:85vw;margin:0;padding:.5em .8em;border-radius:6px;background:#25291ff5;pointer-events:none;
+}
+#notice:empty{display:none}
+#chapter-title{
+  position:absolute;z-index:4;inset:0;display:grid;place-content:center;justify-items:center;
+  background:#1e241b9c;color:#ffdf9b;text-align:center;
+  text-shadow:0 2px 8px #17130d;animation:chapter-title 3s both;
+}
+#chapter-title p{letter-spacing:.3em;font: bold clamp(.68rem,1.8vw,1.1rem) Georgia,serif;margin:.8em}
+#chapter-title h1{margin:0}
+#skip-chapter{position:absolute;right:4%;bottom:6%}
+.ember-mark{
+  width:11px;height:11px;background:#ffc470;transform:rotate(45deg);
+  box-shadow:0 0 10px 3px #e8834888,8px -11px 0 -3px #dba358,-9px 1px 0 -4px #ffcf83;
+}
+@keyframes chapter-title{0%,100%{opacity:0}13%,81%{opacity:1}}
+.dialogue-copy{flex:1;min-width:0}
+#dialogue{max-height:80%;overflow:auto;overscroll-behavior:contain}
+#dialogue-choices{margin:.45em 0 .12em}
+#dialogue-choices small{display:block;font-size:.78em}
+#dialogue-choices button:focus,#skip-chapter:focus{outline:2px solid #f7d28b;outline-offset:1px;background:#59623c}
+@media (pointer:coarse){
+  main{--chrome:47px}
+  #dialogue{bottom:4%;min-height:0}
+  #screen:has(#dialogue:not([hidden])) .touch{visibility:hidden}
+  .touch button{min-width:44px;min-height:44px}
+  #dialogue button,#panel button,#menu,#fullscreen,#skip-chapter{min-height:40px}
+}
+@media (orientation:landscape) and (max-height:480px){
+  main{--chrome:47px}
+  .keys{display:none}
+  #dialogue{gap:.55em;padding:.45em .6em}
+  #dialogue-choices{gap:4px}
+  #dialogue-choices button{padding:.25em .45em}
+}
+@media (orientation:portrait) and (max-width:700px) and (pointer:coarse){
+  main #screen,main #menu,main #location,main #notice{display:none}
+  .rotate{align-self:start;width:100%}
+}
+@media (prefers-reduced-motion:reduce){#chapter-title{animation:none}}

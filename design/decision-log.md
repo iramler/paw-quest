@@ -235,3 +235,8 @@ Woodland playtesting found too many random encounters, slow-feeling progression 
 ### Level-5 progression and Gaunt revision — 2026-11-30
 
 Approved: Power Slash and Halo’s Healing Wave unlock at level 5; the Normal Gaunt target is level 5 with only Lyra’s mandatory +5 HP. Chapter completion now targets levels 6–7. The tuned playtest stat line is 380/20/52/44/30. The captive and purification scripts, 600 XP, spell effects, and prior regular encounter and XP settings carry forward. See the Chapter 1 encounter-budget projection and combat benchmark results.
+
+
+### Approved Willowbrook opening implementation — 2026-11-30
+
+[Scenes 01–05](dialogue/chapter-1.md) supersede the preview dialogue, book difficulty control and earlier tentative Halo naming. Lyra names Halo in the bush scene. Halo follows immediately and becomes combat-ready during the mandatory return. The Heartstone is awarded before the tutorial decision, and the farewell is the departure gate. The new game defaults to Normal without an up-front selector. Resident placement, short synthesized cues, viewport fullscreen fallback and between-scene save checkpoints are implementation decisions. No combat or balance values changed.

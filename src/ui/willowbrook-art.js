@@ -5,8 +5,8 @@ import {springAppearance} from '../engine/woodland.js';
 
 const tile = 24;
 const view = {width:16,height:9};
-const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait difficulty-book rug sofa crates plant floor wall threshold blue-rug';
-const actors = 'elder elder-right elder-up elder-left mother father duck rabbit mouse tortoise';
+const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait mirror garden-flower rug sofa crates plant floor wall threshold blue-rug';
+const actors = 'elder elder-right elder-up elder-left mother father rabbit tortoise hedgehog fox badger otter raccoon deer';
 const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry cave-mouth guard-boar chipmunk beaver goat fern scree rock-floor'.split(' ');
 export const spriteUrl = name => trailProps.includes(name)
   ? new URL('../../assets/trail/' + name + '.webp',import.meta.url).href : new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
@@ -151,7 +151,7 @@ export async function createPainter(canvas) {
     stamp('threshold',map.doors[0].x,h-.48,1,.48);
     if (w===15) surface('wall',6.1,1,.76,2);
   }
-  function actor({id,x,y,facing,moving,walkElapsed,art:override},now) {
+  function actor({id,x,y,facing,moving,walkElapsed,crouching=false,art:override},now) {
     ctx.beginPath();
     ctx.ellipse((x+.5)*tile,(y+.84)*tile,tile*.28,tile*.105,0,0,2*Math.PI);
     ctx.fillStyle='#30281f46';
@@ -162,7 +162,7 @@ export async function createPainter(canvas) {
       const {frameWidth,frameHeight}=manifest;
       const scale=1.28*tile/80;
       ctx.drawImage(image,column*frameWidth,row*frameHeight,frameWidth,frameHeight,
-        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile-92*scale,frameWidth*scale,frameHeight*scale);
+        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile-(crouching?86:92)*scale,frameWidth*scale,frameHeight*scale);
       return;
     }
     if (id==='halo') {
@@ -177,9 +177,33 @@ export async function createPainter(canvas) {
     const bob = moving ? Math.sin(now/29)*.043 : 0;
     const art = override??(id==='elder' && facing!=='down' ? 'elder-'+facing : id);
     const image=images[art];
-    const h=id==='mouse' ? .81 : id==='guard_boar'?1.35:1.16;
+    const h=id==='finn'||id==='poppy' ? .89 : id==='guard_boar'?1.35:1.16;
     const w=h*image.width/image.height;
     stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && id!=='elder');
+    if (id==='pebble') {
+      ctx.strokeStyle='#493d39';
+      ctx.lineWidth=1;
+      ctx.strokeRect((x+.27)*tile,(y-.16+bob)*tile,4,2);
+      ctx.strokeRect((x+.47)*tile,(y-.16+bob)*tile,4,2);
+    }
+    if (id==='dock') {
+      ctx.strokeStyle='#756040';
+      ctx.lineWidth=1.1;
+      ctx.beginPath();
+      ctx.moveTo((x+.35)*tile,(y+.66)*tile);
+      ctx.lineTo((x-.52)*tile,(y-.01)*tile);
+      ctx.stroke();
+      ctx.strokeStyle='#e7d8a69c';
+      ctx.lineTo((x-.52)*tile,(y+.7)*tile);
+      ctx.stroke();
+      ctx.fillStyle='#bc775f';
+      ctx.fillRect((x-.56)*tile,(y+.7)*tile,2,2);
+    }
+  }
+  function sparkle(x,y,size) {
+    ctx.fillStyle='#ffeab2';
+    ctx.fillRect(x*tile-size,y*tile-1,size*2+1,2);
+    ctx.fillRect(x*tile-1,y*tile-size,2,size*2+1);
   }
   return function paint(map,state,x,y,cast,now) {
     const zoom=state.mapId==='village' ? .72 : map.zone?.length ? .84 : 1;
@@ -209,8 +233,23 @@ export async function createPainter(canvas) {
             ctx.fillRect((item.x+x)*tile,(item.y+y-offset*.08)*tile,2,2);
           }
         }
-        if (shake && Math.abs(shake)>.035) stamp('flowers',item.x+.03-shake,item.y-.15,.25,.2);
+        if (art==='shrub' && state.quest==='tipped' && state.dialogue?.next!=='escort') {
+          const y=(item.y-.22+Math.sin(now/210)*.09)*tile;
+          ctx.fillStyle='#42322c';
+          ctx.fillRect((item.x+.86)*tile,y,7,10);
+          ctx.fillStyle='#fff0b2';
+          ctx.fillRect((item.x+.99)*tile,y+2,1,4);
+          ctx.fillRect((item.x+.99)*tile,y+7,1,1);
+        }
+        if (art==='mirror' && (state.dialogue?.lines[state.dialogue.page][2]==='look-mirror' || now%1900<470)) {
+          sparkle(item.x+.62,item.y+.35,2+Math.floor(Math.sin(now/65)**2*3));
+        }
       }
+    }
+    const effect=state.dialogue?.lines[state.dialogue.page][2];
+    if (effect==='present-stone'||effect==='receive-stone') {
+      const focus=cast.find(a=>a.id===(effect==='present-stone'?'elder':'lyra'));
+      if (focus) sparkle(focus.x+.48,focus.y+.18,3+Math.floor(Math.sin(now/90)**2*3));
     }
   };
 }

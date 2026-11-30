@@ -1,7 +1,9 @@
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
-import {maps} from '../data/willowbrook.js';
+import {maps,villageMap} from '../data/willowbrook.js';
 import {collectGuardedTreasure,recoverAtSpring,springAppearance} from './woodland.js';
+
+import {scripts,dinners} from '../data/willowbrook-dialogue.js';
 
 export const difficulties = {
   easy: 'Springs fully restore HP and MP and can be reused. Fleeing always succeeds.',
@@ -14,46 +16,27 @@ export const objectives = {
   looking:'Find someone in Willowbrook who needs help.',
   tipped:'Investigate the rustling bush near the eastern trail.',
   escort:'Bring the winged slime back to Elder Whiskerpaw.',
-  ready:'Follow the eastern trail through the woods to Gaunt’s Cave.',
+  ready:'Investigate the woods with Halo.',
 };
-const scripts = {
-  assignment:[
-    ['elder','Morning, Lyra. So, you want to be an adventurer?'],
-    ['lyra','I do! What should I fight first?'],
-    ['elder','Start by finding someone who needs help. Then come tell me what happened.'],
-  ],
-  discovery:[
-    ['halo','Gloop!'],
-    ['lyra','Oh! Are you hurt? Come with me. Elder Whiskerpaw will know what to do.'],
-  ],
-  rescue:[
-    ['elder','What happened, little one?'],
-    ['halo','Glooop!'],
-    ['','The little slime beats her wings, then clasps them around an imaginary companion.'],
-    ['lyra','A chicken snatched your friend? Wait … a bat?'],
-    ['elder','That sounds like Gaunt. He keeps to the cave past the foothills. He’s usually peaceful.'],
-    ['lyra','Then something must have frightened him. We’ll find your friend.'],
-    ['elder','Take this. And stay together on the trail.'],
-    ['','Lyra gains +5 maximum HP. Halo joins the party!'],
-  ],
-};
-export const people = {
-  lyra:'Lyra',halo:'Halo',elder:'Elder Whiskerpaw',mother:'Mother',father:'Father',
-  duck:'Mallow',rabbit:'Bramble',mouse:'Pip',tortoise:'Alder',
-};
+export const people = Object.fromEntries([
+  ['lyra','Lyra'],['halo','Halo'],['unknown','???'],['notification',''],
+  ...['home','elder','village'].flatMap(id=>maps[id].npcs.filter(npc=>!npc.object).map(npc=>[npc.id,npc.name])),
+]);
 function hero(id, data, xp = 0, level = 1) {
   const character = data.characters[id];
   const stats = deriveStats(character, level, data.balance);
   return {id,definition:id,name:character.name,level,xp,bonuses:{},stats,hp:stats.hp,mp:stats.mp};
 }
 const home = {mapId:'home',x:3,y:3};
-export function newGame(data, difficulty) {
+export function newGame(data, difficulty = 'normal') {
   if (!Object.hasOwn(difficulties, difficulty)) throw new Error('Invalid difficulty');
   return {
     ...startExploration(maps,home.mapId,home.x,home.y),
     checkpoint:{...home},difficulty,quest:'opening',party:[hero('lyra',data)],
     treasures:[],scriptedDefeats:[],bestiary:[],springs:{},
     encounter:{zone:null,steps:0,threshold:null},chapter:1,
+    opening:{wakeSeen:false,titleSeen:false,dinner:0,tutorial:null},
+    dialogue:{lines:scripts.wake,page:0,next:'wake'},
   };
 }
 export function changeDifficulty(state, difficulty) {
@@ -62,64 +45,113 @@ export function changeDifficulty(state, difficulty) {
 }
 export function findTarget(state, activeMaps = maps) {
   const [dx,dy] = directions[state.facing];
-  const map = activeMaps[state.mapId];
+  const map = state.mapId==='village' ? villageMap(state.quest,activeMaps.village) : activeMaps[state.mapId];
   // Furniture can span several collision tiles around a single anchor.
   const furniture = state.mapId === 'home' && state.y + dy <= 2 && state.x + dx <= 2 &&
     state.x + dx >= 1 && state.y + dy >= 1;
   return map.npcs.find(n => n.x === state.x + dx && n.y === state.y + dy)
-    ?? (furniture ? map.npcs.find(n => n.id === 'bed') : undefined);
+    ?? (furniture ? map.npcs.find(n => n.id === 'bed') : undefined)
+    ?? (state.mapId==='home' && state.y+dy===2 && state.x+dx>=8 && state.x+dx<=11
+      ? map.npcs.find(n=>n.id==='kitchen') : undefined)
+    ?? (state.mapId==='village' && state.quest==='ready' && state.x+dx===46 && state.y+dy===14
+      ? {id:'exit',name:'Woodland trail'} : undefined);
 }
-const say = (state, id, text, next = null) => cue(state, [[id,text]], next);
-const cue = (state, lines, next) => ({...state,dialogue:{lines,page:0,next}});
+const cue = (state, lines, next = null, choice = null) => ({...state,dialogue:{lines,page:0,next,choice}});
+const say = (state, id, text, next = null, choice = null) => cue(state,[[id,text]],next,choice);
+const play = (state, script, next, choice) => cue(state,scripts[script],next,choice);
+const yesNo = ['Yes','No'];
+const options = {
+  hat:yesNo, dragons:yesNo, rest:yesNo,
+  tutorial:["Yes, please!","I think I'm ready!"],
+  mentor:['Remind me about adventuring.','Just saying hello!'],
+  mirror:['Easy','Normal','Hard'],
+};
 const flavor = {
-  mother:'Off to become an adventurer? Wonderful. Take your cape. It might get breezy.',
-  father:'If you meet anything with enormous teeth, ask whether it’s eaten breakfast.',
-  rabbit:'It’s a lovely morning. The elder’s cottage is the one with the green roof.',
-  mouse:'I’m seeing how many times I can run round the fountain before lunch.',
-  tortoise:'If trouble lays you low, you’ll wake at your last resting place. You keep what you earned. Try gaining a little experience before you go back.',
   portrait:'A younger Whiskerpaw stands with a group of travelers. One has enormous antlers.',
   sign:'East: Woodland Trail. West: Willowbrook Square.',
   desk:'A map shows the brook, the trail, and a rocky rise well beyond the village.',
 };
-export function interactVillage(state, data, activeMaps = maps) {
+export function dialogueChoices(dialogue) {
+  return dialogue && dialogue.page===dialogue.lines.length-1 ? options[dialogue.choice] : undefined;
+}
+function choose(state, index) {
+  const choice = dialogueChoices(state.dialogue);
+  if (!choice || !Number.isInteger(index) || !choice[index]) return state;
+  const closed={...state,dialogue:null};
+  switch (state.dialogue.choice) {
+    case 'hat': return cue(closed,[...scripts[index===0?'thimbleYes':'thimbleNo'],...scripts.thimbleThanks]);
+    case 'dragons': return index===0 ? play(closed,'foxYes') : play(closed,'foxNo',null,'dragons');
+    case 'rest': return index===0 ? {
+      ...closed,checkpoint:{...home},
+      party:state.party.map(member=>({...member,hp:member.stats.hp,mp:member.stats.mp})),
+    } : closed;
+    case 'tutorial': {
+      const opening={...state.opening,tutorial:index===0?'completed':'declined'};
+      const lesson=index===0 ? [...scripts.tutorialYes,...scripts.tutorial] : scripts.tutorialNo;
+      return cue({...closed,opening},[...lesson,...scripts.farewell],'ready');
+    }
+    case 'mentor': return play(closed,index===0?'tutorial':'mentorHello');
+    case 'mirror': return changeDifficulty(closed,Object.keys(difficulties)[index]);
+  }
+}
+export function interactVillage(state, data, activeMaps = maps, selection) {
+  if (state.chapterTitle) return {...state,chapterTitle:false,opening:{...state.opening,titleSeen:true}};
   if (state.dialogue) {
     const {lines,page,next} = state.dialogue;
-    if (page + 1 < lines.length) return {...state,dialogue:{...state.dialogue,page:page+1}};
-    const closed = {...state,dialogue:null};
-    if (next === 'escort') return {...recruit(closed,'halo'),quest:next};
-    if (next === 'ready') {
-      const lyra = applyUpgrade(state.party[0],data.characters.lyra,'hp','minor',data.balance);
-      return {...closed,quest:next,party:[lyra,hero('halo',data,lyra.xp,lyra.level)]};
+    if (page + 1 < lines.length) {
+      let advanced={...state,dialogue:{...state.dialogue,page:page+1}};
+      if (lines[page+1][2]==='receive-stone' && state.quest==='escort' && !state.opening.heartstone) {
+        const lyra=applyUpgrade(state.party[0],data.characters.lyra,'hp','minor',data.balance);
+        advanced={...advanced,party:[lyra,hero('halo',data,lyra.xp,lyra.level)],opening:{...state.opening,heartstone:true}};
+      }
+      return advanced;
     }
+    if (dialogueChoices(state.dialogue)) return choose(state,selection);
+    const closed = {...state,dialogue:null};
+    if (next === 'wake') return {...closed,opening:{...state.opening,wakeSeen:true}};
+    if (next === 'escort') return {...recruit(closed,'halo'),quest:next};
+    if (next === 'ready') return {...closed,quest:next};
     if (next === 'spring') return recoverAtSpring(closed);
     if (next === 'treasure') return collectGuardedTreasure(closed,data);
-    if (next === 'rest') return {
-      ...closed, checkpoint:{...home},
-      party:state.party.map(member=>({...member,hp:member.stats.hp,mp:member.stats.mp})),
-    };
     return next ? {...closed,quest:next} : closed;
   }
   const target = findTarget(state,activeMaps);
   const id = target?.id;
   if (!id) return state;
   if (id === 'elder') {
-    if (state.quest === 'opening') return cue(state,scripts.assignment,'looking');
-    if (state.quest === 'escort') return cue(state,scripts.rescue,'ready');
-    if (state.quest === 'ready') return say(state,id,'Follow the eastern trail toward the foothills. Take care of each other.');
-    return say(state,id,'Take a walk around the square. Someone may have noticed something.');
+    if (state.quest==='opening') return play(state,'assignment','looking');
+    if (state.quest==='escort') return cue(state,[...scripts.rescue,...scripts.heartstone,...scripts.tutorialPrompt],null,'tutorial');
+    if (state.quest==='ready') {
+      const [greeting]=scripts.mentorHello;
+      return cue(state,[greeting],null,'mentor');
+    }
+    return cue(state,scripts.assignment.slice(-1));
   }
-  if (id === 'duck') {
-    if (state.quest === 'looking') return say(state,id,'Something’s making the bush on the north side of the eastern trail rustle. Would you take a look?','tipped');
-    if (state.quest === 'tipped') return say(state,id,'The bush is just north of the trail near the village edge.');
-    if (state.quest === 'escort' || state.quest === 'ready') return say(state,id,'You found what was hiding there! I’m glad the little one is all right.');
-    return say(state,id,'Morning, Lyra! Lovely day for a walk around the square.');
+  if (id==='hazel') {
+    if (state.quest==='looking') return play(state,'hazel','tipped');
+    if (state.quest==='tipped') return play(state,'hazelRepeat');
+    return state;
   }
-  if (id === 'bush') return state.quest === 'tipped'
-    ? cue(state,scripts.discovery,'escort')
-    : say(state,'','A leafy bush grows beside the trail.');
-  if (id === 'exit') return state.quest==='ready'
-    ? walkVillage(state,state.facing,activeMaps)
-    : say(state,'','Better finish up in Willowbrook before heading into the woods.');
+  if (id==='bush') return state.quest === 'tipped' ? play(state,'discovery','escort') : state;
+  if (id==='buck') {
+    const script={opening:'buckBefore',looking:'buckLooking',tipped:'buckLooking',escort:'buckEscort',ready:'buckReady'};
+    return play(state,script[state.quest]);
+  }
+  if (id==='exit') return walkVillage(state,state.facing,activeMaps);
+  if (id==='thimble') return state.quest==='opening' ? play(state,'thimbleBefore') : play(state,'thimble',null,'hat');
+  if (id==='finn'||id==='poppy') return play(state,'foxes',null,'dragons');
+  if (id==='mother') return play(state,'mom');
+  if (id==='father') {
+    const dinner=state.opening.dinner;
+    return say({...state,opening:{...state.opening,dinner:(dinner+1)%dinners.length}},
+      'father',scripts.dad[0][1].replace('[FOOD]',dinners[dinner]));
+  }
+  if (id==='mirror') return say(state,'lyra','What kind of adventure am I ready for?',null,'mirror');
+  if (id==='bookshelf') return say(state,'lyra','Stories about brave adventurers. Maybe someday someone will write a book about me!');
+  if (id==='kitchen') return say(state,'lyra',"I wonder what's for dinner.");
+  if (id==='bed') return state.quest==='ready'
+    ? say(state,'','Rest here?',null,'rest') : say(state,'lyra','I just woke up!');
+  if (['pebble','moss','dock','eugene'].includes(id)) return play(state,id);
   if (id === 'trail-keeper') return say(state,target.name,'If your whole party falls, you’ll wake at your last resting place fully recovered. You keep your experience and treasures. A little practice goes a long way out here.');
   if (id === 'lookout') return say(state,target.name,'There’s a boar guarding a chest in the next clearing. I’d try it around level 3. Walk up and interact when you’re ready. Once you challenge a foe you can see, there’s no fleeing!');
   if (id === 'chipmunk') return say(state,target.name,{
@@ -143,20 +175,24 @@ export function interactVillage(state, data, activeMaps = maps) {
     if (!state.scriptedDefeats.includes('guard_boar')) return say(state,'','The shadow-touched boar is guarding this chest.');
     return say(state,'','Halo receives a permanent +2 maximum MP boost!','treasure');
   }
-  if (id === 'bed') return say(state,'','Lyra rests. The party’s HP and MP are fully restored.','rest');
   return flavor[id] ? say(state,people[id] ? id : target.name,flavor[id]) : state;
 }
 export function walkVillage(state, direction, activeMaps = maps) {
   const [dx,dy]=directions[direction]??[0,0];
-  if (!state.dialogue&&state.mapId==='village'&&state.quest==='ready'&&state.x+dx===46&&state.y+dy===14) {
+  if (state.dialogue||state.chapterTitle) return state;
+  if (state.mapId==='village'&&state.quest==='ready'&&state.x+dx===46&&state.y+dy===14) {
     return {...state,mapId:'lower',x:1,y:13,facing:direction,steps:state.steps+1,
       followers:state.followers.map(follower=>({...follower,x:1,y:13}))};
   }
-  return step(state,direction,activeMaps);
+  const currentMaps=state.mapId==='village'&&state.quest==='ready'
+    ? {...activeMaps,village:villageMap(state.quest,activeMaps.village)} : activeMaps;
+  const moved=step(state,direction,currentMaps);
+  return state.mapId==='home' && moved.mapId==='village' && !state.opening.titleSeen
+    ? {...moved,chapterTitle:true} : moved;
 }
 
 export function serializeSave(state) {
-  if (state.dialogue) throw new Error('Finish the conversation before saving.');
+  if (state.dialogue||state.chapterTitle) throw new Error('Finish the scene before saving.');
   const {dialogue, ...game} = state;
   return JSON.stringify({format:'paw-quest',version:1,game});
 }
@@ -167,15 +203,35 @@ export function parseSave(text, data) {
   const save = JSON.parse(text);
   if (save?.format !== 'paw-quest' || save.version !== 1) throw new Error('Unsupported Paw Quest save version.');
   let s = save.game;
+  if (s && !s.opening) {
+    const ready=s.quest==='ready';
+    s={...s,opening:{wakeSeen:true,titleSeen:true,dinner:0,tutorial:ready?'legacy':null,...(ready?{heartstone:true}:{})}};
+    // New props and residents can occupy a tile that was legal in the preview.
+    const map=s.mapId==='village'?villageMap(s.quest):maps[s.mapId];
+    if (map&&['home','village'].includes(s.mapId)&&!validPosition(map,s.x,s.y,s.scriptedDefeats)) {
+      const nearby=Object.values(directions).map(([dx,dy])=>[s.x+dx,s.y+dy]);
+      const free=nearby.find(([x,y])=>validPosition(map,x,y,s.scriptedDefeats));
+      if (free&&Number.isInteger(s.x)&&Number.isInteger(s.y)&&s.x>0&&s.y>0&&s.x<map.tiles[0].length-1&&s.y<map.tiles.length-1 &&
+          (map.npcs.some(n=>n.x===s.x&&n.y===s.y)||s.mapId==='home'&&s.x===4&&s.y===1)) {
+        s={...s,x:free[0],y:free[1]};
+      }
+    }
+  }
   // The original kitchen counter let players save on its front row.
   if (s?.mapId === 'home' && s.y === 2 && [8,9,10,11].includes(s.x)) {
     s = {...s,x:s.x===10 ? 11 : s.x,y:3};
   }
-  if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(maps[s.mapId],s.x,s.y,s.scriptedDefeats) ||
+  if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(s.mapId==='village'?villageMap(s.quest):maps[s.mapId],s.x,s.y,s.scriptedDefeats) ||
       !Object.hasOwn(directions,s.facing) || !Object.hasOwn(difficulties,s.difficulty) ||
       !Object.hasOwn(objectives,s.quest) || (maps[s.mapId].zone&&s.quest!=='ready') || s.chapter !== 1 || !Number.isSafeInteger(s.steps) || s.steps < 0) {
     throw new Error('Invalid Willowbrook save.');
   }
+  const {opening}=s;
+  if (!opening || opening.wakeSeen!==true || typeof opening.titleSeen!=='boolean' ||
+      (!opening.titleSeen && s.mapId!=='home') || s.chapterTitle ||
+      !Number.isInteger(opening.dinner) || opening.dinner<0 || opening.dinner>=dinners.length ||
+      (s.quest==='ready' ? opening.heartstone!==true||!['completed','declined','legacy'].includes(opening.tutorial)
+        : !!opening.heartstone||opening.tutorial!==null)) throw new Error('Save is missing progress data.');
   const expected = s.quest === 'ready' ? ['lyra','halo'] : ['lyra'];
   if (!Array.isArray(s.party) || s.party.length !== expected.length ||
       !s.checkpoint || !Object.hasOwn(maps,s.checkpoint.mapId) ||
@@ -203,7 +259,7 @@ export function parseSave(text, data) {
   });
   const activeFollower = s.quest === 'escort' || s.quest === 'ready';
   const savedFollower = s.followers?.[0];
-  const follower = savedFollower?.id === 'halo' && validPosition(maps[s.mapId],savedFollower.x,savedFollower.y,s.scriptedDefeats)
+  const follower = savedFollower?.id === 'halo' && validPosition(s.mapId==='village'?villageMap(s.quest):maps[s.mapId],savedFollower.x,savedFollower.y,s.scriptedDefeats)
     ? {id:'halo',x:savedFollower.x,y:savedFollower.y} : {id:'halo',x:s.x,y:s.y};
   const zone=maps[s.mapId].zone??null;
   const counter=s.encounter;

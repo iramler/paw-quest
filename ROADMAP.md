@@ -6,7 +6,7 @@ Last reviewed: 2026-11-30
 
 **Next action:** Playtest the revised woodland pacing, then implement the cave interior and calibrate the combined route against approximately 30 regular encounters before Gaunt.
 
-**Current phase:** Chapter 1 is playable from the Willowbrook opening through the exterior of Gaunt’s Cave. Cave integration and Chapter 1 release testing remain.
+**Current phase:** The approved Willowbrook opening and Woodland Trail are playable through the exterior of Gaunt’s Cave. Cave integration and Chapter 1 release testing remain.
 
 ## Status conventions
 
@@ -80,7 +80,10 @@ Exit criteria: A small test map supports movement, dialogue, an encounter, a ret
 
 ## Woodland Trail milestone
 
-- [x] Willowbrook functionally accepted on a provisional basis. NPC sprite improvements remain an artwork task.
+- [x] Earlier Willowbrook preview functionally accepted on a provisional basis.
+- [x] Implement the approved Willowbrook opening script, household and residents, Halo recruitment, Heartstone, optional tutorial and authorized woodland departure.
+- [x] Add fullscreen controls, landscape layout and a browser-window fallback.
+- [ ] Playtest the updated opening on physical phones/tablets and with a physical controller. Replace provisional NPC sprites and portraits separately.
 - [x] Lower, Middle and Upper Woodland, optional boar clearing, blocked Chapter 2 spur, recovery spring, and safe Rocky Foothills.
 - [x] Integrated party combat, persistent progress, recovery, saving and menu-driven input through the cave entrance.
 - [ ] Replace provisional woodland NPCs and battle enemy sprites with approved production assets as available.
