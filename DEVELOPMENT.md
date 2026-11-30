@@ -27,3 +27,5 @@ The version 1 envelope remains compatible. A random sequence seed is optional in
 ### Willowbrook completion milestone
 
 Implemented the approved new-game sequence, all permanent residents and their specified branches, household objects and dinner rotation, Halo's discovery and return, one-time Heartstone, tutorial and farewell. The fullscreen toggle is available in exploration and combat, with a browser-window fallback and portrait phone rotate prompt. The existing woodland route remains playable. Browser emulation and physical-device acceptance are tracked separately.
+
+Verification for PR #29: 67 Node tests and the seeded combat CI job passed. A 10-seed trail smoke test for each difficulty and route completed all 60 runs. Chromium verified a fresh opening through woodland combat, save/reload, a native fullscreen round trip during exploration and combat, viewport fallback and orientation changes on emulated phones, tablet layout, and simulated standard-gamepad menu focus. Physical phones, tablets and controllers await playtesting.
