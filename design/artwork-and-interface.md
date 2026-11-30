@@ -86,3 +86,7 @@ User requested alphabetical labels for repeated species. Assign A–F independen
 
 ## Defend command — approved 2026-11-29
 All playable characters may Defend from level 1, at zero MP, without a target. Consumes the action opportunity at round start before speed-based actions, doubles effective DEF multiplicatively with temporary modifiers for the current round only, permits critical hits, can be repeated, and is blocked while Entangled. An already-entangled hero attempting Defend receives no stance and loses the next speed-ordered action opportunity; restraint applied after a successful stance persists to the next opportunity without canceling existing protection. No generic enemy Defend. Supersedes earlier no-Defend decision. Automated and browser verification pending.
+
+## Willowbrook painterly storybook direction
+
+Style A is approved for Willowbrook and supersedes the earlier 16-bit environmental target. Use illustrated, textured woodland assets with soft outlines, warm light, mossy timber cottages and consistent perspective. Keep Lyra's calico markings, purple cape and dark trousers, Halo's mottled purple-green body, wings and halo, and Whiskerpaw's gray squirrel features, brown robe, glasses and beard. The game's approved controls and landscape framing still apply.

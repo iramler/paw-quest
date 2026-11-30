@@ -217,3 +217,6 @@ Approved expansion from 40 × 32 to 48 × 32 tiles by adding eight western colum
 
 ### Willowbrook artwork and future growth
 User approved proceeding with woodland artwork and future southward expansion if needed. Initial procedural Canvas pixel art is a working visual implementation, separate from collision. Roof colors and decorative details are implementation defaults, not locked art. Concept image is reference only.
+
+### Willowbrook painterly artwork and opening
+Style A (Painterly Storybook) supersedes the procedural 16-bit Willowbrook art. The opening build uses individual environment and furniture illustrations plus Lyra, Halo and Whiskerpaw sprites adapted from approved references. NPC names, decoration, furniture and exact dialogue are working implementation choices. The mentor sequence depicts Halo's request through gestures and leaves the in-world reveal of the slimes' names open. The eastern trail unlocks on recruitment and marks this playtest's endpoint.

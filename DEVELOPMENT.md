@@ -5,3 +5,9 @@ Verification: GitHub Actions run 46263032148 completed successfully, including n
 
 ## Deployment verification — 2026-11-29
 User screenshot confirms Pages publishes main / (root). PR #1 merged after successful CI. User confirmed all five desktop smoke checks at https://iramler.github.io/paw-quest/sandbox/: load, placeholder rendering, sample generation, seed reset reproducibility, and return to landing page. Landscape mobile remains unverified; concrete gameplay data and state schemas remain outstanding. Proceed with Chapter 1 combat data and shared engine; no gameplay changes.
+
+## Willowbrook playtest
+Run `npm test` and `npm run dev`, then open `http://127.0.0.1:8080/willowbrook/`.
+Start a new game, meet Whiskerpaw, follow the clue, and escort Halo back. Check Party and Upgrades before trying the eastern trail. Save and reload during the escort and after recruitment. The trail is the endpoint of this build. Combat and exploration sandboxes retain their own entry points.
+
+Willowbrook uses browser-local slots and a separate autosave. The version 1 portable JSON envelope is implemented in `src/engine/willowbrook.js`. It stores persistent gameplay state and reconstructs derived hero stats on load. Future versions will need migrations when the schema changes.
