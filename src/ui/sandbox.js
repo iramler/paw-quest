@@ -63,12 +63,17 @@ function resolve(action){
  state=action(events);
  const poses=lyraBattlePoses(events);
  if(!poses.length){render();return;}
- const clip={poses,started:performance.now()};
+ let speed=1;
+ try {
+  const selected=JSON.parse(localStorage.getItem('paw-quest.settings'))?.battleSpeed;
+  if ([.75,1,1.5].includes(selected)) speed=selected;
+ } catch { /* Default speed works without storage. */ }
+ const clip={poses,started:performance.now(),duration:poseDuration/speed};
  playback=clip;
  render();
  function animate(now){
   if(playback!==clip)return;
-  const frame=clip.poses[Math.floor((now-clip.started)/poseDuration)];
+  const frame=clip.poses[Math.floor((now-clip.started)/clip.duration)];
   if(frame){drawBattle(frame);requestAnimationFrame(animate);}
   else{playback=null;render();}
  }
