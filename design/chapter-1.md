@@ -65,7 +65,7 @@ Normal is the primary balance reference. Target levels: start and Halo recruitme
 
 Approved regular enemy stat profiles are in monsters-and-bestiary.md. Lyra revised ratings 7/7/8/7/8 (HP/MP/ATK/DEF/SPD); level 6 with mandatory HP upgrade: 120/28/61/54/33. All working defaults subject to playtesting.
 
-Normal pacing target: approximately 45 regular battles before Gaunt; see monsters-and-bestiary.md for approved regional targets and fixed XP. No separate quest XP; guard boar awards ordinary 24 XP, not a miniboss.
+Normal pacing target: approximately 30 regular battles across woodland and cave combined before Gaunt (supersedes 45). See monsters-and-bestiary.md for regional targets and fixed XP. No separate quest XP. The ordinary boar and the scripted guard each award 36 XP. Gaunt still awards 600 XP.
 
 ### Radiant Blade MP cost revision
 Approved working default: 3 MP per participant (supersedes 2 each). Rationale: cost sharing with Halo's larger MP pool while limiting repeated use and preserving independent actions. Damage, healing, unlock and action consumption unchanged. Post-purification encounter-chain balance remains to be tested; Gaunt unchanged.

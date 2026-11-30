@@ -22,13 +22,12 @@ export function attackRound(previous,{hero,enemy,balance,rng}){
    state.log.push(state.outcome==='victory'?'Victory!':'Defeat.');
    if(state.outcome==='victory'){
     const progress=awardXp(h,enemy.xp,balance);
-    h.level=progress.level;h.xp=progress.xp;
     state.log.push('Earned '+enemy.xp+' XP.');
     if(progress.leveledUp){
-     const stats=deriveStats(hero,h.level,balance,h.bonuses);
-     Object.assign(h,levelUpResources(h,stats,state.difficulty??'normal'),{stats});
-     state.log.push('Level up! Level '+h.level+'.');
+     Object.assign(h,levelUpResources(h,hero,progress.level,balance,state.difficulty??'normal'));
+     state.log.push('Level up! Level '+progress.level+'.');
     }
+    h.level=progress.level;h.xp=progress.xp;
    }
    break;
   }

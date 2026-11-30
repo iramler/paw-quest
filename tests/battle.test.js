@@ -9,7 +9,7 @@ const round=(s,rng=()=>.5,e=enemy)=>attackRound(s,{hero,enemy:e,balance,rng});
 test('initiative, immutable input, victory, XP once',()=>{
  const initial=startBattle(hero,enemy,balance);
  const a=round(initial);assert.equal(initial.hero.hp,45);assert.equal(a.enemy.hp,15);assert.equal(a.hero.hp,41);
- const b=round(a);assert.equal(b.outcome,'victory');assert.equal(b.hero.hp,41);assert.equal(b.hero.xp,6);assert.equal(round(b),b);
+ const b=round(a);assert.equal(b.outcome,'victory');assert.equal(b.hero.hp,41);assert.equal(b.hero.xp,9);assert.equal(round(b),b);
 });
 test('faster enemy defeats hero before retaliation',()=>{
  const e={...enemy,stats:{...enemy.stats,spd:99,atk:999}};
@@ -17,7 +17,7 @@ test('faster enemy defeats hero before retaliation',()=>{
  assert.equal(s.outcome,'defeat');assert.equal(s.hero.hp,0);assert.equal(s.enemy.hp,30);assert.equal(s.hero.xp,0);
 });
 test('level up restores resources',()=>{
- const a=round(startBattle(hero,enemy,balance,{xp:94}));
+ const a=round(startBattle(hero,enemy,balance,{xp:91}));
  const b=round(a);assert.equal(b.hero.level,2);assert.equal(b.hero.hp,59);assert.equal(b.hero.mp,21);
 });
 test('seed replay and tie initiative',()=>{

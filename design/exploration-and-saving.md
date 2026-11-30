@@ -30,9 +30,15 @@ Chapter completion autosave after concluding events; continued exploration, grin
 ## Deferred implementation details
 Exact tile grids, control implementation (approved bindings in [UI design](artwork-and-interface.md#player-controls--approved-2026-11-28)), JSON schema/migrations, glow artwork, dialogue, later Hard exceptions and encounter tuning.
 
-### Difficulty-dependent level-up recovery — 2026-11-29
+### Historical level-up recovery — 2026-11-29 (Normal MP rule superseded 2026-11-30)
 Approved: Easy fully restores HP/MP; Normal fully restores HP and adds only the increase in maximum MP; Hard adds only the increases in maximum HP/MP. Apply total growth across multiple levels, capped at new maxima. KO heroes leveling up revive under the same rules (Hard minimum 1 HP); KO heroes not leveling up revive at 1 HP after victory. Permanent upgrades unchanged; explicit story recovery remains independent. Supersedes universal full restoration. Manual Gaunt baseline: L6 +5 HP defeat round 14 (122 boss HP); L7 +5 HP victory round 14; L6 no upgrade victory round 16 and level 7. All four Angel heals used each time; Angel unharmed. No boss balance changes. Simulation and browser verification pending.
 
 ### Woodland persistence
 
 The initial woodland implementation uses a single zone across the three combat maps and Rocky Foothills. Safe exploration in the Foothills freezes encounter progress. Loading restores the saved threshold, step count, random seed, bestiary records, chest, guard, spring usage and checkpoint. Leaving the zone or defeat resets the encounter interval and available spring uses. Older version 1 Willowbrook saves resume with the new route available according to their original quest flag. The spring consumed at full resources still establishes the checkpoint.
+
+### Current playtest pacing and Normal recovery — 2026-11-30
+
+Newly drawn Lower and Middle thresholds are 6/7/8 steps with weights 2/1/1. Upper draws uniformly from 9–12 steps. These increase each mean by 50% without changing group composition. An interval already in progress stays intact on load. Regular XP awards apply when the battle is won. Existing saved XP is preserved.
+
+Normal level-ups restore full HP and add half the new maximum MP, rounded up and capped at that level’s maximum. Apply the MP recovery in order for every level gained. Easy and Hard level-up behavior and the spring, house and defeat rules retain their previous values.
