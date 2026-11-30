@@ -332,11 +332,27 @@ Player control resumes; Halo follows; bush stops rustling; objective return to W
 
 **Lyra:** Then we have to help her!
 
-**Whiskerpaw:** I had a feeling you might say that.
+**Whiskerpaw:** I know someone who might be able to help. A bat named Gaunt.
 
-*Smiles, then becomes serious.*
+**Lyra:** Who's Gaunt?
 
-**Whiskerpaw:** But you must be careful, Lyra. I've heard troubling reports from the woods lately. Some of the creatures have been behaving rather strangely.
+**Whiskerpaw:** He lives in a cave beyond the woodland trail. He's a rather grumpy fellow, but he knows those woods better than anyone.
+
+**Lyra:** Do you think he'll help us?
+
+**Whiskerpaw:** Well, he doesn't particularly like visitors. Or conversations. Or mornings.
+
+*Whiskerpaw strokes his chin.*
+
+**Whiskerpaw:** Come to think of it, I'm not entirely sure what he does like.
+
+**Lyra:** Maybe he likes angel slimes!
+
+**Halo:** Wibble!
+
+*Whiskerpaw chuckles.*
+
+**Whiskerpaw:** Perhaps! But you must be careful, Lyra. I've heard troubling reports from the woods lately. Some of the creatures have been behaving rather strangely.
 
 **Lyra:** Don't worry. Halo and I will look after each other!
 
