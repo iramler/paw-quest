@@ -13,6 +13,268 @@
         "angel"
       ],
       "scripted": true
+    },
+    "lower": {
+      "steps": [
+        4,
+        5
+      ],
+      "groups": [
+        {
+          "enemies": [
+            "green_slime"
+          ],
+          "weight": 5250
+        },
+        {
+          "enemies": [
+            "shadow_touched_squirrel"
+          ],
+          "weight": 1750
+        },
+        {
+          "enemies": [
+            "green_slime",
+            "green_slime"
+          ],
+          "weight": 1500
+        },
+        {
+          "enemies": [
+            "green_slime",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 1500
+        }
+      ]
+    },
+    "middle": {
+      "steps": [
+        4,
+        5
+      ],
+      "groups": [
+        {
+          "enemies": [
+            "green_slime"
+          ],
+          "weight": 900
+        },
+        {
+          "enemies": [
+            "shadow_touched_squirrel"
+          ],
+          "weight": 900
+        },
+        {
+          "enemies": [
+            "green_bramble"
+          ],
+          "weight": 750
+        },
+        {
+          "enemies": [
+            "shadow_touched_songbird"
+          ],
+          "weight": 450
+        },
+        {
+          "enemies": [
+            "green_slime",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 1200
+        },
+        {
+          "enemies": [
+            "green_bramble",
+            "green_slime"
+          ],
+          "weight": 2400
+        },
+        {
+          "enemies": [
+            "green_bramble",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 600
+        },
+        {
+          "enemies": [
+            "shadow_touched_songbird",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 1800
+        },
+        {
+          "enemies": [
+            "green_slime",
+            "green_slime",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 30
+        },
+        {
+          "enemies": [
+            "green_slime",
+            "shadow_touched_squirrel",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 40
+        },
+        {
+          "enemies": [
+            "green_bramble",
+            "green_slime",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 420
+        },
+        {
+          "enemies": [
+            "green_bramble",
+            "shadow_touched_squirrel",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 20
+        },
+        {
+          "enemies": [
+            "shadow_touched_songbird",
+            "shadow_touched_squirrel",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 10
+        },
+        {
+          "enemies": [
+            "green_bramble",
+            "shadow_touched_songbird",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 140
+        },
+        {
+          "enemies": [
+            "green_slime",
+            "shadow_touched_songbird",
+            "shadow_touched_squirrel"
+          ],
+          "weight": 170
+        },
+        {
+          "enemies": [
+            "green_bramble",
+            "green_slime",
+            "shadow_touched_songbird"
+          ],
+          "weight": 130
+        },
+        {
+          "enemies": [
+            "green_bramble",
+            "green_slime",
+            "green_slime"
+          ],
+          "weight": 40
+        }
+      ]
+    },
+    "upper": {
+      "steps": [
+        6,
+        8
+      ],
+      "groups": [
+        {
+          "enemies": [
+            "shadow_touched_squirrel"
+          ],
+          "weight": 50
+        },
+        {
+          "enemies": [
+            "green_bramble"
+          ],
+          "weight": 50
+        },
+        {
+          "enemies": [
+            "shadow_touched_songbird"
+          ],
+          "weight": 50
+        },
+        {
+          "enemies": [
+            "amber_slime"
+          ],
+          "weight": 50
+        },
+        {
+          "enemies": [
+            "autumn_bramble"
+          ],
+          "weight": 50
+        },
+        {
+          "enemies": [
+            "shadow_touched_boar"
+          ],
+          "weight": 750
+        },
+        {
+          "enemies": [
+            "shadow_touched_squirrel",
+            "autumn_bramble"
+          ],
+          "weight": 100
+        },
+        {
+          "enemies": [
+            "green_bramble",
+            "shadow_touched_boar"
+          ],
+          "weight": 2250
+        },
+        {
+          "enemies": [
+            "shadow_touched_songbird",
+            "shadow_touched_boar"
+          ],
+          "weight": 300
+        },
+        {
+          "enemies": [
+            "amber_slime",
+            "autumn_bramble"
+          ],
+          "weight": 3350
+        },
+        {
+          "enemies": [
+            "shadow_touched_squirrel",
+            "green_bramble",
+            "amber_slime"
+          ],
+          "weight": 50
+        },
+        {
+          "enemies": [
+            "shadow_touched_squirrel",
+            "shadow_touched_songbird",
+            "autumn_bramble"
+          ],
+          "weight": 2000
+        },
+        {
+          "enemies": [
+            "green_bramble",
+            "shadow_touched_songbird",
+            "amber_slime"
+          ],
+          "weight": 950
+        }
+      ]
     }
   }
 }

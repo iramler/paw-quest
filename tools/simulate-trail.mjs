@@ -1,0 +1,115 @@
+import {readFileSync} from 'node:fs';
+import {data as combatData,policy} from './simulate.mjs';
+import {maps} from '../src/data/willowbrook.js';
+import {walkable,directions} from '../src/engine/exploration.js';
+import {newGame,interactVillage,walkVillage} from '../src/engine/willowbrook.js';
+import {recordTravel,beginEncounter,finishEncounter,recoverAtSpring,collectGuardedTreasure} from '../src/engine/woodland.js';
+import {resolvePartyRound} from '../src/engine/party-battle.js';
+
+const data={...combatData,encounters:JSON.parse(readFileSync(new URL('../src/data/encounters.json',import.meta.url))).records};
+const override=process.argv[4]?.split(',').map(Number);
+if (override?.length===6) for(const [i,id] of ['lower','middle','upper'].entries())data.encounters[id].steps=override.slice(i*2,i*2+2);
+const destinations={
+  home:[7,8],village:[46,14],lower:[45,10],middle:[45,15],upper:[45,8],foothills:[26,9],
+};
+const regions=['lower','middle','upper','foothills'];
+function route(state,target) {
+  const map=maps[state.mapId],goal=target.join(','),start=[state.x,state.y];
+  const queue=[[...start,[]]],seen=new Set([start.join(',')]);
+  for(let i=0;i<queue.length;i++){
+    const [x,y,path]=queue[i];
+    if(x+','+y===goal)return path;
+    for(const [dir,[dx,dy]] of Object.entries(directions)){
+      const a=x+dx,b=y+dy,key=a+','+b;
+      if(seen.has(key)||(!walkable(map,a,b)&&key!==goal))continue;
+      if(map.doors.some(d=>d.x===a&&d.y===b)&&key!==goal)continue;
+      seen.add(key);
+      queue.push([a,b,[...path,dir]]);
+    }
+  }
+  throw Error('No route to '+state.mapId+':'+goal);
+}
+
+function travel(seed,difficulty,exploratory) {
+  let state={...newGame(data,difficulty),quest:'escort',mapId:'elder',x:6,y:3,facing:'up',followers:[{id:'halo',x:6,y:4}]};
+  state=interactVillage(state,data);
+  while(state.dialogue)state=interactVillage(state,data);
+  state={...state,mapId:'village',x:45,y:14,encounter:{...state.encounter,seed}};
+  const result={finished:false,battles:0,defeats:0,homeRests:0,springs:0,guardWins:0,defeatRegions:{},peakHpLoss:0,peakMpLoss:0,regions:{}};
+  const restored=()=>state.party.reduce((a,h)=>[a[0]+h.hp,a[1]+h.mp,a[2]+h.stats.hp,a[3]+h.stats.mp],[0,0,0,0]);
+  function battle(configuration,guard){
+    const begun=beginEncounter(state,configuration,data);
+    let current=begun.battle;
+    while(current.outcome==='active'&&current.round<40)current=resolvePartyRound(current,policy(current,'coordinated'),data,begun.rng);
+    if(current.outcome==='active')throw Error('Round cap exceeded');
+    if(!guard)result.battles++;
+    if(current.outcome==='defeat'){
+      result.defeats++;
+      result.defeatRegions[state.mapId]=(result.defeatRegions[state.mapId]??0)+1;
+    }
+    if(guard&&current.outcome==='victory')result.guardWins++;
+    const hp=current.party.reduce((n,h)=>n+h.hp,0),mp=current.party.reduce((n,h)=>n+h.mp,0);
+    const [, ,maxHp,maxMp]=restored();
+    result.peakHpLoss=Math.max(result.peakHpLoss,1-hp/maxHp);
+    result.peakMpLoss=Math.max(result.peakMpLoss,1-mp/maxMp);
+    state=finishEncounter(begun.state,current,guard);
+    return current.outcome;
+  }
+  function follow(target){
+    for(const direction of route(state,target)){
+      const previous=state;
+      const traversed=recordTravel(previous,walkVillage(previous,direction),data);
+      state=traversed.state;
+      if(traversed.encounter&&battle(traversed.encounter)==='defeat')return false;
+      if(previous.mapId!==state.mapId&&regions.includes(previous.mapId)){
+        result.regions[previous.mapId]??={level:state.party[0].level,xp:state.party[0].xp};
+      }
+    }
+    return true;
+  }
+  const visited=new Set();
+  for(let pass=0;pass<40;pass++){
+    if(result.defeats>5)break;
+    if(state.mapId==='foothills'){
+      if(!follow(destinations.foothills))continue;
+      result.finished=true;
+      break;
+    }
+    if(state.mapId==='middle'&&exploratory&&!visited.has('guard')){
+      if(!follow([21,5]))continue;
+      visited.add('guard');
+      const outcome=battle(data.encounters.guard_boar,'guard_boar');
+      if(outcome==='defeat')continue;
+      state=collectGuardedTreasure(state,data);
+    }
+    if(state.mapId==='upper'&&difficulty!=='hard'&&!visited.has('spring')){
+      if(!follow([40,8]))continue;
+      const before=state;
+      state=recoverAtSpring(state);
+      if(state!==before)result.springs++;
+      visited.add('spring');
+    }
+    if(!follow(destinations[state.mapId]))continue;
+  }
+  const [hp,mp,maxHp,maxMp]=restored();
+  return {...result,hp,maxHp,mp,maxMp,xp:state.party[0].xp,level:state.party[0].level};
+}
+
+const count=Number(process.argv[2]??200),base=Number(process.argv[3]??42000);
+const results=[];
+for(const difficulty of ['normal','easy','hard'])for(const exploratory of [false,true]){
+  const trials=Array.from({length:count},(_,i)=>travel((base+i)>>>0,difficulty,exploratory));
+  const complete=trials.filter(t=>t.finished);
+  const mean=(xs,fn)=>xs.length?Number((xs.reduce((s,t)=>s+fn(t),0)/xs.length).toFixed(2)):null;
+  results.push({
+    difficulty,route:exploratory?'guard clearing':'direct',trials:count,completed:complete.length,
+    battles:mean(complete,t=>t.battles),defeats:mean(trials,t=>t.defeats),trialsWithDefeat:trials.filter(t=>t.defeats).length,
+    defeatRegions:Object.fromEntries(regions.map(id=>[id,trials.reduce((n,t)=>n+(t.defeatRegions[id]??0),0)])),
+    xp:mean(complete,t=>t.xp),level:mean(complete,t=>t.level),
+    lowerExitLevel:mean(complete,t=>t.regions.lower?.level??0),middleExitLevel:mean(complete,t=>t.regions.middle?.level??0),
+    hpPercent:mean(complete,t=>100*t.hp/t.maxHp),mpPercent:mean(complete,t=>100*t.mp/t.maxMp),
+    peakHpLossPercent:mean(complete,t=>100*t.peakHpLoss),peakMpLossPercent:mean(complete,t=>100*t.peakMpLoss),
+    springs:mean(complete,t=>t.springs),guardWins:trials.reduce((sum,t)=>sum+t.guardWins,0),
+  });
+}
+console.log(JSON.stringify({baseSeed:base,policy:'coordinated',steps:Object.fromEntries(regions.filter(id=>data.encounters[id]).map(id=>[id,data.encounters[id].steps])),results},null,2));

@@ -123,3 +123,20 @@ Animal names refer to Shadow-Touched variants. Normal targets are marginal frequ
 
 ### Gaunt balance — 2026-11-29
 User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all other mechanics unchanged. Working default pending human playtesting. Normal fully restored level 6 with mandatory +5 HP: specials 45.5%, coordinated 62.6% wins; level 7: 99.3%, 98.3%. At 75% MP and full HP coordinated wins 11.8% and 96.9%, respectively. 1,000 trials per configuration, seeded heuristic policies, not optimal play. Level 5 victory not expected; level 6 challenging, level 7 forgiving. Early NPC should explain penalty-free defeat and suggest gaining experience; exact placement/dialogue pending. Full dungeon pacing and human playtests remain open.
+
+### Woodland groups and initial pacing — 2026-11-30
+
+Runtime tables in `src/data/encounters.json` match the approved group-size proportions and per-monster marginal frequencies exactly. Initial uniformly randomized intervals are 4–5 steps in Lower and Middle and 6–8 in Upper. A drawn threshold carries forward across maps in the woodland zone, including a safe Foothills visit; the current region selects the next group and a new threshold is sampled on the next encounter-enabled step after a reset. Upper groups spread higher-pressure enemies across parties while retaining the approved marginals.
+
+The production-engine simulation used seeds 42000–42199, a fixed attack/heal policy, and 200 runs per route and difficulty. All 1,200 reached the cave entrance with retries. These are implementation baselines for human playtesting.
+
+| Difficulty and route | Regular battles | Party level at cave | XP each | Runs with defeat | HP / MP at cave |
+|---|---:|---:|---:|---:|---:|
+| Normal direct | 33.28 | 4.00 | 711 | 31/200 | 96% / 68% |
+| Normal guard branch | 35.87 | 4.11 | 770 | 45/200 | 95% / 71% |
+| Easy direct | 29.92 | 3.87 | 648 | 6/200 | 97% / 99% |
+| Easy guard branch | 31.75 | 3.97 | 694 | 14/200 | 95% / 99% |
+| Hard direct | 40.28 | 4.27 | 841 | 81/200 | 65% / 31% |
+| Hard guard branch | 44.69 | 4.34 | 913 | 126/200 | 65% / 41% |
+
+Normal direct exits Lower at mean level 1.62 and Middle at 2.82. Mean peak HP/MP loss was 60%/87% on that route; the scripted guard was won in 195 of 200 Normal detour runs. Most Normal direct defeats occurred in Upper Woodland before the spring. Easy and Normal routes used the approach spring once. Hard used none. Human players can flee or return home voluntarily, both absent from this policy. Keep the combined ~45-battle target open until the cave is connected; the direct Normal mean leaves roughly 12 encounters for the cave under these conditions. No changes to the approved enemy or hero numerical settings.

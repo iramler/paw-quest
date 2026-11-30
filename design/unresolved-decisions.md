@@ -137,3 +137,7 @@ User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all 
 
 ### Willowbrook opening implementation
 How Lyra learns the slimes' names remains open. The opening uses narrator identification at recruitment and Whiskerpaw deciphers Halo's pantomime. No additional Willowbrook quest gate or numerical decision was introduced. Woodland encounter thresholds and future save migrations remain later integration work.
+
+### After Woodland Trail integration
+
+Woodland encounter groups, checkpoints, save persistence and entrance-to-entrance progression are implemented. Human playtests still need to validate Upper Woodland attrition, the optional boar’s recommended level, and the combined cave-plus-woodland target. Willowbrook NPC refresh and approved replacements for provisional trail NPC/enemy art remain open. Cave mapping, outer/deeper encounter integration, pre-Gaunt spring, Angel rescue and post-Gaunt save migration remain Chapter 1 work.

@@ -1,0 +1,146 @@
+import {lyraBattlePoses} from './lyra-art.js';
+import {loadCharacterSheet} from './sprite-sheet.js';
+import {drawHealing} from './healing-art.js';
+import {availableSkills,attemptFlee,fleeChance,resolvePartyRound} from '../engine/party-battle.js';
+
+export const enemySprite=id=>new URL('../../assets/trail/'+id+'.webp',import.meta.url).href;
+const forest='#476b55';
+const skillName=id=>id.replace(/^(lyra|halo)_/,'').split('_').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ');
+export const trailSkills={
+  ...Object.fromEntries(['attack','defend','lyra_heal','halo_heal','sweeping_slash','power_slash','holy_light','healing_wave',
+    'tangled_vines','wing_buffet','reckless_charge','thorn_whip','guard','harden_shell'].map(id=>[id,skillName(id)])),
+};
+
+export async function createTrailBattle(canvas,enemyIds) {
+  const [lyra,halo,monsters,backdrop]=await Promise.all([
+    loadCharacterSheet('lyra','battle','battle.png'),
+    loadCharacterSheet('halo','battle','battle.png'),
+    Promise.all(enemyIds.map(async id=>{
+      const image=new Image();image.src=enemySprite(id);await image.decode();return [id,image];
+    })),
+    (async()=>{const image=new Image();image.src=new URL('../../assets/trail/battle-woodland.webp',import.meta.url);await image.decode();return image;})(),
+  ]);
+  const ctx=canvas.getContext('2d'),sprites=Object.fromEntries(monsters);
+  const starts={lyra:{x:520,y:229},halo:{x:660,y:244}};
+  return function draw(battle,animation,now,settings){
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.imageSmoothingEnabled=false;
+    ctx.fillStyle=forest;
+    ctx.fillRect(0,0,768,432);
+    ctx.drawImage(backdrop,0,0,768,432);
+    const elapsed=animation?Math.max(0,(now-animation.start)*settings.battleSpeed):0;
+    const event=animation?.events[Math.floor(elapsed/330)];
+    const phase=(elapsed%330)/330;
+    const hpBar=(x,y,ratio,color)=>{
+      ctx.fillStyle='#272c26';ctx.fillRect(x-27,y,54,6);
+      ctx.fillStyle=color;ctx.fillRect(x-26,y+1,52*ratio,4);
+    };
+    const groundShadow=(x,y,w)=>{
+      ctx.fillStyle='#26382e66';ctx.beginPath();ctx.ellipse(x,y,w,7,0,0,Math.PI*2);ctx.fill();
+    };
+    const positions={...starts};
+    battle.foes.forEach((foe,i)=>{
+      const x=115+(i%2)*154,y=217+Math.floor(i/2)*58;
+      positions[foe.id]={x,y};
+      if (!foe.hp) ctx.globalAlpha=.38;
+      groundShadow(x,y,29);
+      const image=sprites[foe.definition],size=foe.definition==='shadow_touched_boar'?104:76;
+      const width=size,height=size*image.height/image.width;
+      const hop=event?.actor===foe.id&&event.type==='action'?Math.sin(phase*Math.PI)*16:0;
+      ctx.drawImage(image,x-width/2+hop,y-height,width,height);
+      ctx.globalAlpha=1;
+      ctx.fillStyle='#fff4d9';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+      ctx.fillText(foe.name,x,y+20,145);
+      if (settings.enemyBars&&foe.hp>0) hpBar(x,y+25,foe.hp/foe.stats.hp,'#df996c');
+    });
+    for(const hero of battle.party){
+      const {x,y}=starts[hero.id];
+      groundShadow(x,y,30);
+      const action=event?.actor===hero.id?event:null;
+      if (hero.id==='lyra'){
+        const {image,manifest}=lyra,poses=action?lyraBattlePoses([action]):[];
+        const pose=poses[Math.min(poses.length-1,Math.floor(phase*poses.length))]
+          ??(!hero.hp?'defeated':battle.outcome==='victory'&&!event?'raise':'idle');
+        const [col,row]=manifest.poses[pose];
+        ctx.drawImage(image,col*128,row*128,128,128,x-65,y-116,128,128);
+      } else {
+        const {image,manifest}=halo;
+        const pose=action?.type==='damage'?'hurt':action?.skill==='defend'?'guard':
+          action?.skill==='attack'?'attack':action?'cast':!hero.hp?'defeated':battle.outcome==='victory'&&!event?'victory':'idle';
+        const col=pose==='defeated'?3:action?Math.min(3,Math.floor(phase*4)):
+          [0,1,2,1][Math.floor(now/manifest.frameMs)%4];
+        ctx.drawImage(image,col*128,manifest.rows.indexOf(pose)*128,128,128,x-63,y-100,128,128);
+      }
+      hpBar(x,y+12,hero.hp/hero.stats.hp,'#a9d98b');
+      ctx.fillStyle='#fff4d9';ctx.font='bold 14px system-ui';ctx.textAlign='center';
+      ctx.fillText(hero.name,x,y+33);
+    }
+    if (event?.type==='damage'&&positions[event.actor]) {
+      const {x,y}=positions[event.actor];
+      ctx.fillStyle=event.critical?'#ffd978':'#fff5df';
+      ctx.strokeStyle='#322a27';ctx.lineWidth=3;ctx.font='bold 20px system-ui';ctx.textAlign='center';
+      const label=String(event.amount),rise=y-54-phase*20;
+      ctx.strokeText(label,x,rise);ctx.fillText(label,x,rise);
+    }
+    if (['lyra_heal','halo_heal','healing_wave'].includes(event?.skill)) {
+      drawHealing(ctx,event.targets.map(id=>({x:starts[id].x,y:starts[id].y-40})),phase,event.skill==='healing_wave');
+    }
+  };
+}
+
+export function createBattleSession({battle,rng,data,render,finish,speed}) {
+  let current=battle,selection=[],animation=null,phase='command',choice=null;
+  const targetType=skill=>data.skills[skill].target;
+  const living=()=>current.party.filter(hero=>hero.hp>0);
+  const actor=()=>living()[selection.length];
+  const targets=skill=>(targetType(skill)==='enemy'?current.foes:current.party).filter(f=>f.hp>0);
+  const perform=action=>{
+    const events=[],before=current.log.length;
+    current=action(events);
+    selection=[];choice=null;phase='animation';
+    animation={events,start:performance.now(),lines:current.log.slice(before)};
+    render();
+  };
+  const queue=(skill,target)=>{
+    selection.push({actor:actor().id,skill,target});
+    if(selection.length===living().length)perform(events=>resolvePartyRound(current,selection,data,rng,events));
+    else {phase='command';choice=null;render();}
+  };
+  const select=skill=>{
+    if (['enemy','ally'].includes(targetType(skill))) {phase='target';choice=skill;render();}
+    else queue(skill);
+  };
+  return {
+    get current(){return current;},get animation(){return animation;},
+    update(now){
+      if(phase==='animation'&&now-animation.start>=Math.max(650,animation.events.length*330)/speed){
+        phase=current.outcome==='active'?'command':'result';render();
+      }
+    },
+    back(){
+      if(phase==='target'||phase==='special'){phase='command';choice=null;render();}
+      else if(phase==='command'&&selection.length){selection.pop();render();}
+    },
+    view(){
+      const hero=actor();
+      const recent=animation?.lines.slice(-4)??[];
+      const view={title:'Woodland Encounter',recent,choices:[]};
+      if(phase==='animation') return {...view,title:'Battle in progress'};
+      if(phase==='result')return {...view,title:{victory:'Victory!',defeat:'The party fell',fled:'Escaped!'}[current.outcome],
+        choices:[['Continue',()=>finish(current)]]};
+      const back=['Back',()=>this.back()];
+      if(phase==='target')return {...view,title:trailSkills[choice]+' · Choose target',
+        choices:[...targets(choice).map(target=>[target.name,()=>queue(choice,target.id)]),back]};
+      const specials=availableSkills(hero,data).filter(id=>id!=='attack'&&id!=='defend');
+      if(phase==='special')return {...view,title:hero.name+' · Special',
+        choices:[...specials.map(id=>[(trailSkills[id]??skillName(id))+' · '+data.skills[id].mp+' MP',()=>select(id)]),back]};
+      return {...view,title:hero.name+' · Choose action',choices:[
+        ['Attack',()=>select('attack')],
+        ['Special',()=>{phase='special';render();},specials.length===0],
+        ['Defend',()=>select('defend')],
+        [current.scripted?'Flee unavailable':'Flee · '+Math.round(fleeChance(current,data)*100)+'%',()=>perform(events=>attemptFlee(current,data,rng,events)),current.scripted],
+        ...(selection.length?[back]:[]),
+      ]};
+    },
+  };
+}

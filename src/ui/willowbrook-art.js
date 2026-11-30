@@ -1,19 +1,22 @@
 import {camera} from '../engine/exploration.js';
 import {walkCell} from './lyra-art.js';
 import {loadCharacterSheet} from './sprite-sheet.js';
+import {springAppearance} from '../engine/woodland.js';
 
 const tile = 24;
 const view = {width:16,height:9};
 const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait difficulty-book rug sofa crates plant floor wall threshold blue-rug';
 const actors = 'elder elder-right elder-up elder-left mother father duck rabbit mouse tortoise';
-export const spriteUrl = name => new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
+const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry cave-mouth guard-boar chipmunk beaver goat fern scree rock-floor'.split(' ');
+export const spriteUrl = name => trailProps.includes(name)
+  ? new URL('../../assets/trail/' + name + '.webp',import.meta.url).href : new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
 
 export async function createPainter(canvas) {
   const ctx = canvas.getContext('2d');
   const [lyra,halo,sprites]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
-    Promise.all((props+' '+actors).split(' ').map(async name=>{
+    Promise.all([...(props+' '+actors).split(' '),...trailProps].map(async name=>{
       const image=new Image();
       image.src=spriteUrl(name);
       await image.decode();
@@ -22,7 +25,7 @@ export async function createPainter(canvas) {
   ]);
   const images=Object.fromEntries(sprites);
   ctx.imageSmoothingEnabled=false;
-  const textures = Object.fromEntries(['grass','path','water','floor','wall']
+  const textures = Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
     .map(name=>[name,ctx.createPattern(images[name],'repeat')]));
   const bounds = (x,y,w,h)=>[x*tile,y*tile,w*tile,h*tile];
   function stamp(name,x,y,w,h,mirror=false) {
@@ -90,6 +93,48 @@ export async function createPainter(canvas) {
     ctx.fillStyle=textures.path;
     ctx.fill(square);
   }
+  const terrainCache=new WeakMap();
+  function woodland(map) {
+    const key=map.tiles;
+    let terrain=terrainCache.get(key);
+    if (!terrain) {
+      terrain=document.createElement('canvas');
+      terrain.width=map.tiles[0].length*tile;
+      terrain.height=map.tiles.length*tile;
+      const ground=terrain.getContext('2d');
+      ground.fillStyle=map.rocky?'#7c756a':'#53765b';
+      ground.fillRect(0,0,terrain.width,terrain.height);
+      const layers=[
+        [3.18,map.rocky?'#938b7a':'#638862',.20],
+        [2.80,ground.createPattern(images[map.rocky?'rock-floor':'grass'],'repeat'),.19],
+        [1.51,ground.createPattern(images[map.rocky?'rock-floor':'path'],'repeat'),.15],
+      ];
+      for (const [width,texture,wiggle] of layers) {
+        const patches=new Path2D();
+        for(const route of map.roads)for(let i=1;i<route.length;i++){
+          const [sx,sy]=route[i-1],[ex,ey]=route[i];
+          const segments=Math.ceil(Math.hypot(ex-sx,ey-sy)*4);
+          for(let n=0;n<=segments;n++){
+            const fraction=n/segments,x=sx+(ex-sx)*fraction+.5,y=sy+(ey-sy)*fraction+.5;
+            const radius=(width+wiggle*(Math.sin(x*1.62+y*1.72)+.43*Math.sin(x*5.11-y*2.31)))*tile;
+            patches.moveTo(x*tile+radius,y*tile);
+            patches.arc(x*tile,y*tile,radius,0,Math.PI*2);
+          }
+        }
+        ground.fillStyle=texture;
+        ground.fill(patches);
+      }
+      if (!map.rocky) {
+        for(let y=0;y<map.tiles.length;y++) for(let x=0;x<map.tiles[y].length;x++){
+          if(map.tiles[y][x]!=='.'||(x*19+y*11)%9!==0)continue;
+          ground.fillStyle='#b99b7499';
+          ground.fillRect((x+.12)*tile,(y+.64)*tile,4,2);
+        }
+      }
+      terrainCache.set(key,terrain);
+    }
+    ctx.drawImage(terrain,0,0);
+  }
   function interior(map) {
     const w=map.tiles[0].length,h=map.tiles.length;
     ctx.save();
@@ -106,7 +151,7 @@ export async function createPainter(canvas) {
     stamp('threshold',map.doors[0].x,h-.48,1,.48);
     if (w===15) surface('wall',6.1,1,.76,2);
   }
-  function actor({id,x,y,facing,moving,walkElapsed},now) {
+  function actor({id,x,y,facing,moving,walkElapsed,art:override},now) {
     ctx.beginPath();
     ctx.ellipse((x+.5)*tile,(y+.84)*tile,tile*.28,tile*.105,0,0,2*Math.PI);
     ctx.fillStyle='#30281f46';
@@ -130,14 +175,14 @@ export async function createPainter(canvas) {
       return;
     }
     const bob = moving ? Math.sin(now/29)*.043 : 0;
-    const art = id==='elder' && facing!=='down' ? 'elder-'+facing : id;
+    const art = override??(id==='elder' && facing!=='down' ? 'elder-'+facing : id);
     const image=images[art];
-    const h=id==='mouse' ? .81 : 1.16;
+    const h=id==='mouse' ? .81 : id==='guard_boar'?1.35:1.16;
     const w=h*image.width/image.height;
     stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && id!=='elder');
   }
   return function paint(map,state,x,y,cast,now) {
-    const zoom=state.mapId==='village' ? .72 : 1;
+    const zoom=state.mapId==='village' ? .72 : map.zone?.length ? .84 : 1;
     const w=view.width/zoom,h=view.height/zoom;
     const c=camera(map,x,y,w,h);
     ctx.setTransform(1,0,0,1,0,0);
@@ -145,16 +190,25 @@ export async function createPainter(canvas) {
     ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.scale(2*zoom,2*zoom);
     ctx.translate(Math.round(-c.x*tile*zoom)/zoom,Math.round(-c.y*tile*zoom)/zoom);
-    if (state.mapId==='village') village(map); else interior(map);
+    if (state.mapId==='village') village(map); else if(map.zone)woodland(map);else interior(map);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
     const depth = [...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84}))];
     depth.sort((a,b)=>a.depth-b.depth);
     for (const item of depth) {
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
-      if (!item.art) actor(item,now);
+      if (item.id) actor(item,now);
       else {
         const shake=item.art==='shrub'&&state.quest==='tipped' && now%1450<460 ? Math.sin(now/29)*.09 : 0;
-        stamp(item.art,item.x+shake,item.y,item.w,item.h);
+        const art=item.flag==='spring'?springAppearance(state):
+          item.flag==='treasure'&&state.treasures.includes('boar_treasure')?'chest-open':item.art;
+        stamp(art,item.x+shake,item.y,item.w,item.h);
+        if (art==='spring') {
+          const offset=Math.floor(now/240)%3;
+          ctx.fillStyle='#eaffc3';
+          for(const [x,y] of [[.46,.45],[1.52,.82],[.9,1.19]]){
+            ctx.fillRect((item.x+x)*tile,(item.y+y-offset*.08)*tile,2,2);
+          }
+        }
         if (shake && Math.abs(shake)>.035) stamp('flowers',item.x+.03-shake,item.y-.15,.25,.2);
       }
     }

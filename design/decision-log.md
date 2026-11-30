@@ -223,3 +223,7 @@ Style A (Painterly Storybook) supersedes the procedural 16-bit Willowbrook art. 
 
 ### Willowbrook pixel-art playtest and controller support
 The new Willowbrook art direction uses the approved reference's muted palette, clear pixel clusters, quiet ground textures and top-down readability. The existing village geometry and character identities carry forward. Standard browser-mapped controllers support exploration, dialogue and in-game menu navigation.
+
+### Woodland Trail milestone — 2026-11-30
+
+Recorded provisional acceptance of Willowbrook functionality and kept the NPC art work open. Added the three woodland maps, optional boar guard and one-time Halo MP reward, blocked Chapter 2 spur, Upper Woodland spring, and safe Foothills approach. Implemented full persistent exploration-to-combat integration and shared controls. Woodland groups preserve the approved marginal frequencies; the 4–5, 4–5 and 6–8 step ranges are adjustable working defaults. No cave interior or combat balance values were changed.

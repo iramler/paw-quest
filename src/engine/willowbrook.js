@@ -1,6 +1,7 @@
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
 import {maps} from '../data/willowbrook.js';
+import {collectGuardedTreasure,recoverAtSpring,springAppearance} from './woodland.js';
 
 export const difficulties = {
   easy: 'Springs fully restore HP and MP and can be reused. Fleeing always succeeds.',
@@ -13,7 +14,7 @@ export const objectives = {
   looking:'Find someone in Willowbrook who needs help.',
   tipped:'Investigate the rustling bush near the eastern trail.',
   escort:'Bring the winged slime back to Elder Whiskerpaw.',
-  ready:'Halo has joined the party. The eastern trail is open.',
+  ready:'Follow the eastern trail through the woods to Gaunt’s Cave.',
 };
 const scripts = {
   assignment:[
@@ -90,6 +91,8 @@ export function interactVillage(state, data, activeMaps = maps) {
       const lyra = applyUpgrade(state.party[0],data.characters.lyra,'hp','minor',data.balance);
       return {...closed,quest:next,party:[lyra,hero('halo',data,lyra.xp,lyra.level)]};
     }
+    if (next === 'spring') return recoverAtSpring(closed);
+    if (next === 'treasure') return collectGuardedTreasure(closed,data);
     if (next === 'rest') return {
       ...closed, checkpoint:{...home},
       party:state.party.map(member=>({...member,hp:member.stats.hp,mp:member.stats.mp})),
@@ -114,15 +117,40 @@ export function interactVillage(state, data, activeMaps = maps) {
   if (id === 'bush') return state.quest === 'tipped'
     ? cue(state,scripts.discovery,'escort')
     : say(state,'','A leafy bush grows beside the trail.');
-  if (id === 'exit') return say(state,'',state.quest === 'ready'
-    ? 'The woodland trail is open. Your Willowbrook playtest ends here.'
-    : 'Better finish up in Willowbrook before heading into the woods.');
+  if (id === 'exit') return state.quest==='ready'
+    ? walkVillage(state,state.facing,activeMaps)
+    : say(state,'','Better finish up in Willowbrook before heading into the woods.');
+  if (id === 'trail-keeper') return say(state,target.name,'If your whole party falls, you’ll wake at your last resting place fully recovered. You keep your experience and treasures. A little practice goes a long way out here.');
+  if (id === 'lookout') return say(state,target.name,'There’s a boar guarding a chest in the next clearing. I’d try it around level 3. Walk up and interact when you’re ready. Once you challenge a foe you can see, there’s no fleeing!');
+  if (id === 'chipmunk') return say(state,target.name,{
+    easy:'The spring up ahead restores all your HP and MP. You can use it whenever you need it, and it becomes your resting place.',
+    normal:'The spring up ahead restores half your maximum HP and MP and becomes your resting place. It only works once per visit to the woods, even if you’re already full.',
+    hard:"Normally it is Easy to find recovery springs, but most of them seem to have dried up. Make sure you're prepared!",
+  }[state.difficulty]);
+  if (id === 'beaver-a') return say(state,target.name,'Whiskerpaw sent us to clear the fallen trees. My partner insists on measuring every branch twice. We’ll have the east spur open eventually.');
+  if (id === 'beaver-b') return say(state,target.name,'I measured the branch twice because somebody ate the first measuring stick.');
+  if (id === 'blocked_path') return say(state,'','Fallen trees block this spur while the beavers work. The path to the foothills continues east.');
+  if (id === 'goat') return say(state,target.name,'There’s a ruckus in that cave. I heard wings flapping, and something that sounded like a very worried bubble.');
+  if (id === 'cave_entrance') return say(state,'','Gaunt’s Cave. Strange noises echo from inside. This is the end of the Woodland Trail playtest.');
+  if (id === 'trail_spring') {
+    const appearance=springAppearance(state);
+    if (appearance==='spring-dry') return say(state,'','The spring has dried up.');
+    if (appearance==='spring-used') return say(state,'','The spring will recover when you leave the woods and return.');
+    return say(state,'','You rest at the spring. It becomes your new resting place.','spring');
+  }
+  if (id === 'boar_treasure') {
+    if (state.treasures.includes(id)) return say(state,'','The chest is empty.');
+    if (!state.scriptedDefeats.includes('guard_boar')) return say(state,'','The shadow-touched boar is guarding this chest.');
+    return say(state,'','Halo receives a permanent +2 maximum MP boost!','treasure');
+  }
   if (id === 'bed') return say(state,'','Lyra rests. The party’s HP and MP are fully restored.','rest');
   return flavor[id] ? say(state,people[id] ? id : target.name,flavor[id]) : state;
 }
 export function walkVillage(state, direction, activeMaps = maps) {
-  if (state.mapId === 'village' && state.quest === 'ready' && state.x === 45 && state.y === 14 && direction === 'right') {
-    return interactVillage({...state,facing:direction},null,activeMaps);
+  const [dx,dy]=directions[direction]??[0,0];
+  if (!state.dialogue&&state.mapId==='village'&&state.quest==='ready'&&state.x+dx===46&&state.y+dy===14) {
+    return {...state,mapId:'lower',x:1,y:13,facing:direction,steps:state.steps+1,
+      followers:state.followers.map(follower=>({...follower,x:1,y:13}))};
   }
   return step(state,direction,activeMaps);
 }
@@ -132,8 +160,8 @@ export function serializeSave(state) {
   const {dialogue, ...game} = state;
   return JSON.stringify({format:'paw-quest',version:1,game});
 }
-function validPosition(map, x, y) {
-  return walkable({...map,npcs:map.npcs.filter(n=>!n.roam)},x,y);
+function validPosition(map, x, y, defeats) {
+  return walkable({...map,npcs:map.npcs.filter(n=>!n.roam&&(!n.guard||!defeats?.includes?.(n.id)))},x,y);
 }
 export function parseSave(text, data) {
   const save = JSON.parse(text);
@@ -143,9 +171,9 @@ export function parseSave(text, data) {
   if (s?.mapId === 'home' && s.y === 2 && [8,9,10,11].includes(s.x)) {
     s = {...s,x:s.x===10 ? 11 : s.x,y:3};
   }
-  if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(maps[s.mapId],s.x,s.y) ||
+  if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(maps[s.mapId],s.x,s.y,s.scriptedDefeats) ||
       !Object.hasOwn(directions,s.facing) || !Object.hasOwn(difficulties,s.difficulty) ||
-      !Object.hasOwn(objectives,s.quest) || s.chapter !== 1 || !Number.isSafeInteger(s.steps) || s.steps < 0) {
+      !Object.hasOwn(objectives,s.quest) || (maps[s.mapId].zone&&s.quest!=='ready') || s.chapter !== 1 || !Number.isSafeInteger(s.steps) || s.steps < 0) {
     throw new Error('Invalid Willowbrook save.');
   }
   const expected = s.quest === 'ready' ? ['lyra','halo'] : ['lyra'];
@@ -175,7 +203,17 @@ export function parseSave(text, data) {
   });
   const activeFollower = s.quest === 'escort' || s.quest === 'ready';
   const savedFollower = s.followers?.[0];
-  const follower = savedFollower?.id === 'halo' && validPosition(maps[s.mapId],savedFollower.x,savedFollower.y)
+  const follower = savedFollower?.id === 'halo' && validPosition(maps[s.mapId],savedFollower.x,savedFollower.y,s.scriptedDefeats)
     ? {id:'halo',x:savedFollower.x,y:savedFollower.y} : {id:'halo',x:s.x,y:s.y};
-  return {...s,party,dialogue:null,followers:activeFollower?[follower]:[]};
+  const zone=maps[s.mapId].zone??null;
+  const counter=s.encounter;
+  if (!Number.isSafeInteger(counter.steps)||counter.steps<0||
+      (counter.threshold!==null&&(!Number.isSafeInteger(counter.threshold)||counter.threshold<1||counter.steps>=counter.threshold))||
+      (counter.seed!==undefined&&(!Number.isInteger(counter.seed)||counter.seed<0||counter.seed>0xffffffff))||
+      !s.bestiary.every(entry=>entry&&typeof entry.id==='string'&&Number.isSafeInteger(entry.seen)&&
+        Number.isSafeInteger(entry.defeated)&&entry.defeated>=0&&entry.seen>=entry.defeated)) {
+    throw new Error('Invalid encounter progress.');
+  }
+  const encounter=zone===counter.zone?counter:{...counter,zone,steps:0,threshold:null};
+  return {...s,party,encounter,dialogue:null,followers:activeFollower?[follower]:[]};
 }
