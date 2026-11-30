@@ -4,7 +4,7 @@ Last reviewed: 2026-11-29
 
 ## Current milestone: playable Chapter 1 (The First Ember)
 
-**Next action:** Verify Willowbrook layout preview, then integrate woodland artwork, opening quest and recruitment. Encounter tables and step thresholds remain integration work.
+**Next action:** Playtest the Willowbrook opening and then integrate the lower Woodland Trail, encounter groups and step thresholds.
 
 **Current phase:** Chapter 1 exploration and story integration. Combat and initial exploration foundations implemented.
 
@@ -191,3 +191,6 @@ PR #15 merged after CI run 46322050520 passed. User confirmed all ten browser ch
 
 ## Willowbrook artwork increment
 PR #17 passed CI and merged; map now 48 × 32 with isolated western bank. Southward expansion remains possible. Initial procedural woodland pixel artwork and interior floor/wall rendering on feature branch; no collision changes. Concept reference not a runtime tileset. Character sprites, furniture, visual acceptance and quest scripting outstanding.
+
+## Willowbrook opening slice
+Painterly exterior and furnished interiors, new game and difficulty, the mentor quest and Halo recruitment, home recovery, quest journal, and versioned saves are implemented for the village. The eastern trail opens as the endpoint of this build. Chapter-wide asset production, woodland recovery and encounters, and end-to-end chapter verification remain open.

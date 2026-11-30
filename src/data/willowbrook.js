@@ -1,11 +1,111 @@
-// Working layout, not final artwork or quest scripts.
-const grid=Array.from({length:32},(_,y)=>Array.from({length:40},(_,x)=>x===0||x===39||y===0||y===31?'#':x<=3+Math.round(Math.sin(y/5))?'~':'g'));
-function rect(x,y,w,h,t){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)grid[j][i]=t;}
-rect(7,14,32,2,'.');rect(11,8,2,7,'.');rect(28,8,2,7,'.');rect(17,11,8,8,'.');rect(19,13,3,3,'~');
-rect(8,3,8,5,'#');grid[7][12]='d';rect(25,3,8,5,'#');grid[7][29]='d';
-rect(8,19,7,5,'#');rect(28,19,7,5,'#');rect(11,16,2,3,'.');rect(30,16,2,3,'.');
-for(const [x,y] of [[6,2],[18,3],[22,5],[36,3],[35,9],[6,11],[36,12],[37,17],[6,25],[8,29],[35,28],[37,26],[34,11]])grid[y][x]='#';
-grid[13][36]='#'; // future Halo bush
-const home=['###############','#.....#.......#','#.....#.......#','#.............#','#.............#','#.............#','#.............#','#.............#','#######d#######'];
-const elder=['#############','#...........#','#...........#','#...........#','#...........#','#...........#','######d######'];
-export const maps={village:{name:'Willowbrook',tiles:grid.map((r,y)=>y===0||y===31?'#'.repeat(48):'#'+'g'.repeat(7)+r.map((v,x)=>x===0?'~':v).join('')),npcs:[{x:32,y:16,name:'Villager (placeholder)',text:'Welcome to Willowbrook!'},{x:45,y:14,name:'Woodland exit (preview gate)',text:'The woodland is not open in this layout preview.'}],doors:[{x:20,y:7,map:'home',toX:7,toY:7},{x:37,y:7,map:'elder',toX:6,toY:5}]},home:{name:"Lyra's home",tiles:home,npcs:[{x:3,y:4,name:'Parent (placeholder)',text:'Good morning, Lyra!'},{x:11,y:4,name:'Parent (placeholder)',text:'Enjoy your adventure!'}],doors:[{x:7,y:8,map:'village',toX:20,toY:8}]},elder:{name:"Whiskerpaw's cottage",tiles:elder,npcs:[{x:6,y:2,name:'Elder Whiskerpaw',text:'Welcome, young adventurer. (Quest scripting pending.)'}],doors:[{x:6,y:6,map:'village',toX:37,toY:8}]}};
+const width = 48;
+const height = 32;
+const grid = Array.from({length: height}, (_, y) => Array.from({length: width}, (_, x) => {
+  if (x === 0 || x === width - 1 || y === 0 || y === height - 1) return '#';
+  return x >= 8 && x <= 11 + Math.round(Math.sin(y / 5)) ? '~' : 'g';
+}));
+function fill(tiles, x, y, w, h, tile) {
+  for (let row = y; row < y + h; row++) {
+    for (let column = x; column < x + w; column++) tiles[row][column] = tile;
+  }
+}
+function scenery(art, x, y, w, h, depth = y + h) {
+  return {art, x, y, w, h, depth};
+}
+
+fill(grid, 15, 14, 32, 2, '.');
+fill(grid, 19, 8, 2, 7, '.');
+fill(grid, 36, 8, 2, 7, '.');
+fill(grid, 25, 11, 8, 8, '.');
+fill(grid, 27, 13, 3, 3, '~');
+fill(grid, 19, 16, 2, 3, '.');
+fill(grid, 38, 16, 2, 3, '.');
+
+const villageArt = [scenery('fountain', 26.6, 12.2, 3.8, 3.8, 15.8)];
+for (const {art, x, y, w, door} of [
+  {art: 'lyra-house', x: 16, y: 3, w: 8, door: 20},
+  {art: 'elder-house', x: 33, y: 3, w: 8, door: 37},
+  {art: 'rose-house', x: 16, y: 19, w: 7},
+  {art: 'blue-house', x: 36, y: 19, w: 7},
+]) {
+  fill(grid, x, y, w, 5, '#');
+  if (door) grid[y + 4][door] = 'd';
+  villageArt.push(scenery(art, x - .25, y - 2.15, w + .5, 7.2, y + 4.7));
+}
+for (const [index, [x,y]] of [
+  [4,3],[6,8],[3,14],[5,21],[2,29],[14,2],[26,3],[30,5],[44,3],
+  [43,9],[14,11],[44,12],[45,17],[14,25],[16,29],[43,28],[45,26],[42,11],
+  [19,1],[22,1],[32,2],[38,1],[46,5],[14,19],[22,26],[34,29],
+  [1,9],[2,19],[6,27],[29,30],[47,11],[47,18],[30,1],[24,30],
+].entries()) {
+  grid[y][x] = '#';
+  villageArt.push(scenery(index % 3 === 1 ? 'amber-tree' : 'oak', x - 1, y - 2.45, 3, 3.5, y + .8));
+}
+for (const [x,y] of [[14,6],[17,10],[23,8],[32,9],[35,10],[22,12],[35,17],[24,20],[31,21],[39,25],[15,27],[32,25],[21,28],[44,19],[39,11],[3,17],[3,24],[6,14]]) {
+  villageArt.push(scenery('flowers', x, y + .15, 1, .65));
+}
+for (const [x,y] of [[7,4],[7,13],[7,23],[12,7],[13,17],[12,26],[45,25],[15,22]]) {
+  villageArt.push(scenery('reeds', x, y - .1, 1, 1));
+}
+grid[13][44] = '#';
+villageArt.push(scenery('shrub', 43.5, 12.5, 2, 1.5, 13.85));
+villageArt.push(scenery('sign', 42.9, 15.85, 1.15, 1.25, 16.85));
+grid[16][43] = '#';
+
+function interior(w, h, door, furniture, divider) {
+  const tiles = Array.from({length:h}, (_,y) => Array.from({length:w}, (_,x) =>
+    x === 0 || x === w - 1 || y === 0 || y === h - 1 ? '#' : '.'));
+  tiles[h - 1][door] = 'd';
+  if (divider) fill(tiles, ...divider, '#');
+  for (const item of furniture) if (item.block) fill(tiles, ...item.block, '#');
+  return tiles.map(row => row.join(''));
+}
+const homeArt = [
+  {...scenery('bed', 1, .8, 2.6, 2.5), block:[1,1,2,2]},
+  {...scenery('plant', 4.6, .8, 1.3, 1.55), block:[5,1,1,1]},
+  {...scenery('counter', 8, .5, 3.7, 2.7), block:[8,1,4,1]},
+  {...scenery('hearth', 11.85, .1, 2.15, 3), block:[12,1,2,2]},
+  {...scenery('table', 9.9, 4.65, 3.85, 2.8), block:[10,5,3,2]},
+  {...scenery('sofa', 1.25, 4.95, 3.7, 2.2), block:[1,6,4,1]},
+  {...scenery('compass', 12.8, 2.72, 1.05, 1.45), block:[13,3,1,1]},
+  {...scenery('blue-rug', 5.85, 4.2, 3.4, 3.55), ground:true},
+  {...scenery('rug', 1.2, 3.35, 3, 1.7), ground:true},
+];
+const elderArt = [
+  {...scenery('books', .9, 0, 2.5, 2.7), block:[1,1,2,1]},
+  {...scenery('portrait', 5.7, .02, 1.65, 1.2), block:[6,1,1,1]},
+  {...scenery('hearth', 9.72, .02, 2.3, 2.75), block:[10,1,2,1]},
+  {...scenery('desk', 1.2, 3.25, 3.3, 2.55), block:[1,4,3,1]},
+  {...scenery('crates', 9.85, 3.55, 2.1, 1.9), block:[10,4,2,1]},
+  {...scenery('rug', 4.25, 2.9, 4.5, 2.7), ground:true},
+];
+const actor = (id, name, x, y, facing = 'down') => ({id, name, x, y, facing});
+export const maps = {
+  village: {
+    name: 'Willowbrook', tiles: grid.map(row => row.join('')), art: villageArt,
+    npcs: [
+      actor('duck', 'Mallow', 32, 16, 'left'),
+      {...actor('rabbit', 'Bramble', 19, 11, 'right'), roam:[[19,11],[19,12],[20,12],[20,11]]},
+      {...actor('mouse', 'Pip', 25, 18, 'up'), roam:[[25,18],[26,18],[26,19],[25,19]]},
+      actor('tortoise', 'Alder', 34, 18, 'left'),
+      {id:'bush',name:'Bush',x:44,y:13,object:true},
+      {id:'sign',name:'Trail sign',x:43,y:16,object:true},
+      {id:'exit',name:'Woodland trail',x:46,y:14,object:true},
+    ],
+    doors: [{x:20,y:7,map:'home',toX:7,toY:7},{x:37,y:7,map:'elder',toX:6,toY:5}],
+  },
+  home: {
+    name: 'Lyra’s home', tiles: interior(15,9,7,homeArt,[6,1,1,2]), art: homeArt,
+    npcs:[actor('mother','Mother',10,3),actor('father','Father',4,4,'right'),
+      {id:'bed',name:'Lyra’s bed',x:2,y:2,object:true},
+      {id:'compass',name:'Brass compass',x:13,y:3,object:true}],
+    doors:[{x:7,y:8,map:'village',toX:20,toY:8}],
+  },
+  elder: {
+    name: 'Whiskerpaw’s cottage', tiles: interior(13,7,6,elderArt), art: elderArt,
+    npcs:[actor('elder','Elder Whiskerpaw',6,2),
+      {id:'portrait',name:'Old portrait',x:6,y:1,object:true},
+      {id:'desk',name:'Map table',x:3,y:4,object:true}],
+    doors:[{x:6,y:6,map:'village',toX:37,toY:8}],
+  },
+};

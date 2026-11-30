@@ -1,1 +1,44 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paw Quest | Willowbrook layout preview</title><link rel="stylesheet" href="../src/ui/exploration.css"><main><header><a href="../">Paw Quest</a> · Willowbrook layout preview <button id="menu">Menu</button></header><p id="status"></p><canvas id="world" width="640" height="384" aria-label="Willowbrook layout"></canvas><section id="dialogue" hidden aria-live="polite"></section><div class="controls"><div class="pad"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div><div><button id="cancel">B</button><button id="confirm">A</button></div></div><p>Arrows/WASD: move · Enter/Z: interact · Esc/X: close · Tab: menu. Working village layout; temporary graphics and dialogue. No quest progress.</p></main><script type="module" src="../src/ui/exploration.js"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Paw Quest RPG · The First Ember</title>
+  <link rel="stylesheet" href="../src/ui/willowbrook.css">
+</head>
+<body>
+  <main aria-label="Paw Quest RPG">
+    <header>
+      <a href="../">Paw Quest RPG</a>
+      <span id="location">The First Ember</span>
+      <button id="menu" type="button" hidden>Menu</button>
+    </header>
+    <div id="screen">
+      <canvas id="world" width="768" height="432" aria-label="Willowbrook"></canvas>
+      <p id="prompt" hidden></p>
+      <section id="dialogue" aria-live="polite" hidden>
+        <img id="portrait" alt="" hidden>
+        <div><strong id="speaker"></strong><p id="line"></p></div>
+        <button id="next" type="button" aria-label="Continue dialogue">›</button>
+      </section>
+      <section id="panel" aria-label="Game menu"><p>Loading Willowbrook…</p></section>
+      <div class="touch" hidden>
+        <div class="pad" aria-label="Movement">
+          <button type="button" data-dir="up" aria-label="Up">↑</button>
+          <button type="button" data-dir="left" aria-label="Left">←</button>
+          <button type="button" data-dir="down" aria-label="Down">↓</button>
+          <button type="button" data-dir="right" aria-label="Right">→</button>
+        </div>
+        <div class="actions">
+          <button id="cancel" type="button" aria-label="Back">B</button>
+          <button id="confirm" type="button" aria-label="Interact">A</button>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Arrows / WASD to move · Enter / Z to interact · Esc / X to go back · Tab for menu</p>
+    <p class="rotate">Rotate your phone to landscape to play.</p>
+    <p id="notice" role="status"></p>
+  </main>
+  <script type="module" src="../src/ui/willowbrook.js"></script>
+</body>
+</html>
