@@ -5,6 +5,7 @@ import {
   interactVillage, walkVillage, serializeSave, parseSave,
 } from '../engine/willowbrook.js';
 import {createPainter,spriteUrl} from './willowbrook-art.js';
+import {readGamepad} from './gamepad.js';
 
 const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
@@ -16,10 +17,13 @@ const controls={
 const skillLabels={sweeping_slash:'Sweeping Slash',lyra_heal:'Heal',halo_heal:'Heal',power_slash:'Power Slash',holy_light:'Holy Light',healing_wave:'Healing Wave'};
 const entries=['Party','Specials','Upgrades','Quests','Bestiary','Save','Load','Settings','Title Screen'];
 const held=new Map();
-let queuedDirection;
+let queuedDirection, previousPad, padRepeatAt=0;
 function clearMovement() { held.clear(); queuedDirection=undefined; }
 function pressDirection(input, direction) {
-  if (!held.has(input)) queuedDirection=direction;
+  if (held.get(input)!==direction) {
+    queuedDirection=direction;
+    held.delete(input);
+  }
   held.set(input,direction);
 }
 const delay=140;
@@ -197,7 +201,11 @@ function slots(writing,fromTitle=false) {
   else {
     const input=document.createElement('input');
     input.type='file';input.accept='.json,application/json';input.hidden=true;
-    button('Import JSON',()=>input.click());
+    button('Import JSON',()=>{
+      if (navigator.userActivation && !navigator.userActivation.isActive) {
+        inform('Use a mouse, touch, or the keyboard to choose an import file.');
+      } else input.click();
+    });
     input.onchange=async()=>{
       try {
         const file=input.files[0];
@@ -260,12 +268,12 @@ function renderDialogue() {
   dialogue.hidden=!lastDialogue;
   if (!lastDialogue) return;
   const [speaker,text]=lastDialogue.lines[lastDialogue.page];
-  byId('speaker').textContent=people[speaker]??(speaker==='halo'?'Winged slime':'');
+  byId('speaker').textContent=people[speaker]??speaker;
   if (speaker==='halo' && state.quest!=='ready') byId('speaker').textContent='Winged slime';
   byId('line').textContent=text;
   const portrait=byId('portrait');
-  portrait.hidden=!speaker;
-  if (speaker) portrait.src=spriteUrl(['lyra','halo'].includes(speaker)?speaker+'-down':speaker);
+  portrait.hidden=!Object.hasOwn(people,speaker);
+  if (!portrait.hidden) portrait.src=spriteUrl(['lyra','halo'].includes(speaker)?speaker+'-down':speaker);
 }
 function act() {
   if (scene!=='play'||performance.now()-started<delay) return;
@@ -290,6 +298,50 @@ function cancel() {
   }
   clearMovement();
 }
+function padMenu(direction) {
+  const options=[...panel.querySelectorAll('button:not(:disabled),select:not(:disabled),input[type=checkbox]:not(:disabled)')];
+  if (!options.length) return;
+  const current=document.activeElement;
+  const index=options.indexOf(current);
+  if (direction==='confirm') {
+    if (current instanceof HTMLSelectElement) return;
+    (options[index]??options.find(option=>!option.closest('header'))??options[0]).click();
+    return;
+  }
+  const horizontal=direction==='left'||direction==='right';
+  const offset=direction==='up'||direction==='left' ? -1 : 1;
+  if (horizontal && current instanceof HTMLSelectElement) {
+    current.selectedIndex=(current.selectedIndex+offset+current.options.length)%current.options.length;
+    current.dispatchEvent(new Event('change',{bubbles:true}));
+    return;
+  }
+  const step=!horizontal && current.closest('.menu-grid') ? offset*3 : offset;
+  options[index<0?0:(index+step+options.length)%options.length].focus();
+}
+
+function pollGamepad(now) {
+  const previous=previousPad;
+  const pad=document.hasFocus() ? readGamepad(navigator.getGamepads?.()) : null;
+  previousPad=pad;
+  if (!pad) {held.delete('gamepad');return;}
+  const same=previous?.index===pad.index;
+  if (pad.menu && (!same || !previous.menu)) {
+    menu();
+  } else if (pad.cancel && (!same || !previous.cancel)) {
+    cancel();
+  } else if (pad.confirm && (!same || !previous.confirm)) {
+    if (scene==='play') act(); else padMenu('confirm');
+  }
+  if (!pad.direction) {held.delete('gamepad');return;}
+  const changed=!same||pad.direction!==previous.direction;
+  if (scene==='play') {
+    if (!state.dialogue && (changed || held.has('gamepad'))) pressDirection('gamepad',pad.direction);
+  } else if (changed || now>=padRepeatAt) {
+    padMenu(pad.direction);
+    padRepeatAt=now+(changed?350:125);
+  }
+}
+
 function handleKey(event) {
   const k=event.key.length===1?event.key.toLowerCase():event.key;
   if (event.target.matches('select,input') && !['Escape','Tab'].includes(k)) return;
@@ -325,6 +377,7 @@ function roam(now) {
   }
 }
 function frame(now) {
+  pollGamepad(now);
   if (scene==='play' && !state.dialogue) {
     if ((queuedDirection || held.size) && now-started>=delay) {
       previous=state;

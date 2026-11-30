@@ -1,10 +1,10 @@
 import {camera} from '../engine/exploration.js';
 
-const tile = 48;
+const tile = 24;
 const view = {width:16,height:9};
-const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain sign grass path water reeds bed hearth counter table books desk portrait difficulty-book rug sofa crates plant floor wall threshold blue-rug';
+const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait difficulty-book rug sofa crates plant floor wall threshold blue-rug';
 const actors = 'lyra-down lyra-right lyra-up lyra-left halo-down halo-right halo-up halo-left elder elder-right elder-up elder-left mother father duck rabbit mouse tortoise';
-export const spriteUrl = name => new URL('../../assets/willowbrook/' + name + '.webp',import.meta.url).href;
+export const spriteUrl = name => new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
 
 export async function createPainter(canvas) {
   const ctx = canvas.getContext('2d');
@@ -14,17 +14,9 @@ export async function createPainter(canvas) {
     await image.decode();
     return [name,image];
   })));
-  const textures = Object.fromEntries(['grass','path','water','floor','wall'].map(name=>{
-    const swatch = document.createElement('canvas');
-    const size = ['floor','wall'].includes(name) ? 144 : 192;
-    swatch.width = swatch.height = size*2;
-    const paint = swatch.getContext('2d');
-    for (let x=0;x<2;x++) for (let y=0;y<2;y++) {
-      paint.setTransform(x?-1:1,0,0,y?-1:1,x*2*size,y*2*size);
-      paint.drawImage(images[name],0,0,size,size);
-    }
-    return [name,ctx.createPattern(swatch,'repeat')];
-  }));
+  ctx.imageSmoothingEnabled=false;
+  const textures = Object.fromEntries(['grass','path','water','floor','wall']
+    .map(name=>[name,ctx.createPattern(images[name],'repeat')]));
   const bounds = (x,y,w,h)=>[x*tile,y*tile,w*tile,h*tile];
   function stamp(name,x,y,w,h,mirror=false) {
     ctx.save();
@@ -61,35 +53,41 @@ export async function createPainter(canvas) {
     }
     river.lineTo(12*tile,-tile);
     river.closePath();
-    ctx.lineWidth=11;
-    ctx.strokeStyle='#b9ab6d';
+    ctx.lineWidth=8;
+    ctx.strokeStyle='#74916d';
     ctx.stroke(river);
-    ctx.lineWidth=5;
-    ctx.strokeStyle='#d2c291';
+    ctx.lineWidth=4;
+    ctx.strokeStyle='#b9a27e';
     ctx.stroke(river);
     ctx.fillStyle=textures.water;
     ctx.fill(river);
 
     const lanes = [
-      [[15,15],[19.9,15],[27,14.9],[35,15.1],[40,14.97],[47,14.7]],
-      [[20,7.65],[20,10.4],[19.9,15],[20,19.15]],
-      [[37,7.65],[37,10.4],[36.95,15],[39,17.45],[39.13,19.25]],
+      [[15,14.95],[16.5,14.75],[19.9,15],[23,15.18],[27,14.9],[35,15.1],[40,14.97],[43,14.78],[47,14.7]],
+      [[20,7.65],[19.88,9.4],[20.2,12.4],[19.9,15],[20.12,17],[20,19.15]],
+      [[37,7.65],[37.15,9.9],[36.8,12.5],[36.95,15],[39,17.45],[39.13,19.25]],
     ];
-    ctx.fillStyle=textures.path;
-    for (const [spread,opacity] of [[.25,.2],[.15,.35],[.06,.65],[0,1]]) {
-      ctx.globalAlpha=opacity;
-      path(textures.path,lanes,1.73+spread*2);
-      ctx.beginPath();
-      ctx.roundRect(...bounds(25.07-spread,11.14-spread,7.86+spread*2,7.72+spread*2),tile*1.22);
-      ctx.fill();
+    const square=new Path2D();
+    square.moveTo(25.15*tile,18.1*tile);
+    for (const [x,y] of [[24.85,16.45],[25.05,13.05],[25.65,11.65],[26.35,11.2],
+      [28.4,11.02],[30.8,11.15],[32.05,11.8],[32.68,13.2],[33.05,15.7],
+      [32.35,17.6],[31.45,18.68],[28.85,19.05],[26.15,18.76]]) {
+      square.lineTo(x*tile,y*tile);
     }
-    ctx.globalAlpha=1;
+    square.closePath();
+    path('#98a67d',lanes,1.98);
+    ctx.lineWidth=3;
+    ctx.strokeStyle='#98a67d';
+    ctx.stroke(square);
+    path(textures.path,lanes,1.74);
+    ctx.fillStyle=textures.path;
+    ctx.fill(square);
   }
   function interior(map) {
     const w=map.tiles[0].length,h=map.tiles.length;
     ctx.save();
     ctx.shadowColor='#0c0e0d';
-    ctx.shadowBlur=28;
+    ctx.shadowOffsetY=2;
     ctx.fillStyle='#241d18';
     ctx.fillRect(...bounds(0,0,w,h));
     ctx.restore();
@@ -115,14 +113,14 @@ export async function createPainter(canvas) {
     stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && !['lyra','halo','elder'].includes(id));
   }
   return function paint(map,state,x,y,cast,now) {
-    const zoom=state.mapId==='village' ? .8 : 1;
+    const zoom=state.mapId==='village' ? .72 : 1;
     const w=view.width/zoom,h=view.height/zoom;
     const c=camera(map,x,y,w,h);
     ctx.setTransform(1,0,0,1,0,0);
     ctx.fillStyle='#25241d';
     ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.scale(zoom,zoom);
-    ctx.translate(-c.x*tile,-c.y*tile);
+    ctx.translate(Math.round(-c.x*tile*zoom)/zoom,Math.round(-c.y*tile*zoom)/zoom);
     if (state.mapId==='village') village(map); else interior(map);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
     const depth = [...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84}))];

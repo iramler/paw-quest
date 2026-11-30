@@ -220,3 +220,6 @@ User approved proceeding with woodland artwork and future southward expansion if
 
 ### Willowbrook painterly artwork and opening
 Style A (Painterly Storybook) supersedes the procedural 16-bit Willowbrook art. The opening build uses individual environment and furniture illustrations plus Lyra, Halo and Whiskerpaw sprites adapted from approved references. NPC names, decoration, furniture and exact dialogue are working implementation choices. The mentor sequence depicts Halo's request through gestures and leaves the in-world reveal of the slimes' names open. The eastern trail unlocks on recruitment and marks this playtest's endpoint.
+
+### Willowbrook pixel-art playtest and controller support
+The new Willowbrook art direction uses the approved reference's muted palette, clear pixel clusters, quiet ground textures and top-down readability. The existing village geometry and character identities carry forward. Standard browser-mapped controllers support exploration, dialogue and in-game menu navigation.

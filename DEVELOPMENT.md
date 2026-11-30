@@ -11,3 +11,6 @@ Run `npm test` and `npm run dev`, then open `http://127.0.0.1:8080/willowbrook/`
 Start a new game, meet Whiskerpaw, follow the clue, and escort Halo back. Check Party and Upgrades before trying the eastern trail. Save and reload during the escort and after recruitment. The trail is the endpoint of this build. Combat and exploration sandboxes retain their own entry points.
 
 Willowbrook uses browser-local slots and a separate autosave. The version 1 portable JSON envelope is implemented in `src/engine/willowbrook.js`. It stores persistent gameplay state and reconstructs derived hero stats on load. Future versions will need migrations when the schema changes.
+
+### Willowbrook controller input
+Connect a standard-mapped gamepad and press a button while the game tab is focused. Use the D-pad or left stick for movement and menus, A / Cross for confirm, B / Circle for back, and Menu / Options to open or close the pause menu. Browser file pickers can require mouse, keyboard or touch input.
