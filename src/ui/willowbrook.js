@@ -6,7 +6,7 @@ import {
 } from '../engine/willowbrook.js';
 import {createPainter,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
-import {lyraAsset} from './lyra-art.js';
+import {characterAsset} from './sprite-sheet.js';
 
 const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
@@ -298,8 +298,8 @@ function renderDialogue() {
   byId('line').textContent=text;
   const portrait=byId('portrait');
   portrait.hidden=!Object.hasOwn(people,speaker);
-  if (!portrait.hidden) portrait.src=speaker==='lyra'
-    ? lyraAsset('overworld/portrait.png') : spriteUrl(speaker==='halo'?'halo-down':speaker);
+  if (!portrait.hidden) portrait.src=['lyra','halo'].includes(speaker)
+    ? characterAsset(speaker,'overworld/portrait.png') : spriteUrl(speaker);
 }
 function act() {
   if (scene!=='play'||performance.now()-started<delay) return;

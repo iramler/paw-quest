@@ -131,11 +131,11 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   if(s.target==='allies')targets=alive(allies);
   if(s.target==='self')targets=[a];
   if(!targets?.length){state.log.push(a.name+' has no valid target.');continue;}
-  events?.push({type:'action',actor:a.id,skill:c.skill});
+  events?.push({type:'action',actor:a.id,skill:c.skill,targets:targets.map(target=>target.id)});
   a.mp-=s.mp;
   state.log.push(a.name+' uses '+c.skill.replace(/^(lyra|halo)_/,'').replaceAll('_',' ')+'.');
   for(const t of targets){
-   if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);events?.push({type:'damage',actor:t.id});state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
+   if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);events?.push({type:'damage',actor:t.id,defeated:!t.hp});state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
    if(s.status==='entangled'&&t.hp>0){t.entangled=true;state.log.push(t.name+' becomes tangled in vines!');}
    if(s.heal!==undefined){const before=t.hp;t.hp=heal(t.hp,t.stats.hp,s.heal);state.log.push(t.name+' recovers '+(t.hp-before)+' HP.');}
   }

@@ -1,16 +1,18 @@
 import {camera} from '../engine/exploration.js';
-import {loadLyraSheet,walkCell} from './lyra-art.js';
+import {walkCell} from './lyra-art.js';
+import {loadCharacterSheet} from './sprite-sheet.js';
 
 const tile = 24;
 const view = {width:16,height:9};
 const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait difficulty-book rug sofa crates plant floor wall threshold blue-rug';
-const actors = 'halo-down halo-right halo-up halo-left elder elder-right elder-up elder-left mother father duck rabbit mouse tortoise';
+const actors = 'elder elder-right elder-up elder-left mother father duck rabbit mouse tortoise';
 export const spriteUrl = name => new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
 
 export async function createPainter(canvas) {
   const ctx = canvas.getContext('2d');
-  const [lyra,sprites]=await Promise.all([
-    loadLyraSheet('overworld','overworld_walk.png'),
+  const [lyra,halo,sprites]=await Promise.all([
+    loadCharacterSheet('lyra','overworld','overworld_walk.png'),
+    loadCharacterSheet('halo','overworld','overworld_walk.png'),
     Promise.all((props+' '+actors).split(' ').map(async name=>{
       const image=new Image();
       image.src=spriteUrl(name);
@@ -118,12 +120,21 @@ export async function createPainter(canvas) {
         (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile-92*scale,frameWidth*scale,frameHeight*scale);
       return;
     }
-    const bob = moving ? Math.sin(now/29)*.043 : id==='halo' ? Math.sin(now/210)*.052 : 0;
-    const art = id==='halo' ? id+'-'+facing : id==='elder' && facing!=='down' ? 'elder-'+facing : id;
+    if (id==='halo') {
+      const {image,manifest}=halo;
+      const {directions,frameWidth,frameHeight,sequence,bob,frameMs}=manifest;
+      const phase=Math.floor(now/frameMs)%sequence.length;
+      const scale=1.28*tile/80;
+      ctx.drawImage(image,sequence[phase]*frameWidth,directions.indexOf(facing)*frameHeight,frameWidth,frameHeight,
+        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile+(-80+bob[phase])*scale,frameWidth*scale,frameHeight*scale);
+      return;
+    }
+    const bob = moving ? Math.sin(now/29)*.043 : 0;
+    const art = id==='elder' && facing!=='down' ? 'elder-'+facing : id;
     const image=images[art];
-    const h=id==='halo' ? .78 : id==='mouse' ? .81 : 1.16;
+    const h=id==='mouse' ? .81 : 1.16;
     const w=h*image.width/image.height;
-    stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && !['halo','elder'].includes(id));
+    stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && id!=='elder');
   }
   return function paint(map,state,x,y,cast,now) {
     const zoom=state.mapId==='village' ? .72 : 1;

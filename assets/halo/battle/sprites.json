@@ -1,0 +1,33 @@
+{
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "rows": [
+    "idle",
+    "attack",
+    "cast",
+    "guard",
+    "hurt",
+    "defeated",
+    "victory"
+  ],
+  "columns": 4,
+  "frameMs": 180,
+  "actions": {
+    "Idle": "idle",
+    "Attack": "attack",
+    "Defend": "guard",
+    "Take Damage": "hurt",
+    "Defeated": "defeated",
+    "Victory": "victory",
+    "Heal": "cast",
+    "Holy Light": "cast",
+    "Healing Wave": "cast",
+    "Greater Heal": "cast",
+    "Revive": "cast",
+    "Radiant Burst": "cast",
+    "Greater Revive": "cast",
+    "Greater Healing Wave": "cast",
+    "Miracle": "cast",
+    "Radiant Blade": "cast"
+  }
+}
