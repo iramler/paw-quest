@@ -23,7 +23,7 @@ Last reviewed: 2026-11-30
 - [x] Chapter 1 monster concept designs approved (15 designs across seven families).
 - [x] Chapters 2–4 narrative direction documented; final encounter scratchpad recorded as provisional.
 - [x] Recover Monsters & Bestiary gameplay decisions (roster, bestiary, XP rules, encounter composition and fleeing; missing numerical data explicitly recorded).
-- [x] Approve Chapter 1 level targets (Gaunt 6–7, completion 7–8; level 6 Normal boss reference).
+- [x] Approve Chapter 1 level targets (Gaunt 5–6, completion 6–7; level 5 Normal boss reference).
 - [x] Approve primary-stat assignments for all five characters.
 - [x] Establish permanent upgrade magnitudes and application rules.
 - [x] Approve Chapter 1 regular enemy levels and Disruptor archetype.
@@ -193,7 +193,7 @@ Approved working default: 3 MP per participant (supersedes 2 each). Rationale: c
 
 
 ### Gaunt balance — 2026-11-29
-User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all other mechanics unchanged. Working default pending human playtesting. Normal fully restored level 6 with mandatory +5 HP: specials 45.5%, coordinated 62.6% wins; level 7: 99.3%, 98.3%. At 75% MP and full HP coordinated wins 11.8% and 96.9%, respectively. 1,000 trials per configuration, seeded heuristic policies, not optimal play. Level 5 victory not expected; level 6 challenging, level 7 forgiving. Early NPC should explain penalty-free defeat and suggest gaining experience; exact placement/dialogue pending. Full dungeon pacing and human playtests remain open.
+Historical level-6 benchmark. User approved 17.5% max HP per forced heal (then 88 HP), superseding 20%; all other mechanics unchanged. Working default pending human playtesting. Normal fully restored level 6 with mandatory +5 HP: specials 45.5%, coordinated 62.6% wins; level 7: 99.3%, 98.3%. At 75% MP and full HP coordinated wins 11.8% and 96.9%, respectively. 1,000 trials per configuration, seeded heuristic policies, not optimal play. Level 5 victory not expected; level 6 challenging, level 7 forgiving. Early NPC should explain penalty-free defeat and suggest gaining experience; exact placement/dialogue pending. Full dungeon pacing and human playtests remain open.
 
 ## Exploration acceptance and Willowbrook layout
 PR #15 merged after CI run 46322050520 passed. User confirmed all ten browser checklist items, including touch controls; exact device/orientation not separately recorded. Willowbrook preview adds 40 × 32 geometry and two interiors, pending CI and browser layout acceptance. No story progression yet.
@@ -209,4 +209,9 @@ Painterly exterior and furnished interiors, new game and difficulty, the mentor 
 - [x] Implement the approved 30-battle target defaults, including 50% longer mean woodland intervals, 50% more regular enemy XP and Normal level-up MP recovery.
 - [x] Verify the revised data, multi-level and KO recovery, and preservation of earned XP in an existing save.
 - [x] Compare the previous and revised production builds on paired seeded woodland routes. Normal direct averages 20.08 woodland battles at level 3.77 on reaching the cave entrance.
-- [ ] Confirm arrival levels and resources in human playtesting. Calibrate the remaining cave encounters and test level-6 MP at Gaunt during cave integration.
+- [ ] Confirm arrival levels and resources in human playtesting. Calibrate the remaining cave encounters and test level-5 MP at Gaunt during cave integration.
+
+## Level-5 Gaunt playtest revision
+
+- [x] Move Power Slash and Healing Wave to level 5 and benchmark the revised boss profile.
+- [ ] Verify the level-5 experience after cave traversal and the pre-Gaunt spring. Calibrate encounter counts and the chapter completion distribution in the connected cave.

@@ -22,7 +22,7 @@
       "physical": false
     },
     "power_slash": {
-      "level": 6,
+      "level": 5,
       "mp": 4,
       "target": "enemy",
       "multiplier": 1.8,
@@ -43,7 +43,7 @@
       "physical": false
     },
     "healing_wave": {
-      "level": 6,
+      "level": 5,
       "mp": 6,
       "target": "allies",
       "heal": 0.3,
