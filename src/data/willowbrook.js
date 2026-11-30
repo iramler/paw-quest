@@ -63,11 +63,11 @@ function interior(w, h, door, furniture, divider) {
 const homeArt = [
   {...scenery('bed', 1, .8, 2.6, 2.5), block:[1,1,2,2]},
   {...scenery('plant', 4.6, .8, 1.3, 1.55), block:[5,1,1,1]},
-  {...scenery('counter', 8, .5, 3.7, 2.7), block:[8,1,4,1]},
+  {...scenery('counter', 8, .5, 3.7, 2.7), block:[8,1,4,2]},
   {...scenery('hearth', 11.85, .1, 2.15, 3), block:[12,1,2,2]},
-  {...scenery('table', 9.9, 4.65, 3.85, 2.8), block:[10,5,3,2]},
+  {...scenery('table', 10.03, 4.61, 2.94, 2.38), block:[10,5,3,2]},
   {...scenery('sofa', 1.25, 4.95, 3.7, 2.2), block:[1,6,4,1]},
-  {...scenery('compass', 12.8, 2.72, 1.05, 1.45), block:[13,3,1,1]},
+  {...scenery('difficulty-book', 12.8, 2.72, 1.05, 1.45), block:[13,3,1,1]},
   {...scenery('blue-rug', 5.85, 4.2, 3.4, 3.55), ground:true},
   {...scenery('rug', 1.2, 3.35, 3, 1.7), ground:true},
 ];
@@ -98,7 +98,7 @@ export const maps = {
     name: 'Lyra’s home', tiles: interior(15,9,7,homeArt,[6,1,1,2]), art: homeArt,
     npcs:[actor('mother','Mother',10,3),actor('father','Father',4,4,'right'),
       {id:'bed',name:'Lyra’s bed',x:2,y:2,object:true},
-      {id:'compass',name:'Brass compass',x:13,y:3,object:true}],
+      {id:'difficulty-book',name:'Difficulty book',x:13,y:3,object:true}],
     doors:[{x:7,y:8,map:'village',toX:20,toY:8}],
   },
   elder: {

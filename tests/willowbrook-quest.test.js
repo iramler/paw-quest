@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {maps} from '../src/data/willowbrook.js';
-import {newGame, interactVillage, walkVillage, changeDifficulty, serializeSave, parseSave} from '../src/engine/willowbrook.js';
+import {newGame, findTarget, interactVillage, walkVillage, changeDifficulty, serializeSave, parseSave} from '../src/engine/willowbrook.js';
 
 const load = name => JSON.parse(readFileSync(new URL('../src/data/'+name+'.json',import.meta.url))).records;
 const data = {characters:load('characters'),balance:load('balance')};
@@ -71,4 +71,22 @@ test('all blocking scenery footprints and transitions leave a route to required 
       for (let i=x;i<x+w;i++) for (let j=y;j<y+h;j++) assert.equal(map.tiles[j][i],'#',id+' '+item.art);
     }
   }
+});
+
+
+test('the kitchen furniture blocks movement and old counter saves still load',()=>{
+  const state=newGame(data,'normal');
+  for (const x of [8,9,11]) {
+    const next=walkVillage(at(state,'home',x,3,'up'),'up');
+    assert.deepEqual([next.x,next.y],[x,3]);
+  }
+  const side=walkVillage(at(state,'home',7,2,'right'),'right');
+  assert.deepEqual([side.x,side.y],[7,2]);
+  const table=walkVillage(at(state,'home',11,7,'up'),'up');
+  assert.deepEqual([table.x,table.y],[11,7]);
+  assert.equal(walkVillage(table,'left').x,10);
+  assert.equal(findTarget(at(state,'home',12,3,'right')).id,'difficulty-book');
+  const old=at(state,'home',10,2,'down');
+  const restored=parseSave(serializeSave(old),data);
+  assert.deepEqual(restored,{...old,x:11,y:3});
 });
