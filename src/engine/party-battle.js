@@ -51,7 +51,7 @@ export function fleeChance(state,data){
  if(state.scripted||state.outcome!=='active')return 0;
  const rates=data.balance.flee[state.difficulty??'normal'];return rates[Math.min(state.fleeAttempts??0,rates.length-1)];
 }
-export function attemptFlee(previous,data,rng){
+export function attemptFlee(previous,data,rng,events){
  if(previous.outcome!=='active'||previous.scripted)throw new Error('Cannot flee');
  const state=structuredClone(previous),chance=fleeChance(state,data);
  state.fleeAttempts=(state.fleeAttempts??0)+1;
@@ -62,10 +62,10 @@ export function attemptFlee(previous,data,rng){
   return state;
  }
  state.log.push('Escape failed! The enemies attack.');
- return resolveRound(state,[],data,rng,true);
+ return resolveRound(state,[],data,rng,true,events);
 }
-export function resolvePartyRound(previous,commands,data,rng){return resolveRound(previous,commands,data,rng,false);}
-function resolveRound(previous,commands,data,rng,forfeit){
+export function resolvePartyRound(previous,commands,data,rng,events){return resolveRound(previous,commands,data,rng,false,events);}
+function resolveRound(previous,commands,data,rng,forfeit,events){
  if(previous.outcome!=='active')return previous;
  const {balance,skills}=data;
  const combo=commands.length===1&&commands[0].skill==='radiant_blade';
@@ -84,6 +84,7 @@ function resolveRound(previous,commands,data,rng,forfeit){
  for(const a of (forfeit||combo?[]:alive(state.party))){
   const command=commands.find(c=>c.actor===a.id);
   if(command.skill==='defend'&&!a.entangled){
+   events?.push({type:'action',actor:a.id,skill:'defend'});
    a.defendMultiplier=skills.defend.defenseMultiplier;
    delete a.entangled;
    state.log.push(a.name+' defends (double effective DEF).');
@@ -103,6 +104,7 @@ function resolveRound(previous,commands,data,rng,forfeit){
    for(const p of participants)delete p.entangled;
    if(blocked){state.log.push('Radiant Blade is interrupted!');continue;}
    const target=alive(state.foes).find(f=>f.id===commands[0].target)??alive(state.foes)[0];
+   events?.push({type:'action',actor:'lyra',skill:'radiant_blade'});
    state.log.push('Lyra and Halo unleash Radiant Blade!');
    let total=0,crits=0;participants.forEach((p,i)=>{p.mp-=def.mpEach;const hit=damage(effectiveStat(p,'atk'),effectiveStat(target,'def'),def.multipliers[i],balance,rng,target.criticalImmune);total+=hit.amount;crits+=Number(hit.critical);});
    target.hp=Math.max(0,target.hp-total);if(!target.hp)clearEffects(target);state.log.push(target.name+' takes '+total+' damage'+(crits?' ('+crits+' critical hit'+(crits===1?'':'s')+'!)':'.'));
@@ -129,10 +131,11 @@ function resolveRound(previous,commands,data,rng,forfeit){
   if(s.target==='allies')targets=alive(allies);
   if(s.target==='self')targets=[a];
   if(!targets?.length){state.log.push(a.name+' has no valid target.');continue;}
+  events?.push({type:'action',actor:a.id,skill:c.skill});
   a.mp-=s.mp;
   state.log.push(a.name+' uses '+c.skill.replace(/^(lyra|halo)_/,'').replaceAll('_',' ')+'.');
   for(const t of targets){
-   if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
+   if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);events?.push({type:'damage',actor:t.id});state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
    if(s.status==='entangled'&&t.hp>0){t.entangled=true;state.log.push(t.name+' becomes tangled in vines!');}
    if(s.heal!==undefined){const before=t.hp;t.hp=heal(t.hp,t.stats.hp,s.heal);state.log.push(t.name+' recovers '+(t.hp-before)+' HP.');}
   }

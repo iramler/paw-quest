@@ -6,6 +6,7 @@ import {
 } from '../engine/willowbrook.js';
 import {createPainter,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
+import {lyraAsset} from './lyra-art.js';
 
 const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
@@ -29,7 +30,7 @@ function pressDirection(input, direction) {
 const delay=140;
 const saveKey=slot=>'paw-quest.save.'+slot;
 const activeMaps={...maps};
-let state, previous, painter, data, lastFrame, started=0, scene='loading', messageTimer, lastDialogue;
+let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
 let settings={battleSpeed:1,enemyBars:true};
 let roaming=[];
 
@@ -95,6 +96,7 @@ function enterGame(nextState) {
     }
   }
   started=performance.now()-delay;
+  walkStarted=null;
   clearMovement();
   scene='play';
   panel.hidden=true;
@@ -273,7 +275,8 @@ function renderDialogue() {
   byId('line').textContent=text;
   const portrait=byId('portrait');
   portrait.hidden=!Object.hasOwn(people,speaker);
-  if (!portrait.hidden) portrait.src=spriteUrl(['lyra','halo'].includes(speaker)?speaker+'-down':speaker);
+  if (!portrait.hidden) portrait.src=speaker==='lyra'
+    ? lyraAsset('overworld/portrait.png') : spriteUrl(speaker==='halo'?'halo-down':speaker);
 }
 function act() {
   if (scene!=='play'||performance.now()-started<delay) return;
@@ -386,9 +389,14 @@ function frame(now) {
       state=walkVillage(state,direction,activeMaps);
       started=now;
       if (state.mapId!==previous.mapId) {
+        walkStarted=null;
         previous=state;
         byId('location').textContent=maps[state.mapId].name;
         save('auto');
+      } else if (previous.x!==state.x||previous.y!==state.y) {
+        walkStarted??=now;
+      } else {
+        walkStarted=null;
       }
       if (state.dialogue) {clearMovement();renderDialogue();}
     }
@@ -418,7 +426,8 @@ function frame(now) {
       cast.push({id:follower.id,x:mix(old.x,follower.x),y:mix(old.y,follower.y),facing,moving:progress<1&&(dx!==0||dy!==0)});
     }
     if (state.quest==='tipped'&&state.dialogue?.next==='escort') cast.push({id:'halo',x:44,y:13.53,facing:'down'});
-    cast.push({id:'lyra',x,y,facing:state.facing,moving:progress<1&&(previous.x!==state.x||previous.y!==state.y)});
+    if (progress===1 || scene!=='play' || state.dialogue) walkStarted=null;
+    cast.push({id:'lyra',x,y,facing:state.facing,walkElapsed:walkStarted===null?null:now-walkStarted});
   }
   painter(map,current,x,y,cast,now);
   lastFrame=requestAnimationFrame(frame);
