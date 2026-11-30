@@ -8,3 +8,7 @@ Keep runtime sprites separate from original artwork. Use lowercase snake_case fi
 ## Lyra’s approved sprites
 
 `lyra/overworld/` contains the approved v0.4 sheet and manifest, plus a dialogue crop from its front-facing idle frame. `lyra/battle/` contains the approved v0.2 pose sheet and manifest used by the combat sandbox. The ZIP’s standalone comparison previews and individual battle PNGs remain source references.
+
+## Halo’s approved sprites
+
+`halo/overworld/` contains the approved v0.2 four-direction sheet and hover timing, plus a dialogue crop from the front-facing frame. `halo/battle/` contains the approved v0.2 sheet and row mapping. The combat sandbox uses those poses and shares the mint-green Heal effect between Lyra and Halo.

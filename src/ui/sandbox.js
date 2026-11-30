@@ -1,10 +1,13 @@
 import {createRng} from '../engine/rng.js';
 import {startPartyBattle,resolvePartyRound,availableSkills,attemptFlee,fleeChance,canRadiant} from '../engine/party-battle.js';
 import {applyUpgrade} from '../engine/calculations.js';
-import {loadLyraSheet,lyraBattlePoses} from './lyra-art.js';
+import {lyraBattlePoses} from './lyra-art.js';
+import {loadCharacterSheet} from './sprite-sheet.js';
+import {drawHealing} from './healing-art.js';
 const get=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d');
-let data,state,rng,lyra,playback;
+let data,state,rng,lyra,halo,playback;
 const poseDuration=330;
+let idleFrame=-1;
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const option=(value,text)=>{const e=el('option',text);e.value=value;return e;};
 const name=id=>id.replace(/^(lyra|halo)_/,'').replaceAll('_',' ');
@@ -30,9 +33,9 @@ function render(){
   const update=()=>{const t=data.skills[skill.value].target;target.replaceChildren();target.disabled=!['enemy','ally'].includes(t);if(!target.disabled)for(const f of (t==='enemy'?state.foes:state.party).filter(f=>f.hp>0))target.append(option(f.id,f.name));};
   skill.addEventListener('change',update);box.append(skill,target);get('commands').append(box);update();
  }
- drawBattle(playback?.poses[0]);
+ drawBattle(playback?.steps[0]);
 }
-function drawBattle(pose) {
+function drawBattle(step,elapsed=0,now=performance.now()) {
  ctx.clearRect(0,0,640,240);
  ctx.imageSmoothingEnabled=false;
  for(const [group,right] of [[state.foes,false],[state.party,true]])group.forEach((f,i)=>{
@@ -40,10 +43,25 @@ function drawBattle(pose) {
   const y=25+Math.floor(i/2)*72;
   if(f.id==='lyra'&&lyra){
    const {image,manifest}=lyra;
-   const [col,row]=manifest.poses[pose??(!f.hp?'defeated':state.outcome==='victory'?'raise':'idle')];
+   const rest=(!f.hp?'defeated':!playback&&state.outcome==='victory'?'raise':'idle');
+   const [col,row]=manifest.poses[step?.lyra??rest];
    const {cellWidth,cellHeight}=manifest;
    x-=55;
    ctx.drawImage(image,col*cellWidth,row*cellHeight,cellWidth,cellHeight,x,y,112,112);
+   ctx.fillStyle='#f5e8c9';
+   ctx.font='11px system-ui';
+   ctx.fillText(f.name,x+42,y+119,85);
+  }else if(f.id==='halo'){
+   const {image,manifest}=halo;
+   const {rows,columns,frameWidth,frameHeight,frameMs}=manifest;
+   const pose=step?.halo??(!f.hp?'defeated':!playback&&state.outcome==='victory'?'victory':'idle');
+   const loop=[0,1,2,1];
+   const resting=pose==='idle'||pose==='victory';
+   const index=step?.halo!==pose&&pose==='defeated'?columns-1:resting?loop[Math.floor(now/frameMs)%loop.length]:
+     Math.min(columns-1,Math.floor(elapsed/step.duration*columns));
+   x-=38;
+   ctx.drawImage(image,index*frameWidth,rows.indexOf(pose)*frameHeight,frameWidth,frameHeight,
+     x-(pose==='attack'&&index===2?10:0),y+14,112,112);
    ctx.fillStyle='#f5e8c9';
    ctx.font='11px system-ui';
    ctx.fillText(f.name,x+42,y+119,85);
@@ -57,28 +75,54 @@ function drawBattle(pose) {
    ctx.fillText(f.name,x,y+53,85);
   }
  });
+ if(step?.healing){
+  const targets=step.targets.map(target=>({x:target==='lyra'?441:548,y:103}));
+  drawHealing(ctx,targets,Math.min(1,elapsed/step.duration),step.healing==='healing_wave');
+ }
+}
+function animate(now){
+ if(playback){
+  let elapsed=(now-playback.started)*playback.speed;
+  const step=playback.steps.find(step=>{
+   if(elapsed<step.duration)return true;
+   elapsed-=step.duration;
+   return false;
+  });
+  if(step) drawBattle(step,Math.max(0,elapsed),now);
+  else{playback=null;render();}
+ }else if(state?.party.some(actor=>actor.id==='halo')){
+  const frame=Math.floor(now/halo.manifest.frameMs);
+  if(frame!==idleFrame){idleFrame=frame;drawBattle(undefined,0,now);}
+ }
+ requestAnimationFrame(animate);
 }
 function resolve(action){
  const events=[];
  state=action(events);
- const poses=lyraBattlePoses(events);
- if(!poses.length){render();return;}
+ const steps=events.flatMap(event=>{
+  const healing=['lyra_heal','halo_heal','healing_wave'].includes(event.skill)?event.skill:null;
+  const effect=healing?{healing,targets:event.targets}:{};
+  if(event.actor==='halo'){
+   const pose=event.type==='damage'?'hurt':event.skill==='attack'?'attack':event.skill==='defend'?'guard':'cast';
+   const duration=halo.manifest.columns*halo.manifest.frameMs;
+   const action={halo:pose,duration,...effect};
+   return event.type==='damage'&&event.defeated?[action,{halo:'defeated',duration}]:[action];
+  }
+  return lyraBattlePoses([event]).map((pose,index)=>({
+   lyra:pose,duration:poseDuration,...effect,
+   ...(event.skill==='radiant_blade'&&index===0?{halo:'cast'}:{}),
+  }));
+ });
+ if(!steps.length){render();return;}
  let speed=1;
  try {
   const selected=JSON.parse(localStorage.getItem('paw-quest.settings'))?.battleSpeed;
   if ([.75,1,1.5].includes(selected)) speed=selected;
  } catch { /* Default speed works without storage. */ }
- const clip={poses,started:performance.now(),duration:poseDuration/speed};
- playback=clip;
+ playback={steps,started:performance.now(),speed};
  render();
- function animate(now){
-  if(playback!==clip)return;
-  const frame=clip.poses[Math.floor((now-clip.started)/clip.duration)];
-  if(frame){drawBattle(frame);requestAnimationFrame(animate);}
-  else{playback=null;render();}
- }
- requestAnimationFrame(animate);
 }
+
 function reset(){try{const level=get('level').valueAsNumber;if(!Number.isInteger(level)||level<1||level>8)throw new Error('Choose level 1–8');const heroes=[{id:'lyra',level}];if(get('halo').checked)heroes.push({id:'halo',level});const foes=[...get('groups').querySelectorAll('select')].map(s=>s.value).filter(Boolean);const nextRng=createRng(get('seed').valueAsNumber);state=startPartyBattle(data,heroes,get('boss').checked?['gaunt','angel']:foes,{radiantUnlocked:get('radiant').checked,difficulty:get('difficulty').value,scripted:get('scripted').checked});rng=nextRng;playback=null;render();}catch(e){get('status').textContent=e.message;}}
 function updateUpgradeStats(){const a=state.party.find(a=>a.id===get('upgradeHero').value);const old=get('upgradeStat').value;const stats=['hp','mp',data.characters[a.definition].primaryStat];get('upgradeStat').replaceChildren(...stats.map(s=>option(s,s.toUpperCase())));if(stats.includes(old))get('upgradeStat').value=old;}
 get('upgradeHero').addEventListener('change',updateUpgradeStats);
@@ -86,4 +130,4 @@ get('upgrade').addEventListener('click',()=>{try{const id=get('upgradeHero').val
 get('flee').addEventListener('click',()=>{try{resolve(events=>attemptFlee(state,data,rng,events));}catch(e){get('status').textContent=e.message;}});
 get('reset').addEventListener('click',reset);
 get('attack').addEventListener('click',()=>{try{const commands=[...get('commands').querySelectorAll('fieldset')].map(b=>{const [s,t]=b.querySelectorAll('select');return {actor:b.dataset.actor,skill:s.value,target:t.value};});resolve(events=>resolvePartyRound(state,commands,data,rng,events));}catch(e){get('status').textContent=e.message;}});
-try{lyra=await loadLyraSheet('battle','battle.png');const keys=['characters','enemies','skills','balance','combos'];data=Object.fromEntries(await Promise.all(keys.map(async k=>[k,await load(k)])));for(let i=0;i<6;i++){const s=el('select');s.setAttribute('aria-label','Enemy slot '+(i+1));s.append(option('','Empty'));for(const [id,e] of Object.entries(data.enemies))if(!['gaunt','angel'].includes(id))s.append(option(id,e.name));s.value=i===0?'green_slime':'';get('groups').append(s);}get('reset').disabled=false;reset();}catch(e){get('status').textContent=e.message;}
+try{[lyra,halo]=await Promise.all(['lyra','halo'].map(hero=>loadCharacterSheet(hero,'battle','battle.png')));const keys=['characters','enemies','skills','balance','combos'];data=Object.fromEntries(await Promise.all(keys.map(async k=>[k,await load(k)])));for(let i=0;i<6;i++){const s=el('select');s.setAttribute('aria-label','Enemy slot '+(i+1));s.append(option('','Empty'));for(const [id,e] of Object.entries(data.enemies))if(!['gaunt','angel'].includes(id))s.append(option(id,e.name));s.value=i===0?'green_slime':'';get('groups').append(s);}get('reset').disabled=false;reset();requestAnimationFrame(animate);}catch(e){get('status').textContent=e.message;}
