@@ -80,7 +80,8 @@ function choose(state, index) {
   const closed={...state,dialogue:null};
   switch (state.dialogue.choice) {
     case 'hat': return cue(closed,[...scripts[index===0?'thimbleYes':'thimbleNo'],...scripts.thimbleThanks]);
-    case 'dragons': return index===0 ? play(closed,'foxYes') : play(closed,'foxNo',null,'dragons');
+    case 'dragons': return index===0 ? play(closed,'foxYes')
+      : cue(closed,[...scripts.foxNo,scripts.foxes.at(-1)],null,'dragons');
     case 'rest': return index===0 ? {
       ...closed,checkpoint:{...home},
       party:state.party.map(member=>({...member,hp:member.stats.hp,mp:member.stats.mp})),
@@ -121,10 +122,7 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
   if (id === 'elder') {
     if (state.quest==='opening') return play(state,'assignment','looking');
     if (state.quest==='escort') return cue(state,[...scripts.rescue,...scripts.heartstone,...scripts.tutorialPrompt],null,'tutorial');
-    if (state.quest==='ready') {
-      const [greeting]=scripts.mentorHello;
-      return cue(state,[greeting],null,'mentor');
-    }
+    if (state.quest==='ready') return say(state,'elder','',null,'mentor');
     return cue(state,scripts.assignment.slice(-1));
   }
   if (id==='hazel') {
