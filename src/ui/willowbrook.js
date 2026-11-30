@@ -300,6 +300,7 @@ function renderDialogue() {
   const [speaker,text]=lastDialogue.lines[lastDialogue.page];
   byId('speaker').textContent=people[speaker]??speaker;
   byId('line').textContent=text;
+  byId('line').hidden=!text;
   if (settings.sound&&speaker==='notification'&&lastDialogue.next==='escort') openingAudio.play('recruit');
   const portrait=byId('portrait');
   portrait.hidden=!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);

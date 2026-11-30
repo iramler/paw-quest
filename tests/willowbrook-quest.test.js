@@ -127,6 +127,7 @@ test('Heartstone is applied before either tutorial choice and departure waits fo
     assert.deepEqual(s.party.map(p=>[p.id,p.level,p.xp]),[['lyra',1,0],['halo',1,0]]);
     assert.equal(findTarget(at(s,'village',45,14,'up')).id,'buck');
     const menu=advance(act(elder(s)));
+    assert.equal(menu.dialogue.lines[0][1],'');
     assert.deepEqual(dialogueChoices(menu.dialogue),['Remind me about adventuring.','Just saying hello!']);
     assert.equal(act(menu,0).dialogue.lines,scripts.tutorial);
     assert.equal(act(menu,1).dialogue.lines,scripts.mentorHello);
@@ -157,8 +158,9 @@ test('Thimble branches without reward and the foxes repeat No until Yes',()=>{
   let dragon=advance(act(at(state,'village',25,12,'up')));
   assert.equal(dragon.dialogue.lines,scripts.foxes);
   for (let i=0;i<3;i++) {
-    dragon=advance(act(dragon,1));
-    assert.equal(dragon.dialogue.lines,scripts.foxNo);
+    const repeat=act(dragon,1);
+    assert.deepEqual(repeat.dialogue.lines,[...scripts.foxNo,scripts.foxes.at(-1)]);
+    dragon=advance(repeat);
     assert.deepEqual(dialogueChoices(dragon.dialogue),['Yes','No']);
     assert.equal(act(dragon),dragon);
   }
