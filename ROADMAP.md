@@ -4,7 +4,7 @@ Last reviewed: 2026-11-30
 
 ## Current milestone: playable Chapter 1 (The First Ember)
 
-**Next action:** Playtest the continuous route to Gaunt’s Cave, then implement the cave interior and calibrate the combined pre-Gaunt route.
+**Next action:** Playtest the revised woodland pacing, then implement the cave interior and calibrate the combined route against approximately 30 regular encounters before Gaunt.
 
 **Current phase:** Chapter 1 is playable from the Willowbrook opening through the exterior of Gaunt’s Cave. Cave integration and Chapter 1 release testing remain.
 
@@ -84,7 +84,7 @@ Exit criteria: A small test map supports movement, dialogue, an encounter, a ret
 - [x] Lower, Middle and Upper Woodland, optional boar clearing, blocked Chapter 2 spur, recovery spring, and safe Rocky Foothills.
 - [x] Integrated party combat, persistent progress, recovery, saving and menu-driven input through the cave entrance.
 - [ ] Replace provisional woodland NPCs and battle enemy sprites with approved production assets as available.
-- [ ] Human playtest Upper Woodland attrition and tune both cave and woodland together against approximately 45 regular pre-Gaunt battles.
+- [ ] Human playtest Upper Woodland attrition and tune both cave and woodland together against approximately 30 regular battles across woodland and cave before Gaunt.
 
 ## 4. Chapter 1 production assets and integration
 
@@ -182,7 +182,7 @@ User confirmed all six difficulty/flee/reward browser checks. Implemented Gaunt 
 ### Radiant Blade browser regression
 User observed false vine messages during Iron Beetle combo test. Fixed duplicate individual initiative entries during joint actions and added regression coverage for surviving enemies. No balance changes; browser retest pending.
 
-### Difficulty-dependent level-up recovery — 2026-11-29
+### Historical level-up recovery — 2026-11-29 (Normal MP rule superseded 2026-11-30)
 Approved: Easy fully restores HP/MP; Normal fully restores HP and adds only the increase in maximum MP; Hard adds only the increases in maximum HP/MP. Apply total growth across multiple levels, capped at new maxima. KO heroes leveling up revive under the same rules (Hard minimum 1 HP); KO heroes not leveling up revive at 1 HP after victory. Permanent upgrades unchanged; explicit story recovery remains independent. Supersedes universal full restoration. Manual Gaunt baseline: L6 +5 HP defeat round 14 (122 boss HP); L7 +5 HP victory round 14; L6 no upgrade victory round 16 and level 7. All four Angel heals used each time; Angel unharmed. No boss balance changes. Simulation and browser verification pending.
 
 ### Combat feedback and initial simulations
@@ -203,3 +203,10 @@ PR #17 passed CI and merged; map now 48 × 32 with isolated western bank. Southw
 
 ## Willowbrook opening slice
 Painterly exterior and furnished interiors, new game and difficulty, the mentor quest and Halo recruitment, home recovery, quest journal, and versioned saves are implemented for the village. The eastern trail opens as the endpoint of this build. Chapter-wide asset production, woodland recovery and encounters, and end-to-end chapter verification remain open.
+
+## Chapter 1 pacing revision — 2026-11-30
+
+- [x] Implement the approved 30-battle target defaults, including 50% longer mean woodland intervals, 50% more regular enemy XP and Normal level-up MP recovery.
+- [x] Verify the revised data, multi-level and KO recovery, and preservation of earned XP in an existing save.
+- [x] Compare the previous and revised production builds on paired seeded woodland routes. Normal direct averages 20.08 woodland battles at level 3.77 on reaching the cave entrance.
+- [ ] Confirm arrival levels and resources in human playtesting. Calibrate the remaining cave encounters and test level-6 MP at Gaunt during cave integration.

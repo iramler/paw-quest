@@ -39,7 +39,7 @@ test('encounter counter persists across woodland doors and is frozen in the foot
   state=move(state,'right').state;
   const counter=state.encounter;
   assert.equal(counter.steps,1);
-  assert.ok([4,5].includes(counter.threshold));
+  assert.ok([6,7,8].includes(counter.threshold));
   const loaded=parseSave(serializeSave(state),data);
   assert.deepEqual(loaded.encounter,counter);
   assert.deepEqual(move({...state,x:44,y:10},'right').state.encounter,counter);
@@ -56,7 +56,7 @@ test('encounter counter persists across woodland doors and is frozen in the foot
 });
 
 test('regional group sizes, monster marginal frequencies and expected XP match the design',()=>{
-  const targets={lower:[.7,.3,0,9.75],middle:[.3,.6,.1,19.98],upper:[.1,.6,.3,41.58]};
+  const targets={lower:[.7,.3,0,14.625],middle:[.3,.6,.1,29.97],upper:[.1,.6,.3,62.37]};
   const marginals={
     lower:{green_slime:75,shadow_touched_squirrel:25},
     middle:{green_slime:30,shadow_touched_squirrel:30,green_bramble:25,shadow_touched_songbird:15},
@@ -86,7 +86,7 @@ test('guard cannot be fled, reward can only be collected once, and subsequent de
     actor:hero.id,skill:'attack',target:'enemy_0',
   })),data,begun.rng);
   state=finishEncounter(begun.state,won,'guard_boar');
-  assert.equal(state.party[1].xp,24);
+  assert.equal(state.party[1].xp,36);
   assert.deepEqual(state.bestiary,[{id:'shadow_touched_boar',seen:1,defeated:1}]);
   state=collectGuardedTreasure(state,data);
   assert.equal(state.party[1].stats.mp,original+2);
@@ -141,4 +141,24 @@ test('party resources persist between battles and successful escape grants no XP
   assert.equal(returned.party[0].mp,1);
   assert.equal(returned.party[0].xp,0);
   assert.equal(returned.bestiary[0].defeated,0);
+});
+
+test('approved XP table, fifty-percent threshold increase and existing save progress',()=>{
+  const rewards=['green_slime','shadow_touched_squirrel','green_bramble','amber_slime','shadow_touched_songbird',
+    'cave_beetle','autumn_bramble','shadow_touched_boar','iron_beetle','gaunt'];
+  assert.deepEqual(rewards.map(id=>data.enemies[id].xp),[9,18,18,27,27,27,36,36,45,600]);
+  for(const [id,oldMean] of Object.entries({lower:4.5,middle:4.5,upper:7})){
+    const {steps:[min,max],stepWeights}=data.encounters[id];
+    const weights=stepWeights??Array(max-min+1).fill(1);
+    const total=weights.reduce((sum,w)=>sum+w,0);
+    assert.equal(weights.length,max-min+1);
+    assert.equal(weights.reduce((sum,w,i)=>sum+(min+i)*w,0)/total,1.5*oldMean);
+  }
+  const old=depart();
+  old.party.forEach(hero=>{hero.xp=73;});
+  old.encounter={zone:'woodland',steps:3,threshold:4,seed:123};
+  const loaded=parseSave(serializeSave(old),data);
+  assert.deepEqual(loaded.party.map(hero=>hero.xp),[73,73]);
+  assert.deepEqual(loaded.encounter,old.encounter);
+  assert.equal(move(loaded,'right').encounter.scripted,false);
 });

@@ -8,7 +8,12 @@ import {resolvePartyRound} from '../src/engine/party-battle.js';
 
 const data={...combatData,encounters:JSON.parse(readFileSync(new URL('../src/data/encounters.json',import.meta.url))).records};
 const override=process.argv[4]?.split(',').map(Number);
-if (override?.length===6) for(const [i,id] of ['lower','middle','upper'].entries())data.encounters[id].steps=override.slice(i*2,i*2+2);
+if (override?.length===6) for(const [i,id] of ['lower','middle','upper'].entries()){
+  data.encounters[id].steps=override.slice(i*2,i*2+2);
+  delete data.encounters[id].stepWeights;
+}
+const policyName=process.argv[5]??'coordinated';
+if(!['basic','coordinated','specials'].includes(policyName))throw Error('Unknown combat policy');
 const destinations={
   home:[7,8],village:[46,14],lower:[45,10],middle:[45,15],upper:[45,8],foothills:[26,9],
 };
@@ -35,21 +40,32 @@ function travel(seed,difficulty,exploratory) {
   state=interactVillage(state,data);
   while(state.dialogue)state=interactVillage(state,data);
   state={...state,mapId:'village',x:45,y:14,encounter:{...state.encounter,seed}};
-  const result={finished:false,battles:0,defeats:0,homeRests:0,springs:0,guardWins:0,defeatRegions:{},peakHpLoss:0,peakMpLoss:0,regions:{}};
+  const result={finished:false,battles:0,defeats:0,springs:0,guardWins:0,defeatRegions:{},peakHpLoss:0,peakMpLoss:0,regions:{},regularByRegion:{},specials:0,actions:0};
   const restored=()=>state.party.reduce((a,h)=>[a[0]+h.hp,a[1]+h.mp,a[2]+h.stats.hp,a[3]+h.stats.mp],[0,0,0,0]);
   function battle(configuration,guard){
     const begun=beginEncounter(state,configuration,data);
     let current=begun.battle;
-    while(current.outcome==='active'&&current.round<40)current=resolvePartyRound(current,policy(current,'coordinated'),data,begun.rng);
+    while(current.outcome==='active'&&current.round<40){
+      const events=[];
+      current=resolvePartyRound(current,policy(current,policyName),data,begun.rng,events);
+      for(const event of events){
+        if(event.type!=='action'||!['lyra','halo'].includes(event.actor))continue;
+        result.actions++;
+        if(data.skills[event.skill]?.mp>0)result.specials++;
+      }
+    }
     if(current.outcome==='active')throw Error('Round cap exceeded');
-    if(!guard)result.battles++;
+    if(!guard){
+      result.battles++;
+      result.regularByRegion[state.mapId]=(result.regularByRegion[state.mapId]??0)+1;
+    }
     if(current.outcome==='defeat'){
       result.defeats++;
       result.defeatRegions[state.mapId]=(result.defeatRegions[state.mapId]??0)+1;
     }
     if(guard&&current.outcome==='victory')result.guardWins++;
     const hp=current.party.reduce((n,h)=>n+h.hp,0),mp=current.party.reduce((n,h)=>n+h.mp,0);
-    const [, ,maxHp,maxMp]=restored();
+    const maxHp=current.party.reduce((n,h)=>n+h.stats.hp,0),maxMp=current.party.reduce((n,h)=>n+h.stats.mp,0);
     result.peakHpLoss=Math.max(result.peakHpLoss,1-hp/maxHp);
     result.peakMpLoss=Math.max(result.peakMpLoss,1-mp/maxMp);
     state=finishEncounter(begun.state,current,guard);
@@ -62,7 +78,8 @@ function travel(seed,difficulty,exploratory) {
       state=traversed.state;
       if(traversed.encounter&&battle(traversed.encounter)==='defeat')return false;
       if(previous.mapId!==state.mapId&&regions.includes(previous.mapId)){
-        result.regions[previous.mapId]??={level:state.party[0].level,xp:state.party[0].xp};
+        const [hp,mp,maxHp,maxMp]=restored();
+        result.regions[previous.mapId]??={level:state.party[0].level,xp:state.party[0].xp,hp:100*hp/maxHp,mp:100*mp/maxMp};
       }
     }
     return true;
@@ -106,10 +123,20 @@ for(const difficulty of ['normal','easy','hard'])for(const exploratory of [false
     battles:mean(complete,t=>t.battles),defeats:mean(trials,t=>t.defeats),trialsWithDefeat:trials.filter(t=>t.defeats).length,
     defeatRegions:Object.fromEntries(regions.map(id=>[id,trials.reduce((n,t)=>n+(t.defeatRegions[id]??0),0)])),
     xp:mean(complete,t=>t.xp),level:mean(complete,t=>t.level),
-    lowerExitLevel:mean(complete,t=>t.regions.lower?.level??0),middleExitLevel:mean(complete,t=>t.regions.middle?.level??0),
+    arrivalByRegion:Object.fromEntries(regions.slice(0,3).map(id=>[id,{
+      encounters:mean(complete,t=>t.regularByRegion[id]??0),
+      exitLevel:mean(complete,t=>t.regions[id]?.level??0),
+      exitXp:mean(complete,t=>t.regions[id]?.xp??0),
+      exitHpPercent:mean(complete,t=>t.regions[id]?.hp??0),
+      exitMpPercent:mean(complete,t=>t.regions[id]?.mp??0),
+    }])),
+    specialActions:mean(complete,t=>t.specials),
+    specialActionPercent:mean(complete,t=>t.actions?100*t.specials/t.actions:0),
     hpPercent:mean(complete,t=>100*t.hp/t.maxHp),mpPercent:mean(complete,t=>100*t.mp/t.maxMp),
     peakHpLossPercent:mean(complete,t=>100*t.peakHpLoss),peakMpLossPercent:mean(complete,t=>100*t.peakMpLoss),
     springs:mean(complete,t=>t.springs),guardWins:trials.reduce((sum,t)=>sum+t.guardWins,0),
   });
 }
-console.log(JSON.stringify({baseSeed:base,policy:'coordinated',steps:Object.fromEntries(regions.filter(id=>data.encounters[id]).map(id=>[id,data.encounters[id].steps])),results},null,2));
+console.log(JSON.stringify({baseSeed:base,policy:policyName,thresholds:Object.fromEntries(regions.filter(id=>data.encounters[id]).map(id=>{
+  const {steps,stepWeights}=data.encounters[id];return [id,{steps,stepWeights}];
+})),results},null,2));

@@ -108,7 +108,7 @@ Approved working defaults (2026-11-28): Gaunt L6 HP/MP/ATK/DEF/SPD 500/30/60/50/
 
 ## Chapter 1 XP and encounter pacing — approved working defaults (2026-11-28)
 
-Regular enemy fixed XP: Green Slime 6; Shadow-Touched Squirrel 12; Green Bramble 12; Amber Slime 18; Shadow-Touched Songbird 18; Cave Beetle 18; Autumn Bramble 24; Shadow-Touched Boar 24; Iron Beetle 30. Baseline 6 × internal level, stored individually; 5 × level is an alternative for playtesting, not active. Guard boar is ordinary, not a miniboss, awards 24 XP and guards Halo +2 MP. Gaunt 600 XP. No separate Chapter 1 quest XP; later chapters may award quest XP.
+Regular enemy fixed XP (+50% approved 2026-11-30): Green Slime 9; Shadow-Touched Squirrel 18; Green Bramble 18; Amber Slime 27; Shadow-Touched Songbird 27; Cave Beetle 27; Autumn Bramble 36; Shadow-Touched Boar 36; Iron Beetle 45. This supersedes the 6 × internal level baseline. Guard boar matches the ordinary boar’s 36 XP and guards Halo +2 MP. Gaunt still awards 600 XP. No separate Chapter 1 quest XP.
 
 | Region | Group size weights (1/2/3/4 enemies, %) | Target species frequencies (%) |
 |---|---|---|
@@ -118,13 +118,13 @@ Regular enemy fixed XP: Green Slime 6; Shadow-Touched Squirrel 12; Green Bramble
 | Outer cave | 0/60/40/0 | Amber Slime 45, Cave Beetle 55 |
 | Deep cave | 0/30/60/10 | Amber Slime 20, Cave Beetle 50, Iron Beetle 30 |
 
-Animal names refer to Shadow-Touched variants. Normal targets are marginal frequencies for weighted predefined groups, not independent random draws. Chapter 1 ordinary cap four, engine cap six unchanged. Expected XP per encounter from these marginals: 9.75, 19.98, 41.58, 43.2, 60.48 respectively (arithmetic recalculated). Approximate target 45 regular battles before Gaunt on Normal, no mandatory grinding; exact group tables and step thresholds calibrated with map geometry and simulation. No fixed quota. Difficulty-specific adjustments not newly approved.
+Animal names refer to Shadow-Touched variants. Normal targets are marginal frequencies for weighted predefined groups, not independent random draws. Chapter 1 ordinary cap four, engine cap six unchanged. Expected XP per encounter from these marginals: 14.625, 29.97, 62.37, 64.8, 90.72 respectively (arithmetic recalculated). Approximate target 30 regular battles across woodland and cave before Gaunt on Normal (supersedes 45), no mandatory grinding; exact group tables and step thresholds calibrated with map geometry and simulation. No fixed quota. Difficulty-specific adjustments not newly approved.
 
 
 ### Gaunt balance — 2026-11-29
 User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all other mechanics unchanged. Working default pending human playtesting. Normal fully restored level 6 with mandatory +5 HP: specials 45.5%, coordinated 62.6% wins; level 7: 99.3%, 98.3%. At 75% MP and full HP coordinated wins 11.8% and 96.9%, respectively. 1,000 trials per configuration, seeded heuristic policies, not optimal play. Level 5 victory not expected; level 6 challenging, level 7 forgiving. Early NPC should explain penalty-free defeat and suggest gaining experience; exact placement/dialogue pending. Full dungeon pacing and human playtests remain open.
 
-### Woodland groups and initial pacing — 2026-11-30
+### Historical Woodland launch balance — superseded 2026-11-30
 
 Runtime tables in `src/data/encounters.json` match the approved group-size proportions and per-monster marginal frequencies exactly. Initial uniformly randomized intervals are 4–5 steps in Lower and Middle and 6–8 in Upper. A drawn threshold carries forward across maps in the woodland zone, including a safe Foothills visit; the current region selects the next group and a new threshold is sampled on the next encounter-enabled step after a reset. Upper groups spread higher-pressure enemies across parties while retaining the approved marginals.
 
@@ -140,3 +140,22 @@ The production-engine simulation used seeds 42000–42199, a fixed attack/heal p
 | Hard guard branch | 44.69 | 4.34 | 913 | 126/200 | 65% / 41% |
 
 Normal direct exits Lower at mean level 1.62 and Middle at 2.82. Mean peak HP/MP loss was 60%/87% on that route; the scripted guard was won in 195 of 200 Normal detour runs. Most Normal direct defeats occurred in Upper Woodland before the spring. Easy and Normal routes used the approach spring once. Hard used none. Human players can flee or return home voluntarily, both absent from this policy. Keep the combined ~45-battle target open until the cave is connected; the direct Normal mean leaves roughly 12 encounters for the cave under these conditions. No changes to the approved enemy or hero numerical settings.
+
+### Revised Woodland playtest baseline — 2026-11-30
+
+New Lower and Middle thresholds are 6/7/8 successful steps with weights 2/1/1 (mean 6.75). Upper uses a uniform 9–12 steps (mean 10.5). These are the exact 50% mean increases from the previous 4.5 and 7.0. Region-specific group weights are unchanged. See the Chapter 1 target for the remaining cave encounter budget.
+
+Paired seeded simulation used 300 seeds from 42000 per route and difficulty, with the same instrumented simulator on the previous and revised builds. Runs retried after defeat. The attack/heal policy did not use Flee or voluntary home visits. All runs in the table reached the cave entrance. For a reproducible revised run use `node tools/simulate-trail.mjs 300 42000`; append `- specials` to test the second policy.
+
+| Difficulty and route | Regular battles old → new | XP per hero old → new | Mean arrival level old → new | Runs with defeat old → new |
+|---|---:|---:|---:|---:|
+| Normal direct | 33.22 → 20.08 | 708 → 648 | 4.00 → 3.77 | 49 → 17 |
+| Normal guard detour | 36.74 → 20.97 | 788 → 704 | 4.13 → 3.97 | 82 → 26 |
+| Easy direct | 30.00 → 20.08 | 649 → 648 | 3.87 → 3.77 | 13 → 17 |
+| Easy guard detour | 32.18 → 20.93 | 703 → 703 | 3.97 → 3.97 | 31 → 25 |
+| Hard direct | 39.31 → 20.84 | 820 → 669 | 4.24 → 3.81 | 115 → 29 |
+| Hard guard detour | 44.61 → 22.61 | 912 → 742 | 4.34 → 4.04 | 194 → 61 |
+
+The revised Normal direct route averaged 7.37 Lower, 7.64 Middle and 5.07 Upper battles, including retries. Region exit XP averaged 101, 326 and 648, at levels 1.42, 2.71 and 3.77. Exit MP averaged 86%, 97% and 99%, up from 62%, 50% and 68%. The mean deepest post-battle loss fell from 60% to 45% for HP and from 87% to 30% for MP. The more conservative coordinated policy averaged 10.85% → 11.83% Specials per run on the direct route; the Specials-oriented policy averaged 12.55% → 20.97%. Absolute Special counts fell as the number of battles fell.
+
+At the same starting level and resources the Gaunt victory rates match across both builds. The 1,000-trial per cell coordinated benchmarks (seed 42, Normal, mandatory +5 HP, full HP) for levels 6/7 were 62.6%/98.3% at full MP, 11.8%/96.9% at 75% MP, and 0.2%/88.0% at 50% MP. The cave route is still pending, so the benchmarks use specified resources and the woodland arrival measurements stop at the cave mouth. Tune the roughly ten remaining battles on the connected cave route and verify level-6 MP at Gaunt. The revised direct woodland arrival level is slightly below target on average.

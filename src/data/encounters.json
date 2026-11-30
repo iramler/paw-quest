@@ -16,8 +16,8 @@
     },
     "lower": {
       "steps": [
-        4,
-        5
+        6,
+        8
       ],
       "groups": [
         {
@@ -46,12 +46,17 @@
           ],
           "weight": 1500
         }
+      ],
+      "stepWeights": [
+        2,
+        1,
+        1
       ]
     },
     "middle": {
       "steps": [
-        4,
-        5
+        6,
+        8
       ],
       "groups": [
         {
@@ -178,12 +183,17 @@
           ],
           "weight": 40
         }
+      ],
+      "stepWeights": [
+        2,
+        1,
+        1
       ]
     },
     "upper": {
       "steps": [
-        6,
-        8
+        9,
+        12
       ],
       "groups": [
         {

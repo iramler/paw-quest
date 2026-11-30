@@ -23,7 +23,15 @@ export function sampleGroup(groups,random) {
 function setThreshold(counter,table) {
   const [random,next]=nextRoll(counter);
   const [minimum,maximum]=table.steps;
-  return {...next,threshold:minimum+Math.floor(random*(maximum-minimum+1))};
+  const weights=table.stepWeights;
+  let offset;
+  if (weights) {
+    let ticket=random*weights.reduce((sum,weight)=>sum+weight,0);
+    offset=weights.findIndex(weight=>(ticket-=weight)<0);
+  } else {
+    offset=Math.floor(random*(maximum-minimum+1));
+  }
+  return {...next,threshold:minimum+offset};
 }
 
 export function recordTravel(previous,next,data) {

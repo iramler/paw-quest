@@ -149,7 +149,18 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
  else if(bossResult==='victory'||!alive(state.foes).length){
   state.outcome='victory';const xp=state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
   state.log.push('Victory! Each hero earns '+xp+' XP.');
-  for(const a of state.party){const p=awardXp(a,xp,balance);a.level=p.level;a.xp=p.xp;if(p.leveledUp){const stats=deriveStats(data.characters[a.definition],a.level,balance,a.bonuses);Object.assign(a,levelUpResources(a,stats,state.difficulty??'normal'),{stats});state.log.push(a.name+' reaches level '+a.level+'.');}else if(!a.hp){a.hp=1;state.log.push(a.name+' recovers to 1 HP.');}}
+  for (const actor of state.party){
+   const progress=awardXp(actor,xp,balance);
+   if(progress.leveledUp){
+    Object.assign(actor,levelUpResources(actor,data.characters[actor.definition],progress.level,balance,state.difficulty??'normal'));
+    state.log.push(actor.name+' reaches level '+progress.level+'.');
+   }else if(!actor.hp){
+    actor.hp=1;
+    state.log.push(actor.name+' recovers to 1 HP.');
+   }
+   actor.level=progress.level;
+   actor.xp=progress.xp;
+  }
  }
  if(state.boss&&state.outcome==='victory'){state.radiantUnlocked=true;state.log.push('Halo’s light flows into Lyra’s blade. Gaunt is purified! Radiant Blade unlocked.');}
  if(state.outcome!=='active')for(const a of [...state.party,...state.foes])clearEffects(a);

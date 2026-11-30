@@ -43,8 +43,23 @@ export function applyUpgrade(actor,character,stat,tier,balance){
  return next;
 }
 
-// Apply level growth to resources using the selected difficulty.
-export function levelUpResources(actor,newStats,difficulty){
- if(!['easy','normal','hard'].includes(difficulty))throw new RangeError('Invalid difficulty');
- return {hp:difficulty==='hard'?Math.min(newStats.hp,Math.max(1,actor.hp+newStats.hp-actor.stats.hp)):newStats.hp,mp:difficulty==='easy'?newStats.mp:Math.min(newStats.mp,actor.mp+newStats.mp-actor.stats.mp)};
+// Normal applies MP recovery at every intermediate maximum before the final level.
+export function levelUpResources(actor,character,level,balance,difficulty){
+ const stats=deriveStats(character,level,balance,actor.bonuses);
+ switch(difficulty){
+  case 'easy': return {stats,hp:stats.hp,mp:stats.mp};
+  case 'normal': {
+   let mp=actor.mp;
+   for(let reached=actor.level+1;reached<level;reached++){
+    mp=heal(mp,deriveStats(character,reached,balance,actor.bonuses).mp,.5);
+   }
+   return {stats,hp:stats.hp,mp:heal(mp,stats.mp,.5)};
+  }
+  case 'hard': return {
+   stats,
+   hp:Math.min(stats.hp,Math.max(1,actor.hp+stats.hp-actor.stats.hp)),
+   mp:Math.min(stats.mp,actor.mp+stats.mp-actor.stats.mp),
+  };
+  default: throw new RangeError('Invalid difficulty');
+ }
 }
