@@ -68,7 +68,7 @@ test('optional household lines, dinner order across saves, and mirror changes',(
     assert.equal(state.dialogue.lines[0][1],`Are you planning on being home for dinner? We're having ${food}.`);
     state=roundtrip(advance(state));
   }
-  state=act(at(state,'home',12,3,'right'));
+  state=act(at(state,'home',3,2,'up'));
   assert.deepEqual(dialogueChoices(state.dialogue),['Easy','Normal','Hard']);
   assert.equal(state.dialogue.lines[0][1],'What kind of adventure am I ready for?');
   const changed=roundtrip(act(state,2));
@@ -217,7 +217,20 @@ test('blocking scenery retains collision and old kitchen saves still load',()=>{
   const table=walkVillage(at(state,'home',11,7,'up'),'up');
   assert.deepEqual([table.x,table.y],[11,7]);
   assert.equal(walkVillage(table,'left').x,10);
-  assert.equal(findTarget(at(state,'home',12,3,'right')).id,'mirror');
+  assert.equal(findTarget(at(state,'home',3,2,'up')).id,'mirror');
   const old=at(state,'home',10,2,'down');
   assert.deepEqual(roundtrip(old),{...old,x:11,y:3});
+  assert.equal(walkVillage(at(state,'home',3,2,'up'),'up').y,2);
+  const oldMirrorTile=at(state,'home',3,1,'down');
+  assert.deepEqual(roundtrip(oldMirrorTile),{...oldMirrorTile,y:2});
+});
+
+test('the approved urgent Wibble has a nonverbal beat before Whiskerpaw responds',()=>{
+  const rescue=act(elder(escort())).dialogue.lines;
+  const appeal=rescue.findIndex(([,text])=>text==='Someone who needs help?');
+  assert.deepEqual(rescue.slice(appeal,appeal+3),[
+    ['lyra','Someone who needs help?','flutter'],
+    ['', 'Halo wibbles urgently.','urgent-wibble'],
+    ['elder','Hmm. Perhaps Halo came to Willowbrook looking for help.'],
+  ]);
 });

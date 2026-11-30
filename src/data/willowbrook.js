@@ -72,6 +72,7 @@ function interior(w, h, door, furniture, divider) {
   for (const item of furniture) if (item.block) fill(tiles, ...item.block, '#');
   return tiles.map(row => row.join(''));
 }
+export const mirrorPosition = {x:3,y:1};
 const homeArt = [
   {...scenery('bed', 1, .8, 2.6, 2.5), block:[1,1,2,2]},
   {...scenery('plant', 4.6, .8, 1.3, 1.55), block:[5,1,1,1]},
@@ -79,7 +80,7 @@ const homeArt = [
   {...scenery('hearth', 11.85, .1, 2.15, 3), block:[12,1,2,2]},
   {...scenery('table', 10.03, 4.61, 2.94, 2.38), block:[10,5,3,2]},
   {...scenery('sofa', 1.25, 4.95, 3.7, 2.2), block:[1,6,4,1]},
-  {...scenery('mirror', 12.88, 2.51, 1.14, 1.43), block:[13,3,1,1]},
+  {...scenery('mirror', mirrorPosition.x+.28, mirrorPosition.y-.62, .84, 1.17), block:[mirrorPosition.x,mirrorPosition.y,1,1]},
   {...scenery('books', 3.85, .12, 1.18, 1.74), block:[4,1,1,1]},
   {...scenery('blue-rug', 5.85, 4.2, 3.4, 3.55), ground:true},
   {...scenery('rug', 1.2, 3.35, 3, 1.7), ground:true},
@@ -116,7 +117,7 @@ export const maps = {
     name: 'Lyra’s home', tiles: interior(15,9,7,homeArt,[6,1,1,2]), art: homeArt,
     npcs:[actor('mother','Mom',10,3),actor('father','Dad',4,4,'right'),
       {id:'bed',name:'Lyra’s bed',x:2,y:2,object:true},
-      {id:'mirror',name:'Change Difficulty',x:13,y:3,object:true},
+      {id:'mirror',name:'Change Difficulty',...mirrorPosition,object:true},
       {id:'bookshelf',name:'Bookshelf',x:4,y:1,object:true},
       {id:'kitchen',name:'Kitchen',x:9,y:2,object:true}],
     doors:[{x:7,y:8,map:'village',toX:20,toY:8}],

@@ -13,3 +13,46 @@ test('Power Slash and Healing Wave unlock at level five',()=>{
   assert.ok(availableSkills(start(5).party[index],data).includes(skill));
  }
 });
+
+for (const [first,second,skill] of [
+ ['lyra','halo','attack'],
+ ['lyra','halo','holy_light'],
+ ['halo','lyra','power_slash'],
+]) {
+ test(`${second} retargets ${skill} when both heroes chose the same enemy`,()=>{
+  const s=start(5,['green_slime','green_slime','green_slime']);
+  const lead=s.party.find(hero=>hero.id===first);
+  const follow=s.party.find(hero=>hero.id===second);
+  lead.stats.spd=100;
+  follow.stats.spd=99;
+  s.foes[0].hp=1;
+  s.foes[1].hp=0;
+  s.foes[2].hp=100;
+  const events=[];
+  const result=resolvePartyRound(s,[
+   {actor:first,skill:'attack',target:'enemy_0'},
+   {actor:second,skill,target:'enemy_0'},
+  ],data,()=>.5,events);
+  assert.deepEqual(events.filter(e=>e.type==='action').slice(0,2),[
+   {type:'action',actor:first,skill:'attack',targets:['enemy_0']},
+   {type:'action',actor:second,skill,targets:['enemy_2']},
+  ]);
+  assert.equal(result.foes[0].hp,0);
+  assert.ok(result.foes[2].hp<100);
+  assert.equal(result.party.find(hero=>hero.id===second).mp,follow.mp-data.skills[skill].mp);
+ });
+}
+
+test('a queued offensive special spends no MP when the earlier attack ends the battle',()=>{
+ const s=start(5,['green_slime']);
+ s.foes[0].hp=1;
+ s.party[0].stats.spd=100;
+ const events=[];
+ const result=resolvePartyRound(s,[
+  {actor:'lyra',skill:'attack',target:'enemy_0'},
+  {actor:'halo',skill:'holy_light',target:'enemy_0'},
+ ],data,()=>.5,events);
+ assert.equal(result.outcome,'victory');
+ assert.equal(result.party[1].mp,s.party[1].mp);
+ assert.equal(events.some(event=>event.type==='action'&&event.actor==='halo'),false);
+});

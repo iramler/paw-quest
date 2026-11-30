@@ -1,6 +1,6 @@
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
-import {maps,villageMap} from '../data/willowbrook.js';
+import {maps,mirrorPosition,villageMap} from '../data/willowbrook.js';
 import {collectGuardedTreasure,recoverAtSpring,springAppearance} from './woodland.js';
 
 import {scripts,dinners} from '../data/willowbrook-dialogue.js';
@@ -214,6 +214,10 @@ export function parseSave(text, data) {
         s={...s,x:free[0],y:free[1]};
       }
     }
+  }
+  // Before the mirror moved beside the bed, this tile was walkable.
+  if (s?.mapId==='home' && s.x===mirrorPosition.x && s.y===mirrorPosition.y) {
+    s={...s,y:s.y+1};
   }
   // The original kitchen counter let players save on its front row.
   if (s?.mapId === 'home' && s.y === 2 && [8,9,10,11].includes(s.x)) {

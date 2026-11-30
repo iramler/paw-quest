@@ -1,3 +1,4 @@
+import {advanceAmbient,discoveryPose,residentPose} from './willowbrook-staging.js';
 import {maps,villageMap} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 import {
@@ -38,6 +39,7 @@ let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scen
 let settings={battleSpeed:1,enemyBars:true,sound:true};
 const openingAudio=createOpeningAudio();
 let titleUntil=0,dialogueSince=0;
+let ambientElapsed=0, previousFrameTime;
 let battleSession,battlePainter;
 const encounterSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 
@@ -475,6 +477,8 @@ function frame(now) {
       if (state.dialogue) {clearMovement();renderDialogue();}
     }
   }
+  ambientElapsed=advanceAmbient(ambientElapsed,now-(previousFrameTime??now),scene,state);
+  previousFrameTime=now;
   if (scene==='battle') {
     battleSession.update(now);
     battlePainter(battleSession.current,battleSession.animation,now,settings);
@@ -489,12 +493,14 @@ function frame(now) {
   const openingPage=state?.dialogue?.lines[state.dialogue.page];
   const effect=openingPage?.[2];
   const beat=Math.min(1,Math.max(0,(now-dialogueSince)/390));
+  const ambientActive=scene==='play' && !state?.dialogue && !state?.chapterTitle;
   const cast=map.npcs.filter(n=>!n.object).map(n=>{
     const faces=state?.dialogue && Math.abs(n.x-state.x)+Math.abs(n.y-state.y)===1;
     const reverse={up:'down',down:'up',left:'right',right:'left'};
     const gesture=(n.id==='thimble'&&effect==='hat'||n.id==='pebble'&&effect==='glasses'||n.id==='elder'&&effect==='inspect')?
       Math.sin(beat*Math.PI)*.11:0;
-    return {...n,y:n.y-gesture,facing:faces?reverse[state.facing]:n.facing};
+    const pose=residentPose(n,ambientElapsed,ambientActive);
+    return {...pose,y:pose.y-gesture,facing:faces?reverse[state.facing]:pose.facing};
   });
   if (state) {
     const target=findTarget(state,activeMaps);
@@ -506,22 +512,20 @@ function frame(now) {
       const dx=follower.x-old.x,dy=follower.y-old.y;
       const facing=Object.keys(directions).find(k=>directions[k][0]===dx&&directions[k][1]===dy)??state.facing;
       const showingDoor=effect==='toward-door';
-      const hop=['flutter','toward-door'].includes(effect)||openingPage?.[0]==='halo' ? Math.sin(beat*Math.PI)*.28 : 0;
+      const flutter=['flutter','toward-door'].includes(effect)||openingPage?.[0]==='halo';
+      const hop=effect==='urgent-wibble' ? Math.abs(Math.sin(beat*2*Math.PI))*.32
+        : flutter ? Math.sin(beat*Math.PI)*.28 : 0;
       cast.push({id:follower.id,x:mix(old.x,follower.x),
         y:mix(old.y,follower.y)+(showingDoor?Math.sin(beat*Math.PI)*.75:0)-hop,
         facing:showingDoor&&beat<.5?'down':facing,moving:progress<1&&(dx!==0||dy!==0)});
 
     }
     if (state.dialogue?.next==='escort'&&state.dialogue.page>=3) {
-      const approach=state.dialogue.page>=9;
-      const movement=effect==='emerge'||effect==='approach'?beat:1;
-      const hx=approach?mix(44,state.x,movement):44;
-      const hy=approach?mix(13.65,state.y,movement):mix(13.15,13.65,movement);
-      cast.push({id:'halo',x:hx,y:hy-(effect==='flutter'?Math.sin(beat*Math.PI)*.35:0),facing:'down'});
+      cast.push({id:'halo',...discoveryPose(state,effect,state.dialogue.page>=9,beat)});
     }
     if (progress===1 || scene!=='play' || state.dialogue) walkStarted=null;
     const openingWalk=effect==='wake'&&beat<1;
-    const look=effect==='look-mirror'?'right':state.facing;
+    const look=effect==='look-mirror'?'up':state.facing;
     cast.push({id:'lyra',x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
       crouching:effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }

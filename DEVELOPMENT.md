@@ -29,3 +29,12 @@ The version 1 envelope remains compatible. A random sequence seed is optional in
 Implemented the approved new-game sequence, all permanent residents and their specified branches, household objects and dinner rotation, Halo's discovery and return, one-time Heartstone, tutorial and farewell. The fullscreen toggle is available in exploration and combat, with a browser-window fallback and portrait phone rotate prompt. The existing woodland route remains playable. Browser emulation and physical-device acceptance are tracked separately.
 
 Verification for PR #29: 67 Node tests and the seeded combat CI job passed. A 10-seed trail smoke test for each difficulty and route completed all 60 runs. Chromium verified a fresh opening through woodland combat, save/reload, a native fullscreen round trip during exploration and combat, viewport fallback and orientation changes on emulated phones, tablet layout, and simulated standard-gamepad menu focus. Physical phones, tablets and controllers await playtesting.
+
+### Willowbrook playtest follow-up
+
+- **PQ-001** — Halo appears on the west side of the bush and approaches Lyra along the clear path. Regression coverage checks all three legal sides of interaction.
+- **PQ-002** — Residents take short steps within their existing interaction tiles, with staggered pauses. The animation clock pauses during dialogue, the chapter title, and menus. Buck and Dock stay stationary. Tile occupancy and saves use the original anchors.
+- **PQ-003** — Full-round combat log presentation remains deferred.
+- **PQ-004** — Scene 05 presents the approved urgent Wibble as a nonverbal caption and animation before Whiskerpaw responds. The scene also captions his approved change in expression using the existing art.
+- **PQ-005** — The existing combat engine reselects a living enemy when the queued target falls. Regression tests verify the resulting action target and MP cost for Attack, Holy Light, and Power Slash when both heroes select the same enemy. A special queued after the final enemy falls uses no MP.
+- **PQ-006** — The mirror is beside Lyra’s bed, and Lyra looks toward it during the opening. Version 1 saves on the newly occupied tile resume one step south.

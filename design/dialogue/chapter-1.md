@@ -262,7 +262,7 @@ Trigger: interact with rustling bush after Hazel's tip.
 
 **Lyra:** It's okay. You can come out.
 
-*Small winged slime cautiously emerges.*
+*Small winged slime cautiously emerges on the west side of the bush.*
 
 **Lyra:** Oh! Aren't you adorable? And look at that little halo!
 
@@ -469,7 +469,7 @@ No gameplay consequences for skipping; no duplicate Heartstone.
 
 ## Willowbrook implementation notes
 
-Scenes 01–05 are implemented. Finn and Poppy share the dragon exchange regardless of which sibling Lyra approaches. The working staging keeps the residents at predictable locations. Hazel's quest exchange is available after the mentor assigns the task, and her approved repeat line is available until discovery. Idle and post-chapter lines await approval. For Thimble’s yes/no choice and the mirror, the buttons use the approved prompts. Lyra briefly steps away from the bed using her walk sheet, and her kneel uses a small pose offset of the approved sprite. Opening music, chirps and fanfare use short synthesized cues. Final NPC sprites, portraits and bespoke gesture frames remain separate artwork tasks.
+Scenes 01–05 are implemented. Finn and Poppy share the dragon exchange regardless of which sibling Lyra approaches. Residents take brief steps within their interaction tiles and pause during scripted beats. Buck and Dock stay at their designated spots while on duty. Hazel's quest exchange is available after the mentor assigns the task, and her approved repeat line is available until discovery. Idle and post-chapter lines await approval. For Thimble’s yes/no choice and the mirror, the buttons use the approved prompts. Lyra briefly steps away from the bed using her walk sheet, and her kneel uses a small pose offset of the approved sprite. The mirror stands beside the bed. Halo’s urgent Wibble in Scene 05 is a captioned nonverbal action between Lyra’s question and Whiskerpaw’s reply. Opening music, chirps and fanfare use short synthesized cues. Final NPC sprites, portraits and bespoke gesture frames remain separate artwork tasks.
 
 ## Later scenes — provisional drafts retained
 
