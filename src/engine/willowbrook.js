@@ -138,7 +138,11 @@ function validPosition(map, x, y) {
 export function parseSave(text, data) {
   const save = JSON.parse(text);
   if (save?.format !== 'paw-quest' || save.version !== 1) throw new Error('Unsupported Paw Quest save version.');
-  const s = save.game;
+  let s = save.game;
+  // The original kitchen counter let players save on its front row.
+  if (s?.mapId === 'home' && s.y === 2 && [8,9,10,11].includes(s.x)) {
+    s = {...s,x:s.x===10 ? 11 : s.x,y:3};
+  }
   if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(maps[s.mapId],s.x,s.y) ||
       !Object.hasOwn(directions,s.facing) || !Object.hasOwn(difficulties,s.difficulty) ||
       !Object.hasOwn(objectives,s.quest) || s.chapter !== 1 || !Number.isSafeInteger(s.steps) || s.steps < 0) {

@@ -2,7 +2,7 @@ import {camera} from '../engine/exploration.js';
 
 const tile = 48;
 const view = {width:16,height:9};
-const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain sign grass path water reeds bed hearth counter table books desk portrait compass rug sofa crates plant floor wall threshold blue-rug';
+const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain sign grass path water reeds bed hearth counter table books desk portrait difficulty-book rug sofa crates plant floor wall threshold blue-rug';
 const actors = 'lyra-down lyra-right lyra-up lyra-left halo-down halo-right halo-up halo-left elder elder-right elder-up elder-left mother father duck rabbit mouse tortoise';
 export const spriteUrl = name => new URL('../../assets/willowbrook/' + name + '.webp',import.meta.url).href;
 

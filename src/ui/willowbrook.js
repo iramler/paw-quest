@@ -136,7 +136,7 @@ function title() {
 function difficultyMenu(changing) {
   show(changing?'difficulty':'new');
   heading('Choose difficulty',changing?()=>enterGame(state):title);
-  line('You can change this at the brass compass in Lyra’s home.');
+  line('You can change this by opening the difficulty book in Lyra’s home.');
   for (const [id,description] of Object.entries(difficulties)) {
     const b=button(id[0].toUpperCase()+id.slice(1)+(id==='normal'?' · Default':''),()=>{
       const proceed=()=>{enterGame(changing?changeDifficulty(state,id):newGame(data,id));save('auto');};
@@ -269,7 +269,7 @@ function renderDialogue() {
 }
 function act() {
   if (scene!=='play'||performance.now()-started<delay) return;
-  if (!state.dialogue && findTarget(state,activeMaps)?.id==='compass') {difficultyMenu(true);return;}
+  if (!state.dialogue && findTarget(state,activeMaps)?.id==='difficulty-book') {difficultyMenu(true);return;}
   const before=state;
   state=interactVillage(state,data,activeMaps);
   if (state.dialogue) clearMovement();
