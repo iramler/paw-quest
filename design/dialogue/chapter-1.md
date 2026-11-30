@@ -70,6 +70,7 @@ Objective: talk to villagers. No bush hint from Whiskerpaw.
 13 permanent residents: Lyra (calico cat), Mom and Dad (cats), Elder Whiskerpaw (gray squirrel), and the nine named villagers below. No dogs. Only Hazel's interaction is required to progress after the mentor visit; other villagers optional.
 
 ### A — Thimble the Hedgehog
+Female (she/her).
 Short hedgehog with tall hat, immediately outside Lyra's house; Whiskerpaw lives next door.
 
 Before mentor visit:
@@ -110,6 +111,7 @@ Both:
 No reward or penalty.
 
 ### B — Pebble the Turtle
+Female (she/her).
 Glasses perched on head.
 
 **Pebble:** Oh, Lyra! I'm glad you're here. I seem to have lost something.
