@@ -3,13 +3,13 @@ import {pathToFileURL} from 'node:url';
 import {createRng} from '../src/engine/rng.js';
 import {startPartyBattle,resolvePartyRound,availableSkills,effectiveStat} from '../src/engine/party-battle.js';
 export const data=Object.fromEntries(['characters','enemies','skills','balance','combos'].map(k=>[k,JSON.parse(readFileSync(new URL('../src/data/'+k+'.json',import.meta.url))).records]));
-export function policy(state,name){
+export function policy(state,name,battleData=data){
  const foes=state.foes.filter(a=>a.hp>0&&a.definition!=='angel'),party=state.party.filter(a=>a.hp>0);
  const target=foes.reduce((a,b)=>a.hp<=b.hp?a:b);
  const missing=a=>a.stats.hp-a.hp;
  const weakest=party.reduce((a,b)=>a.hp/a.stats.hp<=b.hp/b.stats.hp?a:b);
  return party.map(a=>{
- const skills=availableSkills(a,data),has=id=>skills.includes(id);
+ const skills=availableSkills(a,battleData),has=id=>skills.includes(id);
  const heal=a.id==='halo'?'halo_heal':'lyra_heal';
  if(name!=='basic'){
  if(has('healing_wave')&&party.length===2&&party.every(p=>missing(p)>=Math.ceil(.25*p.stats.hp)))return {actor:a.id,skill:'healing_wave'};

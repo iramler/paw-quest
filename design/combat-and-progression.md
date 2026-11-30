@@ -40,7 +40,7 @@ Damage multipliers refer to standard damage against each target. Multi-hit attac
 |---:|---|---|---:|
 |1|Sweeping Slash|All enemies 0.75×|3|
 |3|Heal|One ally 40% HP|3|
-|6|Power Slash|One enemy 1.8×|4|
+|5|Power Slash|One enemy 1.8×|4|
 |10|Whirlwind|All enemies 1.25×|6|
 |14|Greater Heal|One ally 80% HP|6|
 |20|Healing Wave|Party 30% HP|10|
@@ -51,7 +51,7 @@ Damage multipliers refer to standard damage against each target. Multi-hit attac
 |---:|---|---|---:|
 |1|Heal|One ally 40% HP|3|
 |3|Holy Light|One enemy 2×|3|
-|6|Healing Wave|Party 30% HP|6|
+|5|Healing Wave|Party 30% HP|6|
 |9|Greater Heal|One ally 80% HP|5|
 |12|Revive|One KO ally 50% HP|8|
 |16|Radiant Burst|All enemies 1.75×|7|
@@ -118,7 +118,7 @@ Spruce has 1.5× maximum HP. Global level cap and Chapter 1 cap both configurabl
 
 ## Chapter 1 progression targets — approved working defaults (2026-11-28)
 
-Normal is the primary balance reference. Target levels: start and Halo recruitment 1; lower trail 1–2; middle trail 2–3; optional boar guard 3; upper trail 3–4; foothills and cave entrance 4–5; deeper cave 5–6; Gaunt 6–7; return and chapter completion 7–8. Balance Gaunt primarily for level 6 with reasonable tactics and resource management, including mandatory Lyra HP reward but neither optional upgrade. Power Slash and Healing Wave are intended tools, foreshadowing Radiant Blade alongside Holy Light. Level 5 victory is not expected; level 6 is challenging and level 7 more forgiving. Gaunt SPD 35 gives Halo → Gaunt → Lyra at level 6. No mandatory level gates or deliberate grinding on Normal. These are playtest-adjustable pacing targets, not validated outcomes; XP rewards and regional pacing targets approved; concrete group tables and step thresholds remain open. Existing XP curve and caps unchanged.
+Normal is the primary balance reference. The working targets are Willowbrook departure 1, Lower Woodland 1–2, Middle Woodland 2–3, optional guard 3, Upper Woodland 3–4, Rocky Foothills and cave entrance 4, deeper cave 4–5, Gaunt 5–6, and chapter completion 6–7. Balance Gaunt around level 5 Lyra and Halo with the mandatory +5 HP and neither optional upgrade. Power Slash and Healing Wave unlock at level 5. Level 5 should be reachable through ordinary exploration. Level 4 is a challenge attempt, level 6 more forgiving, and level 7+ relatively easy. These supersede the level-6 reference, former milestone targets, and level-6 unlocks.
 
 Permanent upgrades use fixed additive bonuses after intrinsic growth modifiers; see [approved upgrade magnitudes and application rules](game-and-characters.md#permanent-upgrade-magnitudes--approved-working-defaults-2026-11-28).
 
@@ -171,7 +171,7 @@ Physical restraint blocks basic attacks and physical specials, permits innate po
 
 ## Gaunt encounter-specific combat rules — approved
 
-Approved working defaults (2026-11-28): Gaunt L6 HP/MP/ATK/DEF/SPD 500/30/60/50/35, 600 XP per participating hero, all difficulties. Angel is a targetable nonhostile enemy-side combatant, L3 50/12/5/20/10, zero XP, critical-hit immune (reusable property default false). Enemy-side AoE includes Angel. Wibble costs 0 MP and has no mechanical effect; dialogue reflects remaining MP proportion, from nervous to exhausted (exact text adjustable). Gaunt basic targets a uniform conscious hero; Wing Buffet is 1× physical damage to all conscious heroes, 4 Gaunt MP, no secondary effect. Forced healing restores 17.5% of Gaunt max HP (88, rounded upward), consumes his turn and 3 Angel MP, no Gaunt MP or hardcoded use cap; four uses at initial MP, consecutive uses allowed, Angel's own turn unaffected. At action time: above 50% HP basic/Buffet 80/20; at or below 50% with sufficient Angel MP heal 100%; otherwise basic/Buffet 20/80. Insufficient Buffet MP defaults to basic. Victory requires Gaunt KO and Angel conscious. Angel KO interrupts pending actions and takes priority over simultaneous Gaunt KO; scripted unavoidable enraged Wing Buffet knocks out both heroes, normal defeat/checkpoint recovery and encounter reset. Not a playable second phase. No fleeing. Numerical balance pending simulation/playtesting; opening warning and exact dialogue pending.
+Working playtest profile (2026-11-30, supersedes 500/30/60/50/35): Gaunt L5 HP/MP/ATK/DEF/SPD 380/20/52/44/30, 600 XP per participating hero, all difficulties. Angel is a targetable nonhostile enemy-side combatant, L3 50/12/5/20/10, zero XP, critical-hit immune (reusable property default false). Enemy-side AoE includes Angel. Wibble costs 0 MP and has no mechanical effect; dialogue reflects remaining MP proportion, from nervous to exhausted (exact text adjustable). Gaunt basic targets a uniform conscious hero; Wing Buffet is 1× physical damage to all conscious heroes, 4 Gaunt MP, no secondary effect. Forced healing restores 17.5% of Gaunt max HP (67 with the revised HP, rounded upward), consumes his turn and 3 Angel MP, no Gaunt MP or hardcoded use cap; four uses at initial MP, consecutive uses allowed, Angel's own turn unaffected. At action time: above 50% HP basic/Buffet 80/20; at or below 50% with sufficient Angel MP heal 100%; otherwise basic/Buffet 20/80. Insufficient Buffet MP defaults to basic. Victory requires Gaunt KO and Angel conscious. Angel KO interrupts pending actions and takes priority over simultaneous Gaunt KO; scripted unavoidable enraged Wing Buffet knocks out both heroes, normal defeat/checkpoint recovery and encounter reset. Not a playable second phase. No fleeing. Numerical balance pending simulation/playtesting; opening warning and exact dialogue pending.
 
 Chapter 1 fixed enemy XP and regional group-size/species targets: see monsters-and-bestiary.md. Normal target approximately 30 regular battles across woodland and cave before Gaunt (supersedes 45). No separate quest XP. General XP pacing bands are guidelines, not constraints overriding approved Chapter 1 values.
 
@@ -189,8 +189,24 @@ Approved working default: 3 MP per participant (supersedes 2 each). Rationale: c
 
 
 ### Gaunt balance — 2026-11-29
-User approved 17.5% max HP per forced heal (ceil = 88 HP), superseding 20%; all other mechanics unchanged. Working default pending human playtesting. Normal fully restored level 6 with mandatory +5 HP: specials 45.5%, coordinated 62.6% wins; level 7: 99.3%, 98.3%. At 75% MP and full HP coordinated wins 11.8% and 96.9%, respectively. 1,000 trials per configuration, seeded heuristic policies, not optimal play. Level 5 victory not expected; level 6 challenging, level 7 forgiving. Early NPC should explain penalty-free defeat and suggest gaining experience; exact placement/dialogue pending. Full dungeon pacing and human playtests remain open.
+Historical level-6 benchmark, superseded by the level-5 profile. User approved 17.5% max HP per forced heal (then 88 HP), superseding 20%; all other mechanics unchanged. Working default pending human playtesting. Normal fully restored level 6 with mandatory +5 HP: specials 45.5%, coordinated 62.6% wins; level 7: 99.3%, 98.3%. At 75% MP and full HP coordinated wins 11.8% and 96.9%, respectively. 1,000 trials per configuration, seeded heuristic policies, not optimal play. Level 5 victory not expected; level 6 challenging, level 7 forgiving. Early NPC should explain penalty-free defeat and suggest gaining experience; exact placement/dialogue pending. Full dungeon pacing and human playtests remain open.
 
 ### Current Chapter 1 playtest recovery — 2026-11-30
 
 Easy restores full HP and MP on level-up. Normal restores full HP and adds the ceiling of 50% of the new maximum MP for each level gained, capped at that level’s maximum. This replaces Normal’s MP-growth-only rule. Hard restores only the increases in the maximum HP and MP. KO heroes leveling up revive under these rules, with at least 1 HP on Hard. After victory, KO heroes who did not level up revive with 1 HP. Spring, home and defeat recovery retain their existing rules. XP earned before the revision is preserved.
+
+### Level-5 Gaunt balance benchmarks
+
+Run `node tools/simulate-gaunt-revision.mjs 1000 42` for paired seeds with the previous and revised profiles. The simulation uses the production engine and equips only mandatory +5 HP for the reference cases. These are tactical heuristics, with results awaiting human playtesting.
+
+| Reference and starting resources | Coordinated wins | Specials-heavy wins | Mean rounds on a coordinated win | Party MP spent per coordinated attempt |
+|---|---:|---:|---:|---:|
+| Previous L6, full HP/MP | 62.6% | 45.5% | 14.7 | 59.8 |
+| Revised L5, full HP/MP | 85.9% | 84.0% | 13.4 | 52.5 |
+| Previous L6, full HP / 75% MP | 11.8% | 3.2% | 14.9 | 45.4 |
+| Revised L5, full HP / 75% MP | 40.9% | 13.6% | 14.3 | 41.7 |
+| Revised L5, 75% HP / 75% MP | 13.3% | 3.3% | 14.0 | 42.0 |
+
+At full HP/MP the revised coordinated policy won 0% at level 4, 99.9% at level 6, and 100% at levels 7–8. Both policies target Gaunt exclusively, so Angel survived every run; the separate captive-KO tests verify the scripted loss. With revised L5 full HP and 75% MP, the optional +2 ATK raised coordinated wins to 60.4%, +2 MP to 54.6%, and both to 71.6%. At full resources the corresponding rates were 90.6%, 87.3%, and 90.8%.
+
+A spring applied to 50% HP / 25% MP gave the same results as full HP / 75% MP using the exact rounded recovery. Starting the spring much more depleted (25% HP / 10% MP) gave a 3.7% L5 coordinated win rate. These are projected starts until the cave is connected. The main risks are low MP on arrival and the steep level-4 floor, which warrants human tactical testing.
