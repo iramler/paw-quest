@@ -1,0 +1,38 @@
+{
+  "cellWidth": 128,
+  "cellHeight": 128,
+  "poses": {
+    "idle": [
+      0,
+      0
+    ],
+    "slash": [
+      1,
+      0
+    ],
+    "heavy": [
+      2,
+      0
+    ],
+    "cast": [
+      3,
+      0
+    ],
+    "raise": [
+      0,
+      1
+    ],
+    "defend": [
+      1,
+      1
+    ],
+    "hurt": [
+      2,
+      1
+    ],
+    "defeated": [
+      3,
+      1
+    ]
+  }
+}

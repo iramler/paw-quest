@@ -1,19 +1,24 @@
 import {camera} from '../engine/exploration.js';
+import {loadLyraSheet,walkCell} from './lyra-art.js';
 
 const tile = 24;
 const view = {width:16,height:9};
 const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait difficulty-book rug sofa crates plant floor wall threshold blue-rug';
-const actors = 'lyra-down lyra-right lyra-up lyra-left halo-down halo-right halo-up halo-left elder elder-right elder-up elder-left mother father duck rabbit mouse tortoise';
+const actors = 'halo-down halo-right halo-up halo-left elder elder-right elder-up elder-left mother father duck rabbit mouse tortoise';
 export const spriteUrl = name => new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
 
 export async function createPainter(canvas) {
   const ctx = canvas.getContext('2d');
-  const images = Object.fromEntries(await Promise.all((props+' '+actors).split(' ').map(async name=>{
-    const image = new Image();
-    image.src = spriteUrl(name);
-    await image.decode();
-    return [name,image];
-  })));
+  const [lyra,sprites]=await Promise.all([
+    loadLyraSheet('overworld','overworld_walk.png'),
+    Promise.all((props+' '+actors).split(' ').map(async name=>{
+      const image=new Image();
+      image.src=spriteUrl(name);
+      await image.decode();
+      return [name,image];
+    })),
+  ]);
+  const images=Object.fromEntries(sprites);
   ctx.imageSmoothingEnabled=false;
   const textures = Object.fromEntries(['grass','path','water','floor','wall']
     .map(name=>[name,ctx.createPattern(images[name],'repeat')]));
@@ -99,18 +104,26 @@ export async function createPainter(canvas) {
     stamp('threshold',map.doors[0].x,h-.48,1,.48);
     if (w===15) surface('wall',6.1,1,.76,2);
   }
-  function actor({id,x,y,facing,moving},now) {
-    const bob = moving ? Math.sin(now/29)*.043 : id==='halo' ? Math.sin(now/210)*.052 : 0;
-    const art = ['lyra','halo'].includes(id) ? id+'-'+facing
-      : id==='elder' && facing!=='down' ? 'elder-'+facing : id;
-    const image=images[art];
-    const h=id==='halo' ? .78 : id==='mouse' ? .81 : 1.16;
-    const w=h*image.width/image.height;
+  function actor({id,x,y,facing,moving,walkElapsed},now) {
     ctx.beginPath();
     ctx.ellipse((x+.5)*tile,(y+.84)*tile,tile*.28,tile*.105,0,0,2*Math.PI);
     ctx.fillStyle='#30281f46';
     ctx.fill();
-    stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && !['lyra','halo','elder'].includes(id));
+    if (id==='lyra') {
+      const {image,manifest}=lyra;
+      const [column,row]=walkCell(manifest,facing,walkElapsed);
+      const {frameWidth,frameHeight}=manifest;
+      const scale=1.28*tile/80;
+      ctx.drawImage(image,column*frameWidth,row*frameHeight,frameWidth,frameHeight,
+        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile-92*scale,frameWidth*scale,frameHeight*scale);
+      return;
+    }
+    const bob = moving ? Math.sin(now/29)*.043 : id==='halo' ? Math.sin(now/210)*.052 : 0;
+    const art = id==='halo' ? id+'-'+facing : id==='elder' && facing!=='down' ? 'elder-'+facing : id;
+    const image=images[art];
+    const h=id==='halo' ? .78 : id==='mouse' ? .81 : 1.16;
+    const w=h*image.width/image.height;
+    stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && !['halo','elder'].includes(id));
   }
   return function paint(map,state,x,y,cast,now) {
     const zoom=state.mapId==='village' ? .72 : 1;
@@ -119,7 +132,7 @@ export async function createPainter(canvas) {
     ctx.setTransform(1,0,0,1,0,0);
     ctx.fillStyle='#25241d';
     ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.scale(zoom,zoom);
+    ctx.scale(2*zoom,2*zoom);
     ctx.translate(Math.round(-c.x*tile*zoom)/zoom,Math.round(-c.y*tile*zoom)/zoom);
     if (state.mapId==='village') village(map); else interior(map);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
