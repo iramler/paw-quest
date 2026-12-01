@@ -17,7 +17,7 @@ Connect a standard-mapped gamepad and press a button while the game tab is focus
 
 ### Woodland Trail
 
-The Willowbrook gameplay link continues east after the opening mentor quest. The independent combat sandbox remains available for isolated testing. Load an older Willowbrook save with Continue or Load.
+The Willowbrook gameplay link continues east after Whiskerpaw’s authorization and Buck’s farewell. The independent combat sandbox remains available for isolated testing. Load an older Willowbrook save with Continue or Load.
 
 Run `node tools/simulate-trail.mjs 200 42000` to reproduce the route simulation. An optional comma-separated six-number argument replaces the minimum/maximum interval for each region, in Lower/Middle/Upper order, for that simulation only. Runtime groups and intervals live in `src/data/encounters.json`. The simulator uses production maps, step handling, combat, and recovery with a fixed coordinated attack/heal policy. It retries from the checkpoint after a defeat and does not choose to flee. Regular battle averages include encounters on retraced paths and exclude the optional scripted guard.
 
@@ -42,3 +42,7 @@ Verification for PR #29: 67 Node tests and the seeded combat CI job passed. A 10
 ### PQ-005 — Battle playback timing
 
 The playtest report was traced to presentation. The woodland battle and combat sandbox both drew the resolved round while replaying its actions. They now use combatant snapshots taken at each action and impact. Canvas sprites, resource readouts, damage numbers, healing, and status changes advance together. A multi-target action presents its hits in one impact. Victory, revival and Continue become available after the final impact completes. The existing battle log layout remains in use, with the settled round's messages shown after its playback.
+
+### Willowbrook narrative refinements
+
+Scenes 01–05 use shared narrative-page data and semantic italics. Poppy’s No loop repeats the pleading gesture, and Buck’s farewell uses a separate saved clearance flag after mentor authorization. The Heartstone keeps its +5 maximum HP reward and is the first data-configured use of the reusable stat enhancement presentation. Effects use existing sprites, a small Canvas item and particles, and a short synthesized cue. Reduced-motion mode uses a shorter, subdued effect.

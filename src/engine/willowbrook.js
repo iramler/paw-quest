@@ -1,8 +1,9 @@
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
-import {maps,mirrorPosition,villageMap} from '../data/willowbrook.js';
+import {maps,mirrorPosition,villageMap,woodlandOpen} from '../data/willowbrook.js';
 import {collectGuardedTreasure,recoverAtSpring,springAppearance} from './woodland.js';
 
+import {enhancementCue} from '../data/stat-enhancements.js';
 import {scripts,dinners} from '../data/willowbrook-dialogue.js';
 
 export const difficulties = {
@@ -35,7 +36,7 @@ export function newGame(data, difficulty = 'normal') {
     checkpoint:{...home},difficulty,quest:'opening',party:[hero('lyra',data)],
     treasures:[],scriptedDefeats:[],bestiary:[],springs:{},
     encounter:{zone:null,steps:0,threshold:null},chapter:1,
-    opening:{wakeSeen:false,titleSeen:false,dinner:0,tutorial:null},
+    opening:{wakeSeen:false,titleSeen:false,dinner:0,tutorial:null,buckCleared:false},
     dialogue:{lines:scripts.wake,page:0,next:'wake'},
   };
 }
@@ -45,7 +46,7 @@ export function changeDifficulty(state, difficulty) {
 }
 export function findTarget(state, activeMaps = maps) {
   const [dx,dy] = directions[state.facing];
-  const map = state.mapId==='village' ? villageMap(state.quest,activeMaps.village) : activeMaps[state.mapId];
+  const map = state.mapId==='village' ? villageMap(state,activeMaps.village) : activeMaps[state.mapId];
   // Furniture can span several collision tiles around a single anchor.
   const furniture = state.mapId === 'home' && state.y + dy <= 2 && state.x + dx <= 2 &&
     state.x + dx >= 1 && state.y + dy >= 1;
@@ -53,7 +54,7 @@ export function findTarget(state, activeMaps = maps) {
     ?? (furniture ? map.npcs.find(n => n.id === 'bed') : undefined)
     ?? (state.mapId==='home' && state.y+dy===2 && state.x+dx>=8 && state.x+dx<=11
       ? map.npcs.find(n=>n.id==='kitchen') : undefined)
-    ?? (state.mapId==='village' && state.quest==='ready' && state.x+dx===46 && state.y+dy===14
+    ?? (state.mapId==='village' && woodlandOpen(state) && state.x+dx===46 && state.y+dy===14
       ? {id:'exit',name:'Woodland trail'} : undefined);
 }
 const cue = (state, lines, next = null, choice = null) => ({...state,dialogue:{lines,page:0,next,choice}});
@@ -80,8 +81,11 @@ function choose(state, index) {
   const closed={...state,dialogue:null};
   switch (state.dialogue.choice) {
     case 'hat': return cue(closed,[...scripts[index===0?'thimbleYes':'thimbleNo'],...scripts.thimbleThanks]);
-    case 'dragons': return index===0 ? play(closed,'foxYes')
-      : cue(closed,[...scripts.foxNo,scripts.foxes.at(-1)],null,'dragons');
+    case 'dragons': {
+      if (index===0) return play(closed,'foxYes');
+      const repeated=state.dialogue.lines.at(-1)[0]==='poppy';
+      return cue(closed,repeated?[...scripts.foxStraighten,...scripts.foxNo]:scripts.foxNo,null,'dragons');
+    }
     case 'rest': return index===0 ? {
       ...closed,checkpoint:{...home},
       party:state.party.map(member=>({...member,hp:member.stats.hp,mp:member.stats.mp})),
@@ -101,8 +105,9 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     const {lines,page,next} = state.dialogue;
     if (page + 1 < lines.length) {
       let advanced={...state,dialogue:{...state.dialogue,page:page+1}};
-      if (lines[page+1][2]==='receive-stone' && state.quest==='escort' && !state.opening.heartstone) {
-        const lyra=applyUpgrade(state.party[0],data.characters.lyra,'hp','minor',data.balance);
+      const reward=enhancementCue(lines[page+1][2]);
+      if (reward?.id==='heartstone' && reward.phase==='award' && state.quest==='escort' && !state.opening.heartstone) {
+        const lyra=applyUpgrade(state.party[0],data.characters[reward.recipient],reward.stat,reward.tier,data.balance);
         advanced={...advanced,party:[lyra,hero('halo',data,lyra.xp,lyra.level)],opening:{...state.opening,heartstone:true}};
       }
       return advanced;
@@ -112,6 +117,7 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     if (next === 'wake') return {...closed,opening:{...state.opening,wakeSeen:true}};
     if (next === 'escort') return {...recruit(closed,'halo'),quest:next};
     if (next === 'ready') return {...closed,quest:next};
+    if (next === 'buck-cleared') return {...closed,opening:{...state.opening,buckCleared:true}};
     if (next === 'spring') return recoverAtSpring(closed);
     if (next === 'treasure') return collectGuardedTreasure(closed,data);
     return next ? {...closed,quest:next} : closed;
@@ -123,16 +129,20 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     if (state.quest==='opening') return play(state,'assignment','looking');
     if (state.quest==='escort') return cue(state,[...scripts.rescue,...scripts.heartstone,...scripts.tutorialPrompt],null,'tutorial');
     if (state.quest==='ready') return say(state,'elder','',null,'mentor');
-    return cue(state,scripts.assignment.slice(-1));
+    return cue(state,scripts.assignment.filter(([speaker])=>speaker==='elder').slice(-1));
   }
   if (id==='hazel') {
+    if (state.quest==='opening') return play(state,'hazelBefore');
     if (state.quest==='looking') return play(state,'hazel','tipped');
     if (state.quest==='tipped') return play(state,'hazelRepeat');
     return state;
   }
   if (id==='bush') return state.quest === 'tipped' ? play(state,'discovery','escort') : state;
   if (id==='buck') {
-    const script={opening:'buckBefore',looking:'buckLooking',tipped:'buckLooking',escort:'buckEscort',ready:'buckReady'};
+    if (state.quest==='ready') return woodlandOpen(state)
+      ? cue(state,scripts.buckReady.slice(0,-1))
+      : play(state,'buckReady','buck-cleared');
+    const script={opening:'buckBefore',looking:'buckLooking',tipped:'buckLooking',escort:'buckEscort'};
     return play(state,script[state.quest]);
   }
   if (id==='exit') return walkVillage(state,state.facing,activeMaps);
@@ -141,8 +151,9 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
   if (id==='mother') return play(state,'mom');
   if (id==='father') {
     const dinner=state.opening.dinner;
-    return say({...state,opening:{...state.opening,dinner:(dinner+1)%dinners.length}},
-      'father',scripts.dad[0][1].replace('[FOOD]',dinners[dinner]));
+    const lines=scripts.dad.map(line=>line[0]==='father'
+      ? ['father',line[1].replace('[FOOD]',dinners[dinner])] : line);
+    return cue({...state,opening:{...state.opening,dinner:(dinner+1)%dinners.length}},lines);
   }
   if (id==='mirror') return say(state,'lyra','What kind of adventure am I ready for?',null,'mirror');
   if (id==='bookshelf') return say(state,'lyra','Stories about brave adventurers. Maybe someday someone will write a book about me!');
@@ -178,12 +189,12 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
 export function walkVillage(state, direction, activeMaps = maps) {
   const [dx,dy]=directions[direction]??[0,0];
   if (state.dialogue||state.chapterTitle) return state;
-  if (state.mapId==='village'&&state.quest==='ready'&&state.x+dx===46&&state.y+dy===14) {
+  if (state.mapId==='village'&&woodlandOpen(state)&&state.x+dx===46&&state.y+dy===14) {
     return {...state,mapId:'lower',x:1,y:13,facing:direction,steps:state.steps+1,
       followers:state.followers.map(follower=>({...follower,x:1,y:13}))};
   }
-  const currentMaps=state.mapId==='village'&&state.quest==='ready'
-    ? {...activeMaps,village:villageMap(state.quest,activeMaps.village)} : activeMaps;
+  const currentMaps=state.mapId==='village'&&woodlandOpen(state)
+    ? {...activeMaps,village:villageMap(state,activeMaps.village)} : activeMaps;
   const moved=step(state,direction,currentMaps);
   return state.mapId==='home' && moved.mapId==='village' && !state.opening.titleSeen
     ? {...moved,chapterTitle:true} : moved;
@@ -205,7 +216,7 @@ export function parseSave(text, data) {
     const ready=s.quest==='ready';
     s={...s,opening:{wakeSeen:true,titleSeen:true,dinner:0,tutorial:ready?'legacy':null,...(ready?{heartstone:true}:{})}};
     // New props and residents can occupy a tile that was legal in the preview.
-    const map=s.mapId==='village'?villageMap(s.quest):maps[s.mapId];
+    const map=s.mapId==='village'?villageMap(s):maps[s.mapId];
     if (map&&['home','village'].includes(s.mapId)&&!validPosition(map,s.x,s.y,s.scriptedDefeats)) {
       const nearby=Object.values(directions).map(([dx,dy])=>[s.x+dx,s.y+dy]);
       const free=nearby.find(([x,y])=>validPosition(map,x,y,s.scriptedDefeats));
@@ -215,6 +226,12 @@ export function parseSave(text, data) {
       }
     }
   }
+  if (s?.opening && !Object.hasOwn(s.opening,'buckCleared')) {
+    const enteredWoodland=!!maps[s.mapId]?.zone || !!s.bestiary?.length || !!s.treasures?.length;
+    const buckCleared=s.quest==='ready' && enteredWoodland;
+    s={...s,opening:{...s.opening,buckCleared}};
+    if (!buckCleared && s.mapId==='village' && s.x===46 && s.y===14) s={...s,x:45};
+  }
   // Before the mirror moved beside the bed, this tile was walkable.
   if (s?.mapId==='home' && s.x===mirrorPosition.x && s.y===mirrorPosition.y) {
     s={...s,y:s.y+1};
@@ -223,14 +240,15 @@ export function parseSave(text, data) {
   if (s?.mapId === 'home' && s.y === 2 && [8,9,10,11].includes(s.x)) {
     s = {...s,x:s.x===10 ? 11 : s.x,y:3};
   }
-  if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(s.mapId==='village'?villageMap(s.quest):maps[s.mapId],s.x,s.y,s.scriptedDefeats) ||
+  if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(s.mapId==='village'?villageMap(s):maps[s.mapId],s.x,s.y,s.scriptedDefeats) ||
       !Object.hasOwn(directions,s.facing) || !Object.hasOwn(difficulties,s.difficulty) ||
-      !Object.hasOwn(objectives,s.quest) || (maps[s.mapId].zone&&s.quest!=='ready') || s.chapter !== 1 || !Number.isSafeInteger(s.steps) || s.steps < 0) {
+      !Object.hasOwn(objectives,s.quest) || (maps[s.mapId].zone&&!woodlandOpen(s)) || s.chapter !== 1 || !Number.isSafeInteger(s.steps) || s.steps < 0) {
     throw new Error('Invalid Willowbrook save.');
   }
   const {opening}=s;
   if (!opening || opening.wakeSeen!==true || typeof opening.titleSeen!=='boolean' ||
       (!opening.titleSeen && s.mapId!=='home') || s.chapterTitle ||
+      typeof opening.buckCleared!=='boolean' || (opening.buckCleared&&s.quest!=='ready') ||
       !Number.isInteger(opening.dinner) || opening.dinner<0 || opening.dinner>=dinners.length ||
       (s.quest==='ready' ? opening.heartstone!==true||!['completed','declined','legacy'].includes(opening.tutorial)
         : !!opening.heartstone||opening.tutorial!==null)) throw new Error('Save is missing progress data.');
@@ -261,7 +279,7 @@ export function parseSave(text, data) {
   });
   const activeFollower = s.quest === 'escort' || s.quest === 'ready';
   const savedFollower = s.followers?.[0];
-  const follower = savedFollower?.id === 'halo' && validPosition(s.mapId==='village'?villageMap(s.quest):maps[s.mapId],savedFollower.x,savedFollower.y,s.scriptedDefeats)
+  const follower = savedFollower?.id === 'halo' && validPosition(s.mapId==='village'?villageMap(s):maps[s.mapId],savedFollower.x,savedFollower.y,s.scriptedDefeats)
     ? {id:'halo',x:savedFollower.x,y:savedFollower.y} : {id:'halo',x:s.x,y:s.y};
   const zone=maps[s.mapId].zone??null;
   const counter=s.encounter;

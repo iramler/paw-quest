@@ -1,5 +1,10 @@
 import {advanceAmbient,discoveryPose,residentPose} from './willowbrook-staging.js';
-import {maps,villageMap} from '../data/willowbrook.js';
+import {scripts} from '../data/willowbrook-dialogue.js';
+import {currentDialoguePage} from '../data/dialogue.js';
+import {enhancementCue} from '../data/stat-enhancements.js';
+import {enhancementDuration,enhancementFrame} from './stat-enhancement-art.js';
+import {renderDialogueText} from './dialogue.js';
+import {maps,buckAside,villageMap} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 import {
   difficulties, objectives, people, newGame, dialogueChoices, findTarget,
@@ -38,7 +43,10 @@ const activeMaps={...maps};
 let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
 let settings={battleSpeed:1,enemyBars:true,sound:true};
 const openingAudio=createOpeningAudio();
-let titleUntil=0,dialogueSince=0;
+let titleUntil=0,dialogueSince=0,dialogueHold=0;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const dialogueGestures={hat:'thimble',glasses:'pebble',inspect:'elder','elder-gesture':'elder',
+  'mother-gesture':'mother','father-gesture':'father'};
 let ambientElapsed=0, previousFrameTime;
 let battleSession,battlePainter;
 const encounterSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
@@ -298,12 +306,17 @@ function renderDialogue() {
   lastDialogue=state.dialogue;
   dialogueSince=performance.now();
   dialogue.hidden=!lastDialogue;
+  dialogueHold=0;
   if (!lastDialogue) return;
-  const [speaker,text]=lastDialogue.lines[lastDialogue.page];
-  byId('speaker').textContent=people[speaker]??speaker;
-  byId('line').textContent=text;
-  byId('line').hidden=!text;
-  if (settings.sound&&speaker==='notification'&&lastDialogue.next==='escort') openingAudio.play('recruit');
+  const page=currentDialoguePage(lastDialogue);
+  const [speaker,,effect]=page;
+  byId('speaker').textContent=people[speaker]??speaker??'';
+  renderDialogueText(byId('line'),page);
+  const upgrade=enhancementCue(effect);
+  if (upgrade) dialogueHold=enhancementDuration(upgrade.phase,reducedMotion.matches);
+  if (effect==='buck-step'&&!reducedMotion.matches) dialogueHold=390;
+  if (settings.sound&&effect==='approach') openingAudio.play('recruit');
+  if (settings.sound&&upgrade?.phase==='celebrate') openingAudio.play('enhancement');
   const portrait=byId('portrait');
   portrait.hidden=!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);
   const actor=maps[state.mapId].npcs.find(npc=>npc.id===speaker);
@@ -311,6 +324,7 @@ function renderDialogue() {
     ? characterAsset(speaker,'overworld/portrait.png') : spriteUrl(actor?.art??speaker);
   const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);
   byId('next').hidden=!!choices;
+  byId('next').disabled=dialogueHold>0;
   row.hidden=!choices;
   row.replaceChildren();
   if (choices) {
@@ -331,7 +345,8 @@ function renderDialogue() {
 function act(selection) {
   if (scene!=='play') return;
   if (state.chapterTitle) {finishTitle();return;}
-  if (performance.now()-started<delay) return;
+  if (performance.now()-started<delay ||
+      state.dialogue&&performance.now()-dialogueSince<dialogueHold) return;
   const target=!state.dialogue&&findTarget(state,activeMaps);
   if (target?.guard) {startBattle(data.encounters[target.id],target.id);return;}
   const before=state;
@@ -344,7 +359,7 @@ function act(selection) {
   if (state===before) return;
   if (state.dialogue) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
-      before.difficulty!==state.difficulty || before.dialogue?.lines[0][0]==='father' ||
+      before.difficulty!==state.difficulty || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
       ['spring','treasure'].includes(before.dialogue?.next) || before.dialogue?.choice==='rest' && selection===0)) save('auto');
   renderDialogue();
 }
@@ -371,7 +386,7 @@ function cancel() {
   if (state.dialogue && !state.dialogue.next && !['tutorial','dragons'].includes(state.dialogue.choice)) {
     const before=state;
     state={...state,dialogue:null};
-    if (before.dialogue.lines[0][0]==='father') save('auto');
+    if (before.dialogue.lines.some(([speaker])=>speaker==='father')) save('auto');
     renderDialogue();
   }
   clearMovement();
@@ -486,26 +501,37 @@ function frame(now) {
     return;
   }
   const current=state??{mapId:'village',quest:'opening'};
-  const map=current.mapId==='village' ? villageMap(current.quest,activeMaps.village) : activeMaps[current.mapId];
+  const map=current.mapId==='village' ? villageMap(current,activeMaps.village) : activeMaps[current.mapId];
   const progress=Math.min(1,Math.max(0,(now-started)/delay));
   const mix=(from,to,t=progress)=>from+(to-from)*t;
   const x=state?mix(previous.x,state.x):28.6, y=state?mix(previous.y,state.y):14.2;
-  const openingPage=state?.dialogue?.lines[state.dialogue.page];
+  const openingPage=currentDialoguePage(state?.dialogue);
   const effect=openingPage?.[2];
-  const beat=Math.min(1,Math.max(0,(now-dialogueSince)/390));
+  const dialogueElapsed=now-dialogueSince;
+  const beat=reducedMotion.matches?1:Math.min(1,Math.max(0,dialogueElapsed/390));
+  if (dialogueHold&&dialogueElapsed>=dialogueHold&&byId('next').disabled) byId('next').disabled=false;
   const ambientActive=scene==='play' && !state?.dialogue && !state?.chapterTitle;
+  const pleading=effect==='poppy-plead'||openingPage?.[0]==='poppy'&&state?.dialogue?.choice==='dragons';
+  const glassesOn=state?.dialogue?.lines===scripts.pebble && state.dialogue.lines
+    .slice(0,state.dialogue.page+1).some(line=>line[2]==='glasses-on');
   const cast=map.npcs.filter(n=>!n.object).map(n=>{
     const faces=state?.dialogue && Math.abs(n.x-state.x)+Math.abs(n.y-state.y)===1;
     const reverse={up:'down',down:'up',left:'right',right:'left'};
-    const gesture=(n.id==='thimble'&&effect==='hat'||n.id==='pebble'&&effect==='glasses'||n.id==='elder'&&effect==='inspect')?
-      Math.sin(beat*Math.PI)*.11:0;
+    if (n.id==='buck'&&effect==='buck-step') {
+      return {...n,x:mix(n.x,buckAside.x,beat),y:mix(n.y,buckAside.y,beat),facing:'left',moving:beat<1};
+    }
+    const leap=effect==='fox-leap'&&['finn','poppy'].includes(n.id);
+    const gesture=dialogueGestures[effect]===n.id||leap ? Math.sin(beat*Math.PI)*(leap ? .3 : .11) : 0;
+    const tilt=n.id==='poppy'&&!reducedMotion.matches
+      ? pleading?(effect==='poppy-plead'?beat:1)*.21:effect==='poppy-straighten' ? .21*(1-beat):0 : 0;
     const pose=residentPose(n,ambientElapsed,ambientActive);
-    return {...pose,y:pose.y-gesture,facing:faces?reverse[state.facing]:pose.facing};
+    const facing=n.id==='hazel'&&effect==='hazel-bush'?'right':faces?reverse[state.facing]:pose.facing;
+    return {...pose,y:pose.y-gesture,facing,tilt,glassesOn:n.id==='pebble'&&glassesOn};
   });
   if (state) {
     const target=findTarget(state,activeMaps);
     const prompt=byId('prompt');
-    prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!target||target.id==='bush'&&state.quest!=='tipped'||target.id==='hazel'&&!['looking','tipped'].includes(state.quest);
+    prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!target||target.id==='bush'&&state.quest!=='tipped'||target.id==='hazel'&&!['opening','looking','tipped'].includes(state.quest);
     if (!prompt.hidden && prompt.textContent!==target.name) prompt.textContent=target.name;
     for (const follower of state.followers) {
       const old=previous.followers.find(p=>p.id===follower.id)??follower;
@@ -520,8 +546,10 @@ function frame(now) {
         facing:showingDoor&&beat<.5?'down':facing,moving:progress<1&&(dx!==0||dy!==0)});
 
     }
-    if (state.dialogue?.next==='escort'&&state.dialogue.page>=3) {
-      cast.push({id:'halo',...discoveryPose(state,effect,state.dialogue.page>=9,beat)});
+    if (state.dialogue?.next==='escort') {
+      const {lines,page}=state.dialogue;
+      const stage=cue=>lines.findIndex(line=>line[2]===cue);
+      if (page>=stage('emerge')) cast.push({id:'halo',...discoveryPose(state,effect,page>=stage('approach'),beat)});
     }
     if (progress===1 || scene!=='play' || state.dialogue) walkStarted=null;
     const openingWalk=effect==='wake'&&beat<1;
@@ -530,7 +558,8 @@ function frame(now) {
       crouching:effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }
   const reveal=state?.chapterTitle ? Math.max(0,Math.min(1,(titleUntil-now)/500)) : 0;
-  painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now);
+  painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
+    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches));
   if (effect==='wake'&&beat<1) {
     const canvas=byId('world'), ctx=canvas.getContext('2d');
     ctx.resetTransform();

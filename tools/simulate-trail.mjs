@@ -41,7 +41,9 @@ function travel(seed,difficulty,exploratory) {
   state={...state,opening:{...state.opening,titleSeen:true},quest:'escort',mapId:'elder',x:6,y:3,facing:'up',followers:[{id:'halo',x:6,y:4}]};
   state=interactVillage(state,data);
   while(state.dialogue)state=interactVillage(state,data,maps,dialogueChoices(state.dialogue)?1:undefined);
-  state={...state,mapId:'village',x:45,y:14,encounter:{...state.encounter,seed}};
+  state={...state,mapId:'village',x:45,y:14,facing:'right',encounter:{...state.encounter,seed}};
+  state=interactVillage(state,data);
+  while(state.dialogue) state=interactVillage(state,data);
   const result={finished:false,battles:0,defeats:0,springs:0,guardWins:0,defeatRegions:{},peakHpLoss:0,peakMpLoss:0,regions:{},regularByRegion:{},specials:0,actions:0};
   const restored=()=>state.party.reduce((a,h)=>[a[0]+h.hp,a[1]+h.mp,a[2]+h.stats.hp,a[3]+h.stats.mp],[0,0,0,0]);
   function battle(configuration,guard){

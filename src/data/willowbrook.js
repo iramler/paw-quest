@@ -131,8 +131,11 @@ export const maps = {
   },
 };
 
-// Keep the path clear on every return once the farewell is complete.
-export function villageMap(quest, village = maps.village) {
-  if (quest !== 'ready') return village;
-  return {...village,npcs:village.npcs.map(npc=>npc.id==='buck' ? {...npc,x:45,y:13,facing:'down'} : npc)};
+export const buckAside = {x:45,y:13,facing:'down'};
+export const woodlandOpen = state => state.quest==='ready' && state.opening?.buckCleared===true;
+
+// Buck's farewell, rather than mentor authorization, clears the entrance.
+export function villageMap(state, village = maps.village) {
+  if (!woodlandOpen(state)) return village;
+  return {...village,npcs:village.npcs.map(npc=>npc.id==='buck' ? {...npc,...buckAside} : npc)};
 }
