@@ -139,3 +139,18 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
   .rotate{align-self:start;width:100%}
 }
 @media (prefers-reduced-motion:reduce){#chapter-title{animation:none}}
+
+.audio-settings {
+  width:min(100%,420px);
+  display:grid;
+  gap:.35em;
+  border:1px solid #786949;
+}
+.audio-settings label {
+  display:grid;
+  grid-template-columns:1fr minmax(2em,45%);
+  align-items:center;
+  gap:.5em;
+}
+.audio-settings input {justify-self:start;accent-color:#e7bd6b}
+.audio-settings input[type=range] {width:100%;margin:0;min-height:28px}

@@ -166,3 +166,19 @@ test('approved XP table, fifty-percent threshold increase and existing save prog
   assert.deepEqual(loaded.encounter,old.encounter);
   assert.equal(move(loaded,'right').encounter.scripted,false);
 });
+
+
+test('purification carries the battle flag into saved exploration for the music selector',()=>{
+  const state=depart();
+  const {state:begun,battle}=beginEncounter(state,data.encounters.gaunt,data);
+  const knockedOut=finishEncounter(begun,{...battle,outcome:'defeat'});
+  assert.equal(knockedOut.radiantUnlocked,undefined);
+  battle.foes.find(foe=>foe.definition==='gaunt').hp=1;
+  battle.foes.find(foe=>foe.definition==='angel').mp=0;
+  const won=resolvePartyRound(battle,battle.party.map(hero=>({
+    actor:hero.id,skill:'attack',target:'enemy_0',
+  })),data,()=>.5);
+  assert.equal(won.radiantUnlocked,true);
+  const finished=finishEncounter(begun,won);
+  assert.equal(parseSave(serializeSave(finished),data).radiantUnlocked,true);
+});

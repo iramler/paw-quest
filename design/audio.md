@@ -1,13 +1,38 @@
 # Audio design
 
-## Approved music direction
+## Approved musical aesthetic
 
-- Paw Quest uses a hybrid woodland fantasy musical style.
-- Each village has its own musical theme.
-- Exploration music is shared by environment type. Forests and caves use their respective environment themes across locations.
-- Corrupted music derives from the corresponding uncorrupted composition.
-- Gaunt’s room is the only location in Chapter 1 that uses musical corruption.
+Paw Quest uses hybrid woodland fantasy music with memorable melodies inspired by classic JRPGs. Flute, oboe, harp, celesta and strings give the music a woodland and orchestral character. Music supports the emotion of each scene and the narrative identity of the game.
 
-## Willowbrook
+## Approved musical structure
 
-**A Place Called Home** is the approved Willowbrook theme. The [original MP3](../assets/audio/willowbrook_a_place_called_home.mp3) is stored byte for byte as supplied. Playback integration is pending.
+Each village has a unique theme. Exploration themes are shared across locations of the same environment type, including forests and caves. Corrupted music derives from the corresponding original composition and retains its recognizable melody. The intensity follows the severity of the corruption. Cleansing restores the original music. Gaunt’s room is the only location in Chapter 1 that uses musical corruption.
+
+| Chapter 1 location | Approved track | Recording |
+| --- | --- | --- |
+| Willowbrook and its cottages | A Place Called Home | [MP3](../assets/audio/willowbrook_a_place_called_home.mp3) |
+| Woodland Trail and Rocky Foothills | Beneath the Canopy | [MP3](../assets/audio/forest_beneath_the_canopy.mp3) |
+| Ordinary cave exploration and cleansed Gaunt’s room | Secrets of the Deep | [MP3](../assets/audio/cave_secrets_of_the_deep.mp3) |
+| Gaunt’s room before purification | Secrets of the Deep — Medium Corruption | [MP3](../assets/audio/cave_secrets_of_the_deep_medium.mp3) |
+
+## Reserved recordings
+
+These recordings are stored in [the reference directory](../assets/audio/reference/) and are excluded from the gameplay manifest.
+
+| Track | Provisional use |
+| --- | --- |
+| Beyond the Brook | Candidate for a future canoe or river adventure |
+| Secrets of the Deep — Light Corruption | Reference for less severe corruption |
+| Secrets of the Deep — High Corruption | Reference for more severe corruption |
+
+## Playback implementation
+
+The location selector in `src/data/music.js` resolves a track by map or environment. Willowbrook’s cottages share one track and the trail maps share another. The current playable route ends at the cave entrance. The selector and tests cover the cave assignments for when the cave maps become playable. A map can declare `musicRegion: 'cave'` or `musicRegion: 'gaunt_room'`. The latter selects the original arrangement once the existing `radiantUnlocked` state is true. The battle UI reads that flag from the completed playback state when it becomes visible. Finishing a purified boss encounter carries the flag into exploration state and saves, so leaving and reentering the room retains the uncorrupted arrangement.
+
+The audio manager streams the original MP3s, keeps at most two music voices, and crossfades over 1.5 seconds. The cave variants share a timing group and seek to the outgoing arrangement’s elapsed position when metadata is available. Browser seeking and MP3 padding may affect alignment or the loop join. The recordings are unmodified. Any gap identified by listening can be addressed by discussing loop points or a separately approved loop-ready derivative.
+
+Music continues through ordinary dialogue, menus and encounters. Temporary overrides return to the current exploration assignment, using the saved playback position when available. Hidden pages pause music and stop sound effects. The music and sound-effect channels have separate volume and mute controls, with defaults of 50% and 70%, both unmuted. Browser autoplay policy can require a keyboard, pointer or touch gesture if a controller action alone does not unlock audio.
+
+## Pending audio development
+
+Regular battle music, boss battle music, title-screen music, victory fanfare, defeat music, level-up fanfare, character motifs, interface sound effects, exploration sound effects, combat sound effects and Halo’s expressive wibble sounds await approval. The existing scripted recruitment and enhancement cues use the shared effects channel.

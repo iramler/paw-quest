@@ -69,6 +69,7 @@ export function finishEncounter(state,battle,guardId) {
   }
   const next={
     ...state,party:battle.party.map(partyFields),bestiary:[...bestiary.values()],
+    ...(battle.boss&&victories&&battle.radiantUnlocked ? {radiantUnlocked:true} : {}),
     encounter:emptyCounter(maps[state.mapId].zone??null,state.encounter.seed),
     scriptedDefeats:victories&&guardId&&!state.scriptedDefeats.includes(guardId)
       ? [...state.scriptedDefeats,guardId] : state.scriptedDefeats,

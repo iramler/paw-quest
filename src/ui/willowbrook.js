@@ -10,6 +10,9 @@ import {
   difficulties, objectives, people, newGame, dialogueChoices, findTarget,
   interactVillage, walkVillage, serializeSave, parseSave,
 } from '../engine/willowbrook.js';
+import {musicTracks,explorationMusic} from '../data/music.js';
+import {audioDefaults,audioPreferences,createAudioManager} from './audio-manager.js';
+import {createBrowserAudio} from './browser-audio.js';
 import {createOpeningAudio} from './willowbrook-audio.js';
 import {setupFullscreen} from './fullscreen.js';
 import {createPainter,spriteUrl} from './willowbrook-art.js';
@@ -41,8 +44,19 @@ const delay=140;
 const saveKey=slot=>'paw-quest.save.'+slot;
 const activeMaps={...maps};
 let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
-let settings={battleSpeed:1,enemyBars:true,sound:true};
-const openingAudio=createOpeningAudio();
+let settings={battleSpeed:1,enemyBars:true,...audioDefaults};
+let informedAudioBlock=false;
+const audio=createAudioManager({tracks:musicTracks,backend:createBrowserAudio(),onBlocked:()=>{
+  if (informedAudioBlock) return;
+  informedAudioBlock=true;
+  inform('Tap, click, or press a key to enable music.');
+}});
+const openingAudio=createOpeningAudio(audio);
+function syncMusic(battle) {
+  const location=state&&activeMaps[state.mapId];
+  const musicState=battle?.radiantUnlocked&&state ? {...state,radiantUnlocked:true} : state;
+  audio.setExploration(explorationMusic(musicState,location));
+}
 let titleUntil=0,dialogueSince=0,dialogueHold=0;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const dialogueGestures={hat:'thimble',glasses:'pebble',inspect:'elder','elder-gesture':'elder',
@@ -84,7 +98,7 @@ function heading(text,back) {
   panel.append(header);
 }
 function menuChoices() {
-  return [...panel.querySelectorAll('button:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox])')];
+  return [...panel.querySelectorAll('button:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox],[type=range])')];
 }
 function firstMenuChoice(choices) {
   return choices.find(choice=>!choice.closest('header'))??choices[0];
@@ -119,6 +133,7 @@ function enterGame(nextState) {
   touch.hidden=false;
   byId('chapter-title').hidden=true;
   byId('location').textContent=maps[state.mapId].name;
+  syncMusic();
   renderDialogue();
 }
 function save(slot) {
@@ -144,6 +159,8 @@ function latestAutosave() {
 }
 function title() {
   state=null;
+  syncMusic();
+  openingAudio.stop();
   show('title');
   byId('location').textContent='The First Ember';
   const h=document.createElement('h1');
@@ -156,10 +173,7 @@ function title() {
   button('Load',()=>slots(false,true),actions);
 }
 function requestNewGame() {
-  const start=()=>{
-    if (settings.sound) openingAudio.play('morning');
-    enterGame(newGame(data));
-  };
+  const start=()=>enterGame(newGame(data));
   if (!stored('auto')) {start();return;}
   show('replace-auto');
   heading('Start a new game?',title);
@@ -288,11 +302,39 @@ function submenu(entry) {
     }
     panel.append(speed);
     speed.querySelector(':checked')?.focus({preventScroll:true});
-    const audio=row(), sound=document.createElement('input'), soundLabel=document.createElement('label');
-    sound.type='checkbox';sound.id='opening-sound';sound.checked=settings.sound;
-    soundLabel.htmlFor=sound.id;soundLabel.textContent='Play opening sounds';
-    sound.onchange=()=>{settings={...settings,sound:sound.checked};if (!sound.checked) openingAudio.stop();persist();};
-    audio.append(sound,soundLabel);
+    const audioOptions=document.createElement('fieldset');
+    audioOptions.className='audio-settings';
+    const audioLegend=document.createElement('legend');
+    audioLegend.textContent='Audio';
+    audioOptions.append(audioLegend);
+    function audioControl(key,labelText,type) {
+      const label=document.createElement('label'), input=document.createElement('input');
+      const caption=document.createElement('span');
+      caption.textContent=labelText;
+      input.type=type;
+      if (type==='range') {
+        input.min=0;input.max=100;input.step=5;input.value=settings[key];
+        input.setAttribute('aria-valuetext',input.value+'%');
+        caption.textContent=labelText+' · '+input.value+'%';
+      } else input.checked=settings[key];
+      input.oninput=()=>{
+        settings[key]=type==='range'?input.valueAsNumber:input.checked;
+        if(type==='range'){
+          input.setAttribute('aria-valuetext',input.value+'%');
+          caption.textContent=labelText+' · '+input.value+'%';
+        }
+        audio.setPreferences(settings);
+        persist();
+      };
+      input.setAttribute('aria-label',labelText);
+      label.append(caption,input);
+      audioOptions.append(label);
+    }
+    audioControl('musicVolume','Music volume','range');
+    audioControl('effectsVolume','Sound-effect volume','range');
+    audioControl('musicMuted','Mute music','checkbox');
+    audioControl('effectsMuted','Mute sound effects','checkbox');
+    panel.append(audioOptions);
     const hp=row(), checkbox=document.createElement('input'), bars=document.createElement('label');
     checkbox.type='checkbox';checkbox.id='enemy-hp-bars';checkbox.checked=settings.enemyBars;
     bars.htmlFor=checkbox.id;bars.textContent='Show enemy HP bars';
@@ -315,8 +357,8 @@ function renderDialogue() {
   const upgrade=enhancementCue(effect);
   if (upgrade) dialogueHold=enhancementDuration(upgrade.phase,reducedMotion.matches);
   if (effect==='buck-step'&&!reducedMotion.matches) dialogueHold=390;
-  if (settings.sound&&effect==='approach') openingAudio.play('recruit');
-  if (settings.sound&&upgrade?.phase==='celebrate') openingAudio.play('enhancement');
+  if (effect==='approach') openingAudio.play('recruit');
+  if (upgrade?.phase==='celebrate') openingAudio.play('enhancement');
   const portrait=byId('portrait');
   portrait.hidden=!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);
   const actor=maps[state.mapId].npcs.find(npc=>npc.id===speaker);
@@ -398,8 +440,13 @@ function padMenu(direction) {
   if (!options.length) return;
   const current=document.activeElement;
   const index=options.indexOf(current);
+  if (current.matches('input[type=range]')&&(direction==='left'||direction==='right')) {
+    if(direction==='left')current.stepDown();else current.stepUp();
+    current.dispatchEvent(new Event('input',{bubbles:true}));
+    return;
+  }
   if (direction==='confirm') {
-    (options[index]??firstMenuChoice(options)).click();
+    if (!current.matches('input[type=range]')) (options[index]??firstMenuChoice(options)).click();
     return;
   }
   const horizontal=direction==='left'||direction==='right';
@@ -414,6 +461,8 @@ function pollGamepad(now) {
   previousPad=pad;
   if (!pad) {held.delete('gamepad');return;}
   const same=previous?.index===pad.index;
+  if ((pad.confirm&&(!same||!previous.confirm)) || (pad.menu&&(!same||!previous.menu)) ||
+      (pad.cancel&&(!same||!previous.cancel)) || (pad.direction&&(!same||pad.direction!==previous.direction))) audio.unlock();
   if (pad.menu && (!same || !previous.menu)) {
     menu();
   } else if (pad.cancel && (!same || !previous.cancel)) {
@@ -462,6 +511,7 @@ function handleKey(event) {
 }
 function frame(now) {
   pollGamepad(now);
+  audio.update();
   if (scene==='play'&&state.chapterTitle&&now>=titleUntil) finishTitle();
   if (scene==='play' && !state.dialogue&&!state.chapterTitle) {
     if ((queuedDirection || held.size) && now-started>=delay) {
@@ -475,10 +525,10 @@ function frame(now) {
       if (state.mapId!==previous.mapId) {
         walkStarted=null;
         previous=state;
+        syncMusic();
         byId('location').textContent=maps[state.mapId].name;
         if (state.chapterTitle) {
           titleUntil=now+3000;
-          if (settings.sound) openingAudio.play('village');
           byId('chapter-title').hidden=false;
           byId('skip-chapter').focus({preventScroll:true});
           clearMovement();
@@ -576,6 +626,7 @@ function updateBattleResources() {
 function renderBattle() {
   show('battle');
   const view=battleSession.view();
+  syncMusic(battleSession.displayed);
   panel.setAttribute('aria-label','Battle commands');
   const heading=document.createElement('h2');heading.textContent=view.title;
   panel.append(heading);
@@ -610,12 +661,32 @@ try {
   painter=art;
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
   battlePainter=await createTrailBattle(byId('world'),[...new Set(['lower','middle','upper'].flatMap(region=>data.encounters[region].groups.flatMap(group=>group.enemies)))]);
-  try {settings={...settings,...JSON.parse(localStorage.getItem('paw-quest.settings'))};} catch { /* Defaults work without storage. */ }
+  try {
+    const saved=JSON.parse(localStorage.getItem('paw-quest.settings'))??{};
+    settings={battleSpeed:saved.battleSpeed??1,enemyBars:saved.enemyBars??true,...audioPreferences(saved)};
+  } catch { /* Defaults work without storage. */ }
+  audio.setPreferences(settings);
+  const unlockAudio=event=>{if(event.isTrusted&&!event.repeat)audio.unlock();};
+  for (const type of ['keydown','pointerup','click']) addEventListener(type,unlockAudio,true);
   addEventListener('keydown',handleKey);
   addEventListener('keyup',event=>held.delete(event.key.length===1?event.key.toLowerCase():event.key));
   addEventListener('blur',clearMovement);
-  addEventListener('pagehide',()=>cancelAnimationFrame(lastFrame));
-  addEventListener('pageshow',event=>{if(event.persisted)lastFrame=requestAnimationFrame(frame);});
+  function setAudioHidden(hidden) {
+    if (hidden) openingAudio.stop();
+    audio.setHidden(hidden);
+  }
+  document.addEventListener('visibilitychange',()=>setAudioHidden(document.hidden));
+  setAudioHidden(document.hidden);
+  addEventListener('pagehide',()=>{
+    cancelAnimationFrame(lastFrame);
+    setAudioHidden(true);
+  });
+  addEventListener('pageshow',event=>{
+    if(event.persisted){
+      setAudioHidden(document.hidden);
+      lastFrame=requestAnimationFrame(frame);
+    }
+  });
   for (const b of document.querySelectorAll('[data-dir]')) {
     b.onpointerdown=event=>{
       if (scene!=='play'||state.dialogue||state.chapterTitle) return;
