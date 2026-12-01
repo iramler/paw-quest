@@ -65,7 +65,7 @@ test('optional household lines, dinner order across saves, and mirror changes',(
   const meals=[...dinners,dinners[0]];
   for (const food of meals) {
     state=act(at(state,'home',4,3,'down'));
-    assert.equal(state.dialogue.lines[0][1],`Are you planning on being home for dinner? We're having ${food}.`);
+    assert.equal(state.dialogue.lines.find(([speaker])=>speaker==='father')[1],`Are you planning on being home for dinner? We're having ${food}.`);
     state=roundtrip(advance(state));
   }
   state=act(at(state,'home',3,2,'up'));
@@ -81,7 +81,8 @@ test('optional household lines, dinner order across saves, and mirror changes',(
 
 test('mentor, Hazel, bush and Buck enforce the ordered recruitment sequence',()=>{
   let state=playStart();
-  assert.equal(act(hazel(state)).dialogue,null);
+  assert.equal(act(hazel(state)).dialogue.lines,scripts.hazelBefore);
+  assert.equal(advance(act(hazel(state))).quest,'opening');
   assert.equal(act(bush(state)).dialogue,null);
   assert.equal(act(exit(state)).dialogue.lines,scripts.buckBefore);
   assert.equal(walkVillage(exit(state),'right').x,45);
@@ -125,14 +126,29 @@ test('Heartstone is applied before either tutorial choice and departure waits fo
     assert.equal(s.opening.tutorial,choice===0?'completed':'declined');
     assert.equal(objectives[s.quest],'Investigate the woods with Halo.');
     assert.deepEqual(s.party.map(p=>[p.id,p.level,p.xp]),[['lyra',1,0],['halo',1,0]]);
-    assert.equal(findTarget(at(s,'village',45,14,'up')).id,'buck');
+    assert.equal(findTarget(exit(s)).id,'buck');
     const menu=advance(act(elder(s)));
     assert.equal(menu.dialogue.lines[0][1],'');
     assert.deepEqual(dialogueChoices(menu.dialogue),['Remind me about adventuring.','Just saying hello!']);
     assert.equal(act(menu,0).dialogue.lines,scripts.tutorial);
     assert.equal(act(menu,1).dialogue.lines,scripts.mentorHello);
     assert.deepEqual(advance(act(menu,0)).party,s.party);
-    assert.equal(walkVillage(exit(s),'right').mapId,'lower');
+    assert.equal(s.opening.buckCleared,false);
+    for (const [x,y,facing] of [[45,14,'right'],[46,13,'down'],[46,15,'up']]) {
+      const blocked=at(s,'village',x,y,facing);
+      assert.equal(walkVillage(blocked,facing).mapId,'village');
+    }
+    let farewell=act(exit(s));
+    assert.equal(farewell.dialogue.lines,scripts.buckReady);
+    farewell=act(act(farewell));
+    assert.equal(farewell.dialogue.lines[farewell.dialogue.page][2],'buck-step');
+    assert.equal(farewell.opening.buckCleared,false);
+    assert.equal(walkVillage(farewell,'right'),farewell);
+    const cleared=roundtrip(act(farewell));
+    assert.equal(cleared.opening.buckCleared,true);
+    assert.equal(findTarget(exit(cleared)).id,'exit');
+    assert.equal(act(at(cleared,'village',45,14,'up')).dialogue.lines.length,2);
+    assert.equal(walkVillage(exit(cleared),'right').mapId,'lower');
   }
 });
 
@@ -159,7 +175,7 @@ test('Thimble branches without reward and the foxes repeat No until Yes',()=>{
   assert.equal(dragon.dialogue.lines,scripts.foxes);
   for (let i=0;i<3;i++) {
     const repeat=act(dragon,1);
-    assert.deepEqual(repeat.dialogue.lines,[...scripts.foxNo,scripts.foxes.at(-1)]);
+    assert.deepEqual(repeat.dialogue.lines,i===0?scripts.foxNo:[...scripts.foxStraighten,...scripts.foxNo]);
     dragon=advance(repeat);
     assert.deepEqual(dialogueChoices(dragon.dialogue),['Yes','No']);
     assert.equal(act(dragon),dragon);
@@ -183,7 +199,7 @@ test('all nine outdoor residents are reachable, and Moss has four separate flowe
   }
   assert.equal(map.art.filter(item=>item.art==='garden-flower').length,4);
   assert.equal(walkable(map,46,14),false);
-  assert.equal(walkable(villageMap('ready'),46,14),true);
+  assert.equal(walkable(villageMap({quest:'ready',opening:{buckCleared:true}}),46,14),true);
 });
 
 test('opening saves migrate without repeated scenes or reward, and malformed progress is rejected',()=>{
@@ -192,6 +208,8 @@ test('opening saves migrate without repeated scenes or reward, and malformed pro
   const restored=roundtrip(legacy);
   assert.equal(restored.opening.tutorial,'legacy');
   assert.equal(restored.opening.wakeSeen,true);
+  assert.equal(restored.opening.buckCleared,false);
+  assert.equal(roundtrip(at(legacy,'lower',1,13,'right')).opening.buckCleared,true);
   assert.equal(!!leaveHome(restored).chapterTitle,false);
   assert.deepEqual(restored.party,state.party);
   assert.notEqual(roundtrip(at(legacy,'village',21,9,'down')).y,9);
@@ -228,9 +246,24 @@ test('blocking scenery retains collision and old kitchen saves still load',()=>{
 test('the approved urgent Wibble has a nonverbal beat before Whiskerpaw responds',()=>{
   const rescue=act(elder(escort())).dialogue.lines;
   const appeal=rescue.findIndex(([,text])=>text==='Someone who needs help?');
-  assert.deepEqual(rescue.slice(appeal,appeal+3),[
-    ['lyra','Someone who needs help?','flutter'],
-    ['', 'Halo wibbles urgently.','urgent-wibble'],
+  assert.deepEqual(rescue.slice(appeal,appeal+4),[
+    ['lyra','Someone who needs help?'],
+    ['halo','Wibble!'],
+    [null,'Halo flutters her wings urgently. Whiskerpaw watches the exchange thoughtfully.','urgent-wibble'],
     ['elder','Hmm. Perhaps Halo came to Willowbrook looking for help.'],
   ]);
+});
+
+test('Heartstone changes stats only on the reward page',()=>{
+  let state=act(elder(escort()));
+  const hp=state.party[0].stats.hp;
+  while(state.dialogue.lines[state.dialogue.page][2]!=='upgrade:heartstone:celebrate') {
+    assert.equal(state.party[0].stats.hp,hp);
+    state=act(state);
+  }
+  assert.equal(state.party[0].stats.hp,hp);
+  state=act(state);
+  assert.equal(state.dialogue.lines[state.dialogue.page][2],'upgrade:heartstone:award');
+  assert.equal(state.party[0].stats.hp,hp+5);
+  assert.equal(advance(state).party[0].stats.hp,hp+5);
 });

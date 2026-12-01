@@ -1,3 +1,4 @@
+import {drawEnhancement} from './stat-enhancement-art.js';
 import {camera} from '../engine/exploration.js';
 import {walkCell} from './lyra-art.js';
 import {loadCharacterSheet} from './sprite-sheet.js';
@@ -28,9 +29,14 @@ export async function createPainter(canvas) {
   const textures = Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
     .map(name=>[name,ctx.createPattern(images[name],'repeat')]));
   const bounds = (x,y,w,h)=>[x*tile,y*tile,w*tile,h*tile];
-  function stamp(name,x,y,w,h,mirror=false) {
+  function stamp(name,x,y,w,h,mirror=false,tilt=0) {
     ctx.save();
     ctx.translate(x*tile,y*tile);
+    if (tilt) {
+      ctx.translate(w*tile/2,h*tile*.85);
+      ctx.rotate(tilt);
+      ctx.translate(-w*tile/2,-h*tile*.85);
+    }
     if (mirror) {ctx.translate(w*tile,0);ctx.scale(-1,1);}
     ctx.drawImage(images[name],0,0,w*tile,h*tile);
     ctx.restore();
@@ -151,7 +157,7 @@ export async function createPainter(canvas) {
     stamp('threshold',map.doors[0].x,h-.48,1,.48);
     if (w===15) surface('wall',6.1,1,.76,2);
   }
-  function actor({id,x,y,facing,moving,walkElapsed,crouching=false,art:override},now) {
+  function actor({id,x,y,facing,moving,walkElapsed,crouching=false,tilt=0,glassesOn=false,art:override},now) {
     ctx.beginPath();
     ctx.ellipse((x+.5)*tile,(y+.84)*tile,tile*.28,tile*.105,0,0,2*Math.PI);
     ctx.fillStyle='#30281f46';
@@ -179,12 +185,13 @@ export async function createPainter(canvas) {
     const image=images[art];
     const h=id==='finn'||id==='poppy' ? .89 : id==='guard_boar'?1.35:1.16;
     const w=h*image.width/image.height;
-    stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && id!=='elder');
+    stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && id!=='elder',tilt);
     if (id==='pebble') {
       ctx.strokeStyle='#493d39';
       ctx.lineWidth=1;
-      ctx.strokeRect((x+.27)*tile,(y-.16+bob)*tile,4,2);
-      ctx.strokeRect((x+.47)*tile,(y-.16+bob)*tile,4,2);
+      const glassesY=(y+(glassesOn ? .16 : -.16)+bob)*tile;
+      ctx.strokeRect((x+.27)*tile,glassesY,4,2);
+      ctx.strokeRect((x+.47)*tile,glassesY,4,2);
     }
     if (id==='dock') {
       ctx.strokeStyle='#756040';
@@ -205,7 +212,7 @@ export async function createPainter(canvas) {
     ctx.fillRect(x*tile-size,y*tile-1,size*2+1,2);
     ctx.fillRect(x*tile-1,y*tile-size,2,size*2+1);
   }
-  return function paint(map,state,x,y,cast,now) {
+  return function paint(map,state,x,y,cast,now,enhancement) {
     const zoom=state.mapId==='village' ? .72 : map.zone?.length ? .84 : 1;
     const w=view.width/zoom,h=view.height/zoom;
     const c=camera(map,x,y,w,h);
@@ -216,13 +223,14 @@ export async function createPainter(canvas) {
     ctx.translate(Math.round(-c.x*tile*zoom)/zoom,Math.round(-c.y*tile*zoom)/zoom);
     if (state.mapId==='village') village(map); else if(map.zone)woodland(map);else interior(map);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
+    const effect=state.dialogue?.lines[state.dialogue.page][2];
     const depth = [...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84}))];
     depth.sort((a,b)=>a.depth-b.depth);
     for (const item of depth) {
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
       if (item.id) actor(item,now);
       else {
-        const shake=item.art==='shrub'&&state.quest==='tipped' && now%1450<460 ? Math.sin(now/29)*.09 : 0;
+        const shake=item.art==='shrub'&&(effect==='bush-rustle'||state.quest==='tipped' && now%1450<460) ? Math.sin(now/29)*.09 : 0;
         const art=item.flag==='spring'?springAppearance(state):
           item.flag==='treasure'&&state.treasures.includes('boar_treasure')?'chest-open':item.art;
         stamp(art,item.x+shake,item.y,item.w,item.h);
@@ -241,15 +249,11 @@ export async function createPainter(canvas) {
           ctx.fillRect((item.x+.99)*tile,y+2,1,4);
           ctx.fillRect((item.x+.99)*tile,y+7,1,1);
         }
-        if (art==='mirror' && (state.dialogue?.lines[state.dialogue.page][2]==='look-mirror' || now%1900<470)) {
+        if (art==='mirror' && (['look-mirror','mirror-sparkle'].includes(effect) || now%1900<470)) {
           sparkle(item.x+.62,item.y+.35,2+Math.floor(Math.sin(now/65)**2*3));
         }
       }
     }
-    const effect=state.dialogue?.lines[state.dialogue.page][2];
-    if (effect==='present-stone'||effect==='receive-stone') {
-      const focus=cast.find(a=>a.id===(effect==='present-stone'?'elder':'lyra'));
-      if (focus) sparkle(focus.x+.48,focus.y+.18,3+Math.floor(Math.sin(now/90)**2*3));
-    }
+    drawEnhancement(ctx,enhancement,cast,tile);
   };
 }

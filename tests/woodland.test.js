@@ -17,6 +17,8 @@ function depart(difficulty='normal'){
   s=interactVillage(s,data);
   while(s.dialogue) s=interactVillage(s,data,maps,dialogueChoices(s.dialogue)?1:undefined);
   s={...s,mapId:'village',x:45,y:14,facing:'right'};
+  s=interactVillage(s,data);
+  while(s.dialogue) s=interactVillage(s,data);
   return recordTravel(s,walkVillage(s,'right'),data).state;
 }
 const move=(s,direction)=>recordTravel(s,walkVillage(s,direction),data);
