@@ -19,4 +19,4 @@ Keep runtime sprites separate from original artwork. Use lowercase snake_case fi
 
 ## Audio
 
-`audio/` contains approved music masters for the game. [A Place Called Home](audio/willowbrook_a_place_called_home.mp3) is Willowbrook’s theme. See the [audio design reference](../design/audio.md).
+`audio/` contains the approved exploration recordings. `audio/reference/` contains provisional originals and alternate arrangements outside the runtime manifest. See the [audio design reference](../design/audio.md) for assignments.
