@@ -1,3 +1,4 @@
+import {decodeImage,logicalWidth} from './canvas-resolution.js';
 import {drawEnhancement} from './stat-enhancement-art.js';
 import {camera} from '../engine/exploration.js';
 import {walkCell} from './lyra-art.js';
@@ -12,22 +13,27 @@ const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry
 export const spriteUrl = name => trailProps.includes(name)
   ? new URL('../../assets/trail/' + name + '.webp',import.meta.url).href : new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
 
-export async function createPainter(canvas) {
+export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybook=false,load=decodeImage}={}) {
   const ctx = canvas.getContext('2d');
   const [lyra,halo,sprites]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
     Promise.all([...(props+' '+actors).split(' '),...trailProps].map(async name=>{
-      const image=new Image();
-      image.src=spriteUrl(name);
-      await image.decode();
-      return [name,image];
+      return [name,await load(asset(name))];
     })),
   ]);
   const images=Object.fromEntries(sprites);
   ctx.imageSmoothingEnabled=false;
   const textures = Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
-    .map(name=>[name,ctx.createPattern(images[name],'repeat')]));
+    .map(name=>{
+      const image=images[name],pattern=ctx.createPattern(image,'repeat');
+      if (smooth&&asset(name)!==spriteUrl(name)) {
+        const repeats={grass:[144,144],path:[120,120],water:[96,96],floor:[144,72],wall:[72,24]};
+        const size=repeats[name];
+        if(size)pattern.setTransform(new DOMMatrix().scale(size[0]/image.width,size[1]/image.height));
+      }
+      return [name,pattern];
+    }));
   const bounds = (x,y,w,h)=>[x*tile,y*tile,w*tile,h*tile];
   function stamp(name,x,y,w,h,mirror=false,tilt=0) {
     ctx.save();
@@ -45,7 +51,7 @@ export async function createPainter(canvas) {
     ctx.fillStyle=textures[name];
     ctx.fillRect(...bounds(x,y,w,h));
   }
-  function path(stroke,segments,width) {
+  function path(ctx,stroke,segments,width) {
     ctx.strokeStyle=stroke;
     ctx.lineWidth=width*tile;
     ctx.lineCap='round';
@@ -53,12 +59,20 @@ export async function createPainter(canvas) {
     ctx.beginPath();
     for (const [[x,y],...points] of segments) {
       ctx.moveTo(x*tile,y*tile);
-      for (const [px,py] of points) ctx.lineTo(px*tile,py*tile);
+      if (storybook) {
+        for (let i=0;i<points.length-1;i++) {
+          const [px,py]=points[i], [nx,ny]=points[i+1];
+          ctx.quadraticCurveTo(px*tile,py*tile,(px+nx)*tile/2,(py+ny)*tile/2);
+        }
+        const [px,py]=points.at(-1);
+        ctx.lineTo(px*tile,py*tile);
+      } else for (const [px,py] of points) ctx.lineTo(px*tile,py*tile);
     }
     ctx.stroke();
   }
-  function village(map) {
-    surface('grass',0,0,48,32);
+  function village(map,ctx) {
+    ctx.fillStyle=textures.grass;
+    ctx.fillRect(0,0,48*tile,32*tile);
     const river = new Path2D();
     river.moveTo(8*tile,-tile);
     river.lineTo(8*tile,33*tile);
@@ -69,11 +83,12 @@ export async function createPainter(canvas) {
     }
     river.lineTo(12*tile,-tile);
     river.closePath();
-    ctx.lineWidth=8;
-    ctx.strokeStyle='#74916d';
+    if (storybook) ctx.lineJoin='round';
+    ctx.lineWidth=storybook?13:8;
+    ctx.strokeStyle=storybook?'#9e9c6b':'#74916d';
     ctx.stroke(river);
-    ctx.lineWidth=4;
-    ctx.strokeStyle='#b9a27e';
+    ctx.lineWidth=storybook?6:4;
+    ctx.strokeStyle=storybook?'#c4ad88':'#b9a27e';
     ctx.stroke(river);
     ctx.fillStyle=textures.water;
     ctx.fill(river);
@@ -84,21 +99,44 @@ export async function createPainter(canvas) {
       [[37,7.65],[37.15,9.9],[36.8,12.5],[36.95,15],[39,17.45],[39.13,19.25]],
     ];
     const square=new Path2D();
-    square.moveTo(25.15*tile,18.1*tile);
-    for (const [x,y] of [[24.85,16.45],[25.05,13.05],[25.65,11.65],[26.35,11.2],
+    const outline=[[25.15,18.1],[24.85,16.45],[25.05,13.05],[25.65,11.65],[26.35,11.2],
       [28.4,11.02],[30.8,11.15],[32.05,11.8],[32.68,13.2],[33.05,15.7],
-      [32.35,17.6],[31.45,18.68],[28.85,19.05],[26.15,18.76]]) {
-      square.lineTo(x*tile,y*tile);
+      [32.35,17.6],[31.45,18.68],[28.85,19.05],[26.15,18.76]];
+    const [first,last]=[outline[0],outline.at(-1)];
+    square.moveTo((storybook?(first[0]+last[0])/2:first[0])*tile,
+      (storybook?(first[1]+last[1])/2:first[1])*tile);
+    for (const [i,[x,y]] of outline.entries()) {
+      if (storybook) {
+        const [nx,ny]=outline[(i+1)%outline.length];
+        square.quadraticCurveTo(x*tile,y*tile,(x+nx)*tile/2,(y+ny)*tile/2);
+      } else if(i) square.lineTo(x*tile,y*tile);
     }
     square.closePath();
-    path('#98a67d',lanes,1.98);
+    path(ctx,storybook?'#a3a16c':'#98a67d',lanes,storybook?1.88:1.98);
     ctx.lineWidth=3;
-    ctx.strokeStyle='#98a67d';
+    ctx.strokeStyle=storybook?'#a3a16c':'#98a67d';
     ctx.stroke(square);
-    path(textures.path,lanes,1.74);
+    path(ctx,textures.path,lanes,1.74);
     ctx.fillStyle=textures.path;
     ctx.fill(square);
+    if (storybook) {
+      for (const item of map.art) {
+        if (!item.art.endsWith('-house')&&!['oak','amber-tree','fountain','shrub'].includes(item.art)) continue;
+        const x=(item.x+item.w*.52)*tile, y=item.depth*tile;
+        const radius=item.w*tile*(item.art.endsWith('-house') ? .48 : .35);
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.scale(1,.27);
+        const shade=ctx.createRadialGradient(0,0,0,0,0,radius);
+        shade.addColorStop(0,'#3f362968');
+        shade.addColorStop(1,'#3f362900');
+        ctx.fillStyle=shade;
+        ctx.fillRect(-radius,-radius,radius*2,radius*2);
+        ctx.restore();
+      }
+    }
   }
+  let villageGround;
   const terrainCache=new WeakMap();
   function woodland(map) {
     const key=map.tiles;
@@ -160,7 +198,12 @@ export async function createPainter(canvas) {
   function actor({id,x,y,facing,moving,walkElapsed,crouching=false,tilt=0,glassesOn=false,art:override},now) {
     ctx.beginPath();
     ctx.ellipse((x+.5)*tile,(y+.84)*tile,tile*.28,tile*.105,0,0,2*Math.PI);
-    ctx.fillStyle='#30281f46';
+    if (storybook) {
+      const shade=ctx.createRadialGradient((x+.5)*tile,(y+.84)*tile,0,(x+.5)*tile,(y+.84)*tile,tile*.28);
+      shade.addColorStop(0,'#30281f58');
+      shade.addColorStop(1,'#30281f16');
+      ctx.fillStyle=shade;
+    } else ctx.fillStyle='#30281f46';
     ctx.fill();
     if (id==='lyra') {
       const {image,manifest}=lyra;
@@ -217,11 +260,29 @@ export async function createPainter(canvas) {
     const w=view.width/zoom,h=view.height/zoom;
     const c=camera(map,x,y,w,h);
     ctx.setTransform(1,0,0,1,0,0);
+    ctx.imageSmoothingEnabled=smooth;
+    if (smooth) ctx.imageSmoothingQuality='high';
     ctx.fillStyle='#25241d';
     ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.scale(2*zoom,2*zoom);
-    ctx.translate(Math.round(-c.x*tile*zoom)/zoom,Math.round(-c.y*tile*zoom)/zoom);
-    if (state.mapId==='village') village(map); else if(map.zone)woodland(map);else interior(map);
+    const scale=2*zoom*canvas.width/logicalWidth;
+    ctx.scale(scale,scale);
+    ctx.translate(smooth?-c.x*tile:Math.round(-c.x*tile*zoom)/zoom,
+      smooth?-c.y*tile:Math.round(-c.y*tile*zoom)/zoom);
+    if (state.mapId==='village'&&smooth) {
+      if (!villageGround) {
+        villageGround=document.createElement('canvas');
+        const density=1.5;
+        villageGround.width=48*tile*density;
+        villageGround.height=32*tile*density;
+        const ground=villageGround.getContext('2d');
+        ground.scale(density,density);
+        ground.imageSmoothingQuality='high';
+        village(map,ground);
+      }
+      ctx.drawImage(villageGround,0,0,48*tile,32*tile);
+    } else if (state.mapId==='village') village(map,ctx);
+    else if(map.zone)woodland(map);
+    else interior(map);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
     const effect=state.dialogue?.lines[state.dialogue.page][2];
     const depth = [...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84}))];

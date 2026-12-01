@@ -24,7 +24,8 @@ export async function createTrailBattle(canvas,enemyIds) {
   const ctx=canvas.getContext('2d'),sprites=Object.fromEntries(monsters);
   const starts={lyra:{x:520,y:229},halo:{x:660,y:244}};
   return function draw(battle,frame,now,settings){
-    ctx.setTransform(1,0,0,1,0,0);
+    const scale=canvas.width/768;
+    ctx.setTransform(scale,0,0,scale,0,0);
     ctx.imageSmoothingEnabled=false;
     ctx.fillStyle=forest;
     ctx.fillRect(0,0,768,432);

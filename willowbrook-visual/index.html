@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Paw Quest RPG · Willowbrook Visual Sandbox</title>
+  <link rel="stylesheet" href="../src/ui/willowbrook.css">
+  <link rel="stylesheet" href="../src/ui/visual-comparison.css">
+</head>
+<body>
+  <main aria-label="Willowbrook Visual Sandbox" data-visual-comparison>
+    <header>
+      <a href="../willowbrook/" title="Return to the production game">Paw Quest</a>
+      <span id="location">The First Ember</span>
+      <button id="fullscreen" type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path class="expand" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
+          <path class="collapse" d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>
+        </svg>
+      </button>
+      <button id="compare" title="Compare modes (C or controller Y / Triangle)" type="button" aria-expanded="false" aria-controls="comparison-controls">Compare</button>
+      <button id="menu" type="button" hidden>Menu</button>
+    </header>
+    <div id="screen">
+      <canvas id="world" width="768" height="432" aria-label="Willowbrook"></canvas>
+      <section id="comparison-controls" aria-label="Visual comparison" hidden>
+        <div class="comparison-modes" role="group" aria-label="Visual mode">
+          <button type="button" data-mode="a" aria-pressed="true">A <span>Current Willowbrook</span></button>
+          <button type="button" data-mode="b" aria-pressed="false">B <span>Rendering Upgrade</span></button>
+          <button type="button" data-mode="c" aria-pressed="false">C <span>Illustrated Storybook</span></button>
+        </div>
+        <div class="comparison-audio">
+          <button id="compare-mute" type="button" aria-pressed="false">Music on</button>
+          <label for="compare-volume">Volume <span id="compare-percent"></span></label>
+          <input id="compare-volume" type="range" min="0" max="100" step="5">
+          <button id="compare-restart" type="button">Restart music</button>
+          <button id="compare-fullscreen" type="button">Fullscreen</button>
+          <button id="compare-hide" type="button">Hide controls</button>
+        </div>
+        <p id="comparison-status" role="status"></p>
+      </section>
+      <p id="prompt" hidden></p>
+      <section id="dialogue" aria-live="polite" hidden>
+        <img id="portrait" alt="" hidden>
+        <div class="dialogue-copy"><strong id="speaker"></strong><p id="line"></p><div id="dialogue-choices" class="row" hidden></div></div>
+        <button id="next" type="button" aria-label="Continue dialogue">›</button>
+      </section>
+      <section id="chapter-title" aria-label="Chapter I — The First Ember" hidden>
+        <div class="ember-mark" aria-hidden="true"></div>
+        <p>CHAPTER I</p><h1>The First Ember</h1>
+        <button id="skip-chapter" type="button">Skip</button>
+      </section>
+      <section id="panel" aria-label="Game menu"><p>Loading Willowbrook…</p></section>
+      <div class="touch" hidden>
+        <div class="pad" aria-label="Movement">
+          <button type="button" data-dir="up" aria-label="Up">↑</button>
+          <button type="button" data-dir="left" aria-label="Left">←</button>
+          <button type="button" data-dir="down" aria-label="Down">↓</button>
+          <button type="button" data-dir="right" aria-label="Right">→</button>
+        </div>
+        <div class="actions">
+          <button id="cancel" type="button" aria-label="Back">B</button>
+          <button id="confirm" type="button" aria-label="Interact">A</button>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Arrows / WASD to move · Enter / Z to interact · Esc / X to go back · Tab for menu</p>
+    <p class="keys">Controller · D-pad / left stick to move · A / × to interact · B / ○ to go back · Menu / Options</p>
+    <p class="rotate">Rotate your phone to landscape to play.</p>
+    <p id="notice" role="status"></p>
+  </main>
+  <script type="module" src="../src/ui/willowbrook.js"></script>
+</body>
+</html>

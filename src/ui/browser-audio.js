@@ -55,6 +55,7 @@ export function createBrowserAudio() {
       return {
         play:()=>element.play(),pause:()=>element.pause(),
         get position(){return element.currentTime;},
+        restart(){seeked=true;element.currentTime=0;},
         setVolume(value){if(source)node.gain.value=value;else element.volume=value;},
         dispose(){disposed=true;release(element,source);if(source)node.disconnect();},
       };
