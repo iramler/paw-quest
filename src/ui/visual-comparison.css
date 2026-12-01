@@ -1,0 +1,43 @@
+[data-visual-comparison] canvas[data-smooth=true] {image-rendering:auto}
+
+#comparison-controls {
+  position:absolute;
+  z-index:6;
+  top:2%;
+  left:2%;
+  width:min(590px,96%);
+  padding:.6rem;
+  background:#272b20f5;
+  border:1px solid #af9d6d;
+  border-radius:9px;
+  box-shadow:0 7px 18px #18190e80;
+  font-size:.82rem;
+}
+.comparison-modes,.comparison-audio {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.35rem;
+}
+.comparison-modes button {font-weight:700}
+.comparison-modes button span {font-weight:500}
+.comparison-audio {margin-top:.4rem}
+.comparison-audio input {width:clamp(62px,16vw,125px);accent-color:#e7bd6b}
+#comparison-controls button[aria-pressed=true] {
+  background:#686141;
+  border-color:#f4cc7a;
+}
+#comparison-controls :focus {
+  outline:2px solid #f7d28b;
+  outline-offset:1px;
+}
+#comparison-status {margin:.3rem 0 0;color:#f0deab}
+#comparison-status:empty {display:none}
+@media (max-height:480px) {
+  #comparison-controls {padding:.4rem;font-size:.77rem}
+  #comparison-controls button {min-height:32px;padding:.32em .45em}
+}
+@media (pointer:coarse) {
+  #comparison-controls button {min-height:36px}
+  #compare {min-height:40px}
+}

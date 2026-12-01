@@ -104,6 +104,9 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
 
   return {
     unlock,update,
+    restartMusic() {
+      voices.get(wanted())?.media.restart();
+    },
     setExploration(id) {
       const selected=Object.hasOwn(tracks,id)?id:null;
       if (selected===exploration) return;

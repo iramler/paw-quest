@@ -31,7 +31,7 @@ const controls={
 const skillLabels={sweeping_slash:'Sweeping Slash',lyra_heal:'Heal',halo_heal:'Heal',power_slash:'Power Slash',holy_light:'Holy Light',healing_wave:'Healing Wave'};
 const entries=['Party','Specials','Upgrades','Quests','Bestiary','Save','Load','Settings','Title Screen'];
 const held=new Map();
-let queuedDirection, previousPad, padRepeatAt=0;
+let queuedDirection, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
 function clearMovement() { held.clear(); queuedDirection=undefined; }
 function pressDirection(input, direction) {
   if (held.get(input)!==direction) {
@@ -41,7 +41,10 @@ function pressDirection(input, direction) {
   held.set(input,direction);
 }
 const delay=140;
-const saveKey=slot=>'paw-quest.save.'+slot;
+const comparisonPage=document.querySelector('[data-visual-comparison]');
+const settingsKey=comparisonPage?'paw-quest.visual.settings':'paw-quest.settings';
+let comparison,buildComparisonVisit,comparisonVisit=false;
+const saveKey=slot=>(comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
 const activeMaps={...maps};
 let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
 let settings={battleSpeed:1,enemyBars:true,...audioDefaults};
@@ -105,6 +108,7 @@ function firstMenuChoice(choices) {
 }
 function show(mode) {
   scene=mode;
+  if (mode==='battle') comparison?.setOpen(false);
   panel.dataset.mode=mode;
   if(mode!=='battle')panel.setAttribute('aria-label','Game menu');
   panel.hidden=false;
@@ -159,6 +163,7 @@ function latestAutosave() {
 }
 function title() {
   state=null;
+  comparisonVisit=false;
   syncMusic();
   openingAudio.stop();
   show('title');
@@ -166,10 +171,14 @@ function title() {
   const h=document.createElement('h1');
   h.textContent='The First Ember';
   panel.append(h);
-  line('Chapter 1 · Willowbrook');
+  line(comparison?'Willowbrook visual sandbox':'Chapter 1 · Willowbrook');
   const actions=row();
   if (stored('auto')) button('Continue',latestAutosave,actions);
   button('New Game',requestNewGame,actions);
+  if (comparison) button('Explore with Halo',()=>{
+    comparisonVisit=true;
+    enterGame(buildComparisonVisit(data));
+  },actions);
   button('Load',()=>slots(false,true),actions);
 }
 function requestNewGame() {
@@ -282,7 +291,7 @@ function submenu(entry) {
   }
   if (entry==='Settings') {
     const persist=()=>{
-      try {localStorage.setItem('paw-quest.settings',JSON.stringify(settings));}
+      try {localStorage.setItem(settingsKey,JSON.stringify(settings));}
       catch {inform('This browser couldn’t save preferences.');}
     };
     const speed=document.createElement('fieldset');
@@ -459,10 +468,26 @@ function pollGamepad(now) {
   const previous=previousPad;
   const pad=document.hasFocus() ? readGamepad(navigator.getGamepads?.()) : null;
   previousPad=pad;
-  if (!pad) {held.delete('gamepad');return;}
+  if (!pad) {held.delete('gamepad');comparisonButtonHeld=false;return;}
   const same=previous?.index===pad.index;
+  const comparisonButton=comparison&&navigator.getGamepads?.()[pad.index]?.buttons[3]?.pressed;
+  if (comparisonButton&&!comparisonButtonHeld) {
+    audio.unlock();
+    comparison.setOpen(!comparison.open);
+  }
+  comparisonButtonHeld=!!comparisonButton;
   if ((pad.confirm&&(!same||!previous.confirm)) || (pad.menu&&(!same||!previous.menu)) ||
       (pad.cancel&&(!same||!previous.cancel)) || (pad.direction&&(!same||pad.direction!==previous.direction))) audio.unlock();
+  if (comparison?.open) {
+    held.delete('gamepad');
+    if (pad.cancel&&(!same||!previous.cancel) || pad.menu&&(!same||!previous.menu)) comparison.setOpen(false);
+    else if (pad.confirm&&(!same||!previous.confirm)) comparison.input('confirm');
+    else if (pad.direction&&(!same||pad.direction!==previous.direction||now>=padRepeatAt)) {
+      comparison.input(pad.direction);
+      padRepeatAt=now+180;
+    }
+    return;
+  }
   if (pad.menu && (!same || !previous.menu)) {
     menu();
   } else if (pad.cancel && (!same || !previous.cancel)) {
@@ -482,6 +507,13 @@ function pollGamepad(now) {
 
 function handleKey(event) {
   const k=event.key.length===1?event.key.toLowerCase():event.key;
+  if (comparison) {
+    if (k==='c' && !event.repeat && !event.target.matches('input')) {
+      event.preventDefault();comparison.setOpen(!comparison.open);return;
+    }
+    if (comparison.open&&k==='Escape') {event.preventDefault();comparison.setOpen(false);return;}
+    if (comparison.contains(event.target)||event.target===byId('compare')&&['Enter',' '].includes(k)) return;
+  }
   if (event.target===byId('fullscreen')&&['Enter',' '].includes(k)) return;
   if (scene==='play'&&dialogueChoices(state.dialogue)) {
     if (controls[k]) {event.preventDefault();padMenu(controls[k]);return;}
@@ -512,6 +544,7 @@ function handleKey(event) {
 function frame(now) {
   pollGamepad(now);
   audio.update();
+  comparison?.resize();
   if (scene==='play'&&state.chapterTitle&&now>=titleUntil) finishTitle();
   if (scene==='play' && !state.dialogue&&!state.chapterTitle) {
     if ((queuedDirection || held.size) && now-started>=delay) {
@@ -662,10 +695,23 @@ try {
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
   battlePainter=await createTrailBattle(byId('world'),[...new Set(['lower','middle','upper'].flatMap(region=>data.encounters[region].groups.flatMap(group=>group.enemies)))]);
   try {
-    const saved=JSON.parse(localStorage.getItem('paw-quest.settings'))??{};
+    const saved=JSON.parse(localStorage.getItem(settingsKey)??(comparisonPage?localStorage.getItem('paw-quest.settings'):null))??{};
     settings={battleSpeed:saved.battleSpeed??1,enemyBars:saved.enemyBars??true,...audioPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
   audio.setPreferences(settings);
+  if (comparisonPage) {
+    const sandbox=await import('./visual-comparison.js');
+    buildComparisonVisit=sandbox.buildComparisonVisit;
+    comparison=sandbox.setupComparison({
+      canvas:byId('world'),baseline:painter,audio,getSettings:()=>settings,onOpen:clearMovement,
+      changeSettings:patch=>{
+        settings={...settings,...patch};
+        audio.setPreferences(settings);
+        try {localStorage.setItem(settingsKey,JSON.stringify(settings));} catch { /* Session still works. */ }
+      },
+    });
+    painter=comparison.draw;
+  }
   const unlockAudio=event=>{if(event.isTrusted&&!event.repeat)audio.unlock();};
   for (const type of ['keydown','pointerup','click']) addEventListener(type,unlockAudio,true);
   addEventListener('keydown',handleKey);
