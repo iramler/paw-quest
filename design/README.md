@@ -12,6 +12,7 @@ Consolidated 2026-11-28 from project conversations. Public repository explicitly
 - [Exploration, saving and difficulty](exploration-and-saving.md)
 - [Story and chapters](story-and-chapters.md)
 - [Artwork and interface](artwork-and-interface.md)
+- [Audio design](audio.md)
 - [Technical architecture](technical-architecture.md)
 - [Unresolved decisions](unresolved-decisions.md)
 - [Decision log and sources](decision-log.md)
