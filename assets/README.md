@@ -1,5 +1,5 @@
 # Runtime assets
-Keep runtime sprites separate from original artwork. Use lowercase snake_case filenames. No production assets yet.
+Keep runtime sprites separate from original artwork. Use lowercase snake_case filenames.
 
 ## Willowbrook runtime illustrations
 
@@ -16,3 +16,7 @@ Keep runtime sprites separate from original artwork. Use lowercase snake_case fi
 ## Woodland Trail
 
 `trail/` contains keyed original pixel-art props and provisional woodland NPC/enemy sprites. The foothill texture and battle backdrop use the same runtime pixel density as Willowbrook, including existing tree art. Replace NPC images by asset ID without changing their dialogue or collision. Approved Lyra and Halo source sheets remain in their respective directories.
+
+## Audio
+
+`audio/` contains approved music masters for the game. [A Place Called Home](audio/willowbrook_a_place_called_home.mp3) is Willowbrook’s theme. See the [audio design reference](../design/audio.md).
