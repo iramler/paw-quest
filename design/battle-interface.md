@@ -1,6 +1,6 @@
 # Battle interface functional specification
 
-**Status: Approved.** This is the functional target. The tactical rules live in [Combat and progression](combat-and-progression.md), and encounter-specific behavior lives in [Chapter 1](chapter-1.md). Art, audio assets, timings and input mappings still subject to review are tracked in the [open register](unresolved-decisions.md). Release sequencing is in the [roadmap](../ROADMAP.md).
+**Status: Approved.** This is the functional target. The tactical rules live in [Combat and progression](combat-and-progression.md), and encounter-specific behavior lives in [Chapter 1](chapter-1.md). Art, audio assets, timings and input mappings still subject to review are tracked in the [open register](unresolved-decisions.md). The entire approved functional specification is a Chapter 1 Christmas release target. The [roadmap](../ROADMAP.md) distinguishes release-critical route work from lower-priority interface targets. Future-only encounters and assets remain governed by their own content approvals.
 
 ## Production baseline
 

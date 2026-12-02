@@ -10,18 +10,18 @@ Use the [status definitions](../ROADMAP.md#status-conventions). Approved working
 | Chapter ending and cave dialogue | Proposed | Confirm remaining exact cave, Angel and village-ending lines and staging. Ordered chapter events are approved, and opening Scenes 01–05 have their own approved text. [#45](https://github.com/iramler/paw-quest/issues/45) |
 | Final environment and battle art | Proposed | Review production art alongside the implemented Storybook C sandbox and Clean Illustrated RPG D mockup. Confirm Chapter 1 production scope, priority NPC/enemy assets and provisional fallback. Confirm optional Halo hover separately. [#41](https://github.com/iramler/paw-quest/issues/41) |
 | Battle animation pacing | Approved | Live speed choices and readable action playback are approved. Establish exact timing in playtests and retest 1× finishers, intros and accessibility. [#42](https://github.com/iramler/paw-quest/issues/42) |
-| Level-up repetition | Proposed | Test individual stat-card sequence and automatic advancement with a five-member fixture. Confirm which parts fit the Christmas release. Shared level and XP and the functional presentation design are approved. [#44](https://github.com/iramler/paw-quest/issues/44) |
+| Level-up repetition | Proposed | Test repetition and automatic advancement with a five-member fixture. Shared XP and the individual stat screens are approved Christmas release targets. Exact pacing and playtest acceptance remain open. [#44](https://github.com/iramler/paw-quest/issues/44) |
 | Balance and field recovery | Implemented | Revised rewards, woodland thresholds and boss fixture exist. Measure actual cave encounters, entry HP/MP, Level 5 boss experience, recovery and 600 XP exit progression once connected. Test human routes and difficulty differences. [#47](https://github.com/iramler/paw-quest/issues/47) |
 | Battle music and fanfares | Proposed | Select and approve actual battle and reward recordings, or defer. Listen to approved exploration tracks in play, especially looping, fades, interruption and purification. [#43](https://github.com/iramler/paw-quest/issues/43) |
 | Physical controls and Willowbrook fixes | Implemented | Retest controller-only focus, speed, fullscreen, kitchen island and PQ-001/002/004/005/006 on the current build. Identify and reproduce the historical teacher report before triage. [#48](https://github.com/iramler/paw-quest/issues/48) |
 
-## Later decisions and dependencies
+## Interface decisions and later dependencies
 
 | Area | Status | Decision or scope |
 |---|---|---|
 | Bestiary discovery and disclosure | Proposed | The first-defeat full bestiary entry was previously approved. Review how to carry it into the detailed bestiary alongside the newer observed-ability-only *battle inspection* rule. Current discovery/count records are implemented. Undiscovered entries, final UI and cross-feature discovery rules remain open. |
-| Status icon artwork | Proposed | Shared icon treatment and hidden remaining durations are approved. Choose icon shapes, motion and inspection treatment and reconcile animation availability with later status mechanics. |
-| Input bindings | Proposed | Validate keyboard/controller mappings and conflicts for the log, live speed, inspection and revised confirmation, with visible focus and touch access. Existing exploration mappings remain documented. |
+| Status icon artwork | Proposed | Shared icon treatment and hidden remaining durations are approved. The shared presentation is a Christmas target. Choose final icon shapes and motion, and exercise Chapter 1 status mechanics. |
+| Input bindings | Proposed | Validate keyboard/controller mappings and conflicts for the log, live speed, inspection and revised confirmation before Christmas acceptance, with visible focus and touch access. Existing exploration mappings remain documented. |
 | Combat sound assets | Deferred | Event types, frame sync and independent volume are approved. Select recordings, mix priorities and volume limits separately. |
 | Enemy attack telegraphing | Deferred | Opt-in capability for selected future powerful attacks is approved. Suitable abilities, timing and messaging remain open. Existing Gaunt is unchanged. |
 | Future chapters, recruits and bosses | Deferred | Keep the existing story decisions. Open items include the Chapter 2 elder and Gargle’s experiments, Chapter 3 family and boss scripts, Chapter 4 Gargle chronology, the final boss forms and Alice’s role. See [Story and chapters](story-and-chapters.md) and the historical register below. |

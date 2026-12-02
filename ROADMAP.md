@@ -31,14 +31,16 @@ Automated tests establish specific regressions and mechanics. Record acceptance 
 
 ## Chapter 1 Christmas release
 
-Priorities below organize the release work. P0 blocks the complete chapter. P1 covers core implementation and acceptance. Christmas release candidates require a scope decision before they count as release gates.
+P0 items are release-critical for a complete, playable chapter. P1 covers core implementation and acceptance. P2 covers lower-priority release targets. The full [approved battle interface](design/battle-interface.md) is targeted for Christmas. Prioritize the playable route first and reassess scope if development progress warrants it.
 
 | Work | Status | Sequence and dependency |
 |---|---|---|
 | [Connect Gaunt’s Cave](https://github.com/iramler/paw-quest/issues/38) | Approved | P0. Build the structure, encounters, +2 ATK reward and pre-boss checkpoint first. |
 | [Set defeat narrative](https://github.com/iramler/paw-quest/issues/39) and [connect the boss, rescue and ending](https://github.com/iramler/paw-quest/issues/45) | Proposed / Approved | Set usable defeat staging and confirm exact remaining dialogue. Integrate existing boss mechanics, purification, escort, ending and save once the cave is connected. |
 | [Improve 1× playback and live speed controls](https://github.com/iramler/paw-quest/issues/42) | Approved | P1. Can proceed alongside map integration. Protect sequential impact playback. |
-| [Core command and confirmation flow](https://github.com/iramler/paw-quest/issues/40), [combination commands](https://github.com/iramler/paw-quest/issues/46) and [shared XP presentation](https://github.com/iramler/paw-quest/issues/44) | Approved | Candidate slice. Prioritize readable two-hero battles and a complete Radiant Blade path. Use scalable contracts and fixtures. Budget the full panel, long-list and progression presentation separately. |
+| [Core command and confirmation flow](https://github.com/iramler/paw-quest/issues/40) and [combination commands](https://github.com/iramler/paw-quest/issues/46) | Approved | P1. Prioritize readable two-hero battles and a complete Radiant Blade path. Exercise approved formation capacity and long Special lists with fixtures. |
+| [Shared XP and individual level-up screens](https://github.com/iramler/paw-quest/issues/44) | Approved | P2. Include per-character stat changes, ability announcements, celebration and advancement controls. Verify pacing with the Chapter 1 party and a five-member fixture. |
+| [Expandable battle log, enemy and status inspection, and persistent status presentation](https://github.com/iramler/paw-quest/issues/49) | Approved | P2. Build on the command and playback work. Verify pause and resume, inspection disclosure, status icons and effects, and input access. |
 | [Resolve the art direction and finish essential art](https://github.com/iramler/paw-quest/issues/41) | Proposed | P1. Prioritize cave, Angel and Gaunt readability, then the most visible provisional cast and enemies. Confirm style and acceptable fallback before bulk work. |
 | [Verify exploration audio and review battle cue candidates](https://github.com/iramler/paw-quest/issues/43) | Implemented | P1. Listening and interruption tests are required. Current exploration recordings can continue through combat pending battle asset approval. |
 | [Device and Willowbrook regression checks](https://github.com/iramler/paw-quest/issues/48) | Implemented | P1. Start now for Willowbrook and repeat on the release build. |
@@ -48,17 +50,15 @@ The primary Normal reference remains about 30 regular battles across woodland an
 
 ## Post-Chapter 1 development
 
-- **Approved:** [Full encounter log, free inspection and reusable status presentation](https://github.com/iramler/paw-quest/issues/49). The approved interaction is specified now and scheduled after Chapter 1 as a planning recommendation.
-- **Deferred:** Production content and choreography for a full five-member party, long Special lists and category tabs. Design shared formation, selection, queued-action and save interfaces with this capacity from the start.
+- **Deferred:** Later-chapter recruits, ability content, and character-specific choreography. The Chapter 1 interface still targets the approved five-member capacity, long-list support and category tabs where warranted.
 - **Deferred:** Later chapters, later recruits, detailed bestiary UI and final discovery rules, a broad combat sound library and opt-in telegraphs for suitable future enemies. Keep the chapter completion save and release gate portable.
 
 ## Optional enhancements
 
 - **Proposed:** A full illustrated environment remaster, a higher Halo hover position and broader NPC/portrait polish. Decide after comparing the sandbox and reviewing the asset budget.
-- **Proposed:** Rich per-character level-up screens and full celebration choreography in the Christmas build. Test repetition with a larger party before committing to the full sequence.
 - **Deferred:** Character motifs and large libraries of custom action effects. The [approved interface](design/battle-interface.md) supports future expansion.
 
-A full environment redraw, complete five-party combat presentation and bespoke animation/audio for every action could each delay the release. These are scope decisions. Finish and playtest the connected chapter before adding those production commitments. Historical implementation notes remain in the [pre-consolidation roadmap](https://github.com/iramler/paw-quest/blob/7195a0c4980ade29b4988117fc76c08bc4ca109f/ROADMAP.md).
+A full environment redraw and bespoke assets for every future character or action could delay the release. Sequence the approved Chapter 1 interface work after the playable route and reassess release scope using actual progress. Historical implementation notes remain in the [pre-consolidation roadmap](https://github.com/iramler/paw-quest/blob/7195a0c4980ade29b4988117fc76c08bc4ca109f/ROADMAP.md).
 
 ## Backlog maintenance
 

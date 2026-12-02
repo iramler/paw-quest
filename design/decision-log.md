@@ -259,4 +259,8 @@ The consolidation request supplies the approved [battle interface](battle-interf
 | Proposed | Clean Illustrated RPG Mode D mockup, optional higher Halo hover using unchanged sprite art, exact defeat staging, final art, final bindings and battle recordings. | Art and audio workshops and [unresolved decisions](unresolved-decisions.md) |
 | Deferred | Future-enemy telegraph implementation, with an opt-in design approved. Gaunt retains his existing mechanics. | Battle interface |
 
-Release sequencing, priorities and which interface refinements to schedule after Christmas are project planning recommendations. They do not change the accepted functional target. The previous roadmap and decision register remain linked for historical numbers and test references.
+The previous roadmap and decision register remain linked for historical numbers and test references.
+
+### Christmas release scope approval
+
+The user approved the consolidation with one release planning change. All approved battle interface features target the Chapter 1 Christmas release, including the expandable log, enemy and status inspection, individual level-up screens and persistent status presentation. This supersedes the earlier scheduling recommendation that placed some approved interface features after Chapter 1. Complete the playable route first, retain lower priority for the listed interface work, and reassess scope only if development progress warrants it. Functional specifications remain as approved.
