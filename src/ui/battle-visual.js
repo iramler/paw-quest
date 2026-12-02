@@ -1,4 +1,5 @@
 import {createPreviewSession, previewData, presets, titleCase} from './battle-preview-model.js';
+import {createAnimationDemo,previewMoves} from './battle-animation-preview.js';
 import {createBattleRenderer} from './battle-visual-renderer.js';
 import {characterAsset} from './sprite-sheet.js';
 import {setupFullscreen} from './fullscreen.js';
@@ -9,11 +10,11 @@ import {musicTracks} from '../data/music.js';
 
 const get = id => document.getElementById(id);
 const game=get('game'), commandBox=get('commands'), partyBox=get('party'), fighterBox=get('fighters');
-const comparison=get('comparison'), history=get('history'), narration=get('narration');
+const comparison=get('comparison'), history=get('history'), animation=get('animation'), narration=get('narration');
 const speedKey='paw-quest.battle-visual.speed';
 const themeKey='paw-quest.battle-visual.theme';
 const speeds=[1,1.5,2,3];
-let speed=1, theme='d', data, session, renderer, layout, config, marked, feedback=[], lastTick=0;
+let speed=1, theme='d', data, session, renderer, layout, config, marked, demo, lastTick=0;
 try {
   const saved=Number(localStorage.getItem(speedKey));
   if(speeds.includes(saved))speed=saved;
@@ -40,7 +41,7 @@ function actionButton(label, activate, {disabled=false, detail, cls}={}) {
   return button;
 }
 const selectOption=(value,label)=>new Option(label,value);
-const activeDialog=()=>[comparison,history].find(dialog=>dialog.open);
+const activeDialog=()=>[comparison,history,animation].find(dialog=>dialog.open);
 const canFocus=element=>element && element.getClientRects().length && !element.disabled &&
   !element.closest('[hidden]') && element.getAttribute('tabindex')!=='-1';
 
@@ -98,6 +99,7 @@ function chooseTarget(id) {
 function back() {
   const dialog=activeDialog();
   if(dialog){dialog.close();return;}
+  if(demo){exitDemo();return;}
   if(session.phase==='playback'||session.phase==='result')return;
   commit(()=>{
     session.back();
@@ -105,13 +107,15 @@ function back() {
   });
 }
 function renderFighters() {
-  const {visible,phase,choice}=session;
+  const {phase,choice}=session;
+  const visible=demo?.visible??session.visible;
+  const interactive=!demo;
   const actors=new Map([...visible.foes,...visible.party].map(actor=>[actor.id,actor]));
-  const targets=phase==='target'?session.targets():[];
+  const targets=interactive&&phase==='target'?session.targets():[];
   const targetIds=new Set(targets.map(actor=>actor.id));
-  const group=phase==='target'&&['allies','enemies'].includes(data.skills[choice]?.target);
+  const group=interactive&&phase==='target'&&['allies','enemies'].includes(data.skills[choice]?.target);
   const isMarked=id=>targetIds.has(id)&&(group||marked===id);
-  const intent=new Map(session.actions().map(action=>[action.actor,action]));
+  const intent=new Map((demo?[]:session.actions()).map(action=>[action.actor,action]));
   fighterBox.replaceChildren(...layout.spots.map(spot=>{
     const actor=actors.get(spot.id), enemy=spot.side==='enemy';
     const valid=targetIds.has(actor.id);
@@ -141,13 +145,13 @@ function renderFighters() {
       item.onclick=()=>{if(item.isConnected)chooseTarget(actor.id);};
     }
     item.toggleAttribute('data-marker',isMarked(actor.id));
-    item.toggleAttribute('data-active',actor.id===session.active && ['command','special'].includes(phase));
+    item.toggleAttribute('data-active',interactive&&actor.id===session.active && ['command','special'].includes(phase));
     return item;
   }));
   partyBox.dataset.count=visible.party.length;
   partyBox.replaceChildren(...visible.party.map(actor=>{
     const valid=targetIds.has(actor.id);
-    const commandable=actor.hp&&['command','special','review'].includes(phase);
+    const commandable=interactive&&actor.hp&&['command','special','review'].includes(phase);
     const item=node(valid||commandable?'button':'div','panel hero-panel');
     if(valid||commandable)item.type='button';
     const portrait=node('img');
@@ -160,7 +164,7 @@ function renderFighters() {
     details.append(label,resource('HP',actor.hp,actor.stats.hp),resource('MP',actor.mp,actor.stats.mp),
       node('span','queued',!actor.hp?'Knocked out':queueLabel(queued)));
     item.append(portrait,details);
-    item.toggleAttribute('data-active',actor.id===session.active && phase!=='playback');
+    item.toggleAttribute('data-active',interactive&&actor.id===session.active && phase!=='playback');
     item.toggleAttribute('data-ko',!actor.hp);
     item.toggleAttribute('data-marker',isMarked(actor.id));
     if(valid) {
@@ -178,6 +182,7 @@ function renderCommands() {
   const {phase,active,choice,state,pending}=session;
   commandBox.classList.toggle('target-controls',phase==='target');
   commandBox.replaceChildren();
+  if(demo)return;
   const heading=label=>commandBox.append(node('h2','',label));
   const add=(label,activate,options)=>commandBox.append(actionButton(label,activate,options));
   if(phase==='command') {
@@ -232,12 +237,13 @@ function renderCommands() {
 function renderNarration() {
   const {phase,choice,frame,state}=session;
   let text;
-  if(session.error)text=session.error;
+  if(demo)text='Preview · '+demo.def.label+(demo.paused?' · Paused':demo.done?' · Complete':'');
+  else if(session.error)text=session.error;
   else if(phase==='target')text=titleCase(choice)+' · Select '+(data.skills[choice]?.target?.endsWith('s')?'group':'target');
   else if(phase==='playback') {
     const action=frame?.action;
-    const first=feedback[0];
-    text=first?(first.type==='heal'?actorName(first.actor)+' recovers '+first.amount+' HP':
+    const first=frame?.feedback.find(hit=>hit.type!=='mp');
+    text=first?(first.type==='revive'?actorName(first.actor)+' returns with '+first.amount+' HP':first.type==='heal'?actorName(first.actor)+' recovers '+first.amount+' HP':
       actorName(first.actor)+' takes '+first.amount+' damage'):
       action?action.narration??actorName(action.actor)+' · '+titleCase(action.skill):'Resolving round '+(frame?.state.round||state.round);
   } else if(phase==='result')text=session.history.at(-1)??'Encounter complete';
@@ -257,7 +263,7 @@ function render(focus) {
 function layoutBattle() {
   const field=get('battlefield');
   const width=field.clientWidth, height=field.clientHeight;
-  layout=renderer.layout(session.state,{width,height,
+  layout=renderer.layout(demo?.before??session.state,{width,height,
     sideInset:Math.max(get('toolbar').offsetLeft,field.clientWidth-get('toolbar').offsetLeft-get('toolbar').offsetWidth),
     header:get('toolbar').offsetTop+get('toolbar').offsetHeight,
     menuWidth:Math.max(142,Math.min(width*.29,340)),
@@ -268,7 +274,7 @@ function start(next) {
   config=next;
   session=candidate;
   partyBox.dataset.count=session.state.party.length;
-  feedback=[];
+  stopDemo();
   marked=null;
   game.dataset.region=session.state.boss?'cave':'woodland';
   audio.setExploration(get('music').checked?(session.state.boss?'gaunt':'forest'):null);
@@ -292,27 +298,85 @@ function renderHistory() {
 }
 function animate(now) {
   requestAnimationFrame(animate);
-  if(session.phase==='playback'&&!activeDialog()&&!document.hidden) {
-    const previous=session.visible;
-    const changed=session.advance(Math.min(now-lastTick,80),speed);
-    const frame=session.frame;
-    if(frame?.damage.length)feedback=frame.damage;
-    else if(frame?.healing && changed) {
-      feedback=frame.action.targets.map(id=>{
-        const actor=[...session.visible.party,...session.visible.foes].find(a=>a.id===id);
-        const old=[...previous.party,...previous.foes].find(a=>a.id===id);
-        return {actor:id,amount:actor.hp-old.hp,type:'heal'};
-      }).filter(hit=>hit.amount>0);
-    } else if(!frame?.healing)feedback=[];
-    if(changed) {
+  const canAdvance=!activeDialog()&&!document.hidden;
+  const dt=Math.min(now-lastTick,80);
+  if(demo&&canAdvance){
+    const changed=demo.advance(dt,speed);
+    if(changed)renderFighters();
+    renderNarration();
+  } else if(session.phase==='playback'&&canAdvance){
+    const changed=session.advance(dt,speed);
+    if(changed){
       if(session.phase==='playback'){renderFighters();renderNarration();}
-      else render(!activeDialog()&&(document.activeElement===document.body||document.activeElement===get('settings')));
+      else render(document.activeElement===document.body||document.activeElement===get('settings'));
     }
   }
   lastTick=now;
-  renderer.draw(session.visible,layout,session.frame,feedback,now,reduced(),get('ground-overlay').checked);
+  renderer.draw(demo?.visible??session.visible,layout,demo?demo.frame:session.frame,now,reduced(),get('ground-overlay').checked);
   audio.update();
   pollGamepad(now);
+}
+
+function stopDemo() {
+  demo=null;
+  get('demo-controls').hidden=true;
+}
+function exitDemo() {
+  stopDemo();
+  game.dataset.region=session.state.boss?'cave':'woodland';
+  layoutBattle();
+  render(true);
+}
+function openAnimation() {
+  activeDialog()?.close();
+  animation.showModal();
+  get('demo-who').focus();
+}
+function bindAnimation() {
+  const who=get('demo-who'), skill=get('demo-skill');
+  const setRequirements=()=>{
+    const selected=previewMoves[who.value].find(move=>move.id===skill.value);
+    const hint=selected.kind==='fallen'?'This preview supplies a KO recipient and at least two party members.':
+      selected.kind==='combo'?'Radiant Blade uses both heroes and the selected Halo lane.':'';
+    get('demo-requirements').textContent=hint;
+    get('demo-requirements').hidden=!hint;
+  };
+  who.onchange=()=>{
+    skill.replaceChildren(...previewMoves[who.value].map(move=>selectOption(move.id,
+      move.label+(move.level?' · Lv '+move.level:''))));
+    setRequirements();
+  };
+  skill.onchange=setRequirements;
+  who.onchange();
+  get('open-demo').onclick=openAnimation;
+  get('demo-setup').onclick=openAnimation;
+  const syncPaused=()=>{get('demo-pause').textContent=demo.paused?'Resume':'Pause';renderNarration();};
+  get('demo-play').onclick=()=>{
+    const loop=demo?.loop??false;
+    demo=createAnimationDemo(data,{who:who.value,skill:skill.value,count:Number(get('demo-count').value),
+      group:get('demo-group').value,condition:get('demo-condition').value,
+      haloInner:get('demo-halo').value==='inner',finish:get('demo-finish').checked});
+    demo.loop=loop;
+    get('demo-loop').setAttribute('aria-pressed',String(loop));
+    game.dataset.region=demo.before.boss?'cave':'woodland';
+    get('demo-controls').hidden=false;
+    animation.close();
+    layoutBattle();
+    render(false);
+    syncPaused();
+    get('demo-replay').focus();
+  };
+  get('demo-replay').onclick=()=>{demo.replay();syncPaused();renderFighters();};
+  get('demo-pause').onclick=()=>{
+    if(demo.done)demo.replay();
+    else demo.paused=!demo.paused;
+    syncPaused();
+  };
+  get('demo-loop').onclick=()=>{
+    demo.loop=!demo.loop;
+    get('demo-loop').setAttribute('aria-pressed',String(demo.loop));
+  };
+  get('demo-exit').onclick=exitDemo;
 }
 
 function focusables() {
@@ -382,17 +446,18 @@ function bindControls() {
   get('settings').onpointerdown=()=>{returnFocus=document.activeElement;};
   get('settings').onclick=openComparison;
   comparison.addEventListener('close',()=>{
-    if(returnFocus?.isConnected && returnFocus!==get('settings'))returnFocus.focus({preventScroll:true});
+    if(!activeDialog()&&returnFocus?.isConnected && returnFocus!==get('settings'))returnFocus.focus({preventScroll:true});
     returnFocus=null;
   });
   get('log').onclick=()=>{renderHistory();history.showModal();};
-  for(const dialog of [comparison,history]) {
+  for(const dialog of [comparison,history,animation]) {
     dialog.querySelector('[data-close]').onclick=()=>dialog.close();
     dialog.addEventListener('cancel',event=>{event.preventDefault();dialog.close();});
   }
   setupFullscreen(game,get('fullscreen'),message=>{if(message)narration.textContent=message;});
   get('speed').onclick=event=>{if(event.target.dataset.speed)updateSpeed(Number(event.target.dataset.speed));};
   updateSpeed(speed);
+  bindAnimation();
   get('mode').onchange=()=>{game.dataset.mode=get('mode').value;};
   get('style').value=game.dataset.style=theme;
   get('style').onchange=()=>{
@@ -477,6 +542,7 @@ try {
   renderer=view;
   bindControls();
   start({preset:'woodland'});
+  if(new URLSearchParams(location.search).get('preview')==='animation')openAnimation();
   new ResizeObserver(()=>{
     layoutBattle();
     // Keep the same control focused if a viewport change rebuilds target buttons.

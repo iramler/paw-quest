@@ -1,6 +1,6 @@
-import {loadCharacterSheet} from './sprite-sheet.js';
-import {lyraBattlePoses} from './lyra-art.js';
-import {drawHealing} from './healing-art.js';
+import {characterAsset,loadCharacterSheet} from './sprite-sheet.js';
+import {animationScene,lyraPose} from './battle-animation.js';
+import {drawAnimationEffects} from './battle-animation-effects.js';
 import {battleFormation,enemyLabelSize} from './battle-formation.js';
 
 const provisional = id => '../../assets/experimental/battle-visual/'+id+'.webp';
@@ -29,10 +29,13 @@ const loadImage = async path => {
 };
 
 export async function createBattleRenderer(canvas) {
-  const [lyra,halo,...images]=await Promise.all([
+  const extraNames={powerReady:'power_slash_ready',powerStrike:'power_slash_strike',raise:'raise'};
+  const [lyra,halo,optional,...images]=await Promise.all([
     loadCharacterSheet('lyra','battle','battle.png'),loadCharacterSheet('halo','battle','battle.png'),
+    Promise.allSettled(Object.values(extraNames).map(name=>loadImage(characterAsset('lyra','battle/'+name+'.png')))),
     ...Object.values(sprites).map(([path])=>loadImage(path)),
   ]);
+  const standalone=Object.fromEntries(Object.keys(extraNames).map((key,i)=>[key,optional[i].value]));
   const art=Object.fromEntries(Object.keys(sprites).map((id,index)=>[id,images[index]]));
   const shapes={
     lyra:{width:.70,height:.68,float:0},
@@ -51,63 +54,80 @@ export async function createBattleRenderer(canvas) {
     canvas.width=Math.round(width*dpr);
     canvas.height=Math.round(height*dpr);
   }).observe(canvas);
-  function drawHero(actor,x,y,size,offset,event,phase,now,victory) {
-    if (actor.id==='lyra') {
-      const {manifest,image}=lyra;
-      const poses=event?lyraBattlePoses([event]):[];
+  function drawHero(actor,spot,view,event,t,now,victory) {
+    const {size,offset}=spot, {x,y,key,flip,squash=1}=view;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(flip?-squash:squash,1);
+    if(actor.id==='lyra'){
       const resting=actor.defendMultiplier?'defend':victory?'raise':'idle';
-      const pose=!actor.hp?'defeated':poses[Math.min(poses.length-1,Math.floor(phase*poses.length))]??resting;
-      const [col,row]=manifest.poses[pose];
-      ctx.drawImage(image,col*128,row*128,128,128,x-size*.5,y-size*116/128,size,size);
+      const selected=lyraPose(!actor.hp?'defeated':event==='hurt'?'hurt':key??resting,standalone);
+      const [col,row]=lyra.manifest.poses[selected.key]??[0,0];
+      const top=-size*116/128;
+      if(selected.image)ctx.drawImage(selected.image,-size/2,top,size,size);
+      else ctx.drawImage(lyra.image,col*128,row*128,128,128,-size/2,top,size,size);
     } else {
       const {manifest,image}=halo;
-      const pose=!actor.hp?'defeated':event?.type==='damage'?'hurt':event?.skill==='attack'?'attack':
-        event?.skill==='defend'||actor.defendMultiplier?'guard':event?'cast':victory?'victory':'idle';
-      const col=!actor.hp?3:event?Math.min(3,Math.floor(phase*4)):[0,1,2,1][Math.floor(now/manifest.frameMs)%4];
-      if(!actor.hp)offset=0;
-      ctx.drawImage(image,col*128,manifest.rows.indexOf(pose)*128,128,128,x-size*.5,y-size*100/128-offset,size,size);
+      const resting=actor.defendMultiplier?'guard':victory?'victory':'idle';
+      const pose=!actor.hp?'defeated':event==='hurt'?'hurt':key==='defend'?'guard':key??resting;
+      const row=Math.max(0,manifest.rows.indexOf(pose));
+      const col=!actor.hp?3:pose==='idle'||pose==='victory'?[0,1,2,1][Math.floor(now/manifest.frameMs)%4]:
+        [0,1,2,3][Math.floor(t/110)%4];
+      ctx.drawImage(image,col*128,row*128,128,128,-size/2,-size*100/128-(actor.hp?offset:0),size,size);
     }
+    ctx.restore();
   }
-  function draw(state,layout,frame,feedback,now,reduced,debug) {
+  function draw(state,layout,frame,now,reduced,debug) {
     if(!width||!height)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,width,height);
     const {ground,spots}=layout;
     const actors=new Map([...state.foes,...state.party].map(actor=>[actor.id,actor]));
-    const anchors={};
-    const action=frame?.action;
-    const phase=frame?.progress??0;
-    const victory=state.outcome==='victory';
-    for(const spot of spots) {
-      const a=actors.get(spot.id), hero=spot.side==='party';
-      const {x,y:base,size,w,h,offset}=spot;
-      anchors[a.id]={x,y:spot.spriteTop+h*.38};
-      if(!a.hp&&!hero)continue;
-      let event=feedback.find(hit=>hit.actor===a.id&&hit.type==='damage')??(action?.actor===a.id?action:null);
-      if(event?.skill==='wait')event=null;
-      if(a.id==='halo'&&action?.skill==='radiant_blade')event=action;
-      const eventPhase=event?.type==='damage'?phase:frame?.actionProgress??0;
-      const hop=!reduced&&event?.type==='action'&&event.skill==='attack'
-        ? Math.sin(eventPhase*Math.PI)*Math.min(12,size*.13)*(hero?-1:1):0;
-      ctx.fillStyle='#161c2477';
-      ctx.beginPath();
-      ctx.ellipse(x,base+1,Math.max(6,w*.34),Math.max(2,w*.06),0,0,2*Math.PI);
-      ctx.fill();
-      if(a.id==='lyra'||a.id==='halo') {
-        drawHero(a,x+hop,base,size,offset,event,eventPhase,reduced?0:now,victory&&!frame);
-      } else {
-        const image=art[a.definition];
-        const flip=sprites[a.definition][2];
-        const y=base-offset;
-        ctx.save();
-        ctx.globalAlpha=a.hp?1:.48;
-        ctx.translate(x+hop,y);
-        if(flip)ctx.scale(-1,1);
-        if(!a.hp)ctx.rotate(-.30);
-        ctx.drawImage(image,-w/2,-h,w,h);
+    const staged=animationScene(frame,spots,reduced,ground);
+    ctx.save();
+    ctx.translate(staged.cameraX??0,0);
+    const t=frame?.t??0, phase=frame?.plan;
+    const since=phase?t-phase.impact:Infinity;
+    const contact=frame?.contact&&since<300;
+    const hitIds=new Set([...(frame?.damage??[]).map(hit=>hit.actor),...(frame?.fallen??[])]);
+    const entries=spots.map(spot=>{
+      const actor=actors.get(spot.id), view=staged.moves.get(spot.id)??spot;
+      const hurt=contact&&hitIds.has(spot.id);
+      const emphatic=['power','storm','radiant'].includes(phase?.kind);
+      const recoil=hurt&&!reduced?Math.sin(since/300*Math.PI)*Math.min(emphatic?22:12,spot.size*.22):0;
+      const hop=phase?.kind==='ordinary'&&frame.action.actor===spot.id&&!reduced
+        ?Math.sin(Math.min(1,t/660)*Math.PI)*Math.min(13,spot.size*.19):0;
+      return {spot,actor,view:{...view,x:view.x+(spot.side==='party'?1:-1)*(recoil-hop)},
+        hurt,fade:!actor.hp&&spot.side==='enemy'?Math.max(0,1-since/440):1};
+    }).sort((a,b)=>a.view.y-b.view.y);
+    if(staged.ghosts?.length){
+      const lyraEntry=entries.find(e=>e.actor.id==='lyra');
+      staged.ghosts.forEach((point,i)=>{
+        ctx.save();ctx.globalAlpha=.09+i*.09;
+        drawHero(lyraEntry.actor,lyraEntry.spot,{...point,key:'slash',flip:lyraEntry.view.flip},null,t,now,false);
         ctx.restore();
-      }
+      });
     }
+    for(const {spot,actor,view,hurt,fade} of entries){
+      if(!actor.hp&&spot.side==='enemy'&&(!frame?.fallen?.includes(actor.id)||fade<=0))continue;
+      ctx.save();
+      ctx.globalAlpha=fade;
+      ctx.fillStyle='#161c2477';
+      ctx.beginPath();ctx.ellipse(view.x,view.y+1,Math.max(6,spot.w*.34),Math.max(2,spot.w*.06),0,0,2*Math.PI);ctx.fill();
+      if(actor.id==='lyra'||actor.id==='halo'){
+        drawHero(actor,spot,view,hurt?'hurt':null,t,reduced?0:now,state.outcome==='victory'&&!frame);
+      } else {
+        const image=art[actor.definition], flip=sprites[actor.definition][2];
+        ctx.globalAlpha*=actor.hp?1:.54;
+        ctx.translate(view.x,view.y-spot.offset);
+        if(flip)ctx.scale(-1,1);
+        if(!actor.hp&&spot.side==='party')ctx.rotate(-.30);
+        ctx.drawImage(image,-spot.w/2,-spot.h,spot.w,spot.h);
+      }
+      ctx.restore();
+    }
+    drawAnimationEffects(ctx,spots,frame,staged,reduced);
+    ctx.restore();
     if(debug) {
       ctx.fillStyle='#80fbd027';
       ctx.strokeStyle='#80fbd0';
@@ -126,15 +146,21 @@ export async function createBattleRenderer(canvas) {
         ctx.stroke();
       }
     }
-    if(frame?.healing) drawHealing(ctx,action.targets.map(id=>anchors[id]),reduced?.25:phase,action.skill==='healing_wave');
-    for(const hit of feedback) {
-      const {x,y}=anchors[hit.actor],rise=y-(reduced?0:phase*17);
-      ctx.font='bold '+(hit.critical?24:19)+'px system-ui';
-      ctx.textAlign='center';
-      ctx.strokeStyle='#161423';ctx.lineWidth=4;ctx.lineJoin='round';
-      ctx.fillStyle=hit.type==='heal'?'#b5ffb4':hit.critical?'#ffd66f':'#fff9eb';
-      const label=(hit.type==='heal'?'+':'')+hit.amount;
-      ctx.strokeText(label,x,rise);ctx.fillText(label,x,rise);
+    for(const hit of frame?.feedback??[]){
+      const spot=spots.find(s=>s.id===hit.actor);
+      if(!spot)continue;
+      const point=entries.find(e=>e.spot===spot).view;
+      const rise=Math.max(47,point.y-spot.h-spot.offset-(reduced?2:hit.age*.036));
+      const font=Math.max(14,Math.min(hit.critical?26:21,spot.size*.30));
+      const mp=hit.type==='mp', restore=hit.type==='heal'||hit.type==='revive';
+      const label=mp?hit.amount+' MP':hit.type==='revive'?'Revived +'+hit.amount:restore?'+'+hit.amount:String(hit.amount);
+      ctx.save();
+      ctx.globalAlpha=Math.min(1,(960-hit.age)/240);
+      ctx.font='bold '+font+'px system-ui';ctx.textAlign='center';
+      ctx.strokeStyle='#161423';ctx.lineWidth=3;ctx.lineJoin='round';
+      ctx.fillStyle=mp?'#9ad8ff':restore?'#b5ffb4':hit.critical?'#ffd66f':'#fff9eb';
+      ctx.strokeText(label,point.x,rise);ctx.fillText(label,point.x,rise);
+      ctx.restore();
     }
   };
   return {

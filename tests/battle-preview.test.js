@@ -247,7 +247,7 @@ test('Wait expires Tangled Vines through its regular opportunity and gives no de
   session.confirm();
   let waitFrame;
   while(session.phase==='playback'){
-    if(session.frame.action?.skill==='wait')waitFrame=session.frame;
+    if(session.frame.action?.skill==='wait'&&!session.frame.contact)waitFrame=session.frame;
     session.advance(16,1);
   }
   assert.match(waitFrame.action.narration,/struggles against/);

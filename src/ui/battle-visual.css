@@ -170,3 +170,14 @@ a { color:var(--accent); }
   #toolbar button { padding-inline:5px; min-width:29px; }
   .enemy-name { font-size:9px; letter-spacing:-.22px; }
 }
+
+#demo-controls {
+  display:flex; gap:4px; position:absolute; z-index:3; bottom:5px; left:50%; transform:translateX(-50%);
+  padding:4px; white-space:nowrap;
+}
+#demo-controls button { padding-inline:7px; }
+#demo-controls button[aria-pressed=true] { background:var(--selection); color:var(--accent); }
+@media (max-height:420px) {
+  #demo-controls { bottom:3px; padding:3px; gap:3px; width:max-content; max-width:29%; justify-content:center; flex-wrap:wrap; }
+  #demo-controls button { min-height:29px; font-size:11px; }
+}

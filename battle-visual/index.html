@@ -30,6 +30,13 @@
       <canvas aria-hidden="true"></canvas>
       <div id="fighters"></div>
     </div>
+    <div id="demo-controls" class="panel" role="group" aria-label="Animation playback" hidden>
+      <button id="demo-replay" type="button">Replay</button>
+      <button id="demo-pause" type="button">Pause</button>
+      <button id="demo-loop" type="button" aria-pressed="false">Loop</button>
+      <button id="demo-setup" type="button">Moves</button>
+      <button id="demo-exit" type="button" aria-label="Exit preview">Exit</button>
+    </div>
     <div id="commands" class="panel" aria-label="Battle commands"></div>
   </section>
   <div id="party" aria-label="Party status"></div>
@@ -72,7 +79,30 @@
       </form>
     </div>
     <p class="hint">Keyboard: arrows or WASD, Enter/Z to choose, Esc/X to go back, Tab to reach the toolbar. Gamepad: D-pad or left stick, A to choose, B to go back, Menu/Options for Compare.</p>
+    <p class="hint"><button id="open-demo" type="button">Animation preview</button> · <a href="./animation-references/">Approved references</a></p>
     <p class="hint"><a href="../">Development home</a> · <a href="https://github.com/iramler/paw-quest/issues/41">Art direction feedback</a></p>
+  </dialog>
+  <dialog id="animation" class="panel" aria-labelledby="animation-title">
+    <div class="dialog-heading"><h1 id="animation-title">Animation preview</h1><button type="button" data-close>Back</button></div>
+    <p class="hint">Illustrative outcomes. Leaving the preview restores your battle.</p>
+    <div class="compare-grid">
+      <fieldset>
+        <legend>Move</legend>
+        <label>Character <select id="demo-who"><option value="lyra">Lyra</option><option value="halo">Halo</option><option value="duo">Lyra and Halo</option></select></label>
+        <label>Ability <select id="demo-skill"></select></label>
+        <label>Recipients <select id="demo-condition"><option value="injured">Injured party</option><option value="ko">Injured and one KO</option><option value="full">Full HP</option></select></label>
+      </fieldset>
+      <fieldset>
+        <legend>Formation</legend>
+        <label>Party size <select id="demo-count"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Enemies <select id="demo-group"><option value="one">One slime</option><option value="mixed" selected>Mixed sizes</option><option value="full">Six enemies</option><option value="cave">Gaunt and Angel</option></select></label>
+        <label>Halo position <select id="demo-halo"><option value="outer">Outer lane</option><option value="inner">Inner lane</option></select></label>
+        <label class="check"><input type="checkbox" id="demo-finish"> Show enemy defeat</label>
+      </fieldset>
+    </div>
+    <p class="hint" id="demo-requirements"></p>
+    <button id="demo-play" type="button">Play animation</button>
+    <p class="hint"><a href="./animation-references/">Open approved reference prototypes</a></p>
   </dialog>
   <dialog id="history" class="panel" aria-labelledby="log-title">
     <div class="dialog-heading"><h1 id="log-title">Battle log</h1><button type="button" data-close>Done</button></div>

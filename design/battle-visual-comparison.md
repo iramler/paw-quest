@@ -15,6 +15,10 @@ Check out `battle-interface-refinement-2`, run `npm run dev` with Node 22 or new
 
 The sandbox persists speed and theme under `paw-quest.battle-visual.*`. Theme changes leave the encounter and environment in place. Production settings integration should add a theme field to the existing settings record and fall back to navy and gold when older records lack one. Production layout and save handling remain as shipped.
 
+## Animation preview
+
+**Compare → Animation preview** opens the [choreography preview](battle-animations.md) with isolated fixtures, speed, replay, pause, looping and links to the original prototypes.
+
 ## Formation architecture
 
 The layout projects woodland and cave standing bounds from background coordinates through the same cover fit and panning as CSS. It reserves the centered menu’s width, then fits two staggered lanes on each side to the sprite silhouettes, label wrapping, health bars and available standing depth. Large boss artwork receives a broader lane. Depth sorting uses the feet or shadow anchors, and flight offsets apply only to the sprite. The approved hero sheets keep their proportions and share one scale. The two-hero formation closes the distance between Lyra and Halo.
