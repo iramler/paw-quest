@@ -7,6 +7,7 @@ Install Node 22 or newer. Run `npm test` and `npm run dev`. The game uses native
 | [Willowbrook](https://iramler.github.io/paw-quest/willowbrook/) | Current opening and Woodland Trail through the cave entrance |
 | [Combat sandbox](https://iramler.github.io/paw-quest/sandbox/) | Standalone party combat, Gaunt/Angel and balance fixtures |
 | [Exploration sandbox](https://iramler.github.io/paw-quest/exploration/) | Independent movement and interaction checks |
+| [Battle interface comparison](https://iramler.github.io/paw-quest/battle-visual/) | Playable layouts, independent battlefield and interface styles, and occupancy fixtures |
 | [Willowbrook visual comparison](https://iramler.github.io/paw-quest/willowbrook-visual/) | Baseline and experimental rendering comparison |
 
 Use the same paths at `http://127.0.0.1:8080` for local development. See the [roadmap](ROADMAP.md) for present implementation and release gaps.
@@ -25,6 +26,10 @@ For each Work session:
 6. Record automated results, browser checks, physical devices and user acceptance separately. Include the build or PR and state what still requires manual verification.
 7. Update the roadmap and linked issues. Keep fixes awaiting acceptance in the verification backlog and deduplicate against existing issues and merged work.
 8. Report what changed, what remains open, decisions made during implementation and any release impact.
+
+## Battle interface comparison
+
+See the [playtest guide](design/battle-visual-comparison.md) for setup, screenshots, implementation limits and browser verification. The comparison ships as a standalone static entry point. The live URL becomes available when main publishes the reviewed implementation.
 
 ## Retained verification and development notes
 
