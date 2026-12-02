@@ -52,6 +52,8 @@ Show contextual action narration near the top center. An upper-right book icon o
 
 ## Action feedback and pacing
 
+The [battle animation specification](battle-animations.md) defines approved move choreography, synchronized results and the separate preview.
+
 Synchronize sprite reactions, resource bars, floating text, status changes and defeat with action impact. Support simultaneous feedback for multi-target abilities. Defeated enemies fade or visibly disappear. Knocked-out heroes remain visible in an appropriate pose.
 
 | Event | Feedback |

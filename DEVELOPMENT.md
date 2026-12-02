@@ -31,6 +31,10 @@ For each Work session:
 
 See the [playtest guide](design/battle-visual-comparison.md) for setup, screenshots, implementation limits and browser verification. The comparison ships as a standalone static entry point. The published URL runs the revision on main. For refinement-branch review, see the local instructions in the guide. The tests distinguish simulated and physical input.
 
+## Battle animation checks
+
+See [Battle animations](design/battle-animations.md) for the design, asset provenance, browser paths and physical playtest. With the local server running, run `python tools/check-battle-animations.py` using Playwright Chromium. An optional `--capture` run also needs Pillow.
+
 ## Retained verification and development notes
 
 The dated notes below describe the build at the time of each check. Use the roadmap and current specifications for present status.

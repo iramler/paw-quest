@@ -1,6 +1,6 @@
 import {startPartyBattle, availableSkills, canWait, canRadiant, attemptFlee, resolvePartyRound} from '../engine/party-battle.js';
 import {createRng} from '../engine/rng.js';
-import {createBattlePlayback} from './battle-playback.js';
+import {createChoreographedPlayback,animationClock} from './battle-animation.js';
 
 export const heroes = ['lyra', 'halo', 'tibbons', 'silkena', 'spruce'];
 export const presets = {
@@ -53,7 +53,7 @@ export const titleCase = id => id.replace(/^(lyra|halo)_/,'').split('_')
 export function createPreviewSession(data, config) {
   const rng = createRng(5102);
   let state = previewBattle(data,config);
-  let timeline, frame, elapsed=0, lastHistoryLength=state.log.length;
+  let clock, frame, lastHistoryLength=state.log.length;
   let active, phase, choice, from, pending, error='', revising=false;
   const queue=new Map();
   const living=()=>state.party.filter(actor=>actor.hp>0);
@@ -123,11 +123,10 @@ export function createPreviewSession(data, config) {
       // Publish the resolved state and timeline together. A failed resolution
       // keeps the previous battle and queue available for correction.
       const resolved=flee?attemptFlee(before,data,rng,events):resolvePartyRound(before,commands,data,rng,events);
-      const playback=createBattlePlayback(before,events);
+      const playback=createChoreographedPlayback(before,events);
       frame=playback.frame(0);
-      timeline=playback;
+      clock=animationClock(playback);
       state=resolved;
-      elapsed=0;
       error='';
       phase='playback';
     } catch (cause) {
@@ -181,19 +180,18 @@ export function createPreviewSession(data, config) {
       }
     },
     advance(ms,speed) {
-      if (!timeline) return false;
-      elapsed+=ms*speed;
-      if (elapsed>=timeline.duration) {
-        timeline=frame=null;
+      if (!clock) return false;
+      const before=frame;
+      frame=clock.advance(ms,speed);
+      if (clock.done) {
+        clock=frame=null;
         lastHistoryLength=state.log.length;
         queue.clear();
         if (state.outcome==='active') next();
         else {phase='result';active=null;}
         return true;
       }
-      const before=frame;
-      frame=timeline.frame(elapsed);
-      return before.state!==frame.state || before.action!==frame.action;
+      return before.state!==frame.state || before.action!==frame.action||before.feedback[0]?.type!==frame.feedback[0]?.type;
     },
   };
 }

@@ -35,6 +35,8 @@ Defend stances activate at round start before actions; Paw of Unity retains firs
 
 ## Character specials — approved baseline
 
+For visual treatment and availability in the animation preview, see [Battle animations](battle-animations.md).
+
 Damage multipliers refer to standard damage against each target. Multi-hit attacks use 1× per hit. Party healing targets conscious allies unless explicitly revival. MP costs are per use.
 
 ### Lyra

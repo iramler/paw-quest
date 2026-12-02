@@ -51,6 +51,8 @@ Source: Story Scratchpad Setup, 2026-11-27. The user's drawing depicts a rabbit 
 
 ## Asset handling
 
+The [battle animation specification](battle-animations.md) records the original Lyra, Halo, restorative and Radiant Blade references and the approved Power Slash pose files.
+
 No binary assets are included in this documentation commit. Accepted previews are design references, not proof that production sprite sheets or final files exist in GitHub. The slime package was previously delivered in chat with green/amber PNGs and recolor.py; binary contents and repository presence have not been verified in this consolidation. Other approved concepts still need individual extraction, alpha cleanup, alignment and battle testing.
 
 Provisional production specifications from the artwork discussion: PNG RGBA, bottom-center alignment, tightly cropped 256 × 256 standard monster canvas, 512 × 512 large monster canvas, 512 × 512 or larger boss canvas (Gaunt proposed at 512 × 512). Dimensions explicitly provisional pending battle-interface testing. Static sprites initially with code-driven movement/effects; separate aura overlays and purification sprite swap/animation proposed, not finalized. Generate separate palette-swapped PNGs using Python rather than runtime filters (proposed workflow; single base slime sprite and color swaps explicitly approved). Exact filenames, dimensions, frame counts, timings, portrait emotions and animation mappings still require verification.

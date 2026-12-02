@@ -1,0 +1,184 @@
+// Presentation timing in milliseconds. Impact times are the only points at
+// which the view adopts the corresponding engine results.
+const pose=(until,key)=>({until,key});
+const move=(kind,duration,impact,arrive,hold,home,poses,extra={})=>
+  ({kind,duration,impact,arrive,hold,home,poses,...extra});
+
+const lyraAttack=move('sword',1750,1000,420,1240,1650,
+  [pose(545,'idle'),pose(765,'slash'),pose(900,'idle'),pose(1205,'slash')],{strikes:[650,1000]});
+const haloAttack=move('lunge',1900,1050,1050,1110,1780,[pose(1460,'attack')]);
+const restorative=(kind='restore',strength=1)=>{
+  const revive=kind==='revive'||kind==='miracle';
+  return {kind,duration:revive?3700:3050,impact:revive?2250:1650,strength,
+    poses:[pose(230,'idle'),pose(1470,'cast')]};
+};
+
+export const animations={
+  sweeping_slash:move('sweep',2170,1200,450,1440,2050,
+    [pose(920,'idle'),pose(1390,'slash')],{strikes:[1200]}),
+  power_slash:move('power',1980,950,620,1200,1850,
+    [pose(950,'powerReady'),pose(1200,'powerStrike')],{shake:2}),
+  whirlwind:move('spin',3020,2050,420,2260,2900,
+    [pose(420,'idle'),pose(2320,'slash')]),
+  blade_storm:move('storm',4480,3550,420,3820,4380,
+    [pose(420,'idle'),pose(3550,'slash'),pose(3810,'slash')],
+    {strikes:[850,1400,1950,2500,3050,3550],shake:3}),
+  holy_light:{kind:'projectile',duration:2510,impact:1500,release:1090,poses:[pose(1550,'cast')]},
+  radiant_burst:{kind:'burst',duration:2800,impact:1700,release:1240,strength:2,poses:[pose(1760,'cast')]},
+  lyra_heal:restorative(), halo_heal:restorative(), heal:restorative(),
+  greater_heal:restorative('restore',2),
+  healing_wave:restorative('wave'),
+  greater_healing_wave:restorative('wave',2),
+  revive:restorative('revive'),
+  greater_revive:restorative('revive',2),
+  miracle:restorative('miracle',2),
+  radiant_blade:move('radiant',4030,1680,1550,2120,2700,
+    [pose(1000,'raise'),pose(1680,'powerReady'),pose(2120,'powerStrike')],
+    {depart:1000,restore:3050,shake:3}),
+};
+const ordinary={kind:'ordinary',impact:330,duration:720,poses:[]};
+const stance={kind:'stance',impact:240,duration:470,poses:[pose(470,'defend')]};
+const wait={kind:'wait',impact:325,duration:545,poses:[]};
+export function animationFor(action) {
+  if(action.skill==='attack')return action.actor==='lyra'?lyraAttack:action.actor==='halo'?haloAttack:ordinary;
+  if(action.skill==='defend')return stance;
+  if(action.skill==='wait')return wait;
+  return animations[action.skill]??ordinary;
+}
+
+const actors=state=>[...state.party,...state.foes];
+const changes=(before,after,key,predicate,type)=>{
+  const prior=new Map(actors(before).map(actor=>[actor.id,actor]));
+  return actors(after).filter(actor=>prior.has(actor.id)).flatMap(actor=>{
+    const old=prior.get(actor.id), amount=actor[key]-old[key];
+    return predicate(amount,old,actor)?[{actor:actor.id,type,amount}]:[];
+  });
+};
+
+export function createChoreographedPlayback(before,events) {
+  const actions=[];
+  let elapsed=0,state=before;
+  for(let i=0;i<events.length;i++){
+    const action=events[i];
+    if(action.type==='state'){state=action.state;continue;}
+    if(action.type!=='action')continue;
+    const plan=animationFor(action);
+    const impact=events[i+1]?.type==='impact'?events[++i]:null;
+    const launch=action.state, result=impact?.state??launch;
+    const damage=impact?.damage??[];
+    const heals=changes(launch,result,'hp',n=>n>0,'heal');
+    const revived=heals.filter(hit=>actors(launch).find(actor=>actor.id===hit.actor).hp===0).map(hit=>hit.actor);
+    const mp=changes(state,launch,'mp',n=>n!==0,'mp');
+    const fallen=changes(launch,result,'hp',(_,old,actor)=>old.hp>0&&!actor.hp,'ko').map(hit=>hit.actor);
+    // The combo pays both costs at launch. Its single engine impact contains
+    // damage and healing together. Hold only party HP for the restorative beat.
+    const strike=plan.restore?{...result,party:launch.party}:result;
+    const cues=[{at:0,kind:'action'}];
+    if(impact)cues.push({at:plan.impact,kind:'impact'});
+    if(plan.restore)cues.push({at:plan.restore,kind:'restore'});
+    actions.push({start:elapsed,action,plan,launch,result,strike,damage,heals,revived,fallen,mp,cues});
+    elapsed+=plan.duration;
+    state=result;
+  }
+  return {
+    duration:Math.max(350,elapsed),
+    // Relative timestamps also give future audio code an ordered cue stream.
+    cues:actions.flatMap(a=>a.cues.map(cue=>({...cue,time:a.start+cue.at,action:a.action}))),
+    frame(time){
+      const entry=actions.find(a=>time<a.start+a.plan.duration);
+      if(!entry)return {state,feedback:[]};
+      const {start,action,plan,launch,result,strike,damage,heals,revived,fallen,mp}=entry;
+      const t=Math.max(0,time-start), contact=t>=plan.impact, restored=t>=(plan.restore??plan.impact);
+      const feedback=[
+        ...(contact&&t-plan.impact<830?damage.map(hit=>({...hit,age:t-plan.impact})):[]),
+        ...(restored&&t-(plan.restore??plan.impact)<940?heals.map(hit=>({
+          ...hit,type:revived.includes(hit.actor)?'revive':'heal',age:t-(plan.restore??plan.impact),
+        })):[]),
+        ...(t<600?mp.map(hit=>({...hit,age:t})):[]),
+      ];
+      return {state:restored?result:contact?strike:launch,action,plan,t,feedback,contact,restored,
+        damage:contact?damage:[],fallen:contact?fallen:[],revived,healTargets:heals.map(hit=>hit.actor)};
+    },
+  };
+}
+
+export function animationClock(timeline) {
+  let elapsed=0;
+  return {
+    advance(ms,speed,paused=false){
+      if(!paused)elapsed=Math.min(timeline.duration,elapsed+Math.max(0,ms)*speed);
+      return timeline.frame(elapsed);
+    },
+    get done(){return elapsed>=timeline.duration;},
+    get elapsed(){return elapsed;},
+  };
+}
+
+const clamp=x=>Math.max(0,Math.min(1,x));
+const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+const center=spots=>spots.reduce((sum,s)=>({x:sum.x+s.x/spots.length,y:sum.y+s.y/spots.length}),{x:0,y:0});
+const aim=s=>({x:s.x,y:s.y-s.offset-s.h*.52});
+const sword=(p,s,raised)=>({x:p.x+s.size*(raised?.18:-.26),y:p.y-s.size*(raised?.67:.41)});
+
+export function animationScene(frame,spots,reduced=false,ground) {
+  if(!frame?.plan)return {moves:new Map(),targets:[]};
+  const {action,plan,t}=frame;
+  const lookup=new Map(spots.map(spot=>[spot.id,spot]));
+  const source=lookup.get(action.actor);
+  const targets=(action.targets??[]).map(id=>lookup.get(id)).filter(Boolean);
+  const halo=lookup.get('halo');
+  const moves=new Map();
+  if(!source)return {moves,targets};
+  const {kind,arrive,depart=0,hold,home,impact}=plan;
+  const targetCenter=targets.length?center(targets):source;
+  const sign=source.side==='party'?1:-1;
+  const front=targets.reduce((nearest,s)=>Math.max(nearest,sign*s.x+s.w*.45),sign*targetCenter.x);
+  const reach=source.size*(kind==='lunge'?.12:kind==='spin'?.21:.27);
+  let destination={x:sign*front+sign*reach,y:targetCenter.y};
+  if(ground)destination={x:Math.max(ground.left,Math.min(ground.right,destination.x)),
+    y:Math.max(ground.top,Math.min(ground.bottom,destination.y))};
+  // Visit distinct target-relative waypoints for the physical ultimate.
+  const tour=kind==='storm'?targets.map((s,i)=>({
+    x:s.x+(i%2===0?1:-1)*(s.w*.38+source.size*.12),
+    y:s.y+(i%2===0?1:-1)*source.size*.09,
+  })):[];
+
+  function position(at) {
+    if(!arrive||at<=depart||at>=home||!targets.length)return {x:source.x,y:source.y};
+    if(at<arrive)return mix(source,destination,clamp((at-depart)/(arrive-depart)));
+    if(at<impact&&tour.length){
+      const route=[destination,...tour,destination];
+      const q=clamp((at-arrive)/(impact-arrive))*(route.length-1), i=Math.floor(q);
+      return mix(route[i],route[Math.min(i+1,route.length-1)],q-i);
+    }
+    if(at<=hold)return destination;
+    return mix(destination,source,clamp((at-hold)/(home-hold)));
+  }
+
+  const p=position(t);
+  let key=plan.poses.find(pose=>t<pose.until)?.key;
+  let flip=false, squash=1;
+  const angle=kind==='spin'&&t>=arrive&&t<impact?(t-arrive)/(impact-arrive)*Math.PI*6:null;
+  if(angle!==null&&!reduced){flip=Math.cos(angle)<0;squash=.15+.85*Math.abs(Math.cos(angle));}
+  if(t>=arrive&&t<impact&&tour.length){
+    flip=position(t+25).x>p.x;
+    key=flip?'heavy':'slash';
+  }
+  moves.set(source.id,{...p,key,flip,squash});
+  if(kind==='radiant'&&halo&&t<depart)moves.set('halo',{x:halo.x,y:halo.y,key:'cast'});
+  return {
+    moves,source,targets,position,angle,
+    origin:aim(source),aim:targets.map(aim),
+    transfer:halo?{from:aim(halo),to:sword(source,source,true)}:null,
+    blade:sword(p,source,key==='powerReady'||key==='raise'),
+    cameraX:!reduced&&frame.contact&&t-impact<210 ? (plan.shake??0)*Math.sin((t-impact)*.083)*(1-(t-impact)/210):0,
+    ghosts:kind==='storm'&&t>arrive&&t<impact&&!reduced?[165,105,55].map(age=>position(t-age)):[],
+  };
+}
+
+// All movement and result placement use the same slot IDs. A source art
+// fallback replaces only the pose, keeping its timing and foot anchor.
+export function lyraPose(key,standalone) {
+  if(standalone[key])return {image:standalone[key],key};
+  return {key:{powerReady:'heavy',powerStrike:'slash'}[key]??key};
+}
