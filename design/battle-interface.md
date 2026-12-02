@@ -16,13 +16,13 @@ A separate [playable comparison](battle-visual-comparison.md) exercises this lay
 
 ## Battlefield layout
 
-Use a classic side view with enemies on the left and heroes on the right. Support up to five party members and six enemies. Use dynamic, size-aware formations for small, standard, large, boss and colossal enemies. Rows are cosmetic and have no mechanical effect. Keep the center clear for attack and spell animations, and avoid obscuring either side. Surviving enemies retain their positions when others fall. Label identical enemies A, B, C and so on.
+Use a classic side view with enemies on the left and heroes on the right. Support up to five party members and six enemies. Use compact, staggered, size-aware formations for small, standard, large, boss and colossal enemies. Define a ground zone for each background and map it through its viewport fit and crop. Align shadows and depth order to ground-contact points. Flying sprites have a separate visual elevation. Rows are cosmetic and have no mechanical effect. Keep the center clear for attack and spell animations, and avoid obscuring either side. Surviving enemies retain their positions when others fall. Label identical enemies A, B, C and so on.
 
 ## Command selection and round confirmation
 
-Center a floating contextual command menu in the battlefield. Display the active character’s name and highlight that character and the corresponding status panel. The primary commands are **Attack**, **Special**, **Defend** and **Flee**. Submenus replace the primary menu. Hide the menu during target selection and resolution. Show unavailable commands as disabled and explain why.
+Center a floating contextual command menu in the battlefield. Display the active character’s name and highlight that character and the corresponding status panel. The primary commands are **Attack**, **Special**, **Defend** and **Flee**. Submenus replace the primary menu. Hide the menu during target selection and resolution. Show unavailable commands as disabled and explain why. While a conscious hero is Entangled, Wait replaces Defend in the same slot. Wait has no target, cost, defense bonus, evasion or recovery, and uses the normal action opportunity and status expiration. Existing restrictions on Specials and Flee apply.
 
-Require explicit confirmation before resolving each round. Show every participating character’s queued action and intended targets. Individual revisions preserve other selections. Support backward navigation and direct character selection. Skip characters who cannot act when appropriate and show combinations as linked actions. Keep upcoming action order uncertain. A turn-order timeline is out of scope.
+Require explicit confirmation before resolving each round. Show every participating character’s queued action and intended targets. Individual revisions preserve other selections. Reject invalid confirmation with an actionable explanation and keep the queue available for correction. A repeated activation cannot resolve the same round twice. Support backward navigation and direct character selection. Skip characters who cannot act when appropriate and show combinations as linked actions. Keep upcoming action order uncertain. A turn-order timeline is out of scope.
 
 ## Target selection
 
@@ -30,7 +30,7 @@ Select targets directly on the battlefield. Show a golden bobbing downward arrow
 
 ## Party status and enemy information
 
-Keep persistent party panels along the bottom, scaling from one to five members. Show portraits, names, exact current and maximum HP and MP, proportional bars, active status icons and the queued action name. Show detailed target information in round confirmation.
+Keep persistent party panels along the bottom, scaling from one to five members. Five panels use the safe available width. Smaller parties stay centered and panel widths stay bounded. Show portraits, names, exact current and maximum HP and MP, proportional bars, active status icons and the queued action name. Show detailed target information in round confirmation.
 
 Always show enemy names, proportional HP bars and active status icons. Exact enemy HP and MP remain hidden. Bars are green above 50%, amber above 25% through 50%, and red at or below 25%. Bosses can use larger bars. Inspection is free and shows a general description, approximate health, active effects and previously observed abilities. Hidden stats, unobserved abilities and remaining status durations stay hidden. More detailed permanent records belong to a future [bestiary](monsters-and-bestiary.md#bestiary-and-rewards--approved).
 
@@ -105,6 +105,10 @@ Use the same status language for allies and enemies, with anatomy-appropriate an
 Keep subtle, staggered idle cycles during commands, targeting, round confirmation and appropriate narrative pauses. Provisional character treatments include Lyra breathing and blinking with possible cape or tail movement, Halo gently floating, Tibbons restless movement, Silkena subtle movement and possible harp adjustment, and Spruce heavy breathing with possible foliage movement.
 
 Future selected powerful enemy attacks can include an optional preparation phase that allows a strategic response before execution. Ordinary attacks do not use this by default. The existing Gaunt encounter retains its current mechanics.
+
+## Interface themes
+
+Navy and gold is the default production interface theme. Parchment is an optional theme in game settings. Persist the choice and apply it immediately with the same layout, interactions and selection cues. Environmental art selection is independent. The sandbox stores its preference separately; production integration will add a field to the existing settings record with navy and gold as the fallback for older saves.
 
 ## Sound and accessibility
 

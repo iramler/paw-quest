@@ -1,6 +1,7 @@
 import {loadCharacterSheet} from './sprite-sheet.js';
 import {lyraBattlePoses} from './lyra-art.js';
 import {drawHealing} from './healing-art.js';
+import {battleFormation,enemyLabelSize} from './battle-formation.js';
 
 const provisional = id => '../../assets/experimental/battle-visual/'+id+'.webp';
 const sprites = {
@@ -33,6 +34,15 @@ export async function createBattleRenderer(canvas) {
     ...Object.values(sprites).map(([path])=>loadImage(path)),
   ]);
   const art=Object.fromEntries(Object.keys(sprites).map((id,index)=>[id,images[index]]));
+  const shapes={
+    lyra:{width:.70,height:.68,float:0},
+    halo:{width:.54,height:.39,float:.27},
+  };
+  for (const [id,image] of Object.entries(art)) {
+    const width=sprites[id][1]*.77;
+    shapes[id]={width,height:width*image.height/image.width,
+      float:id==='gaunt'?.10:id==='angel'?.16:0,boss:id==='gaunt'};
+  }
   const ctx=canvas.getContext('2d');
   let width=0,height=0,dpr=1;
   new ResizeObserver(([entry])=>{
@@ -41,7 +51,7 @@ export async function createBattleRenderer(canvas) {
     canvas.width=Math.round(width*dpr);
     canvas.height=Math.round(height*dpr);
   }).observe(canvas);
-  function drawHero(actor,x,y,size,event,phase,now,victory) {
+  function drawHero(actor,x,y,size,offset,event,phase,now,victory) {
     if (actor.id==='lyra') {
       const {manifest,image}=lyra;
       const poses=event?lyraBattlePoses([event]):[];
@@ -54,14 +64,15 @@ export async function createBattleRenderer(canvas) {
       const pose=!actor.hp?'defeated':event?.type==='damage'?'hurt':event?.skill==='attack'?'attack':
         event?.skill==='defend'||actor.defendMultiplier?'guard':event?'cast':victory?'victory':'idle';
       const col=!actor.hp?3:event?Math.min(3,Math.floor(phase*4)):[0,1,2,1][Math.floor(now/manifest.frameMs)%4];
-      const offset=actor.hp?size*.38:size*.04;
+      if(!actor.hp)offset=0;
       ctx.drawImage(image,col*128,manifest.rows.indexOf(pose)*128,128,128,x-size*.5,y-size*100/128-offset,size,size);
     }
   }
-  return function draw(state,spots,frame,feedback,now,reduced) {
+  function draw(state,layout,frame,feedback,now,reduced,debug) {
     if(!width||!height)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,width,height);
+    const {ground,spots}=layout;
     const actors=new Map([...state.foes,...state.party].map(actor=>[actor.id,actor]));
     const anchors={};
     const action=frame?.action;
@@ -69,29 +80,25 @@ export async function createBattleRenderer(canvas) {
     const victory=state.outcome==='victory';
     for(const spot of spots) {
       const a=actors.get(spot.id), hero=spot.side==='party';
-      const cellHeight=height/spot.rows;
-      const x=width*spot.x/100, center=height*spot.y/100;
-      const base=center+cellHeight*(hero ? (spot.rows===1?.18:.28) : .13);
-      const size=Math.min(cellHeight*(hero?1.08:.93),width*(hero?.21:.19),hero?192:155);
-      anchors[a.id]={x,y:base-size*(a.id==='halo'?.64:.40)};
+      const {x,y:base,size,w,h,offset}=spot;
+      anchors[a.id]={x,y:spot.spriteTop+h*.38};
       if(!a.hp&&!hero)continue;
       let event=feedback.find(hit=>hit.actor===a.id&&hit.type==='damage')??(action?.actor===a.id?action:null);
+      if(event?.skill==='wait')event=null;
       if(a.id==='halo'&&action?.skill==='radiant_blade')event=action;
       const eventPhase=event?.type==='damage'?phase:frame?.actionProgress??0;
       const hop=!reduced&&event?.type==='action'&&event.skill==='attack'
         ? Math.sin(eventPhase*Math.PI)*Math.min(12,size*.13)*(hero?-1:1):0;
       ctx.fillStyle='#161c2477';
       ctx.beginPath();
-      ctx.ellipse(x,base+1,Math.max(8,size*(spot.boss?.34:.28)),Math.max(2,size*.055),0,0,2*Math.PI);
+      ctx.ellipse(x,base+1,Math.max(6,w*.34),Math.max(2,w*.06),0,0,2*Math.PI);
       ctx.fill();
       if(a.id==='lyra'||a.id==='halo') {
-        drawHero(a,x+hop,base,size,event,eventPhase,reduced?0:now,victory&&!frame);
+        drawHero(a,x+hop,base,size,offset,event,eventPhase,reduced?0:now,victory&&!frame);
       } else {
         const image=art[a.definition];
-        const [,factor,flip]=sprites[a.definition];
-        const w=Math.min(size*.80*factor,width*(spot.boss?.235:.132));
-        const h=w*image.height/image.width;
-        const y=base-(spot.boss?h*.13:a.definition==='angel'?size*.21:0);
+        const flip=sprites[a.definition][2];
+        const y=base-offset;
         ctx.save();
         ctx.globalAlpha=a.hp?1:.48;
         ctx.translate(x+hop,y);
@@ -99,6 +106,24 @@ export async function createBattleRenderer(canvas) {
         if(!a.hp)ctx.rotate(-.30);
         ctx.drawImage(image,-w/2,-h,w,h);
         ctx.restore();
+      }
+    }
+    if(debug) {
+      ctx.fillStyle='#80fbd027';
+      ctx.strokeStyle='#80fbd0';
+      ctx.lineWidth=1;
+      ctx.fillRect(ground.left,ground.top,ground.right-ground.left,ground.bottom-ground.top);
+      ctx.strokeRect(ground.left,ground.top,ground.right-ground.left,ground.bottom-ground.top);
+      ctx.font='11px system-ui';
+      ctx.fillStyle='#b8ffe6';
+      ctx.fillText('Ground zone',ground.left+4,ground.top-4);
+      for (const spot of spots) {
+        ctx.strokeStyle='#fdd786';
+        ctx.strokeRect(spot.x-spot.w/2,spot.spriteTop,spot.w,spot.h);
+        ctx.beginPath();
+        ctx.moveTo(spot.x-5,spot.y);ctx.lineTo(spot.x+5,spot.y);
+        ctx.moveTo(spot.x,spot.y-5);ctx.lineTo(spot.x,spot.y+5);
+        ctx.stroke();
       }
     }
     if(frame?.healing) drawHealing(ctx,action.targets.map(id=>anchors[id]),reduced?.25:phase,action.skill==='healing_wave');
@@ -111,5 +136,15 @@ export async function createBattleRenderer(canvas) {
       const label=(hit.type==='heal'?'+':'')+hit.amount;
       ctx.strokeText(label,x,rise);ctx.fillText(label,x,rise);
     }
+  };
+  return {
+    draw,
+    layout(battle,field) {
+      ctx.save();
+      ctx.font='750 '+enemyLabelSize(field.width,field.height)+'px system-ui';
+      const layout=battleFormation(battle,shapes,{...field,measureLabel:text=>ctx.measureText(text).width});
+      ctx.restore();
+      return layout;
+    },
   };
 }

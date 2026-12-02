@@ -10,7 +10,7 @@ from io import BytesIO
 from playwright.sync_api import expect, sync_playwright
 
 URL = "http://127.0.0.1:8080/battle-visual/"
-SCREENS = Path("battle-visual/screenshots")
+SCREENS = Path("battle-visual/screenshots/refinement-2")
 
 
 def preset(page, value):
@@ -41,14 +41,19 @@ def center_and_formation(page, party, enemies):
     assert abs(arena["width"]/2 - (command["x"]+command["width"]/2)) < 2
     assert abs(arena["height"]/2 - (command["y"]+command["height"]/2)) < 2
     stage = page.locator("#stage").bounding_box()
+    boxes = [item.bounding_box() for item in page.locator(".enemy-info").all()]
+    for i, a in enumerate(boxes):
+        for b in boxes[i+1:]:
+            assert a["x"]+a["width"] <= b["x"] or b["x"]+b["width"] <= a["x"] or a["y"]+a["height"] <= b["y"] or b["y"]+b["height"] <= a["y"], (a,b)
     for name in page.locator(".enemy-name, .enemy-meter").all():
         frame = name.bounding_box()
-        assert frame["x"] >= stage["x"] and frame["x"]+frame["width"] <= stage["width"]*.35+stage["x"]
-        assert frame["y"]+frame["height"] < arena["height"]
+        assert frame["x"] >= stage["x"] and frame["x"]+frame["width"] <= command["x"]+1
+        assert frame["y"]+frame["height"] < arena["height"], (name.text_content(),frame,arena)
 
 
 def capture(page, name):
     if "--capture" in sys.argv:
+        SCREENS.mkdir(parents=True, exist_ok=True)
         from PIL import Image
         data = page.screenshot(animations="disabled")
         Image.open(BytesIO(data)).convert("RGB").save(SCREENS/(name+".webp"), quality=85)
@@ -82,6 +87,10 @@ def desktop(browser):
         for style in ("c", "d"):
             appearance(page, style, style)
             capture(page, encounter+"-"+style)
+        if encounter == "woodland":
+            appearance(page,"d","c")
+            capture(page,"woodland-parchment")
+            appearance(page,"d","d")
         if encounter == "gaunt":
             expect(page.get_by_role("button", name="Flee Scripted encounter")).to_be_disabled()
             expect(page.get_by_text("Protect Angel", exact=False)).to_have_count(0)
@@ -109,7 +118,8 @@ def desktop(browser):
     appearance(page, "d", "c")
     expect(page.locator("#game")).to_have_attribute("data-mode", "d")
     expect(page.locator("#game")).to_have_attribute("data-style", "c")
-    page.get_by_role("button", name="Resolve round").click()
+    page.get_by_role("button", name="Resolve round").focus()
+    gamepad(page, 0)
     expect(page.locator("[data-fighter=enemy_0]")).to_be_visible()
     page.locator("#log").click()
     expect(page.get_by_text("Completed rounds will appear here.")).to_be_visible()
@@ -133,8 +143,11 @@ def desktop(browser):
     center_and_formation(page, 1, 1)
     for key, value in [("paw-quest.save.auto","keep my autosave"),("paw-quest.settings","keep my settings")]:
         assert page.evaluate("(key) => localStorage.getItem(key)", key) == value
+    appearance(page, "c", "c")
     page.reload()
     expect(page.locator("[data-speed='3']")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#game")).to_have_attribute("data-style", "c")
+    expect(page.locator("#game")).to_have_attribute("data-mode", "d")
     assert not errors, errors
     print("Desktop Chromium: presets, six style captures, mixed style state, formations, keyboard, simulated gamepad, pause, impacts, and save isolation passed.")
 
@@ -165,7 +178,68 @@ def mobile(browser):
     print("Touch-emulated Chromium at 568 × 320: five-member HUD, six positions, targeting, fullscreen and round confirmation passed.")
 
 
+def choose_custom(page, count, foes):
+    page.locator("#settings").click()
+    page.locator("#preset").select_option("custom")
+    page.locator("#count").select_option(str(count))
+    slots = page.locator("#enemy-slots select")
+    for index in range(6):
+        slots.nth(index).select_option(foes[index] if index < len(foes) else "")
+    page.get_by_role("button", name="Start / restart encounter").click()
+
+
+def formations(browser):
+    page = browser.new_page(viewport={"width":1920,"height":720}, reduced_motion="reduce")
+    page.goto(URL)
+    preset(page, "stress")
+    center_and_formation(page,5,6)
+    assert page.locator(".hero-panel").last.bounding_box()["x"] > 1400
+    for width,height in [(1024,768),(844,390),(480,300)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.wait_for_timeout(100)
+        center_and_formation(page,5,6)
+    page.set_viewport_size({"width":1180,"height":664})
+    foes = ["shadow_touched_boar","green_slime","iron_beetle","green_bramble","cave_beetle","shadow_touched_songbird"]
+    for count in range(1,6):
+        choose_custom(page,count,foes[:count+1])
+        center_and_formation(page,count,count+1)
+    capture(page,"mixed-d")
+    preset(page,"stress")
+    page.locator("#settings").click()
+    page.locator("#ground-overlay").check()
+    page.get_by_role("button",name="Done").click()
+    page.wait_for_timeout(80)
+    capture(page,"stress-d-ground")
+    print("Wide desktop, tablet, standard and narrow landscape geometry, mixed sizes and overlay passed.")
+
+
+def waits(browser):
+    page=browser.new_page(viewport={"width":844,"height":390},is_mobile=True,has_touch=True)
+    page.goto(URL)
+    page.locator("#settings").tap()
+    page.locator("#preset").select_option("gaunt")
+    page.locator("#status").select_option("party")
+    page.locator("#empty-mp").check()
+    page.get_by_role("button",name="Start / restart encounter").tap()
+    expect(page.get_by_role("button",name="Flee Scripted encounter")).to_be_disabled()
+    for _ in range(2):
+        page.get_by_role("button",name="Wait",exact=True).tap()
+    expect(page.get_by_role("button",name="Lyra · Wait")).to_be_visible()
+    page.get_by_role("button",name="Lyra · Wait").tap()
+    page.get_by_role("button",name="Wait",exact=True).tap()
+    page.get_by_role("button",name="Resolve round").tap()
+    page.locator("#log").tap()
+    expect(page.locator("#history")).to_be_visible()
+    page.get_by_role("button",name="Done").tap()
+    page.locator("[data-speed='3']").tap()
+    expect(page.get_by_role("button",name="Defend",exact=True)).to_be_visible()
+    expect(page.locator("#narration")).to_contain_text("Round 2")
+    print("Full-party Wait at zero MP, disabled Flee, revision, touch resolution and log/speed changes passed.")
+
+
 with sync_playwright() as playwright:
     browser=playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
     desktop(browser)
     mobile(browser)
+    formations(browser)
+    waits(browser)

@@ -29,7 +29,7 @@ For each Work session:
 
 ## Battle interface comparison
 
-See the [playtest guide](design/battle-visual-comparison.md) for setup, screenshots, implementation limits and browser verification. The comparison ships as a standalone static entry point. The live URL becomes available when main publishes the reviewed implementation.
+See the [playtest guide](design/battle-visual-comparison.md) for setup, screenshots, implementation limits and browser verification. The comparison ships as a standalone static entry point. The published URL runs the revision on main. For refinement-branch review, see the local instructions in the guide. The tests distinguish simulated and physical input.
 
 ## Retained verification and development notes
 

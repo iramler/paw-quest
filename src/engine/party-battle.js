@@ -43,6 +43,8 @@ export function startPartyBattle(data,heroes,enemies,{difficulty='normal',script
 export function availableSkills(actor,data){
  return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
 }
+export const canWait = actor => actor?.hp>0 && !!actor.entangled;
+
 export function canRadiant(state,data){
  const combo=data.combos?.radiant_blade;
  return !!(combo&&state.radiantUnlocked&&state.outcome==='active'&&combo.participants.every(id=>state.party.some(a=>a.id===id&&a.hp>0&&a.mp>=combo.mpEach))&&!state.party.find(a=>a.id==='lyra').entangled);
@@ -74,6 +76,10 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
  if(!combo&&(commands.length!==active.length||new Set(commands.map(c=>c.actor)).size!==active.length))throw new Error('Choose one action per conscious hero');
  for(const c of (combo?[]:commands)){
   const actor=active.find(a=>a.id===c.actor);
+  if(c.skill==='wait'){
+   if(!canWait(actor)||c.target!==undefined)throw new Error('Wait requires a conscious, Entangled hero and no target');
+   continue;
+  }
   if(!actor||!availableSkills(actor,data).includes(c.skill))throw new Error('Unavailable action');
   const target=skills[c.skill].target;
   if(target==='enemy'||target==='ally'){
@@ -123,7 +129,22 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   const allies=hero?state.party:state.foes, opponents=hero?state.foes:state.party;
   const c=hero?commands.find(c=>c.actor===a.id):(state.boss&&a.definition==='gaunt'?gauntAction(a,state,data,rng,cue):chooseEnemyAction(a,opponents,data,rng));
   if(state.boss&&a.definition==='gaunt'&&!c)continue;
-  const restrained=!!a.entangled;if(restrained)delete a.entangled;
+  const restrained=!!a.entangled;
+  const waiting=c?.skill==='wait';
+  if(waiting){
+   const narration=a.name+(restrained?' struggles against the entangling vines.':' waits.');
+   state.log.push(narration);
+   cue?.({type:'action',actor:a.id,skill:'wait',narration});
+  }
+  // Tangled Vines expires on this action opportunity regardless of command.
+  if(restrained)delete a.entangled;
+  if(waiting){
+   if(restrained){
+    state.log.push(a.name+' breaks free from the vines!');
+    cue?.({type:'impact'});
+   }
+   continue;
+  }
   if(!c&&!restrained){throw new Error('Missing action for '+a.name);}
   if(!c||(restrained&&skills[c.skill].physical)){
    const action=c?.skill;
