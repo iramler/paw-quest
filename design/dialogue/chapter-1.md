@@ -668,7 +668,7 @@ No gameplay consequences for skipping; no duplicate Heartstone.
 
 ## Approved narrative presentation and implementation requirements
 
-Spoken dialogue uses regular text. Narrative actions, expressions and meaningful pauses appear in italics in the dialogue box, in chronological order; action-only pages are allowed. Retain narrative text even when matching sprite animations exist. Do not display technical triggers, conditions, control instructions or implementation notes as narrative. Apply throughout the game. Preserve understated comedic timing, including no reaction after the quinoa waffle line. Reuse character mannerisms where appropriate (Mom straightens cape, Dad scritches, Lyra head tilts and drooping ears, Whiskerpaw chin strokes and warm chuckles).
+Spoken dialogue uses regular text. Narrative actions, expressions and meaningful pauses appear in italics in the dialogue box, in chronological order; action-only pages are allowed. Retain narrative text even when matching sprite animations exist. Do not display technical triggers, conditions, control instructions or implementation notes as narrative. Apply throughout the game, including [scripted battle dialogue](../battle-interface.md#defeat-and-scripted-battles). Preserve understated comedic timing, including no reaction after the quinoa waffle line. Reuse character mannerisms where appropriate (Mom straightens cape, Dad scritches, Lyra head tilts and drooping ears, Whiskerpaw chin strokes and warm chuckles).
 
 Permanent stat enhancement animation: present item to recipient; increase glow; dissolve into light particles surrounding recipient; fade particles; short celebratory cue; notification of permanent increase. Reuse for HP, MP, ATK, DEF and SPD items across tiers and recipients. Heartstone is first use. Exact artwork, duration and particle colors remain undecided.
 
@@ -714,4 +714,4 @@ Angel follows as a noncombat escort and becomes a Willowbrook resident as specif
 
 ## Future dialogue work
 
-Woodland tutorials, beavers, foothills warning, Gaunt's battle cues and purification, return to Willowbrook and chapter ending. Angel naming timing and wording remain draft.
+Woodland tutorial, beaver and foothills lines exist in the playable route. Confirm any final script refinements separately. Gaunt’s battle cues, purification, the return to Willowbrook and the chapter ending still need final scripted wording and staging. Angel naming timing and wording remain draft.

@@ -1,0 +1,111 @@
+# Battle interface functional specification
+
+**Status: Approved.** This is the functional target. The tactical rules live in [Combat and progression](combat-and-progression.md), and encounter-specific behavior lives in [Chapter 1](chapter-1.md). Art, audio assets, timings and input mappings still subject to review are tracked in the [open register](unresolved-decisions.md). Release sequencing is in the [roadmap](../ROADMAP.md).
+
+## Production baseline
+
+| Area | Status | Current evidence |
+|---|---|---|
+| Combat resolution | Implemented | The party engine supports two heroes and up to six enemies. Its sequential impact snapshots address PQ-005. Five-member battle support and the interface below are pending. |
+| Command flow | Implemented | The woodland UI uses button menus and starts resolving once the last action is chosen. The independent combat sandbox has an explicit resolve button. |
+| Battle log and speed | Implemented | Current battle UI shows recent messages and reads an existing speed setting. The approved expandable log and upper-left live 1×/1.5×/2×/3× control are pending. Normal speed has been reported too fast. |
+| Progression | Implemented | Current heroes receive matching XP and recruits match the party. The runtime stores XP per hero. The shared progression presentation is pending. |
+| Scripted encounters | Implemented | Gaunt, Angel and the Radiant Blade unlock are testable in the combat sandbox. Cave integration, opening narration and full chapter completion are pending. |
+
+## Battlefield layout
+
+Use a classic side view with enemies on the left and heroes on the right. Support up to five party members and six enemies. Use dynamic, size-aware formations for small, standard, large, boss and colossal enemies. Rows are cosmetic and have no mechanical effect. Keep the center clear for attack and spell animations, and avoid obscuring either side. Surviving enemies retain their positions when others fall. Label identical enemies A, B, C and so on.
+
+## Command selection and round confirmation
+
+Center a floating contextual command menu in the battlefield. Display the active character’s name and highlight that character and the corresponding status panel. The primary commands are **Attack**, **Special**, **Defend** and **Flee**. Submenus replace the primary menu. Hide the menu during target selection and resolution. Show unavailable commands as disabled and explain why.
+
+Require explicit confirmation before resolving each round. Show every participating character’s queued action and intended targets. Individual revisions preserve other selections. Support backward navigation and direct character selection. Skip characters who cannot act when appropriate and show combinations as linked actions. Keep upcoming action order uncertain. A turn-order timeline is out of scope.
+
+## Target selection
+
+Select targets directly on the battlefield. Show a golden bobbing downward arrow and illuminated ring, with multiple indicators for multi-target abilities. Start on a valid target. Allow ally selection through the party panels. Support keyboard, controller, pointer and touch. Cancel returns the player to the appropriate command menu.
+
+## Party status and enemy information
+
+Keep persistent party panels along the bottom, scaling from one to five members. Show portraits, names, exact current and maximum HP and MP, proportional bars, active status icons and the queued action name. Show detailed target information in round confirmation.
+
+Always show enemy names, proportional HP bars and active status icons. Exact enemy HP and MP remain hidden. Bars are green above 50%, amber above 25% through 50%, and red at or below 25%. Bosses can use larger bars. Inspection is free and shows a general description, approximate health, active effects and previously observed abilities. Hidden stats, unobserved abilities and remaining status durations stay hidden. More detailed permanent records belong to a future [bestiary](monsters-and-bestiary.md#bestiary-and-rewards--approved).
+
+## Special menu
+
+Use a fixed-size, scrollable list with consistent ability ordering, descriptions and MP costs. Show learned abilities only, including unavailable ones with reasons. Keep the focused item visible as the controller navigates. Support category tabs when lists warrant them and design for 15–20 abilities per character.
+
+Remember each character’s last confirmed Special across rounds, encounters and saved games. Restore its category and focus even when that Special is unavailable. Require fresh confirmation and target selection. Targets and primary commands are never recalled automatically. Favorites are out of scope.
+
+## Combination attacks
+
+Either eligible participant may initiate a combination. Check active party membership, consciousness, MP, statuses and combination-specific conditions. Unavailable combinations stay visible with all unmet requirements explained. Reserve every participant’s action and skip subsequent command selection for them. If a participant already has a queued action, warn before replacing it. Canceling the warning or target selection keeps the existing actions. Commit the replacement only after target confirmation. Revision or cancellation releases the participants for individual selection.
+
+Ordinary combinations execute at the speed of the slowest participant, using effective SPD. Recheck eligibility immediately before execution. If the combination fails then, all participants lose their action and spend no MP. A successful combination deducts its required MP from each participant. Radiant Blade costs **3 MP per participant** and retains its approved effects. [Combat and progression](combat-and-progression.md) records Paw of Unity’s separate first-action rule.
+
+## Narration and encounter log
+
+Show contextual action narration near the top center. An upper-right book icon opens the full encounter history grouped by round. It starts closed. Opening it pauses action resolution and preserves the current presentation and battle state. Closing it resumes at the same point. Make scrolling and navigation work with keyboard, mouse, controller and touch. Check proposed bindings for conflicts before standardizing them.
+
+## Action feedback and pacing
+
+Synchronize sprite reactions, resource bars, floating text, status changes and defeat with action impact. Support simultaneous feedback for multi-target abilities. Defeated enemies fade or visibly disappear. Knocked-out heroes remain visible in an appropriate pose.
+
+| Event | Feedback |
+|---|---|
+| Normal damage | White floating value |
+| Critical damage | Larger gold floating value |
+| Healing | Green value prefixed with a plus sign |
+| MP change | Blue value with an MP designation |
+| Miss, status application/removal, defense | Distinct readable text and appropriate visual cues |
+
+Use gently rising and fading text. Keep flashing and shaking restrained.
+
+Place the battle speed control in the upper-left. Provide **1×, 1.5×, 2× and 3×** across keyboard, mouse, controller and touch, during both command selection and action resolution. Persist the setting across encounters and saved games. Speed scales combat animation and action delays. Narrative dialogue, music, sound-effect playback and idle animation retain their own timing.
+
+**Open playtest concern:** the current 1× is too fast. At 1×, show complete movement, casting, impacts, reactions and feedback. Faster modes let players move through routine battles more quickly. Support ability-specific choreography and repeated visual cycles when useful. For instance, Lyra may swing twice during one basic attack with one mechanical damage calculation. Use motion and readable impact timing in place of long static waits. Exact timings remain subject to playtesting.
+
+## Introductions
+
+Transition from exploration, let the combatants enter or settle into formation, show a brief encounter announcement, then show commands. Target about two seconds at 1× for ordinary introductions, with battle speed scaling permitted. Scripted narrative introductions use unaccelerated timing.
+
+## Victory, level-up and return
+
+Play party victory animations and a victory fanfare. The party shares one level and one XP total. Animate earned XP into one shared bar and carry excess XP into the next level, subject to the existing cap. Celebrate level-up with golden particles, an announced new level and one distinctive major fanfare per party level.
+
+Show previous stats, new stats and increases per character. Announce new abilities by name and description. Allow immediate advancement and skipping to a summary. Advance ordinary character screens after a readable interval, holding on newly learned abilities. Evaluate repetition with a full party. Use the [approved difficulty-specific recovery rules](combat-and-progression.md). Fanfare production and approval are tracked in [Audio](audio.md).
+
+After victory and progression, return to the previous exploration location for ordinary victories. Resume its music from the previous playback position when a music override was in use. Allow any scripted follow-up before restoring player control.
+
+## Defeat and scripted battles
+
+A total party knockout invokes a reusable scripted defeat hook and returns the party to the designated checkpoint under the existing recovery rules. The exact defeat narrative is open. A generic Retry Battle menu is out of scope.
+
+Support conditional dialogue, scripted behavior, hidden victory and defeat conditions, mid-battle unlocks and mechanical changes. Communicate objectives through storytelling. Persistent objective banners and early disclosure of hidden conditions are out of scope. In Gaunt’s encounter the story objective is **free Angel**.
+
+During mid-battle dialogue, keep the battlefield and party panels visible. Dialogue temporarily replaces commands and action narration, uses the established portrait and italicized narrative system, and pauses combat until the same battle state can resume.
+
+## Status effects, idle motion and telegraphing
+
+Use the same status language for allies and enemies, with anatomy-appropriate animation. Show all applicable icons and provide mechanical descriptions on inspection. Remaining durations stay hidden. Specific icon artwork and choreography are provisional.
+
+| Effect | Visual direction |
+|---|---|
+| Defend | Persistent defensive stance |
+| Sleep | Sleeping posture and floating Z symbols |
+| Entangle | Vines or webbing |
+| Mute | Magical seal |
+| Paralyze | Intermittent electrical effects |
+| KO | Collapsed or motionless pose |
+| Stat increases/decreases | Subtle, distinguishable magical effects |
+
+Keep subtle, staggered idle cycles during commands, targeting, round confirmation and appropriate narrative pauses. Provisional character treatments include Lyra breathing and blinking with possible cape or tail movement, Halo gently floating, Tibbons restless movement, Silkena subtle movement and possible harp adjustment, and Spruce heavy breathing with possible foliage movement.
+
+Future selected powerful enemy attacks can include an optional preparation phase that allows a strategic response before execution. Ordinary attacks do not use this by default. The existing Gaunt encounter retains its current mechanics.
+
+## Sound and accessibility
+
+Support distinct navigation, confirmation, attack, impact, critical hit, magic, healing, defense, miss, status, defeat and combination sounds. Synchronize event cues to animation frames, limit overlap, preserve natural playback speed and pitch, and retain independent music and effects volume. Repetitive vocal grunts and spoken attack names are out of scope. Sound recordings are a separate development task.
+
+Essential information must also have a non-color, non-audio and non-motion presentation. Use health-bar fill, distinguishable status icon shapes, reasons for disabled commands, visible selection and focus and text for important outcomes. Reduced-motion settings retain core character animations. Preserve keyboard, mouse, controller and touchscreen input.

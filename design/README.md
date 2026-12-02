@@ -7,6 +7,8 @@ Consolidated 2026-11-28 from project conversations. Public repository explicitly
 - [Chapter 1 — The First Ember](chapter-1.md)
 
 - [Game and characters](game-and-characters.md)
+- [Battle interface functional specification](battle-interface.md)
+- [Chapter 1 dialogue and staging](dialogue/chapter-1.md)
 - [Combat and progression](combat-and-progression.md)
 - [Monsters, bestiary and encounters](monsters-and-bestiary.md)
 - [Exploration, saving and difficulty](exploration-and-saving.md)
@@ -20,6 +22,6 @@ Consolidated 2026-11-28 from project conversations. Public repository explicitly
 
 ## Status convention
 
-Approved = explicit user decision or clearly accepted choice. Provisional = story sketch, assistant proposal, or insufficiently verified acceptance. Unresolved = missing detail, contradiction, or unrecovered option text. Later explicit decisions override earlier ones. Approved working default = explicitly accepted for v1.0, adjustable after playtesting; not empirically validated. No provisional item is a binding implementation requirement. This is a recovered baseline, not a claim that every historical message or asset has been retrieved.
+Use the [project status definitions](../ROADMAP.md#status-conventions) throughout. Approved working defaults remain subject to playtesting. Provisional art or details are Proposed when they await a decision. Historical records may retain the wording in use at the time. Use the [open register](unresolved-decisions.md) for current questions and [Development](../DEVELOPMENT.md#maintaining-the-project-record) for maintenance.
 
-The organization of these files is editorial, not a gameplay decision. Keep source code and playable assets separate from this reference.
+The latest explicit approval takes precedence. GitHub is canonical after consolidation. Keep original implementation and verification references in the decision log.
