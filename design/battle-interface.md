@@ -12,6 +12,8 @@
 | Progression | Implemented | Current heroes receive matching XP and recruits match the party. The runtime stores XP per hero. The shared progression presentation is pending. |
 | Scripted encounters | Implemented | Gaunt, Angel and the Radiant Blade unlock are testable in the combat sandbox. Cave integration, opening narration and full chapter completion are pending. |
 
+A separate [playable comparison](battle-visual-comparison.md) exercises this layout and core command flow with the existing engine. Its verification and limitations are recorded there.
+
 ## Battlefield layout
 
 Use a classic side view with enemies on the left and heroes on the right. Support up to five party members and six enemies. Use dynamic, size-aware formations for small, standard, large, boss and colossal enemies. Rows are cosmetic and have no mechanical effect. Keep the center clear for attack and spell animations, and avoid obscuring either side. Surviving enemies retain their positions when others fall. Label identical enemies A, B, C and so on.

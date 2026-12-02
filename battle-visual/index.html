@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111828">
+<title>Battle Interface Sandbox · Paw Quest</title>
+<link rel="stylesheet" href="../src/ui/battle-visual.css">
+</head>
+<body>
+<main id="game" data-style="d" data-mode="d" data-region="woodland" aria-label="Paw Quest battle interface sandbox">
+  <section id="battlefield" aria-label="Battlefield">
+    <header id="toolbar">
+      <div id="speed" class="speed panel" role="group" aria-label="Battle speed">
+        <button type="button" data-speed="1">1×</button>
+        <button type="button" data-speed="1.5">1.5×</button>
+        <button type="button" data-speed="2">2×</button>
+        <button type="button" data-speed="3">3×</button>
+      </div>
+      <div class="tools">
+        <button id="settings" class="panel" type="button">Compare</button>
+        <button id="fullscreen" class="panel icon" type="button" aria-label="Enter fullscreen">⛶</button>
+        <button id="log" class="panel icon" type="button" aria-label="Open battle log" title="Battle log">
+          <svg width="21" height="19" viewBox="0 0 24 22" fill="none" aria-hidden="true"><path d="M12 5c-3-2-7-3-10-2v15c3-1 7 0 10 2 3-2 7-3 10-2V3c-3-1-7 0-10 2Zm0 0v15M5 7l4 1m6 0 4-1M5 11l4 1m6 0 4-1" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+    <p id="narration" class="panel" role="status" aria-live="polite">Preparing the encounter…</p>
+    <div id="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div id="fighters"></div>
+    </div>
+    <div id="commands" class="panel" aria-label="Battle commands"></div>
+  </section>
+  <div id="party" aria-label="Party status"></div>
+  <p class="rotate panel">Rotate your device for landscape battle.</p>
+  <dialog id="comparison" class="panel" aria-labelledby="compare-title">
+    <div class="dialog-heading"><h1 id="compare-title">Battle comparison</h1><button type="button" data-close>Done</button></div>
+    <div class="compare-grid">
+      <fieldset>
+        <legend>Appearance</legend>
+        <label>Battlefield <select id="mode"><option value="c">C · Illustrated Storybook</option><option value="d" selected>D · Clean Illustrated RPG</option></select></label>
+        <label>Interface <select id="style"><option value="c">C · Storybook</option><option value="d" selected>D · Clean Fantasy RPG</option></select></label>
+        <label class="check"><input type="checkbox" id="music"> Exploration music</label>
+        <label class="check"><input type="checkbox" id="motion"> Reduce ambient motion</label>
+        <small>Appearance changes keep the current round and positions.</small>
+      </fieldset>
+      <form id="encounter">
+        <fieldset>
+          <legend>Encounter</legend>
+          <label>Preset <select id="preset">
+            <option value="woodland">A · Woodland encounter</option>
+            <option value="gaunt">B · Gaunt’s Cave</option>
+            <option value="stress">C · Maximum battlefield</option>
+            <option value="custom">Custom woodland</option>
+          </select></label>
+          <div id="custom" hidden>
+            <label>Party size <select id="count"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+            <div id="enemy-slots"></div>
+            <label class="check"><input type="checkbox" id="radiant"> Post-purification Radiant Blade (two heroes)</label>
+          </div>
+          <div id="conditions">
+            <label class="check"><input type="checkbox" id="injured"> Injured Lyra</label>
+            <label class="check"><input type="checkbox" id="status"> Entangled Lyra</label>
+            <label class="check"><input type="checkbox" id="ko"> Last party member KO</label>
+          </div>
+          <button type="submit">Start / restart encounter</button>
+        </fieldset>
+      </form>
+    </div>
+    <p class="hint">Keyboard: arrows or WASD, Enter/Z to choose, Esc/X to go back, Tab to reach the toolbar. Gamepad: D-pad or left stick, A to choose, B to go back, Menu/Options for Compare.</p>
+    <p class="hint"><a href="../">Development home</a> · <a href="https://github.com/iramler/paw-quest/issues/41">Art direction feedback</a></p>
+  </dialog>
+  <dialog id="history" class="panel" aria-labelledby="log-title">
+    <div class="dialog-heading"><h1 id="log-title">Battle log</h1><button type="button" data-close>Done</button></div>
+    <div id="entries" tabindex="0"></div>
+  </dialog>
+</main>
+<script type="module" src="../src/ui/battle-visual.js"></script>
+</body>
+</html>
