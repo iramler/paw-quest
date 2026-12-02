@@ -40,9 +40,10 @@
       <fieldset>
         <legend>Appearance</legend>
         <label>Battlefield <select id="mode"><option value="c">C · Illustrated Storybook</option><option value="d" selected>D · Clean Illustrated RPG</option></select></label>
-        <label>Interface <select id="style"><option value="c">C · Storybook</option><option value="d" selected>D · Clean Fantasy RPG</option></select></label>
+        <label>Interface theme <select id="style"><option value="c">Parchment</option><option value="d" selected>Navy and gold</option></select></label>
         <label class="check"><input type="checkbox" id="music"> Exploration music</label>
         <label class="check"><input type="checkbox" id="motion"> Reduce ambient motion</label>
+        <label class="check"><input type="checkbox" id="ground-overlay"> Show ground and footprints</label>
         <small>Appearance changes keep the current round and positions.</small>
       </fieldset>
       <form id="encounter">
@@ -57,11 +58,13 @@
           <div id="custom" hidden>
             <label>Party size <select id="count"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
             <div id="enemy-slots"></div>
+            <label class="check"><input type="checkbox" id="scripted"> Disable Flee</label>
             <label class="check"><input type="checkbox" id="radiant"> Post-purification Radiant Blade (two heroes)</label>
           </div>
           <div id="conditions">
             <label class="check"><input type="checkbox" id="injured"> Injured Lyra</label>
-            <label class="check"><input type="checkbox" id="status"> Entangled Lyra</label>
+            <label>Entangled at start <select id="status"><option value="">No one</option><option value="lyra">Lyra</option><option value="party">Entire conscious party</option></select></label>
+            <label class="check"><input type="checkbox" id="empty-mp"> Start with zero MP</label>
             <label class="check"><input type="checkbox" id="ko"> Last party member KO</label>
           </div>
           <button type="submit">Start / restart encounter</button>

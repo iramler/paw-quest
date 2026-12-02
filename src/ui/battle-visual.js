@@ -1,4 +1,4 @@
-import {createPreviewSession, previewData, formation, presets, titleCase} from './battle-preview-model.js';
+import {createPreviewSession, previewData, presets, titleCase} from './battle-preview-model.js';
 import {createBattleRenderer} from './battle-visual-renderer.js';
 import {characterAsset} from './sprite-sheet.js';
 import {setupFullscreen} from './fullscreen.js';
@@ -10,12 +10,14 @@ import {musicTracks} from '../data/music.js';
 const get = id => document.getElementById(id);
 const game=get('game'), commandBox=get('commands'), partyBox=get('party'), fighterBox=get('fighters');
 const comparison=get('comparison'), history=get('history'), narration=get('narration');
-const preferenceKey='paw-quest.battle-visual.speed';
+const speedKey='paw-quest.battle-visual.speed';
+const themeKey='paw-quest.battle-visual.theme';
 const speeds=[1,1.5,2,3];
-let speed=1, data, session, draw, spots, config, marked, feedback=[], lastTick=0;
+let speed=1, theme='d', data, session, renderer, layout, config, marked, feedback=[], lastTick=0;
 try {
-  const saved=Number(localStorage.getItem(preferenceKey));
+  const saved=Number(localStorage.getItem(speedKey));
   if(speeds.includes(saved))speed=saved;
+  if(localStorage.getItem(themeKey)==='c')theme='c';
 } catch { /* Storage can be unavailable in private windows. */ }
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const audio=createAudioManager({tracks:musicTracks,backend:createBrowserAudio()});
@@ -34,7 +36,7 @@ function actionButton(label, activate, {disabled=false, detail, cls}={}) {
   button.type='button';
   button.disabled=Boolean(disabled);
   if(detail)button.append(node('span','sub',detail));
-  button.onclick=activate;
+  button.onclick=()=>{if(button.isConnected)activate();};
   return button;
 }
 const selectOption=(value,label)=>new Option(label,value);
@@ -75,7 +77,7 @@ function resource(label,value,max) {
   return el;
 }
 function queueLabel(command) {
-  return command?.restrained?'Entangled':command?titleCase(command.skill):'';
+  return command?titleCase(command.skill):'';
 }
 function actorName(id) {
   return [...session.state.foes,...session.state.party].find(actor=>actor.id===id)?.name??'';
@@ -110,15 +112,18 @@ function renderFighters() {
   const group=phase==='target'&&['allies','enemies'].includes(data.skills[choice]?.target);
   const isMarked=id=>targetIds.has(id)&&(group||marked===id);
   const intent=new Map(session.actions().map(action=>[action.actor,action]));
-  fighterBox.replaceChildren(...spots.map(spot=>{
+  fighterBox.replaceChildren(...layout.spots.map(spot=>{
     const actor=actors.get(spot.id), enemy=spot.side==='enemy';
     const valid=targetIds.has(actor.id);
-    const item=node(valid?'button':'div',['fighter',!enemy&&'ally',spot.boss&&'boss',
-      spot.rows===1&&'single-row',spot.rows===3&&'dense'].filter(Boolean).join(' '));
+    const item=node(valid?'button':'div',['fighter',!enemy&&'ally',spot.boss&&'boss'].filter(Boolean).join(' '));
     item.dataset.fighter=actor.id;
-    item.style.left=spot.x+'%';
-    item.style.top=spot.y+'%';
-    item.style.setProperty('--rows',spot.rows);
+    item.style.left=spot.x+'px';
+    item.style.top=spot.y+'px';
+    item.style.setProperty('--sprite-width',spot.w+'px');
+    item.style.setProperty('--hit-width',spot.hitWidth+'px');
+    item.style.setProperty('--hit-top',spot.hitTop-spot.y+'px');
+    item.style.setProperty('--hit-height',spot.hitHeight+'px');
+    item.style.setProperty('--label-width',spot.labelWidth+'px');
     item.hidden=!actor.hp&&enemy;
     if(enemy) {
       const tags=effects(actor);
@@ -126,19 +131,20 @@ function renderFighters() {
       if(tags.childElementCount)info.append(tags);
       const label=actor.hp/actor.stats.hp>.5?'Healthy':actor.hp/actor.stats.hp>.25?'Injured':'Critical health';
       item.setAttribute('aria-label',actor.name+', '+label);
-      info.append(node('span','enemy-name',actor.name.replace('Shadow-Touched','Shadow‑Touched')),meter(actor.hp,actor.stats.hp,'enemy'));
+      info.append(node('span','enemy-name',actor.name),meter(actor.hp,actor.stats.hp,'enemy'));
       item.append(info);
     }
     if(valid) {
       item.type='button';
       item.dataset.target=actor.id;
       if(!enemy)item.setAttribute('aria-label','Target '+actor.name);
-      item.onclick=()=>chooseTarget(actor.id);
+      item.onclick=()=>{if(item.isConnected)chooseTarget(actor.id);};
     }
     item.toggleAttribute('data-marker',isMarked(actor.id));
     item.toggleAttribute('data-active',actor.id===session.active && ['command','special'].includes(phase));
     return item;
   }));
+  partyBox.dataset.count=visible.party.length;
   partyBox.replaceChildren(...visible.party.map(actor=>{
     const valid=targetIds.has(actor.id);
     const commandable=actor.hp&&['command','special','review'].includes(phase);
@@ -159,7 +165,7 @@ function renderFighters() {
     item.toggleAttribute('data-marker',isMarked(actor.id));
     if(valid) {
       item.dataset.target=actor.id;
-      item.onclick=()=>chooseTarget(actor.id);
+      item.onclick=()=>{if(item.isConnected)chooseTarget(actor.id);};
     } else if(commandable) {
       item.dataset.actor=actor.id;
       item.onclick=()=>commit(()=>session.choose(actor.id));
@@ -176,12 +182,11 @@ function renderCommands() {
   const add=(label,activate,options)=>commandBox.append(actionButton(label,activate,options));
   if(phase==='command') {
     heading(actorName(active));
-    for(const [id,label] of [['attack','Attack'],['special','Special'],['defend','Defend'],['flee','Flee']]) {
+    for(const [id,label] of [['attack','Attack'],['special','Special'],[session.defenseCommand,titleCase(session.defenseCommand)],['flee','Flee']]) {
       const reason=id==='special'?(session.specials().length?'':'No learned abilities'):session.blocked(id);
       const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
       add(label,activate,{disabled:reason,detail:reason});
     }
-    if(!session.hasAction())add('Continue Entangled',()=>commit(()=>session.skipEntangled()));
     if(session.actions().length)add('Back',back);
   } else if(phase==='special') {
     heading(actorName(active)+' · Special');
@@ -200,9 +205,8 @@ function renderCommands() {
     heading('Confirm round');
     const list=node('div','choices');
     for(const action of session.actions()) {
-      const target=action.restrained?'':action.target?actorName(action.target):
-        data.skills[action.skill].target==='enemies'?'All enemies':
-        data.skills[action.skill].target==='allies'?'All allies':'';
+      const kind=data.skills[action.skill]?.target;
+      const target=action.target?actorName(action.target):kind==='enemies'?'All enemies':kind==='allies'?'All allies':'';
       list.append(actionButton(actorName(action.actor)+' · '+queueLabel(action),
         ()=>commit(()=>session.choose(action.actor)),{detail:target}));
     }
@@ -228,13 +232,14 @@ function renderCommands() {
 function renderNarration() {
   const {phase,choice,frame,state}=session;
   let text;
-  if(phase==='target')text=titleCase(choice)+' · Select '+(data.skills[choice]?.target?.endsWith('s')?'group':'target');
+  if(session.error)text=session.error;
+  else if(phase==='target')text=titleCase(choice)+' · Select '+(data.skills[choice]?.target?.endsWith('s')?'group':'target');
   else if(phase==='playback') {
     const action=frame?.action;
     const first=feedback[0];
     text=first?(first.type==='heal'?actorName(first.actor)+' recovers '+first.amount+' HP':
       actorName(first.actor)+' takes '+first.amount+' damage'):
-      action?actorName(action.actor)+' · '+titleCase(action.skill):'Resolving round '+(frame?.state.round||state.round);
+      action?action.narration??actorName(action.actor)+' · '+titleCase(action.skill):'Resolving round '+(frame?.state.round||state.round);
   } else if(phase==='result')text=session.history.at(-1)??'Encounter complete';
   else text=(presets[config.preset]?.title??'Custom woodland')+' · Round '+(state.round+1);
   if(narration.textContent!==text)narration.textContent=text;
@@ -249,22 +254,32 @@ function render(focus) {
   const firstButton=commandBox.querySelector('button:not(:disabled)');
   (firstTarget??firstButton??get('settings')).focus({preventScroll:true});
 }
+function layoutBattle() {
+  const field=get('battlefield');
+  const width=field.clientWidth, height=field.clientHeight;
+  layout=renderer.layout(session.state,{width,height,
+    sideInset:Math.max(get('toolbar').offsetLeft,field.clientWidth-get('toolbar').offsetLeft-get('toolbar').offsetWidth),
+    header:get('toolbar').offsetTop+get('toolbar').offsetHeight,
+    menuWidth:Math.max(142,Math.min(width*.29,340)),
+  });
+}
 function start(next) {
   const candidate=createPreviewSession(data,next);
   config=next;
   session=candidate;
-  spots=formation(session.state);
+  partyBox.dataset.count=session.state.party.length;
   feedback=[];
   marked=null;
   game.dataset.region=session.state.boss?'cave':'woodland';
   audio.setExploration(get('music').checked?(session.state.boss?'gaunt':'forest'):null);
+  layoutBattle();
   render(true);
 }
 
 function updateSpeed(value) {
   speed=value;
   for(const button of get('speed').querySelectorAll('button'))button.setAttribute('aria-pressed',String(Number(button.dataset.speed)===speed));
-  try {localStorage.setItem(preferenceKey,String(speed));} catch { /* In-memory fallback. */ }
+  try {localStorage.setItem(speedKey,String(speed));} catch { /* In-memory fallback. */ }
 }
 
 function renderHistory() {
@@ -276,6 +291,7 @@ function renderHistory() {
   entries.scrollTop=entries.scrollHeight;
 }
 function animate(now) {
+  requestAnimationFrame(animate);
   if(session.phase==='playback'&&!activeDialog()&&!document.hidden) {
     const previous=session.visible;
     const changed=session.advance(Math.min(now-lastTick,80),speed);
@@ -294,10 +310,9 @@ function animate(now) {
     }
   }
   lastTick=now;
-  draw(session.visible,spots,session.frame,feedback,now,reduced());
+  renderer.draw(session.visible,layout,session.frame,feedback,now,reduced(),get('ground-overlay').checked);
   audio.update();
   pollGamepad(now);
-  requestAnimationFrame(animate);
 }
 
 function focusables() {
@@ -378,7 +393,12 @@ function bindControls() {
   setupFullscreen(game,get('fullscreen'),message=>{if(message)narration.textContent=message;});
   get('speed').onclick=event=>{if(event.target.dataset.speed)updateSpeed(Number(event.target.dataset.speed));};
   updateSpeed(speed);
-  for(const key of ['mode','style'])get(key).onchange=()=>{game.dataset[key]=get(key).value;};
+  get('mode').onchange=()=>{game.dataset.mode=get('mode').value;};
+  get('style').value=game.dataset.style=theme;
+  get('style').onchange=()=>{
+    game.dataset.style=get('style').value;
+    try {localStorage.setItem(themeKey,get('style').value);} catch { /* In-memory fallback. */ }
+  };
   const syncMotion=()=>game.toggleAttribute('data-reduced',reduced());
   get('motion').onchange=syncMotion;
   motionQuery.addEventListener('change',syncMotion);
@@ -388,12 +408,16 @@ function bindControls() {
     if(get('music').checked)audio.unlock();
   };
   document.addEventListener('visibilitychange',()=>audio.setHidden(document.hidden));
-  get('preset').onchange=()=>{
+  const syncFixture=()=>{
     const preset=get('preset').value;
+    const count=preset==='custom'?Number(get('count').value):presets[preset].party;
     get('custom').hidden=preset!=='custom';
-    get('conditions').hidden=preset==='gaunt';
+    get('injured').disabled=preset==='gaunt';
+    get('ko').disabled=preset==='gaunt'||count===1;
+    get('radiant').disabled=count!==2;
   };
-  get('count').onchange=()=>{get('ko').disabled=get('radiant').disabled=Number(get('count').value)===1;};
+  get('preset').onchange=get('count').onchange=syncFixture;
+  syncFixture();
   for(let i=0;i<6;i++) {
     const select=node('select');
     select.setAttribute('aria-label','Enemy slot '+(i+1));
@@ -406,7 +430,8 @@ function bindControls() {
     const preset=get('preset').value;
     const count=preset==='custom'?Number(get('count').value):presets[preset].party;
     const next={preset,party:count,foes:[...get('enemy-slots').querySelectorAll('select')].map(el=>el.value).filter(Boolean),
-      injured:get('injured').checked,status:get('status').checked,ko:count>1&&get('ko').checked,radiant:get('radiant').checked&&preset==='custom'};
+      injured:get('injured').checked,status:get('status').value,emptyMp:get('empty-mp').checked,ko:count>1&&get('ko').checked,
+      scripted:preset==='custom'&&get('scripted').checked,radiant:get('radiant').checked&&preset==='custom'};
     comparison.close();
     start(next);
   };
@@ -420,6 +445,7 @@ function bindControls() {
   document.addEventListener('keydown',event=>{
     if(event.ctrlKey||event.metaKey||event.altKey)return;
     const key=event.key.toLowerCase();
+    if(event.repeat&&['enter','z',' '].includes(key)){event.preventDefault();return;}
     if(['escape','x'].includes(key)) {event.preventDefault();back();return;}
     if(['select','input'].includes(event.target.tagName?.toLowerCase()))return;
     const direction={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[key];
@@ -446,11 +472,23 @@ async function loadData() {
 }
 
 try {
-  const [records,renderer]=await Promise.all([loadData(),createBattleRenderer(get('stage').querySelector('canvas'))]);
+  const [records,view]=await Promise.all([loadData(),createBattleRenderer(get('stage').querySelector('canvas'))]);
   data=previewData(records);
-  draw=renderer;
+  renderer=view;
   bindControls();
   start({preset:'woodland'});
+  new ResizeObserver(()=>{
+    layoutBattle();
+    // Keep the same control focused if a viewport change rebuilds target buttons.
+    const focus= document.activeElement.closest('[data-fighter], .hero-panel');
+    const identity=focus?.dataset.fighter ?? focus?.dataset.target ?? focus?.dataset.actor;
+    renderFighters();
+    if(identity) {
+      const area=focus.dataset.fighter?fighterBox:partyBox;
+      [...area.querySelectorAll('button')].find(item=>
+        [item.dataset.fighter,item.dataset.target,item.dataset.actor].includes(identity))?.focus({preventScroll:true});
+    }
+  }).observe(get('battlefield'));
   requestAnimationFrame(animate);
 } catch(error) {
   narration.textContent=error.message;

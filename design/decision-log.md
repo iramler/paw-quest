@@ -264,3 +264,12 @@ The previous roadmap and decision register remain linked for historical numbers 
 ### Christmas release scope approval
 
 The user approved the consolidation with one release planning change. All approved battle interface features target the Chapter 1 Christmas release, including the expandable log, enemy and status inspection, individual level-up screens and persistent status presentation. This supersedes the earlier scheduling recommendation that placed some approved interface features after Chapter 1. Complete the playable route first, retain lower priority for the listed interface work, and reassess scope only if development progress warrants it. Functional specifications remain as approved.
+
+## Battle interface sandbox refinement — 2026-12-02
+
+Source: physical visual playtest and the user’s Battle Interface Sandbox Refinement 2 implementation request.
+
+- **Approved:** Mode D Clean Illustrated RPG for production environments. The woodland and cave comparisons favored its silhouettes and clarity. This supersedes Mode D’s proposed direction status. Mode C remains a reference. Individual assets still require acceptance.
+- **Approved:** Navy and gold as the default interface theme, with persistent optional parchment. Theme and environment are independent selections.
+- **Approved:** BI-001 contextual Wait replaces Defend for conscious Entangled heroes, using the existing action opportunity without bonuses, resources or a status cleanse. BI-002 uses environment ground zones, compact size-aware staggered formations and a five-member HUD that fills the available width.
+- **Implemented for review:** BI-003 regression coverage reproduces one targetless fallback rejection and verifies Wait and visible queue recovery. Exact circumstances of the intermittent physical report remain unconfirmed. Revised formation geometry, maximum-occupancy readability, exact Halo height, physical-device usability and comprehensive functional playtesting remain open.

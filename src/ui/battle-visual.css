@@ -28,7 +28,7 @@ select { min-height:34px; padding:4px 8px; }
 .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; color:var(--ink); }
 #battlefield {
   min-width:0; position:relative; isolation:isolate;
-  background:#375541 url('../../assets/experimental/battle-visual/woodland-d.webp') center 44% / cover no-repeat;
+  background:#375541 url('../../assets/experimental/battle-visual/woodland-d.webp') center 78% / cover no-repeat;
 }
 [data-mode=c][data-region=woodland] #battlefield { background-image:url('../../assets/experimental/battle-visual/woodland-c.webp'); }
 [data-mode=c][data-region=cave] #battlefield { background-color:#453348; background-image:url('../../assets/experimental/battle-visual/cave-c.webp'); }
@@ -45,24 +45,23 @@ select { min-height:34px; padding:4px 8px; }
 .tools { display:flex; gap:5px; }
 .icon { display:grid; place-items:center; min-width:36px; font-size:20px; }
 #narration { position:absolute; z-index:3; top:calc(var(--top) + 2px); left:50%; transform:translateX(-50%); margin:0; padding:8px 13px; text-align:center; max-width:calc(100% - 390px); min-width:180px; line-height:1.15; }
-#stage { position:absolute; inset:max(calc(var(--top) + 48px),14%) var(--safe-right) 10px var(--safe-left); }
-#stage canvas, #fighters { position:absolute; inset:0; width:100%; height:100%; }
+#stage, #stage canvas, #fighters { position:absolute; inset:0; width:100%; height:100%; }
 #stage canvas { pointer-events:none; }
 .fighter {
-  position:absolute; transform:translate(-50%,-50%); width:16.2%; height:calc(100% / var(--rows));
-  min-height:0; padding:0 1px; border:1px solid transparent; background:transparent; color:#fff7e4;
-  display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
-  pointer-events:none; text-align:center;
+  position:absolute; transform:translate(-50%,var(--hit-top)); width:var(--hit-width);
+  height:var(--hit-height); min-height:0; padding:0; border:1px solid transparent;
+  background:transparent; color:#fff7e4; pointer-events:none; text-align:center;
 }
 .fighter[data-target] { pointer-events:auto; }
-.fighter[data-target]:focus { outline:2px solid #ffde8c; outline-offset:-3px; }
-.fighter.boss { width:22%; }
-.fighter.ally { justify-content:flex-start; }
-.enemy-info { position:absolute; top:66%; width:100%; display:flex; flex-direction:column; align-items:center; }
-.boss .enemy-info { top:63%; }
+.fighter[data-target]:focus { outline:2px solid #ffde8c; outline-offset:-2px; z-index:1; }
+.enemy-info > .effects { position:absolute; bottom:calc(100% + 3px); }
+.enemy-info {
+  position:absolute; top:calc(-1 * var(--hit-top) + 2px); left:50%; transform:translateX(-50%);
+  width:var(--label-width); display:flex; flex-direction:column; align-items:center;
+}
 .enemy-name {
   display:block; font-size:clamp(10px,1.15vw,15px); font-weight:750; line-height:1.05;
-  max-width:100%; padding:2px 5px; border-radius:4px; overflow-wrap:normal;
+  max-width:100%; padding:2px 4px; border-radius:4px; overflow-wrap:anywhere;
   background:#131b29e8; color:#fff4da; text-shadow:0 1px #1a1111;
 }
 .enemy-meter { width:clamp(34px,76%,105px); height:6px; margin:2px 0 2px; }
@@ -71,18 +70,16 @@ select { min-height:34px; padding:4px 8px; }
 .fill { display:block; width:var(--fill); height:100%; background:var(--meter); }
 .enemy-meter .fill { background:var(--enemy-color); }
 .fighter[data-marker]::before {
-  content:""; position:absolute; left:50%; top:2px; transform:translateX(-50%);
-  width:18px; height:20px; background:#ffda72; filter:drop-shadow(0 1px 2px #282018);
+  content:""; position:absolute; left:50%; top:-14px; transform:translateX(-50%);
+  width:15px; height:16px; background:#ffda72; filter:drop-shadow(0 1px 2px #282018);
   clip-path:polygon(27% 0,73% 0,73% 50%,100% 50%,50% 100%,0 50%,27% 50%);
   animation:bob .8s ease-in-out infinite alternate; z-index:1;
 }
 .fighter[data-marker]::after, .fighter[data-active]::after {
-  content:""; position:absolute; left:50%; top:63%; width:50%; height:9%;
+  content:""; position:absolute; left:50%; top:calc(-1 * var(--hit-top)); width:max(22px,calc(var(--sprite-width) * .84)); height:9px;
   transform:translate(-50%,-50%); border:2px solid #ffe396; border-radius:50%;
   box-shadow:0 0 12px #ffce61c0, inset 0 0 7px #ffce61;
 }
-.fighter.ally[data-marker]::after, .fighter.ally[data-active]::after { top:78%; }
-.fighter.ally.single-row::after { top:68%; }
 .fighter[data-active]:not([data-marker])::after { border-style:dashed; opacity:.72; }
 @keyframes bob { to { transform:translate(-50%,5px); } }
 [data-reduced] .fighter::before { animation:none; }
@@ -105,7 +102,7 @@ select { min-height:34px; padding:4px 8px; }
 #commands.target-controls { border:0; padding:0; background:none; box-shadow:none; top:auto; bottom:3px; transform:translateX(-50%); }
 #commands.target-controls button { width:auto; padding-inline:12px; }
 #party {
-  display:flex; justify-content:center; align-items:stretch; gap:6px; z-index:3; min-width:0;
+  display:flex; justify-content:center; align-items:stretch; gap:clamp(4px,.7vw,12px); z-index:3; min-width:0;
   padding:8px var(--safe-right) max(8px,env(safe-area-inset-bottom)) var(--safe-left);
   background:color-mix(in srgb,var(--panel),#151823 22%); border-top:1px solid var(--line);
 }
@@ -114,6 +111,7 @@ select { min-height:34px; padding:4px 8px; }
   flex:0 1 242px; min-width:0; max-width:242px; min-height:82px; padding:6px;
   text-align:left; align-items:center; position:relative;
 }
+#party[data-count='5'] .hero-panel { flex:1 1 0; max-width:none; }
 .hero-panel img { width:100%; height:64px; object-fit:contain; object-position:center; border-radius:5px; background:color-mix(in srgb,var(--button),transparent 23%); }
 .hero-panel:not([data-target]):not([data-actor]) { cursor:default; }
 .hero-panel[data-active] { box-shadow:inset 0 0 0 1px var(--accent); border-color:var(--accent); }
@@ -145,8 +143,7 @@ a { color:var(--accent); }
 .rotate { display:none; }
 #game.viewport-fill { position:fixed; inset:0; z-index:10; }
 @media (max-height:420px) {
-  #stage { inset-block:calc(var(--top) + 47px) 10px; }
-  #narration { top:calc(var(--top) + 2px); padding:5px 6px; font-size:11px; min-width:0; max-width:29%; width:max-content; }
+  #narration { top:calc(var(--top) + 2px); padding:4px 5px; font-size:10px; min-width:0; max-width:29%; width:max-content; }
   #toolbar button { min-height:30px; }
   #commands { padding:5px; }
   #commands button { min-height:28px; }
@@ -155,15 +152,21 @@ a { color:var(--accent); }
   .hero-panel { min-height:57px; padding:3px; gap:4px; }
   .hero-panel img { height:45px; }
   .enemy-name { font-size:10px; letter-spacing:-.22px; padding:1px 2px; }
-  .fighter.dense .enemy-info { top:58%; }
   .enemy-meter { margin:1px; height:5px; }
 }
 @media (orientation:portrait) and (pointer:coarse) {
   .rotate { display:block; position:absolute; bottom:18%; left:50%; transform:translateX(-50%); padding:10px; z-index:6; text-align:center; }
   .compare-grid { grid-template-columns:1fr; }
   #narration { top:calc(var(--top) + 40px); max-width:80%; }
-  #stage { top:calc(var(--top) + 75px); }
 }
 @media (prefers-reduced-motion:reduce) {
   .fighter::before { animation:none; }
+}
+
+@media (max-width:550px) and (orientation:landscape) {
+  #party[data-count='5'] .hero-panel { grid-template-columns:minmax(18px,23%) minmax(0,1fr); gap:3px; }
+  #party[data-count='5'] .hero-name { font-size:10px; }
+  #party[data-count='5'] .effects { white-space:normal; }
+  #toolbar button { padding-inline:5px; min-width:29px; }
+  .enemy-name { font-size:9px; letter-spacing:-.22px; }
 }
