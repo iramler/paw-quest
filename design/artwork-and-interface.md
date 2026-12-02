@@ -2,10 +2,10 @@
 
 ## Approved direction
 
-- Landscape-only game layout with phone usability; keyboard and mouse support also desired. Controller support is optional if easy.
+- Landscape-only game layout with phone usability; keyboard and mouse support also desired. Support keyboard, mouse, standard controller and touchscreen.
 - Side-view battles inspired by Final Fantasy 1; ensure monsters face toward the party rather than away.
 - Dialogue portraits appear on the left only for Paw Quest 1. No need to implement mirrored right-hand portraits at present.
-- Lyra and Halo have character-art development and animation preview work. Halo uses four movement directions.
+- The approved Lyra and Halo exploration and battle assets are implemented under `assets/lyra/` and `assets/halo/`. Preserve their designs, textures and animations. Halo uses four movement directions.
 - Halo's pink cheeks were questioned; do not treat them as a locked visual feature. Pixel density should remain consistent with Lyra; revised preview was accepted.
 - Halo Heal animation should be shared with or match Lyra's. Verify Lyra's actual specials and animation mappings before implementing Halo's full special set.
 - Slimes: single base art with green and amber palette variants; no blue.
@@ -55,7 +55,9 @@ No binary assets are included in this documentation commit. Accepted previews ar
 
 Provisional production specifications from the artwork discussion: PNG RGBA, bottom-center alignment, tightly cropped 256 × 256 standard monster canvas, 512 × 512 large monster canvas, 512 × 512 or larger boss canvas (Gaunt proposed at 512 × 512). Dimensions explicitly provisional pending battle-interface testing. Static sprites initially with code-driven movement/effects; separate aura overlays and purification sprite swap/animation proposed, not finalized. Generate separate palette-swapped PNGs using Python rather than runtime filters (proposed workflow; single base slime sprite and color swaps explicitly approved). Exact filenames, dimensions, frame counts, timings, portrait emotions and animation mappings still require verification.
 
-## Recovered UI specifications — 2026-11-28
+## Historical UI notes — 2026-11-28
+
+The [Battle interface](battle-interface.md) governs current approved battle UX, including always-visible enemy HP bars, explicit confirmation and controller support. The following is a historical recovered baseline.
 
 Source: original UI Design Choice conversation, retrieved user constraints and prior approved summary (not full verbatim transcript). Classic SNES JRPG with modern usability; landscape-only consistent 16:9 viewport; keyboard/mouse and virtual touch D-pad; controller optional if easy. Minimal exploration HUD; single-file party led by Lyra. Select all party actions before round resolution; hidden speed-based initiative. Toggleable enemy HP bars without numerical HP; brief narration and floating combat numbers; adjustable battle speed. Simple quest journal without navigation markers. Portraits for important dialogue, left only per later artwork approval. Three manual slots plus autosave and versioned import/export, per current exploration rules. Later FF1-style side-view orientation supersedes earlier battle presentation.
 
@@ -87,9 +89,9 @@ User requested alphabetical labels for repeated species. Assign A–F independen
 ## Defend command — approved 2026-11-29
 All playable characters may Defend from level 1, at zero MP, without a target. Consumes the action opportunity at round start before speed-based actions, doubles effective DEF multiplicatively with temporary modifiers for the current round only, permits critical hits, can be repeated, and is blocked while Entangled. An already-entangled hero attempting Defend receives no stance and loses the next speed-ordered action opportunity; restraint applied after a successful stance persists to the next opportunity without canceling existing protection. No generic enemy Defend. Supersedes earlier no-Defend decision. Automated and browser verification pending.
 
-## Willowbrook painterly storybook direction
+## Earlier Willowbrook painterly direction
 
-Style A is approved for Willowbrook and supersedes the earlier 16-bit environmental target. Use illustrated, textured woodland assets with soft outlines, warm light, mossy timber cottages and consistent perspective. Keep Lyra's calico markings, purple cape and dark trousers, Halo's mottled purple-green body, wings and halo, and Whiskerpaw's gray squirrel features, brown robe, glasses and beard. The game's approved controls and landscape framing still apply.
+Style A was approved for an earlier Willowbrook art pass. The production pixel environment was subsequently provisionally accepted. The current illustrated modes are experiments while final production direction remains Proposed. The earlier brief called for textured woodland assets with soft outlines, warm light, mossy timber cottages and consistent perspective. Keep Lyra's calico markings, purple cape and dark trousers, Halo's mottled purple-green body, wings and halo, and Whiskerpaw's gray squirrel features, brown robe, glasses and beard. The game's approved controls and landscape framing still apply.
 
 ### Woodland runtime art and input
 
@@ -101,3 +103,9 @@ The active Willowbrook direction is the low-resolution pixel environment. The Wo
 The expand icon stays in the header in exploration and combat. Supported browsers can hide browser chrome with element fullscreen. When denied or unavailable, the game fills the browser viewport and can still toggle back. A landscape lock is requested on supported touch browsers when entering native fullscreen. The rotate prompt remains available on portrait phones. Canvas scaling maintains the 16:9 frame and nearest-neighbor rendering. The layout reacts to the available viewport and safe-area insets.
 
 The Willowbrook NPC art mapping is separate from the dialogue and quest identifiers. Parents, Whiskerpaw, Hazel and Pebble use preview sprites. Thimble, Finn and Poppy, Moss, Dock, Eugene and Buck have provisional pixel sprites. Lyra and Halo use their approved sheets and portraits. The mirror, four garden blooms, bush indicator and ember overlay use the established environment palette.
+
+## Experimental direction and assets
+
+Illustrated Storybook Mode C is Implemented in the comparison sandbox. Clean Illustrated RPG Mode D is Proposed and exists as a mockup. See the [comparison inventory](willowbrook-visual-comparison.md). Final environmental and battle art choices are open. A higher Halo hover is Proposed. Test positioning with the approved sprite, size and animation intact.
+
+The approved Lyra and Halo source archives were available for this audit. The current game includes their runtime frames and animation mappings. Gaunt’s corrupted and cleansed concepts and the pink Angel direction are approved creative references. Production sprites for those states and the complete remaining NPC, enemy and cave asset sets still require review and integration.

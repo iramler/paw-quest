@@ -90,3 +90,11 @@ Gaunt’s working profile is **380 HP, 20 MP, 52 ATK, 44 DEF, 30 SPD** (previous
 The revised Normal direct woodland route averages about 20 regular battles and 648 XP at the cave entrance. Ten cave encounters project roughly 1,296–1,555 cumulative XP using outer-to-deep mean group rewards as endpoints. A five/five split projects about 1,425 XP; level 5 requires 1,000 and level 6 requires 1,500. This is a plausibility calculation, with no cave map or arrival distribution measured. Retain existing runtime encounter rates and XP for now. If the connected cave routinely brings direct players to level 6, trial 7–9 cave battles by increasing cave intervals before considering lower XP; this is a proposal only.
 
 Gaunt’s 600 XP advances a level-5 entrant with 1,000–1,499 XP to level 6. Level-6 entrants with at least 1,500 XP reach at least level 7. Keep the reward pending route playtesting.
+
+## Consolidated production boundary
+
+**Implemented:** The live route ends at the Gaunt’s Cave entrance. The approved [Willowbrook script](dialogue/chapter-1.md) governs Scenes 01–05, including italicized nonverbal actions, repeatable tutorial, the Heartstone and Buck’s separate farewell gate. Woodland progression, both the mandatory +5 HP and optional woodland +2 MP rewards, and the open foothills route exist. Current opening fixes and physical-device checks remain in [#48](https://github.com/iramler/paw-quest/issues/48).
+
+**Approved:** The cave, rescue, purification, escort, village ending and Chapter 1 completion save remain production integration work. The objective presented to the player is to free Angel. Keep her mechanical loss condition undisclosed. The sandbox expresses it explicitly today. Preserve the approved Radiant Blade unlock at purification and the numerical defaults above.
+
+**Proposed:** Final dialogue outside the approved opening, release art and dungeon-level encounter tuning remain for review. See the [roadmap](../ROADMAP.md) and [open register](unresolved-decisions.md).

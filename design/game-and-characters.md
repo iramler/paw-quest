@@ -16,6 +16,8 @@ Alice is Flora's younger sister. The user intends eventual quest incorporation. 
 
 ## Character progression
 
+All party members share a level and XP total. Keep character-specific stats, unlocks and upgrades. See [Combat and progression](combat-and-progression.md#progression--approved-working-coefficients) and the [shared XP presentation](battle-interface.md#victory-level-up-and-return).
+
 - Each character has three types of permanent stat boosts: HP, MP, and that character's primary stat; minor, regular and major tiers. Automatically applied on acquisition, cumulative, no inventory. See [Chapter 1 rewards](chapter-1.md#rewards-and-progression).
 - Multiple copies of these items can be obtained, analogous to seeds in Dragon Quest.
 - Lyra's travel abilities are specials, not a separate conventional spell system.
@@ -49,5 +51,7 @@ Main story 8–12 hours; completionist 12–15 hours; opening vertical slice 30�
 
 Fixed additive cumulative bonuses stored separately from level-derived stats, applied after intrinsic growth modifiers (including Spruce's 1.5× HP). Acquisition increases current HP/MP by the corresponding maximum increase, capped at maximum. Persist through defeat, level-ups and chapter transitions. Automatically applied, no inventory. Primary stats: Lyra/Tibbons/Silkena ATK, Halo SPD, Spruce DEF. Values subject to playtesting.
 
-### Difficulty-dependent level-up recovery — 2026-11-29
+### Historical level-up recovery — Normal MP rule Superseded
+
+Use the [current recovery rules](combat-and-progression.md#current-chapter-1-playtest-recovery--2026-11-30). Normal restores full HP and adds 50% of the new maximum MP rounded upward per level, capped at the new maximum. The following records the earlier working rule.
 Approved: Easy fully restores HP/MP; Normal fully restores HP and adds only the increase in maximum MP; Hard adds only the increases in maximum HP/MP. Apply total growth across multiple levels, capped at new maxima. KO heroes leveling up revive under the same rules (Hard minimum 1 HP); KO heroes not leveling up revive at 1 HP after victory. Permanent upgrades unchanged; explicit story recovery remains independent. Supersedes universal full restoration. Manual Gaunt baseline: L6 +5 HP defeat round 14 (122 boss HP); L7 +5 HP victory round 14; L6 no upgrade victory round 16 and level 7. All four Angel heals used each time; Angel unharmed. No boss balance changes. Simulation and browser verification pending.

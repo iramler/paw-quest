@@ -4,6 +4,8 @@ Status: this combines explicit user decisions and working story outlines. Specif
 
 ## Chapter 1 — The First Ember
 
+See [Chapter 1](chapter-1.md) for the approved event order and current production boundary, and [the dialogue script](dialogue/chapter-1.md) for approved opening scenes.
+
 Internal quest name: Angel's Rescue.
 
 See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered quest gates, maps, NPCs, Gaunt battle and purification, Angel residency and morning transition. Narrative concept recovered; exact scripts and production content remain open.

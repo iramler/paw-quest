@@ -50,3 +50,7 @@ The recommended next milestone is to choose a direction after playtesting this c
 The automated suite has 94 passing tests. Headless Chromium exercised mode switching, fountain collision, the cottage door, quest state, independent saves and preferences, real media continuity, restart, keyboard and simulated standard-gamepad controls, and fullscreen. Emulated landscape phone (568 × 320) and tablet (1180 × 820) checks exercised the touch controls. The production page stayed at 768 × 432 and requested no sandbox art.
 
 In a short stationary sample after setup, all three modes reached a median frame interval of approximately 16.7 ms in the headless desktop run. The emulated phone and tablet also reached that median in C. This measures one running scene on the test host. Hardware performance, thermal limits and fully subjective music/art pairing remain open for physical-device playtesting.
+
+## Later art workshop exploration
+
+Clean Illustrated RPG Mode D is Proposed. The workshop explored a brighter, cleaner illustrated treatment. Mode C remained the preferred existing sandbox mode in the workshop, with final direction still open. The follow-up mockups explored Willowbrook, Lyra’s house, the forest and Gaunt’s Cave in both directions. Mode D is a mockup reference and is absent from the playable comparison selector. Use rough mockup geometry and characters only as atmosphere reference. Keep approved Lyra and Halo assets and test a higher Halo hover as a placement experiment.

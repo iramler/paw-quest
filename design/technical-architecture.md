@@ -92,3 +92,7 @@ Chapter 1 exploration uses the existing exploration screen and production party 
 ### Willowbrook scripted opening
 
 Approved lines and visual cue IDs live in `src/data/willowbrook-dialogue.js`. The Willowbrook engine advances pages and validated choice indices, applies story effects and gates travel. The UI renders the current page and visual cue, routes keyboard, pointer, touch and standard gamepad input through the same engine and saves between completed scenes. The fullscreen controller uses browser fullscreen and orientation events with a viewport CSS fallback. The battle model and encounter data use the existing implementation.
+
+## Current interface integration boundary
+
+The [battle interface specification](battle-interface.md) supersedes historical presentation proposals. Current production boundaries are Lyra/Halo combat, six possible enemies, per-action playback snapshots, exploration save version 1, settings persisted locally, approved audio infrastructure and a separate visual comparison renderer. Future battle UI should reuse the production engine, with explicit queue confirmation and revision, scalable presentation and action-time feedback. Keep five-member and long Special list cases exercisable with fixtures. Verify save compatibility when adding shared progression presentation and persistent battle preferences.

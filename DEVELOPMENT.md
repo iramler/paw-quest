@@ -1,14 +1,41 @@
 # Development
-Install Node 22 or newer. No dependencies or build step. Run `npm test` and `npm run dev`, then open http://127.0.0.1:8080/sandbox/. Use native keyboard focus and pointer/touch controls. The sandbox currently demonstrates module loading, Canvas and deterministic RNG only. Use feature branches and PRs; keep main stable. CI and actual desktop/mobile/Pages verification are pending. Root landing page is unchanged. Use relative URLs for project Pages hosting.
 
-Verification: GitHub Actions run 46263032148 completed successfully, including npm test on Node 22, for commit fd558cfc. Browser, mobile and Pages verification remain outstanding; foundation not accepted yet.
+Install Node 22 or newer. Run `npm test` and `npm run dev`. The game uses native ES modules with no dependency install or build step. Use relative asset URLs for GitHub Pages and keep changes on feature branches until review.
+
+| Entry point | Purpose |
+|---|---|
+| [Willowbrook](https://iramler.github.io/paw-quest/willowbrook/) | Current opening and Woodland Trail through the cave entrance |
+| [Combat sandbox](https://iramler.github.io/paw-quest/sandbox/) | Standalone party combat, Gaunt/Angel and balance fixtures |
+| [Exploration sandbox](https://iramler.github.io/paw-quest/exploration/) | Independent movement and interaction checks |
+| [Willowbrook visual comparison](https://iramler.github.io/paw-quest/willowbrook-visual/) | Baseline and experimental rendering comparison |
+
+Use the same paths at `http://127.0.0.1:8080` for local development. See the [roadmap](ROADMAP.md) for present implementation and release gaps.
+
+## Maintaining the project record
+
+GitHub is the canonical project record. ChatGPT project conversations are design workshops. Consolidate an explicit approval into the relevant specification before treating it as binding, and record the decision and evidence in the [decision log](design/decision-log.md). Preserve chronology when a newer decision marks an earlier one Superseded. Put unresolved choices and evidence gaps in the [register](design/unresolved-decisions.md).
+
+For each Work session:
+
+1. Review the applicable [approved design documents](design/README.md) and check that source, tests and merged PRs match the current status.
+2. Identify the [roadmap item](ROADMAP.md) or [GitHub issue](https://github.com/iramler/paw-quest/issues). Record category, priority, target release, design references, acceptance criteria and dependencies for new work.
+3. Preserve approved decisions. If approved instructions conflict or material is missing, record the conflict and request review when it blocks the work.
+4. Update the specification and decision log when approved changes occur. Cite the decision source or identify the limit of the evidence.
+5. Use Proposed, Approved, Implemented, Verified, Deferred and Superseded as defined in the roadmap. Mark only the tested and accepted scope Verified.
+6. Record automated results, browser checks, physical devices and user acceptance separately. Include the build or PR and state what still requires manual verification.
+7. Update the roadmap and linked issues. Keep fixes awaiting acceptance in the verification backlog and deduplicate against existing issues and merged work.
+8. Report what changed, what remains open, decisions made during implementation and any release impact.
+
+## Retained verification and development notes
+
+The dated notes below describe the build at the time of each check. Use the roadmap and current specifications for present status.
 
 ## Deployment verification — 2026-11-29
 User screenshot confirms Pages publishes main / (root). PR #1 merged after successful CI. User confirmed all five desktop smoke checks at https://iramler.github.io/paw-quest/sandbox/: load, placeholder rendering, sample generation, seed reset reproducibility, and return to landing page. Landscape mobile remains unverified; concrete gameplay data and state schemas remain outstanding. Proceed with Chapter 1 combat data and shared engine; no gameplay changes.
 
 ## Willowbrook playtest
 Run `npm test` and `npm run dev`, then open `http://127.0.0.1:8080/willowbrook/`.
-Start a new game, meet Whiskerpaw, follow the clue, and escort Halo back. Check Party and Upgrades before trying the eastern trail. Save and reload during the escort and after recruitment. The trail is the endpoint of this build. Combat and exploration sandboxes retain their own entry points.
+Start a new game, meet Whiskerpaw, follow the clue, and escort Halo back. Check Party and Upgrades before trying the eastern trail. Save and reload during the escort and after recruitment. The route currently ends at Gaunt’s Cave entrance. Combat and exploration sandboxes retain their own entry points.
 
 Willowbrook uses browser-local slots and a separate autosave. The version 1 portable JSON envelope is implemented in `src/engine/willowbrook.js`. It stores persistent gameplay state and reconstructs derived hero stats on load. Future versions will need migrations when the schema changes.
 
@@ -34,8 +61,8 @@ Verification for PR #29: 67 Node tests and the seeded combat CI job passed. A 10
 
 - **PQ-001** — Halo appears on the west side of the bush and approaches Lyra along the clear path. Regression coverage checks all three legal sides of interaction.
 - **PQ-002** — Residents take short steps within their existing interaction tiles, with staggered pauses. The animation clock pauses during dialogue, the chapter title, and menus. Buck and Dock stay stationary. Tile occupancy and saves use the original anchors.
-- **PQ-003** — Full-round combat log presentation remains deferred.
-- **PQ-004** — Scene 05 presents the approved urgent Wibble as a nonverbal caption and animation before Whiskerpaw responds. The scene also captions his approved change in expression using the existing art.
+- **PQ-003** — The earlier deferral is Superseded by the approved expandable encounter log. Its implementation is tracked in [#49](https://github.com/iramler/paw-quest/issues/49).
+- **PQ-004** — Scene 05 presents the approved urgent Wibble as a nonverbal caption and animation before Whiskerpaw responds. See the [approved sequence](design/dialogue/chapter-1.md) for later narrative refinements. The scene also captions his approved change in expression using the existing art.
 - **PQ-005** — The existing combat engine reselects a living enemy when the queued target falls. Regression tests verify the resulting action target and MP cost for Attack, Holy Light, and Power Slash when both heroes select the same enemy. A special queued after the final enemy falls uses no MP.
 - **PQ-006** — The mirror is beside Lyra’s bed, and Lyra looks toward it during the opening. Version 1 saves on the newly occupied tile resume one step south.
 

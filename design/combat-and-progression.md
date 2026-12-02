@@ -1,5 +1,7 @@
 # Combat, monsters and progression
 
+Use the [battle interface specification](battle-interface.md) for commands, ordering of presentation, and accessibility. This document governs mechanics and numerical defaults.
+
 ## Approved decisions
 
 - Side-view battles inspired by Final Fantasy 1 supersede the earlier Dragon Quest-style battle presentation. Monsters occupy the left facing right; heroes occupy the right facing left.
@@ -23,13 +25,13 @@
 
 ## Combat rules — approved v1.0
 
-Traditional turn-based combat; select all party actions before resolution. Commands: Attack (single target, free), Special (MP), Combo, Defend (free), Flee (party-wide). No equipment, weapon upgrades or conventional combat consumables; permanent stat-boost items remain an exception (see game-and-characters). No elemental affinities or separate physical/magic defenses. HP, MP, ATK, DEF, SPD are the five stats. Specials unlock automatically and remain available.
+Traditional turn-based combat; select all party actions before resolution. Primary commands are Attack (single target, free), Special (MP), Defend (free) and Flee (party-wide). Combination selection follows the [battle interface rules](battle-interface.md#combination-attacks). No equipment, weapon upgrades or conventional combat consumables; permanent stat-boost items remain an exception (see game-and-characters). No elemental affinities or separate physical/magic defenses. HP, MP, ATK, DEF, SPD are the five stats. Specials unlock automatically and remain available.
 
 Damage = max(1, round((effective ATK - 0.5 × effective DEF) × ability multiplier × R × C)), with R in [0.90, 1.10], C = 2 on a critical hit (5% chance), otherwise 1. No misses or evasion. All percentage-based healing and recovery (including revival, combos, enemy healing and HP/MP recovery) rounds upward, capped at maximum. Healing is deterministic, percentage of recipient maximum HP, capped at max HP, independent of ATK; ordinary healing excludes KO allies. Revival succeeds 100%. Healing specials usable during exploration.
 
 Buffs/debuffs last three rounds including casting round; same-stat effects do not stack, stronger takes precedence, reapplication refreshes duration, effects expire at combat end. Tibbons can buff himself. Bosses susceptible to stat debuffs; immune to Silken Cocoon. SPD affects initiative only.
 
-Defend stances activate at round start before actions; Paw of Unity retains first action priority. All other actions including Spruce specials and enemies use effective SPD at round start; ties random, SPD changes affect next round, other effects immediate. Regular combos use faster participant's SPD and consume both turns. KO cancels pending actions; defeated enemy targets automatically retarget living enemies. Early ordinary enemies target uniformly at random; later weighted targeting may use these existing defaults. Target weights Lyra 3, Halo 1, Tibbons 2, Silkena 2, Spruce 4; normalize over conscious present members. Guardian's Call overrides single-target enemy attacks, not AoE.
+Defend stances activate at round start before actions; Paw of Unity retains first action priority. All other actions including Spruce specials and enemies use effective SPD at round start; ties random, SPD changes affect next round, other effects immediate. Regular combos use the slowest participant’s effective SPD and consume both turns. This Approved rule supersedes faster-participant initiative, which remains in the current engine. Recheck eligibility immediately before execution. Failed combinations consume actions without consuming MP. KO cancels pending actions; defeated enemy targets automatically retarget living enemies. Early ordinary enemies target uniformly at random; later weighted targeting may use these existing defaults. Target weights Lyra 3, Halo 1, Tibbons 2, Silkena 2, Spruce 4; normalize over conscious present members. Guardian's Call overrides single-target enemy attacks, not AoE.
 
 ## Character specials — approved baseline
 
@@ -113,7 +115,7 @@ See [character ratings](game-and-characters.md). For rating r and level L, stat 
 | DEF | 5+2r | r |
 | SPD | 5+r | 0.5r |
 
-Spruce has 1.5× maximum HP. Global level cap and Chapter 1 cap both configurable, initially 30; effective cap is the lower of global and chapter cap. XP stops at cap, excess discarded; never reduce existing levels retroactively. XP to next level = 100L; cumulative XP = 50L(L−1). Every member receives full XP including KO members; recruits match Lyra's level and XP. Bosses award XP; quests may award XP in later chapters but not Chapter 1; no XP for fleeing or unsuccessful encounters. Level-up recovery and revival depend on difficulty (see approved rules below). Avoid mandatory grinding on normal; harder modes may require more.
+Spruce has 1.5× maximum HP. Global level cap and Chapter 1 cap both configurable, initially 30; effective cap is the lower of global and chapter cap. XP stops at cap, excess discarded; never reduce existing levels retroactively. XP to next level = 100L; cumulative XP = 50L(L−1). The party shares one total XP value and one level. It earns the full encounter award once, including when some members are KO, and recruits join at the party’s level. The present engine tracks equivalent per-hero XP, and the approved single-bar presentation is pending. Bosses award XP; quests may award XP in later chapters but not Chapter 1; no XP for fleeing or unsuccessful encounters. Level-up recovery and revival depend on difficulty (see approved rules below). Avoid mandatory grinding on normal; harder modes may require more.
 
 
 ## Chapter 1 progression targets — approved working defaults (2026-11-28)
@@ -147,7 +149,7 @@ Balanced/Standard, Bruiser/Brute and Guardian/Armored are equivalent labels for 
 |DEF|0.75|0.90|1|1.10|
 |SPD|0.80|0.90|1|1|
 
-Ordinary 0–2 specials (Chapter 1 roster explicitly includes basic-attack-only enemies), 1–3 rounds; elite 2–3 specials, 3–5 rounds; mini-boss 4–7 rounds; major boss 3–5 specials, 6–10 rounds. Maximum six enemies including bosses and summons. General group-size guidelines opening 1–2, early 2–3, middle 3–4, late 3–5; specific Chapter 1 regional distributions and ordinary cap of four supersede these guidelines locally. AI weighted random, conditional (e.g. healing below 30% as illustrative), or scripted by round/HP. No instant death, permanent status effects, MP drains or enrage timers; telegraph particularly powerful attacks one round ahead. Fleeing unavailable for all scripted encounters; difficulty rules above govern ordinary encounters; no XP and retain HP/MP losses except KO allies revive at 1 HP on successful flee.
+Ordinary 0–2 specials (Chapter 1 roster explicitly includes basic-attack-only enemies), 1–3 rounds; elite 2–3 specials, 3–5 rounds; mini-boss 4–7 rounds; major boss 3–5 specials, 6–10 rounds. Maximum six enemies including bosses and summons. General group-size guidelines opening 1–2, early 2–3, middle 3–4, late 3–5; specific Chapter 1 regional distributions and ordinary cap of four supersede these guidelines locally. AI weighted random, conditional (e.g. healing below 30% as illustrative), or scripted by round/HP. No instant death, permanent status effects, MP drains or enrage timers; selected future powerful attacks may use optional preparation phases with time to respond. Ordinary attacks and the existing Gaunt battle retain their current behavior. Fleeing unavailable for all scripted encounters; difficulty rules above govern ordinary encounters; no XP and retain HP/MP losses except KO allies revive at 1 HP on successful flee.
 
 ## Internal balancing — approved approach, unvalidated calibration
 

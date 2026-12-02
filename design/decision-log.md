@@ -240,3 +240,27 @@ Approved: Power Slash and Halo’s Healing Wave unlock at level 5; the Normal Ga
 ### Approved Willowbrook opening implementation — 2026-11-30
 
 [Scenes 01–05](dialogue/chapter-1.md) supersede the preview dialogue, book difficulty control and earlier tentative Halo naming. Lyra names Halo in the bush scene. Halo follows immediately and becomes combat-ready during the mandatory return. The Heartstone is awarded before the tutorial decision, and the farewell is the departure gate. The new game defaults to Normal without an up-front selector. Resident placement, short synthesized cues, viewport fullscreen fallback and between-scene save checkpoints are implementation decisions. No combat or balance values changed.
+
+## Design consolidation — 2026-12-01
+
+The consolidation request supplies the approved [battle interface](battle-interface.md). Reconciled against main at `7195a0c`, merged implementation PRs, approved source packages and accessible workshop summaries. See [evidence limits](unresolved-decisions.md#evidence-limits).
+
+| Status | Decision | Basis |
+|---|---|---|
+| Approved | Side-view battlefield with size-aware formations for up to five heroes and six enemies, contextual commands, direct targeting, explicit round confirmation, reusable scrollable Specials, persistent focus and no turn-order timeline. | Redesign Battle Layout and consolidation specification |
+| Approved | Transactional combo reservation and revision, recheck before action and slowest ordinary participant’s effective speed. Radiant Blade stays at 3 MP per participant. Paw of Unity retains its separately defined priority. | Battle interface and combat rules |
+| Approved | Sequential impact feedback, full encounter history with pause/resume, one shared party level and XP bar, accessible live battle speed, scripted battle dialogue and checkpoint defeat hook. | Battle interface |
+| Superseded | Faster ordinary-combo initiative, optional controller support, toggleable enemy HP bars and PQ-003 deferral. Current UI and engine differences are recorded separately from design. | Earlier combat/UI drafts, Willowbrook playtest and current Battle Interface approval |
+| Approved | Freeing Angel is the displayed objective. Preserve the approved encounter rules and purification unlock. The sandbox’s explicit loss warning is an implementation gap. | Chapter 1 and approved scripted battle interface |
+| Approved | Playtest defaults are about 30 ordinary battles across woodland and cave, the revised fixed XP table, revised Normal level-up MP recovery and Level 5 Power Slash, Healing Wave and Gaunt reference. Earlier numerical values are Superseded. | [PR #27](https://github.com/iramler/paw-quest/pull/27), [PR #28](https://github.com/iramler/paw-quest/pull/28) and Chapter 1 revisions |
+| Implemented | Scenes 01–05 use regular speech and italicized meaningful actions, including Halo’s nonverbal communication. The independent Buck farewell, after mentor authorization, clears the exit. This supersedes older notes that recruitment or Whiskerpaw’s farewell alone opens it. | [Chapter 1 dialogue](dialogue/chapter-1.md) and [PR #34](https://github.com/iramler/paw-quest/pull/34) |
+| Implemented | Approved Lyra and Halo assets and approved exploration music. The production art remains in use. Cave soundtrack and purification transitions have fixture coverage pending the connected cave. | [PR #22](https://github.com/iramler/paw-quest/pull/22), [PR #25](https://github.com/iramler/paw-quest/pull/25), [PR #36](https://github.com/iramler/paw-quest/pull/36) |
+| Implemented | Illustrated Storybook Mode C in the separate visual sandbox. Production adoption is Proposed. | [PR #37](https://github.com/iramler/paw-quest/pull/37) and art workshop |
+| Proposed | Clean Illustrated RPG Mode D mockup, optional higher Halo hover using unchanged sprite art, exact defeat staging, final art, final bindings and battle recordings. | Art and audio workshops and [unresolved decisions](unresolved-decisions.md) |
+| Deferred | Future-enemy telegraph implementation, with an opt-in design approved. Gaunt retains his existing mechanics. | Battle interface |
+
+The previous roadmap and decision register remain linked for historical numbers and test references.
+
+### Christmas release scope approval
+
+The user approved the consolidation with one release planning change. All approved battle interface features target the Chapter 1 Christmas release, including the expandable log, enemy and status inspection, individual level-up screens and persistent status presentation. This supersedes the earlier scheduling recommendation that placed some approved interface features after Chapter 1. Complete the playable route first, retain lower priority for the listed interface work, and reassess scope only if development progress warrants it. Functional specifications remain as approved.

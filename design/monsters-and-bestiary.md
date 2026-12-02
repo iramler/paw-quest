@@ -55,7 +55,9 @@ Draft descriptions retained from accepted family proposals:
 
 ## Bestiary and rewards — approved
 
-Exploration menu entry; save persistent discovery and defeat counts, individual entries grouped by family. First defeat unlocks full entry: artwork, name, description, count, maximum HP/MP, abilities, tactical characteristics and XP reward. No elemental weaknesses/resistances. Further victories increment count, no grinding for unlocks. Undiscovered question-mark entries suggested, not explicitly approved. Monsters award XP only, no random drops or currency; permanent boosts from treasure chests (including possible post-boss chests) and quest completion. Every participating party member gets full summed encounter XP, including KO members; no XP for fleeing. General pacing guidelines retained; Chapter 1 has no quest XP and individual XP is approved below.
+Exploration menu entry; save persistent discovery and defeat counts, individual entries grouped by family. First defeat unlocks full entry: artwork, name, description, count, maximum HP/MP, abilities, tactical characteristics and XP reward. No elemental weaknesses/resistances. Further victories increment count, no grinding for unlocks. Undiscovered question-mark entries suggested, not explicitly approved. Monsters award XP only, no random drops or currency; permanent boosts from treasure chests (including possible post-boss chests) and quest completion. The shared party XP total receives the full summed encounter XP, including when participating members are KO; no XP for fleeing. General pacing guidelines retained; Chapter 1 has no quest XP and individual XP is approved below.
+
+Current save and journal code records discovery and defeat counts. The full reference above is Approved design with implementation and final discovery/disclosure decisions pending. [Battlefield inspection](battle-interface.md#party-status-and-enemy-information) provides a general description, approximate health, active effects and observed abilities only. The older full-entry bestiary design is a separate decision to reconcile before expansion.
 
 ## Encounters — approved
 
