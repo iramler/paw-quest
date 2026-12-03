@@ -35,6 +35,10 @@ See the [playtest guide](design/battle-visual-comparison.md) for setup, screensh
 
 See [Battle animations](design/battle-animations.md) for the design, asset provenance, browser paths and physical playtest. With the local server running, run `python tools/check-battle-animations.py` using Playwright Chromium. An optional `--capture` run also needs Pillow.
 
+## Battle audio checks
+
+See [Battle audio](design/battle-audio.md) for the approved source index, synchronized preview, loop boundaries and listening checks. With the server running, use `python tools/check-battle-audio.py` with Playwright Chromium.
+
 ## Retained verification and development notes
 
 The dated notes below describe the build at the time of each check. Use the roadmap and current specifications for present status.

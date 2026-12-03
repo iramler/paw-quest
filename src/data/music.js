@@ -25,3 +25,14 @@ export function explorationMusic(state,map) {
   }
   return locationMusic[state.mapId]??environmentMusic[map?.musicRegion??map?.zone]??null;
 }
+
+// Results recordings are loaded only when a battle result or audition uses them.
+const result = (filename,options) => ({
+  url:new URL('../../assets/audio/battle/'+filename+'.mp3',import.meta.url).href,
+  ...options,
+});
+export const battleMusicTracks = {
+  victory:result('paws_of_triumph',{loopStart:1.90739229,loopEnd:17.14548753}),
+  level:result('rising_paws',{loop:false}),
+  defeat:result('a_moment_to_rest',{loop:false}),
+};

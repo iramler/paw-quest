@@ -35,10 +35,10 @@ Music continues through ordinary dialogue, menus and encounters. Temporary overr
 
 ## Pending audio development
 
-Regular battle music, boss battle music, title-screen music, victory fanfare, defeat music, level-up fanfare, character motifs, interface sound effects, exploration sound effects, combat sound effects and Halo’s expressive wibble sounds await approval. The existing scripted recruitment and enhancement cues use the shared effects channel.
+Dedicated regular battle music, boss battle music, title-screen music, character motifs, exploration sound effects and Halo’s expressive wibble sounds await approval. The [battle audio specification](battle-audio.md) records the approved result recordings, battle events, cue architecture and shared settings. The existing scripted recruitment and enhancement cues use the shared effects channel.
 
 ## Consolidation audit
 
 The four approved gameplay MP3s and the three reserved MP3s matched the mounted source recordings by SHA-256. This confirms file integrity. Device behavior and audible transitions still require listening. Willowbrook and Woodland are connected in the playable route. Ordinary cave, medium corruption and restoration use fixture-tested selection and await production cave integration.
 
-The audio workshop identified Heroic Adventure, Nimble Courage and Against the Shadows as battle music candidates. The candidate recordings were outside the mounted project assets, and approval evidence for a final recording was unavailable. Keep them Proposed. Victory and level-up fanfares, battle and boss music and the combat sound library remain open. Existing synthesized scene cues remain implementation-specific.
+The audio workshop identified Heroic Adventure, Nimble Courage and Against the Shadows as battle music candidates. The candidate recordings were outside the mounted project assets, and approval evidence for a final recording was unavailable. Keep them Proposed. Dedicated battle and boss music remain open. The approved battle audio package superseded the earlier results jingles and resolved battle sound selection. Existing synthesized scene cues remain implementation-specific.

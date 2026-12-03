@@ -12,6 +12,7 @@ import {
 } from '../engine/willowbrook.js';
 import {musicTracks,explorationMusic} from '../data/music.js';
 import {audioDefaults,audioPreferences,createAudioManager} from './audio-manager.js';
+import {readSettings,sharedSettingsKey} from './audio-settings.js';
 import {createBrowserAudio} from './browser-audio.js';
 import {createOpeningAudio} from './willowbrook-audio.js';
 import {setupFullscreen} from './fullscreen.js';
@@ -42,7 +43,7 @@ function pressDirection(input, direction) {
 }
 const delay=140;
 const comparisonPage=document.querySelector('[data-visual-comparison]');
-const settingsKey=comparisonPage?'paw-quest.visual.settings':'paw-quest.settings';
+const settingsKey=comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
 const saveKey=slot=>(comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
 const activeMaps={...maps};
@@ -343,6 +344,12 @@ function submenu(entry) {
     audioControl('effectsVolume','Sound-effect volume','range');
     audioControl('musicMuted','Mute music','checkbox');
     audioControl('effectsMuted','Mute sound effects','checkbox');
+    button('Restore audio defaults',()=>{
+      Object.assign(settings,audioDefaults);
+      audio.setPreferences(settings);
+      persist();
+      submenu('Settings');
+    },audioOptions);
     panel.append(audioOptions);
     const hp=row(), checkbox=document.createElement('input'), bars=document.createElement('label');
     checkbox.type='checkbox';checkbox.id='enemy-hp-bars';checkbox.checked=settings.enemyBars;
@@ -695,7 +702,7 @@ try {
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
   battlePainter=await createTrailBattle(byId('world'),[...new Set(['lower','middle','upper'].flatMap(region=>data.encounters[region].groups.flatMap(group=>group.enemies)))]);
   try {
-    const saved=JSON.parse(localStorage.getItem(settingsKey)??(comparisonPage?localStorage.getItem('paw-quest.settings'):null))??{};
+    const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
     settings={battleSpeed:saved.battleSpeed??1,enemyBars:saved.enemyBars??true,...audioPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
   audio.setPreferences(settings);
@@ -712,6 +719,11 @@ try {
     });
     painter=comparison.draw;
   }
+  window.addEventListener('storage',event=>{
+    if(event.key!==settingsKey)return;
+    Object.assign(settings,audioPreferences(readSettings(localStorage,settingsKey)));
+    audio.setPreferences(settings);
+  });
   const unlockAudio=event=>{if(event.isTrusted&&!event.repeat)audio.unlock();};
   for (const type of ['keydown','pointerup','click']) addEventListener(type,unlockAudio,true);
   addEventListener('keydown',handleKey);

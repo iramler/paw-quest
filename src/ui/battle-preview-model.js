@@ -179,10 +179,10 @@ export function createPreviewSession(data, config) {
         perform(actions(),false);
       }
     },
-    advance(ms,speed) {
+    advance(ms,speed,onCue) {
       if (!clock) return false;
       const before=frame;
-      frame=clock.advance(ms,speed);
+      frame=clock.advance(ms,speed,false,onCue);
       if (clock.done) {
         clock=frame=null;
         lastHistoryLength=state.log.length;

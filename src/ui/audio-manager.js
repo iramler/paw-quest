@@ -14,7 +14,8 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
   let exploration=null, enabled=false, hidden=false, generation=0, fade=null;
   let settings=audioDefaults;
   const voices=new Map(), positions=new Map(), overrides=new Map();
-  const wanted=()=>overrides.size ? [...overrides.values()].at(-1) : exploration;
+  const currentOverride=()=>[...overrides.values()].at(-1);
+  const wanted=()=>currentOverride()?.id??exploration;
   const level=()=>settings.musicMuted ? 0 : settings.musicVolume/100;
 
   function release(voice) {
@@ -45,7 +46,7 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
     fade={id,start:now(),voices:[...voices.values()]};
   }
   function start(voice) {
-    if (voice.pending || voice.playing || voice.failed) return;
+    if (voice.pending || voice.playing || voice.failed || voice.ended) return;
     voice.pending=true;
     const request=generation;
     let play;
@@ -60,7 +61,12 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
     }).catch(error=>{
       if (voices.get(voice.id)!==voice || hidden || request!==generation) return;
       voice.failed=true;
-      if (error?.name==='NotAllowedError' && level()>0) onBlocked();
+      if(error?.name==='NotAllowedError'){
+        if(level()>0)onBlocked();
+      } else if(tracks[voice.id].loop===false && wanted()===voice.id) {
+        const active=currentOverride();
+        if(active?.id===voice.id)active.onEnded?.();
+      }
     }).finally(()=>{
       voice.pending=false;
       if (!hidden && request!==generation && voices.get(voice.id)===voice) start(voice);
@@ -83,10 +89,24 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
         source=keep.playing?keep:null;
       }
       const track=tracks[id];
-      const aligned=source&&track.syncGroup&&track.syncGroup===tracks[source.id].syncGroup;
+      const aligned=track.syncGroup&&[...voices.values()].find(voice=>
+        voice.playing&&tracks[voice.id].syncGroup===track.syncGroup);
+      const alignedSaved=track.syncGroup&&Object.entries(tracks).find(([other,record])=>
+        other!==id&&record.syncGroup===track.syncGroup&&positions.has(other));
       let media;
-      try {media=backend.create(track.url,()=>aligned?source.media.position:positions.get(id)??0);}
-      catch {return;}
+      try {
+        media=backend.create(track.url,()=>aligned?.media.position??
+          (alignedSaved?positions.get(alignedSaved[0]):positions.get(id))??0,{
+          ...track,
+          onEnded:()=>{
+            if(voices.get(id)!==next)return;
+            next.ended=true;
+            next.playing=false;
+            const active=[...overrides.values()].reverse().find(record=>record.id===id);
+            active?.onEnded?.();
+          },
+        });
+      } catch {return;}
       next={id,media,weight:0};
       voices.set(id,next);
       mix();
@@ -113,10 +133,15 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
       exploration=selected;
       sync();
     },
-    override(id) {
+    override(id,{restart=false,onEnded}={}) {
       if (!Object.hasOwn(tracks,id)) return ()=>{};
       const token=Symbol(id);
-      overrides.set(token,id);
+      if(restart){
+        positions.delete(id);
+        const voice=voices.get(id);
+        if(voice){voice.ended=false;voice.media.restart();}
+      }
+      overrides.set(token,{id,onEnded});
       sync();
       return ()=>{
         if (overrides.delete(token)) sync();

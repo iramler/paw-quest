@@ -181,3 +181,9 @@ a { color:var(--accent); }
   #demo-controls { bottom:3px; padding:3px; gap:3px; width:max-content; max-width:29%; justify-content:center; flex-wrap:wrap; }
   #demo-controls button { min-height:29px; font-size:11px; }
 }
+
+#audio-settings input[type=range] { display:block; width:100%; min-height:30px; accent-color:var(--accent); }
+#audio-settings output { float:right; font-variant-numeric:tabular-nums; }
+.audio-buttons { display:flex; gap:6px; flex-wrap:wrap; }
+#audio-settings fieldset button { padding-inline:9px; }
+button[aria-disabled=true] { opacity:.56; cursor:not-allowed; }

@@ -98,13 +98,13 @@ export function createAnimationDemo(data,options) {
       demo.paused=false;
       hold=0;
     },
-    advance(ms,speed){
+    advance(ms,speed,onCue){
       const previous=frame;
       if(demo.paused)return false;
       if(clock.done&&demo.loop){
         hold+=ms*speed;
         if(hold>=450)demo.replay();
-      } else if(!clock.done)frame=clock.advance(ms,speed);
+      } else if(!clock.done)frame=clock.advance(ms,speed,false,onCue);
       return previous.state!==frame.state||previous.action!==frame.action||
         previous.feedback[0]?.type!==frame.feedback[0]?.type;
     },

@@ -19,6 +19,8 @@ The sandbox persists speed and theme under `paw-quest.battle-visual.*`. Theme ch
 
 **Compare → Animation preview** opens the [choreography preview](battle-animations.md) with isolated fixtures, speed, replay, pause, looping and links to the original prototypes.
 
+**Compare → Audio settings** opens shared preferences and the [battle audio preview](battle-audio.md).
+
 ## Formation architecture
 
 The layout projects woodland and cave standing bounds from background coordinates through the same cover fit and panning as CSS. It reserves the centered menu’s width, then fits two staggered lanes on each side to the sprite silhouettes, label wrapping, health bars and available standing depth. Large boss artwork receives a broader lane. Depth sorting uses the feet or shadow anchors, and flight offsets apply only to the sprite. The approved hero sheets keep their proportions and share one scale. The two-hero formation closes the distance between Lyra and Halo.

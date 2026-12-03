@@ -1,3 +1,5 @@
+import {abilityAudio,battleEvents} from './battle-audio-cues.js';
+
 // Presentation timing in milliseconds. Impact times are the only points at
 // which the view adopts the corresponding engine results.
 const pose=(until,key)=>({until,key});
@@ -56,11 +58,17 @@ const changes=(before,after,key,predicate,type)=>{
 };
 
 export function createChoreographedPlayback(before,events) {
-  const actions=[];
+  const actions=[], audioCues=[];
   let elapsed=0,state=before;
   for(let i=0;i<events.length;i++){
     const action=events[i];
-    if(action.type==='state'){state=action.state;continue;}
+    if(action.type==='state'){
+      for(const event of battleEvents(state,action.state))audioCues.push({
+        event,time:elapsed,end:elapsed+300,
+      });
+      state=action.state;
+      continue;
+    }
     if(action.type!=='action')continue;
     const plan=animationFor(action);
     const impact=events[i+1]?.type==='impact'?events[++i]:null;
@@ -76,12 +84,23 @@ export function createChoreographedPlayback(before,events) {
     const cues=[{at:0,kind:'action'}];
     if(impact)cues.push({at:plan.impact,kind:'impact'});
     if(plan.restore)cues.push({at:plan.restore,kind:'restore'});
+    const contactEvents=impact?battleEvents(launch,result,damage):[];
+    const launchEvents=battleEvents(state,launch);
+    if(plan.kind==='stance')launchEvents.push('defend');
+    const cuesForAudio=[
+      {at:0,kind:'action'},...launchEvents.map(event=>({at:0,event})),
+      ...abilityAudio(plan,impact).filter(c=>!(contactEvents.includes('miss')&&
+        !damage.some(hit=>hit.amount>0)&&c.at===plan.impact)),
+      ...contactEvents.map(event=>({at:plan.impact,event})),
+    ];
+    for(const c of cuesForAudio)audioCues.push({...c,time:elapsed+c.at,end:elapsed+plan.duration});
     actions.push({start:elapsed,action,plan,launch,result,strike,damage,heals,revived,fallen,mp,cues});
     elapsed+=plan.duration;
     state=result;
   }
   return {
     duration:Math.max(350,elapsed),
+    audioCues:audioCues.sort((a,b)=>a.time-b.time || Number(b.kind==='action')-Number(a.kind==='action')),
     // Relative timestamps also give future audio code an ordered cue stream.
     cues:actions.flatMap(a=>a.cues.map(cue=>({...cue,time:a.start+cue.at,action:a.action}))),
     frame(time){
@@ -103,10 +122,17 @@ export function createChoreographedPlayback(before,events) {
 }
 
 export function animationClock(timeline) {
-  let elapsed=0;
+  let elapsed=0,cursor=0;
   return {
-    advance(ms,speed,paused=false){
-      if(!paused)elapsed=Math.min(timeline.duration,elapsed+Math.max(0,ms)*speed);
+    advance(ms,speed,paused=false,onCue){
+      if(!paused){
+        elapsed=Math.min(timeline.duration,elapsed+Math.max(0,ms)*speed);
+        const cues=timeline.audioCues??[];
+        while(cursor<cues.length&&cues[cursor].time<=elapsed){
+          const next=cues[cursor++];
+          onCue?.(next,speed);
+        }
+      }
       return timeline.frame(elapsed);
     },
     get done(){return elapsed>=timeline.duration;},
