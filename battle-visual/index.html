@@ -48,7 +48,7 @@
         <legend>Appearance</legend>
         <label>Battlefield <select id="mode"><option value="c">C · Illustrated Storybook</option><option value="d" selected>D · Clean Illustrated RPG</option></select></label>
         <label>Interface theme <select id="style"><option value="c">Parchment</option><option value="d" selected>Navy and gold</option></select></label>
-        <label class="check"><input type="checkbox" id="music"> Exploration music</label>
+        <button id="open-audio" type="button">Audio settings</button>
         <label class="check"><input type="checkbox" id="motion"> Reduce ambient motion</label>
         <label class="check"><input type="checkbox" id="ground-overlay"> Show ground and footprints</label>
         <small>Appearance changes keep the current round and positions.</small>
@@ -103,6 +103,33 @@
     <p class="hint" id="demo-requirements"></p>
     <button id="demo-play" type="button">Play animation</button>
     <p class="hint"><a href="./animation-references/">Open approved reference prototypes</a></p>
+  </dialog>
+  <dialog id="audio-settings" class="panel" aria-labelledby="audio-title">
+    <div class="dialog-heading"><h1 id="audio-title">Audio settings</h1><button type="button" data-close>Done</button></div>
+    <div class="compare-grid">
+      <fieldset>
+        <legend>Volume</legend>
+        <label>Music <output id="music-level" for="audio-musicVolume"></output>
+          <input id="audio-musicVolume" type="range" min="0" max="100" step="5" aria-label="Music volume">
+        </label>
+        <label class="check"><input id="audio-musicMuted" type="checkbox"> Mute music</label>
+        <label>Sound effects <output id="effects-level" for="audio-effectsVolume"></output>
+          <input id="audio-effectsVolume" type="range" min="0" max="100" step="5" aria-label="Sound-effect volume">
+        </label>
+        <label class="check"><input id="audio-effectsMuted" type="checkbox"> Mute sound effects</label>
+        <button id="audio-defaults" type="button">Restore defaults</button>
+      </fieldset>
+      <fieldset>
+        <legend>Audio preview</legend>
+        <label>Sound or sequence <select id="audio-sample"></select></label>
+        <div class="audio-buttons">
+          <button id="audio-play" type="button">Play / replay</button>
+          <button id="audio-stop" type="button">Stop</button>
+        </div>
+        <p id="audio-status" class="hint" role="status"></p>
+        <p class="hint"><button id="audio-abilities" type="button">Ability sounds with animations</button> · <a href="./audio-references/">Approved references</a></p>
+      </fieldset>
+    </div>
   </dialog>
   <dialog id="history" class="panel" aria-labelledby="log-title">
     <div class="dialog-heading"><h1 id="log-title">Battle log</h1><button type="button" data-close>Done</button></div>

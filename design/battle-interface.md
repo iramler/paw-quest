@@ -114,6 +114,6 @@ Navy and gold is the default production interface theme. Parchment is an optiona
 
 ## Sound and accessibility
 
-Support distinct navigation, confirmation, attack, impact, critical hit, magic, healing, defense, miss, status, defeat and combination sounds. Synchronize event cues to animation frames, limit overlap, preserve natural playback speed and pitch, and retain independent music and effects volume. Repetitive vocal grunts and spoken attack names are out of scope. Sound recordings are a separate development task.
+Support distinct navigation, confirmation, attack, impact, critical hit, magic, healing, defense, miss, status, defeat and combination sounds. Synchronize event cues to animation frames, limit overlap, preserve natural playback speed and pitch, and retain independent music and effects volume. Repetitive vocal grunts and spoken attack names are out of scope. The [battle audio specification](battle-audio.md) records the approved sound palette, results recordings and shared settings.
 
 Essential information must also have a non-color, non-audio and non-motion presentation. Use health-bar fill, distinguishable status icon shapes, reasons for disabled commands, visible selection and focus and text for important outcomes. Reduced-motion settings retain core character animations. Preserve keyboard, mouse, controller and touchscreen input.

@@ -6,11 +6,16 @@ import {setupFullscreen} from './fullscreen.js';
 import {readGamepad} from './gamepad.js';
 import {createAudioManager} from './audio-manager.js';
 import {createBrowserAudio} from './browser-audio.js';
-import {musicTracks} from '../data/music.js';
+import {musicTracks,battleMusicTracks} from '../data/music.js';
+import {createBattleSynth} from './battle-synth.js';
+import {createBattleSound} from './battle-audio-cues.js';
+import {bindBattleAudioControls} from './battle-audio-controls.js';
+import {createBattleResultsAudio,partyLevelsGained} from './battle-results-audio.js';
 
 const get = id => document.getElementById(id);
 const game=get('game'), commandBox=get('commands'), partyBox=get('party'), fighterBox=get('fighters');
 const comparison=get('comparison'), history=get('history'), animation=get('animation'), narration=get('narration');
+const audioSettings=get('audio-settings');
 const speedKey='paw-quest.battle-visual.speed';
 const themeKey='paw-quest.battle-visual.theme';
 const speeds=[1,1.5,2,3];
@@ -21,7 +26,11 @@ try {
   if(localStorage.getItem(themeKey)==='c')theme='c';
 } catch { /* Storage can be unavailable in private windows. */ }
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
-const audio=createAudioManager({tracks:musicTracks,backend:createBrowserAudio()});
+const audio=createAudioManager({tracks:{...musicTracks,...battleMusicTracks},backend:createBrowserAudio()});
+const sounds=createBattleSound(createBattleSynth(audio));
+let audioControls, resultsReturned=false, resultLabel='', startingState, playbackPaused=false;
+const results=createBattleResultsAudio(audio,{notify:label=>{resultLabel=label;if(session?.phase==='result')renderNarration();}});
+
 const reduced=()=>motionQuery.matches||get('motion').checked;
 const effectsArt={tibbons:'../../assets/willowbrook-pixel/raccoon.webp',
   silkena:'../../assets/experimental/battle-visual/silkena.webp',spruce:'../../assets/experimental/battle-visual/spruce.webp'};
@@ -35,13 +44,20 @@ function node(tag, cls, text) {
 function actionButton(label, activate, {disabled=false, detail, cls}={}) {
   const button=node('button',cls,label);
   button.type='button';
-  button.disabled=Boolean(disabled);
+    // Keep unavailable controls focusable and announce the reason. Activation
+  // produces the approved unavailable cue and never enters the command flow.
+  if(disabled)button.setAttribute('aria-disabled','true');
   if(detail)button.append(node('span','sub',detail));
-  button.onclick=()=>{if(button.isConnected)activate();};
+  button.onclick=()=>{
+    if(!button.isConnected)return;
+    audio.unlock();
+    if(disabled){sounds.menu('invalid');return;}
+    activate();
+  };
   return button;
 }
 const selectOption=(value,label)=>new Option(label,value);
-const activeDialog=()=>[comparison,history,animation].find(dialog=>dialog.open);
+const activeDialog=()=>[comparison,history,animation,audioSettings].find(dialog=>dialog.open);
 const canFocus=element=>element && element.getClientRects().length && !element.disabled &&
   !element.closest('[hidden]') && element.getAttribute('tabindex')!=='-1';
 
@@ -83,8 +99,12 @@ function queueLabel(command) {
 function actorName(id) {
   return [...session.state.foes,...session.state.party].find(actor=>actor.id===id)?.name??'';
 }
-function commit(change,focus=true) {
+function commit(change,focus=true,feedback='confirm') {
+  const before=session.phase;
   change();
+  if(session.error)sounds.menu('invalid');
+  else if(before!=='playback'&&session.phase==='playback')sounds.menu('round');
+  else if(feedback)sounds.menu(feedback);
   render(focus);
 }
 function beginTarget(id,origin) {
@@ -98,13 +118,13 @@ function chooseTarget(id) {
 }
 function back() {
   const dialog=activeDialog();
-  if(dialog){dialog.close();return;}
+  if(dialog){sounds.menu('back');dialog.close();return;}
   if(demo){exitDemo();return;}
   if(session.phase==='playback'||session.phase==='result')return;
   commit(()=>{
     session.back();
     if(session.phase==='target'&&!marked)marked=session.targets()[0]?.id;
-  });
+  },true,'back');
 }
 function renderFighters() {
   const {phase,choice}=session;
@@ -228,6 +248,12 @@ function renderCommands() {
   } else if(phase==='result') {
     heading({victory:'Victory',defeat:'The party fell',fled:'Escaped'}[state.outcome]);
     add('Restart encounter',()=>start(config));
+    if(!resultsReturned&&['victory','defeat'].includes(state.outcome))
+      add(state.outcome==='defeat'?'Return to checkpoint music':'Return to environmental music',()=>{
+        resultsReturned=true;
+        results.stop();
+        render(true);
+      });
     if(state.boss&&state.outcome==='victory')
       add('Try Radiant Blade',()=>start({preset:'custom',party:2,foes:presets.woodland.foes,radiant:true}));
     add('Compare',()=>comparison.showModal());
@@ -246,7 +272,7 @@ function renderNarration() {
     text=first?(first.type==='revive'?actorName(first.actor)+' returns with '+first.amount+' HP':first.type==='heal'?actorName(first.actor)+' recovers '+first.amount+' HP':
       actorName(first.actor)+' takes '+first.amount+' damage'):
       action?action.narration??actorName(action.actor)+' · '+titleCase(action.skill):'Resolving round '+(frame?.state.round||state.round);
-  } else if(phase==='result')text=session.history.at(-1)??'Encounter complete';
+  } else if(phase==='result')text=resultLabel||(session.history.at(-1)??'Encounter complete');
   else text=(presets[config.preset]?.title??'Custom woodland')+' · Round '+(state.round+1);
   if(narration.textContent!==text)narration.textContent=text;
 }
@@ -257,7 +283,7 @@ function render(focus) {
   renderNarration();
   if(!focus||activeDialog())return;
   const firstTarget=Array.from(fighterBox.querySelectorAll('[data-target]')).find(item=>item.dataset.target===marked);
-  const firstButton=commandBox.querySelector('button:not(:disabled)');
+  const firstButton=commandBox.querySelector('button:not(:disabled):not([aria-disabled=true])');
   (firstTarget??firstButton??get('settings')).focus({preventScroll:true});
 }
 function layoutBattle() {
@@ -270,19 +296,27 @@ function layoutBattle() {
   });
 }
 function start(next) {
+  results.stop();
+  resultsReturned=false;
+  sounds.stop();
   const candidate=createPreviewSession(data,next);
   config=next;
   session=candidate;
+  startingState=candidate.state;
   partyBox.dataset.count=session.state.party.length;
   stopDemo();
   marked=null;
   game.dataset.region=session.state.boss?'cave':'woodland';
-  audio.setExploration(get('music').checked?(session.state.boss?'gaunt':'forest'):null);
+  audio.setExploration(session.state.boss?'gaunt':'forest');
   layoutBattle();
   render(true);
 }
 
 function updateSpeed(value) {
+  if(speed!==value){
+    sounds.cancelAction();
+    if(!playbackPaused)sounds.resumeBed(demo?.frame??session?.frame,value);
+  }
   speed=value;
   for(const button of get('speed').querySelectorAll('button'))button.setAttribute('aria-pressed',String(Number(button.dataset.speed)===speed));
   try {localStorage.setItem(speedKey,String(speed));} catch { /* In-memory fallback. */ }
@@ -300,15 +334,31 @@ function animate(now) {
   requestAnimationFrame(animate);
   const canAdvance=!activeDialog()&&!document.hidden;
   const dt=Math.min(now-lastTick,80);
+  const paused=!canAdvance||!!demo?.paused;
+  if(paused!==playbackPaused){
+    sounds.cancelAction();
+    if(!paused)sounds.resumeBed(demo?.frame??session.frame,speed);
+    playbackPaused=paused;
+  }
+  if(audioSettings.open&&!document.hidden)audioControls.update(dt);
+  if(!demo&&session.phase==='result'&&canAdvance)results.update(dt);
   if(demo&&canAdvance){
-    const changed=demo.advance(dt,speed);
+    const changed=demo.advance(dt,speed,sounds.cue);
     if(changed)renderFighters();
     renderNarration();
   } else if(session.phase==='playback'&&canAdvance){
-    const changed=session.advance(dt,speed);
+    const changed=session.advance(dt,speed,sounds.cue);
     if(changed){
       if(session.phase==='playback'){renderFighters();renderNarration();}
-      else render(document.activeElement===document.body||document.activeElement===get('settings'));
+      else {
+        sounds.cancelAction();
+        const {state}=session;
+        if(session.phase==='result'&&['victory','defeat'].includes(state.outcome)){
+          results.play(state.outcome,{levels:partyLevelsGained(startingState,state)});
+          if(state.boss&&(state.radiantUnlocked||state.outcome==='defeat'))audio.setExploration('cave');
+        }
+        render(document.activeElement===document.body||document.activeElement===get('settings'));
+      }
     }
   }
   lastTick=now;
@@ -318,6 +368,7 @@ function animate(now) {
 }
 
 function stopDemo() {
+  sounds.cancelAction();
   demo=null;
   get('demo-controls').hidden=true;
 }
@@ -352,6 +403,8 @@ function bindAnimation() {
   get('demo-setup').onclick=openAnimation;
   const syncPaused=()=>{get('demo-pause').textContent=demo.paused?'Resume':'Pause';renderNarration();};
   get('demo-play').onclick=()=>{
+    audio.unlock();
+    sounds.cancelAction();
     const loop=demo?.loop??false;
     demo=createAnimationDemo(data,{who:who.value,skill:skill.value,count:Number(get('demo-count').value),
       group:get('demo-group').value,condition:get('demo-condition').value,
@@ -366,8 +419,9 @@ function bindAnimation() {
     syncPaused();
     get('demo-replay').focus();
   };
-  get('demo-replay').onclick=()=>{demo.replay();syncPaused();renderFighters();};
+  get('demo-replay').onclick=()=>{audio.unlock();sounds.cancelAction();demo.replay();syncPaused();renderFighters();};
   get('demo-pause').onclick=()=>{
+    audio.unlock();
     if(demo.done)demo.replay();
     else demo.paused=!demo.paused;
     syncPaused();
@@ -391,9 +445,16 @@ function focusables() {
 }
 function move(direction, fromPad) {
   const current=document.activeElement;
+  if(current.type==='range'&&fromPad&&['left','right'].includes(direction)){
+    if(direction==='left')current.stepDown();else current.stepUp();
+    current.dispatchEvent(new Event('input',{bubbles:true}));
+    sounds.menu('nav');
+    return;
+  }
   if(current.tagName==='SELECT'&&fromPad&&['left','right'].includes(direction)) {
     current.selectedIndex=(current.selectedIndex+current.length+(direction==='left'?-1:1))%current.length;
     current.dispatchEvent(new Event('change',{bubbles:true}));
+    sounds.menu('nav');
     return;
   }
   if(current===get('entries')&&['up','down'].includes(direction)) {
@@ -417,12 +478,12 @@ function move(direction, fromPad) {
     next=items[(index+sign+items.length)%items.length];
   }
   if(!items.includes(current)&&!next)next=items[0];
-  next?.focus();
+  if(next&&next!==current){next.focus();sounds.menu('nav');}
 }
 let returnFocus;
 function openComparison() {
   const dialog=activeDialog();
-  if(dialog===comparison){dialog.close();return;}
+  if(dialog===comparison){sounds.menu('back');dialog.close();return;}
   if(dialog)dialog.close();
   if(!returnFocus?.isConnected || document.activeElement!==get('settings'))returnFocus=document.activeElement;
   comparison.showModal();
@@ -432,6 +493,7 @@ function pollGamepad(now) {
   const pad=readGamepad(navigator.getGamepads?.());
   if(!pad){previousPad=null;return;}
   const edge=key=>pad[key]&&!previousPad?.[key];
+  if(edge('menu')||edge('cancel')||edge('confirm')||pad.direction!==previousPad?.direction)audio.unlock();
   if(edge('menu'))openComparison();
   else if(edge('cancel'))back();
   else if(edge('confirm'))document.activeElement.click();
@@ -450,8 +512,8 @@ function bindControls() {
     returnFocus=null;
   });
   get('log').onclick=()=>{renderHistory();history.showModal();};
-  for(const dialog of [comparison,history,animation]) {
-    dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+  for(const dialog of [comparison,history,animation,audioSettings]) {
+    dialog.querySelector('[data-close]').onclick=()=>{sounds.menu('back');dialog.close();};
     dialog.addEventListener('cancel',event=>{event.preventDefault();dialog.close();});
   }
   setupFullscreen(game,get('fullscreen'),message=>{if(message)narration.textContent=message;});
@@ -468,11 +530,24 @@ function bindControls() {
   get('motion').onchange=syncMotion;
   motionQuery.addEventListener('change',syncMotion);
   syncMotion();
-  get('music').onchange=()=>{
-    audio.setExploration(get('music').checked?(session.state.boss?'gaunt':'forest'):null);
-    if(get('music').checked)audio.unlock();
+  audioControls=bindBattleAudioControls({audio,sounds,dialog:audioSettings,openAnimation,onMute:()=>sounds.stop()});
+  get('open-audio').onclick=()=>{
+    comparison.close();
+    audioSettings.showModal();
+    get('audio-musicVolume').focus();
   };
-  document.addEventListener('visibilitychange',()=>audio.setHidden(document.hidden));
+  const unlock=event=>{if(event.isTrusted&&!event.repeat)audio.unlock();};
+  document.addEventListener('pointerdown',unlock);
+  document.addEventListener('keydown',unlock);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){audioControls.stop();sounds.stop();}
+    audio.setHidden(document.hidden);
+  });
+  window.addEventListener('pageshow',()=>audio.setHidden(document.hidden));
+  window.addEventListener('pagehide',()=>{
+    sounds.stop();
+    audio.setHidden(true);
+  });
   const syncFixture=()=>{
     const preset=get('preset').value;
     const count=preset==='custom'?Number(get('count').value):presets[preset].party;
@@ -510,9 +585,10 @@ function bindControls() {
   document.addEventListener('keydown',event=>{
     if(event.ctrlKey||event.metaKey||event.altKey)return;
     const key=event.key.toLowerCase();
+    if(key==='tab')sounds.menu('nav');
     if(event.repeat&&['enter','z',' '].includes(key)){event.preventDefault();return;}
     if(['escape','x'].includes(key)) {event.preventDefault();back();return;}
-    if(['select','input'].includes(event.target.tagName?.toLowerCase()))return;
+    if(event.target.tagName==='SELECT'||event.target.type==='range')return;
     const direction={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[key];
     if(direction) {
       event.preventDefault();
@@ -542,7 +618,9 @@ try {
   renderer=view;
   bindControls();
   start({preset:'woodland'});
-  if(new URLSearchParams(location.search).get('preview')==='animation')openAnimation();
+  const initialPreview=new URLSearchParams(location.search).get('preview');
+  if(initialPreview==='animation')openAnimation();
+  if(initialPreview==='audio')audioSettings.showModal();
   new ResizeObserver(()=>{
     layoutBattle();
     // Keep the same control focused if a viewport change rebuilds target buttons.

@@ -50,6 +50,8 @@ Independent physical sword attacks communicate power through speed, motion, forc
 - One clock accumulates elapsed time at 1×, 1.5×, 2× or 3×, including live speed changes. Opening Compare or the battle log pauses playback. Music, ambient idle cycles and noncombat dialogue keep separate timing. Ordered action/impact/restoration cues provide a hook for future sound.
 - Common poses retain the approved idle, Defend, hurt, KO and victory assets. The sandbox adds generic recoil, a short enemy fade, and readable floating values. The current engine generates no miss/evasion outcomes. Formal evasion presentation, additional victory choreography, XP and level-up presentation, and full persistent status art remain separately tracked.
 
+Ordered animation events now feed the [battle audio cue dispatcher](battle-audio.md), which follows the same pause and speed clock.
+
 ## Run the preview
 
 Open [the Sandbox Animation Preview URL](https://iramler.github.io/paw-quest/battle-visual/?preview=animation) after Pages deploys this branch, or use **Compare → Animation preview**. For pre-merge review, check out `battle-animation-sandbox`, run `npm run dev` and open [the same path locally](http://127.0.0.1:8080/battle-visual/?preview=animation).
