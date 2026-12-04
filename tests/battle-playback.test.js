@@ -94,10 +94,10 @@ test('a KO and victory revival are displayed separately, with Continue gated unt
   session.confirm();
   assert.equal(session.phase,'playback');
   assert.equal(session.visible.party[0].hp,1);
-  session.advance(400,1);
+  session.advance(500,1);
   assert.equal(session.visible.party[0].hp,0);
   const attackStarted=session.frame.action;
-  session.advance(1400,1);
+  session.advance(1590,1);
   assert.equal(session.visible.party[0].hp,0);
   assert.equal(session.visible.foes[0].hp,0);
   assert.equal(session.frame.damage[0].actor,'enemy_0');

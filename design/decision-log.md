@@ -308,3 +308,9 @@ Physical playtesting identified the old terrain and interior treatment and a par
 ### 2026-12-04 — Production battles and field healing
 
 **Implemented.** The Chapter 1 runtime and battle sandbox share the approved battlefield, resolution snapshot playback, cues and rendering. Production persists the battle theme and speed, and version 1 saves can remember each hero’s last confirmed Special. Gaunt and the Chapter 1 finale retain the existing story hooks and unlock timing. Field casts use explicitly eligible learned abilities and the shared restoration calculation. Browser coverage and acceptance gaps are recorded in the [integration notes](production-battle-integration.md).
+
+### December 4 alpha usability review
+
+**Approved:** Install a town well in Willowbrook in place of the fountain. Town wells provide recognizable arrival landmarks for future travel design. Remove redundant single-recipient selection for all-target battle abilities while retaining confirmation and target eligibility.
+
+**Implemented for playtesting:** Edge feedback, short prop descriptions, repeat conversation cancellation, movement modes, acting and recipient markers, enemy action readability, save presentation and accessibility controls. **Provisional:** Abilities naming, numeric movement pace, palette treatment, new flavor lines and the optional Bestiary threshold preview. See the [refinements and physical acceptance notes](playtest-refinements.md).

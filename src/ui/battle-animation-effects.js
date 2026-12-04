@@ -123,8 +123,28 @@ export function drawAnimationEffects(ctx,spots,frame,scene,reduced) {
     ring(ctx,end,size*(finish?2.35:sweep?1.25:.66)*(1+u*.38),size*(finish?.61:sweep?.36:.71),
       steel,.94*(1-u),finish?6:4,sweep?.10:1.35,sweep?6.1:4.9,sweep?0:direction*.3);
   }
+  if(kind==='enemy-vines'&&t<impact&&scene.aim.length) {
+    const progress=portion(t,155,impact);
+    for(const target of scene.aim){
+      const front={x:scene.origin.x+(target.x-scene.origin.x)*progress,
+        y:scene.origin.y+(target.y-scene.origin.y)*progress};
+      ring(ctx,front,size*.38,size*.14,'166,215,113',.88,2,0,Math.PI,-.23);
+    }
+  }
+  if(kind==='enemy-buffet'&&t>=230&&t<impact+325&&scene.aim.length) {
+    const progress=portion(t,230,impact+325);
+    for(const target of scene.aim){
+      const front={x:scene.origin.x+(target.x-scene.origin.x)*progress,
+        y:scene.origin.y+(target.y-scene.origin.y)*progress};
+      ring(ctx,front,size*.41,size*(.32+progress*.3),steel,.85*(1-progress*.68),3,-.9,1.1,.25);
+    }
+  }
   if(!frame.contact||t-impact>=670)return;
   for(const point of scene.aim){
+    if(kind.startsWith('enemy-')) {
+      const u=portion(t,impact,impact+430);
+      ring(ctx,point,size*(.22+u*.6),size*(.15+u*.32),kind==='enemy-vines'?mint:steel,.85*(1-u),2.5);
+    }
     if(['radiant','projectile','burst'].includes(kind))burst(ctx,point,size,t-impact,gold,kind==='radiant'?1.43:kind==='burst'?1.25:1);
     if(['power','sweep','spin','storm','sword','lunge'].includes(kind)){
       const u=portion(t,impact,impact+390);

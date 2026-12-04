@@ -1,0 +1,78 @@
+.accessibility-controls{width:min(100%,34em);display:grid;gap:.5em;margin:0 0 .4em;min-width:0}
+.accessibility-controls label:not(.check){display:grid;grid-template-columns:minmax(0,1fr) minmax(7em,1fr);gap:.4em;align-items:center}
+.accessibility-controls .check{display:flex;align-items:center;gap:.55em;min-height:1.85em;margin:0}
+.accessibility-controls select{width:100%;min-width:0}
+.accessibility-controls input{flex:none}
+.text-sample{padding:.4em .6em;border:1px solid currentColor;border-radius:.35em;margin:0}
+#movement{padding:.32em .5em;white-space:nowrap}
+#dialogue-dismiss{align-self:end;white-space:normal}
+.dialogue-controls{display:flex;align-items:end;gap:.3em;flex-wrap:wrap;justify-content:end;max-width:33%}
+#dialogue:has(#dialogue-dismiss[hidden]) .dialogue-controls{max-width:none}
+#save-indicator{position:absolute;z-index:5;top:6px;right:8px;margin:0;padding:.24em .55em;border:1px solid #b7aa7c;border-radius:5px;background:#24281f;color:#fff3cd;font-size:.78em;pointer-events:none}
+.save-list{display:grid;gap:.4em;width:min(100%,38em)}
+.save-entry{display:flex;align-items:center;flex-wrap:wrap;gap:.35em;padding:.35em;border:1px solid #9d9064;border-radius:.4em;min-width:0}
+.save-entry strong{display:block;color:#ffdf9b}
+.save-entry .save-summary{min-width:10ch;flex:1 1 14em}
+.save-entry small{display:block}
+.save-entry button{flex:none}
+[data-text-size] #panel,[data-text-size] #dialogue{
+  font-size:calc(1em * var(--text-scale,1));line-height:1.38;
+}
+[data-text-size] #panel :is(h1,h2){font-size:1.42em}
+[data-text-size]:not([data-text-size=standard]) #panel{justify-content:flex-start}
+[data-text-size] #dialogue{overflow-wrap:anywhere;max-height:90%;overscroll-behavior:contain}
+[data-text-size] #dialogue>*{flex-shrink:0}
+[data-text-size] #dialogue .dialogue-copy{flex:1 1 auto}
+[data-text-size] #dialogue-choices button{white-space:normal;text-align:left}
+[data-text-size] #prompt,[data-text-size] #notice{font-size:calc(.8rem * var(--text-scale,1))}
+[data-text-size] #panel button{max-width:100%;overflow-wrap:anywhere}
+[data-text-size]:not([data-text-size=standard]) .menu-grid{grid-template-columns:repeat(auto-fit,minmax(min(8em,100%),1fr));width:min(100%,29em)}
+[data-text-size] .production-battle{font-size:calc(14px * var(--text-scale,1))}
+[data-text-size] .production-battle #commands h2,[data-text-size] .production-battle .battle-results h2{font-size:1.25em}
+[data-text-size] .production-battle .hero-name{font-size:.92em;white-space:normal;overflow-wrap:anywhere}
+[data-text-size] .production-battle .hero-panel .resource{font-size:.78em}
+[data-text-size] .production-battle .queued{font-size:.71em}
+[data-text-size] .production-battle .enemy-name{font-size:calc(var(--enemy-font, 12px) * var(--text-scale,1))}
+[data-text-size] .production-battle #narration{font-size:.84em;overflow-wrap:anywhere}
+[data-text-size] .production-battle .battle-dialog h1{font-size:1.36em}
+[data-text-size] .production-battle .inspection-detail h2{font-size:1.16em}
+[data-text-size] .production-battle .effect{font-size:.65em}
+[data-text-size] .production-battle #commands .choices{min-height:3.3em}
+[data-text-size] .production-battle #commands button{overflow-wrap:anywhere}
+[data-text-size] .production-battle .hero-panel .effects{flex-wrap:wrap}
+[data-text-size]:not([data-text-size=standard]) .production-battle #commands{width:clamp(140px,34%,355px)}
+[data-reduced-motion] #chapter-title{animation:none}
+[data-palette=blue-amber] .production-battle{
+  --green:#69c7ff;--blue:#d3b2ff;--health-high:#69c7ff;--health-mid:#ffcd74;--health-low:#f7a087;
+}
+[data-palette=magenta-green] .production-battle{
+  --green:#9be5a1;--blue:#e5aeff;--health-high:#9be5a1;--health-mid:#ffe6a0;--health-low:#ee9cce;
+}
+[data-palette=high-contrast] .production-battle{
+  --panel:#0a0c10;--button:#1b2029;--ink:#fff;--subtle:#fff;--line:#f5f5f3;--accent:#ffdf7e;
+  --selection:#374158;--green:#c0ffce;--blue:#b4dbff;
+  --health-high:#c0ffce;--health-mid:#ffdf7e;--health-low:#ffc2db;
+}
+[data-palette=high-contrast] :is(#panel,#dialogue,#prompt,#notice,#save-indicator){background:#121212;color:#fff;border:1px solid #eee}
+[data-palette=high-contrast] :is(#panel,#dialogue) :is(button,select){background:#202733;color:#fff;border-color:#fff}
+[data-palette=high-contrast] :is(#panel,#dialogue,#battlefield) :focus-visible{outline:3px solid #fff27b}
+@media(max-height:430px){
+  [data-text-size] .production-battle{font-size:calc(12px * var(--text-scale,1))}
+  [data-text-size] .production-battle .hero-panel{grid-template-columns:minmax(20px,22%) minmax(0,1fr)}
+  [data-text-size] .production-battle #toolbar button{min-height:33px;padding-inline:4px;font-size:min(.93em,15px)}
+  [data-text-size] .production-battle #narration{top:calc(var(--top) + 35px)}
+  [data-text-size] .production-battle #commands{max-height:calc(100% - 58px);scrollbar-width:thin}
+  [data-text-size] .dialogue-controls{max-width:37%}
+}
+[data-text-size]:not([data-text-size=standard]) .production-battle .queued{white-space:normal;overflow-wrap:anywhere}
+[data-text-size]:not([data-text-size=standard]) .production-battle #commands.target-controls{width:max-content;max-width:98%}
+@media(max-width:720px){
+  [data-text-size]:not([data-text-size=standard]) .production-battle #narration{
+    max-width:29%;max-height:4.2em;overflow:auto;overscroll-behavior:contain;
+  }
+  [data-text-size]:not([data-text-size=standard]) .production-battle:is(
+    [data-phase=command],[data-phase=special],[data-phase=review],[data-phase=warning],[data-phase=decision],[data-phase=result]
+  ) #narration{
+    width:1px;height:1px;padding:0;border:0;clip-path:inset(50%);overflow:hidden;
+  }
+}

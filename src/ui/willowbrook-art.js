@@ -23,12 +23,13 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   const ctx = canvas.getContext('2d');
   const oldNames=[...(props+' '+actors).split(' '),...trailProps];
   const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
-  const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name))]):oldNames;
+  const sharedIllustrations=['well','cave-mushrooms','crystals'];
+  const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name)&&name!=='fountain')]):[...oldNames,...sharedIllustrations];
   const [lyra,halo,sprites,npcs,finale]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
     Promise.all([...names].map(async name=>{
-      return [name,await load(modeD&&modeDProps.has(name)?modeDUrl(name):asset(name))];
+      return [name,await load((modeD&&modeDProps.has(name)||sharedIllustrations.includes(name))?modeDUrl(name):asset(name))];
     })),
     Promise.all(Object.keys(npcSprites).map(async id=>[id,await load(npcSpriteUrl(id))])),
     Promise.all(finaleActors.map(async id=>[id,await load(finaleSpriteUrl(id))])),
@@ -57,12 +58,12 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     }
     if (mirror) {ctx.translate(w*tile,0);ctx.scale(-1,1);}
     const image=images[name];
-    if (modeD&&modeDProps.has(name)) {
+    if (modeD&&modeDProps.has(name)||name==='well') {
       // Preserve the original illustration proportions within each existing
       // footprint. Align the base so doors, trunks and solid props stay grounded.
       const fit=Math.min(w*tile/image.width,h*tile/image.height);
       const width=image.width*fit,height=image.height*fit;
-      if (['oak','amber-tree','crag','cave-rock','fountain','sofa','table','counter','bed','chest','chest-open'].includes(name)||name.endsWith('-house')) {
+      if (['oak','amber-tree','crag','cave-rock','well','sofa','table','counter','bed','chest','chest-open'].includes(name)||name.endsWith('-house')) {
         ctx.beginPath();
         ctx.ellipse(w*tile*.52,h*tile-1,width*.45,Math.min(6,height*.11),0,0,2*Math.PI);
         ctx.fillStyle='#352f2038';
@@ -119,7 +120,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     ctx.fill(river);
 
     const lanes = [
-      [[15,14.95],[16.5,14.75],[19.9,15],[23,15.18],[27,14.9],[35,15.1],[40,14.97],[43,14.78],[47,14.7]],
+      [[15,14.95],[16.5,14.75],[19.9,15],[23,15.18],[27,14.9],[35,15.1],[40,14.97],[43,14.78],[50,14.7]],
       [[20,7.65],[19.88,9.4],[20.2,12.4],[19.9,15],[20.12,17],[20,19.15]],
       [[37,7.65],[37.15,9.9],[36.8,12.5],[36.95,15],[39,17.45],[39.13,19.25]],
     ];
@@ -146,7 +147,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     ctx.fill(square);
     if (storybook) {
       for (const item of map.art) {
-        if (!item.art.endsWith('-house')&&!['oak','amber-tree','fountain','shrub'].includes(item.art)) continue;
+        if (!item.art.endsWith('-house')&&!['oak','amber-tree','well','shrub'].includes(item.art)) continue;
         const x=(item.x+item.w*.52)*tile, y=item.depth*tile;
         const radius=item.w*tile*(item.art.endsWith('-house') ? .48 : .35);
         ctx.save();

@@ -6,6 +6,7 @@
   <title>Paw Quest RPG · The First Ember</title>
   <link rel="stylesheet" href="../src/ui/willowbrook.css">
   <link rel="stylesheet" href="../src/ui/battle-visual.css">
+  <link rel="stylesheet" href="../src/ui/accessibility.css">
 </head>
 <body>
   <main aria-label="Paw Quest RPG">
@@ -18,16 +19,21 @@
           <path class="collapse" d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>
         </svg>
       </button>
+      <button id="movement" type="button" hidden>Walk</button>
       <button id="menu" type="button" hidden>Menu</button>
     </header>
     <div id="screen">
       <canvas id="world" width="768" height="432" aria-label="Willowbrook"></canvas>
       <p id="prompt" hidden></p>
+      <p id="save-indicator" role="status" hidden></p>
       <section id="dialogue" aria-live="polite" hidden>
         <img id="portrait" alt="" hidden>
         <span id="npc-portrait" aria-hidden="true" hidden></span>
         <div class="dialogue-copy"><strong id="speaker"></strong><p id="line"></p><div id="dialogue-choices" class="row" hidden></div></div>
-        <button id="next" type="button" aria-label="Continue dialogue">›</button>
+        <div class="dialogue-controls">
+          <button id="dialogue-dismiss" type="button" hidden>Close</button>
+          <button id="next" type="button" aria-label="Continue dialogue">›</button>
+        </div>
       </section>
       <section id="chapter-title" aria-label="Chapter I — The First Ember" hidden>
         <div class="ember-mark" aria-hidden="true"></div>
@@ -48,8 +54,8 @@
         </div>
       </div>
     </div>
-    <p class="keys">Arrows / WASD to move · Enter / Z to interact · Esc / X to go back · Tab for menu</p>
-    <p class="keys">Controller · D-pad / left stick to move · A / × to interact · B / ○ to go back · Menu / Options</p>
+    <p class="keys">Arrows / WASD to move · Enter / Z to interact · Esc / X to go back · R to walk or run · Tab for menu</p>
+    <p class="keys">Controller · D-pad / left stick to move · A / × to interact · B / ○ to go back · Left stick click to walk or run · Menu / Options</p>
     <p class="rotate">Rotate your phone to landscape to play.</p>
     <p id="notice" role="status"></p>
   </main>

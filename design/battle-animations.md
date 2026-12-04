@@ -79,3 +79,7 @@ Choose character and ability, party size, enemy formation and recipient conditio
 - All 60 scenarios from `npm run --silent simulate -- 1000 42 starting-resources` matched the main-branch output byte for byte. The combat engine, combat data and production UI files were preserved.
 - Chromium exercised the existing combat flow and the new preview, including controller simulation, touch emulation at 568 × 320, maximum occupancy, live speed, pause, restored queues, and successful play with the optional Power Slash sprites blocked. The original prototypes loaded and drew successfully under their production-relative paths.
 - These checks are automated or browser-emulated. Physical-device timing and artwork acceptance remain open.
+
+### December 4 enemy playback pass
+
+Regular enemy strikes use 980 ms with impact at 440 ms. Reckless Charge uses 1,190/560 ms, Wing Buffet 1,160/530 ms and Tangled Vines 1,030/510 ms (duration and contact, at 1×). Windup and recovery distinguish the acting enemy. A gust or vine arc tracks the recipient and resolves at the impact snapshot. These presentation values are provisional. The existing battle outcomes and hero choreography carry forward.

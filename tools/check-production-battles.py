@@ -38,14 +38,16 @@ def round_actions(page, choices):
         if skill == "radiant_blade" and entry["actor"] == "halo":
             quick_click(page.locator('#party [data-actor="halo"]'))
         if skill not in ("attack", "defend", "wait"):
-            action(page, "Special")
+            action(page, "Abilities")
             quick_click(commands(page).locator(f'[data-special="{skill}"]'))
         else:
             action(page, skill.title())
         if skill not in ("defend", "wait"):
             target = entry.get("target")
-            selector = f'#fighters [data-target="{target}"]' if target else "#fighters [data-target][data-marker]"
-            quick_click(page.locator(selector).first)
+            if target:
+                quick_click(page.locator(f'#fighters [data-target="{target}"]').first)
+            else:
+                quick_click(commands(page).get_by_role("button", name=re.compile("^Confirm ")))
     action(page, "Resolve round")
 
 
@@ -77,7 +79,7 @@ def drain_visible_dialogue(page):
 
 def check_field(page, expected_mp):
     page.keyboard.press("Tab")
-    quick_click(page.get_by_role("button", name="Specials", exact=True))
+    quick_click(page.get_by_role("button", name="Abilities", exact=True))
     quick_click(page.get_by_role("button", name=re.compile("^Halo · HP")))
     skill = page.get_by_role("button", name=re.compile("^Heal · 3 MP"))
     quick_click(skill)
@@ -206,7 +208,7 @@ def landscape(browser):
     attack = commands(page).get_by_role("button", name="Attack", exact=True)
     expect(attack).to_be_focused()
     pad(page, 13)
-    expect(commands(page).get_by_role("button", name="Special", exact=True)).to_be_focused()
+    expect(commands(page).get_by_role("button", name="Abilities", exact=True)).to_be_focused()
     pad(page, 12)
     pad(page, 0)
     expect(page.locator('#fighters [data-target="enemy_0"]')).to_be_focused()
@@ -280,7 +282,7 @@ def captive_failure(browser):
     page.keyboard.press("Escape")
     quick_click(page.locator("#battle-settings"))
     dialog=page.get_by_role("dialog",name="Battle settings")
-    dialog.get_by_role("combobox").select_option("c")
+    dialog.get_by_label("Interface theme",exact=True).select_option("c")
     dialog.get_by_role("checkbox",name="Mute music").check()
     expect(page.locator(".production-battle")).to_have_attribute("data-style","c")
     quick_click(dialog.get_by_role("button",name="Done"))

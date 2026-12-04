@@ -6,7 +6,7 @@ Clean Illustrated RPG was approved as the environment direction on December 3. T
 
 | Playable area | Environment treatment and reuse |
 |---|---|
-| Willowbrook exterior | Four illustrated cottages, readable entries, two tree canopies, shrubs, garden flowers, reeds, river stones, lanterns and a fountain. The stone square, dirt lanes, grassy verges and brook follow the existing map. |
+| Willowbrook exterior | Four illustrated cottages, readable entries, two tree canopies, shrubs, garden flowers, reeds, river stones, lanterns and a well. The stone square, dirt lanes, grassy verges and brook follow the existing map. |
 | Lyra’s house | Lavender bed and textiles, visible wall mirror, kitchen island, dining set, sofa, books, plants, hearth and doorway threshold. Warm plank floor, timber framing and small windows tie the pieces together. |
 | Whiskerpaw’s cottage | Shared room kit, with study desk, framed picture, books, supplies and hearth. |
 | Woodland Trail and Rocky Foothills | Leaf and amber canopies, fern and flowers, a fallen tree, mossy formations and a distinct cave arch. The shared chests and available, used and dry springs are illustrated variants. |

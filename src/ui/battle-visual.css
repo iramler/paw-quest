@@ -231,3 +231,14 @@ body.battle-sandbox { margin:0; }
 @media (prefers-reduced-motion:reduce) {
   .level-celebration::before, .level-celebration::after { animation:none; opacity:0; }
 }
+
+.battle-ui #commands.target-controls .confirm-button{margin-right:.3em}
+.battle-ui .fighter[data-acting] .enemy-name{border:2px solid #fff3bf;text-decoration:underline;text-underline-offset:.15em}
+.battle-ui .fighter[data-aim]::after{
+  content:"";position:absolute;left:50%;top:calc(-1 * var(--hit-top) - 4px);
+  width:max(19px,calc(var(--sprite-width) * .74));height:9px;transform:translate(-50%,-50%);
+  border:2px dashed #fff;border-radius:45%;
+}
+.battle-ui .hero-panel[data-acting]{outline:2px solid var(--accent);outline-offset:-3px}
+.battle-ui .hero-panel[data-aim]{border-style:dashed;border-color:var(--ink)}
+[data-reduced-motion] .battle-ui .fighter::before{animation:none}
