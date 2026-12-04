@@ -292,3 +292,10 @@ Source: physical visual playtest and the user’s Battle Interface Sandbox Refin
 - Preferred user working concept: Silkena starts alone, rescues angel slimes that join her temporary playable group, and escorts them somewhere they can leave the group. This may be where she meets Lyra. Exact destination and meeting sequence are provisional.
 - User endorsed the magic-blasting combat direction. Proposed treatments: larger enemy formations, Silkena's AoE specials, angel slime healing and Holy Light, differentiated colors/ability kits, and Tibbons impressed by her magic. These are not finalized mechanics or scripts.
 - Existing five-member limit implies at most four temporary slimes alongside Silkena; no exact count approved. No new permanent heroes, numerical balance changes, or Chapter 1 scope changes authorized. Temporary progression, recruitment, departure and save behavior remain open.
+
+## Chapter 4 historical flashback — 2026-12-03
+
+- Preferred user working concept: opening flashback to Spruce's former party with Whiskerpaw and both of Silkena's parents; they save the forest from a villain and Spruce becomes guardian. This supersedes the earlier assistant-only established-party opening proposal as the preferred direction.
+- User-proposed alternative origin: Bruce the deer merges with a dying bear guardian to become Spruce. User also proposed a connection between the historical villain and Gargle's benefactor. Neither exact origin nor villain identity is finalized.
+- Assistant proposals only: playable four-member flashback, predetermined advanced abilities, Bruce as attacker and Whiskerpaw as mage/support, voluntary permanent merger with shared memories and distinct identity, occasional Bruce dialogue, historical villain as earlier servant of the benefactor (preferred suggestion), and thematic contrast with Gargle's selfish merger.
+- Preserve present-day Corrupted Spruce mid-chapter defeat and recruitment, Gargle defeat and voluntary full corruption, unresolved encounter chronology, and sequel-only revelation of the Dark Lord. No new numerical specifications, gameplay implementation or Chapter 1 scope changes.
