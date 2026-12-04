@@ -102,3 +102,8 @@ Check out the cave integration branch, run `npm test` and `npm run dev`, and ope
 ### Chapter 1 finale playtesting
 
 Use the [finale guide](design/chapter-1-finale.md) for local play, the seeded evaluation and migration fixture. Import an old arrival save to jump to the cave or use the regular Chapter 1 route. On the finale branch, Whiskerpaw’s last conversation autosaves completion before the title card. Final character art, script wording and physical device playtesting remain subject to review.
+
+
+### Chapter 1 Mode D art integration
+
+The [environment guide](design/mode-d-production.md) records the new props, resolution budget and map coverage. The production page uses Mode D. The visual comparison remains available for A/B/C. Use the branch preview to retest the visible mirror, the solid island and the original movement, saves and encounters.

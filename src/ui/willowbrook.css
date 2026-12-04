@@ -158,3 +158,5 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
 
 #panel[data-mode=chapter-complete]{align-items:center;text-align:center;background:#261f2bf5}
 .battle-cue:empty{display:none}
+
+#world[data-mode=d]{image-rendering:auto}

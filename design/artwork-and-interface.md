@@ -97,18 +97,18 @@ Style A was approved for an earlier Willowbrook art pass. The production pixel e
 
 ### Woodland runtime art and input
 
-The active Willowbrook direction is the low-resolution pixel environment. The Woodland Trail uses the same perspective, character scale, palette and nearest-neighbor rendering with original woodland props, a rocky Foothills texture and woodland battle backdrop. Lyra and Halo use their approved sheets. Woodland NPC and enemy sprites are provisional runtime assets, indexed separately from story and combat stats. The gamepad’s visible focus ring is shared by exploration menus and the battle command and target panels.
+The [production Mode D pass](mode-d-production.md) replaces older environment props and terrain treatments across Chapter 1. The A/B/C comparison keeps the earlier art for reference. Lyra and Halo use their approved sheets. Woodland NPC and enemy sprites are provisional runtime assets, indexed separately from story and combat stats. The gamepad’s visible focus ring is shared by exploration menus and the battle command and target panels.
 
 
 ## Willowbrook fullscreen and presentation
 
-The expand icon stays in the header in exploration and combat. Supported browsers can hide browser chrome with element fullscreen. When denied or unavailable, the game fills the browser viewport and can still toggle back. A landscape lock is requested on supported touch browsers when entering native fullscreen. The rotate prompt remains available on portrait phones. Canvas scaling maintains the 16:9 frame and nearest-neighbor rendering. The layout reacts to the available viewport and safe-area insets.
+The expand icon stays in the header in exploration and combat. Supported browsers can hide browser chrome with element fullscreen. When denied or unavailable, the game fills the browser viewport and can still toggle back. A landscape lock is requested on supported touch browsers when entering native fullscreen. The rotate prompt remains available on portrait phones. Canvas scaling maintains the 16:9 frame. The Mode D environment is smoothed, and character sheets are sampled with nearest-neighbor rendering. The layout reacts to the available viewport and safe-area insets.
 
 The Willowbrook NPC art mapping is separate from the dialogue and quest identifiers. Whiskerpaw and Pebble retain their earlier sprites. Thimble, Finn and Poppy, Moss, Dock, Eugene and Buck have provisional pixel sprites. Lyra and Halo use their approved sheets and portraits. The mirror, four garden blooms, bush indicator and ember overlay use the established environment palette.
 
 ## Experimental direction and assets
 
-Clean Illustrated RPG Mode D is **Approved** for future production exploration and battle environments following woodland and cave physical playtesting. Use crisp contours, vibrant controlled color, simplified shapes, smooth shading, and strong character silhouettes. The current level of detail complements the approved Lyra and Halo sprites. Individual background and character assets retain their own acceptance requirements. The existing production exploration art remains in use.
+Clean Illustrated RPG Mode D is **Approved** for future production exploration and battle environments following woodland and cave physical playtesting. Use crisp contours, vibrant controlled color, simplified shapes, smooth shading, and strong character silhouettes. The current level of detail complements the approved Lyra and Halo sprites. Individual background and character assets retain their own acceptance requirements. The [production Mode D pass](mode-d-production.md) implements the approved direction with individual pieces pending playtest approval.
 
 The [battle interface sandbox](battle-visual-comparison.md) retains Illustrated Storybook Mode C as a reference. Navy and gold is the approved default interface theme, with parchment as a persistent optional theme, independent of the environment. The comparison continues to use the approved Lyra and Halo sheets and portraits. Halo’s placement near Lyra is approved in principle. Her exact shoulder-height hover remains a physical playtest parameter.
 
@@ -129,4 +129,4 @@ For Mom, Dad and Hazel, the source sheet stores idle at column 2 and walk steps 
 
 Add a sheet to `assets/npc/` and register its row order, frame geometry, idle column, walk sequence, frame duration, scale and foot point in [npc-sprites.js](../src/data/npc-sprites.js). Point any map actor’s `sprite` field at that template ID. Multiple NPCs share the same runtime sheet and animation rules. An actor’s existing movement determines whether walking frames are used. Dialogue can use the same sheet without a separate image.
 
-The sprites follow the approved Clean Illustrated RPG direction. Production environments retain their existing renderer and assets, so final compatibility with the Mode D environment set and physical-device scale remain playtest items.
+The sprites follow the approved Clean Illustrated RPG direction. The [Mode D runtime environment set](mode-d-production.md) preserves these character assets. Final compatibility and physical-device scale remain playtest items.

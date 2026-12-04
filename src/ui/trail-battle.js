@@ -21,12 +21,12 @@ export const trailSkills={
     'tangled_vines','wing_buffet','reckless_charge','thorn_whip','guard','harden_shell'].map(id=>[id,skillName(id)])),
 };
 
-export async function createTrailBattle(canvas,enemyIds) {
+export async function createTrailBattle(canvas,enemyIds,{modeD=false}={}) {
   const [lyra,halo,monsters,backdrop,caveBackdrop]=await Promise.all([
     loadCharacterSheet('lyra','battle','battle.png'),
     loadCharacterSheet('halo','battle','battle.png'),
     Promise.all(enemyIds.map(async id=>[id,await imageAt(enemySprite(id))])),
-    imageAt(asset('trail/battle-woodland.webp')),
+    imageAt(asset(modeD?'experimental/battle-visual/woodland-d.webp':'trail/battle-woodland.webp')),
     imageAt(asset('experimental/battle-visual/cave-d.webp')),
   ]);
   const ctx=canvas.getContext('2d'),sprites=Object.fromEntries(monsters);
@@ -37,7 +37,9 @@ export async function createTrailBattle(canvas,enemyIds) {
     ctx.imageSmoothingEnabled=false;
     ctx.fillStyle=forest;
     ctx.fillRect(0,0,768,432);
+    ctx.imageSmoothingEnabled=modeD;
     ctx.drawImage(inCave?caveBackdrop:backdrop,0,0,768,432);
+    ctx.imageSmoothingEnabled=false;
     const event=frame?.action;
     const damage=frame?.damage??[];
     const phase=frame?.progress??0;

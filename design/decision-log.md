@@ -299,3 +299,8 @@ Source: physical visual playtest and the user’s Battle Interface Sandbox Refin
 - User-proposed alternative origin: Bruce the deer merges with a dying bear guardian to become Spruce. User also proposed a connection between the historical villain and Gargle's benefactor. Neither exact origin nor villain identity is finalized.
 - Assistant proposals only: playable four-member flashback, predetermined advanced abilities, Bruce as attacker and Whiskerpaw as mage/support, voluntary permanent merger with shared memories and distinct identity, occasional Bruce dialogue, historical villain as earlier servant of the benefactor (preferred suggestion), and thematic contrast with Gargle's selfish merger.
 - Preserve present-day Corrupted Spruce mid-chapter defeat and recruitment, Gargle defeat and voluntary full corruption, unresolved encounter chronology, and sequel-only revelation of the Dark Lord. No new numerical specifications, gameplay implementation or Chapter 1 scope changes.
+
+
+## December 4 production environmental integration
+
+Physical playtesting identified the old terrain and interior treatment and a partially obscured mirror. The approved Mode D direction applies to production Chapter 1 environments before comprehensive playtesting resumes. Preserve the positively reviewed parents and rabbits. The [runtime environment pass](mode-d-production.md) positions the mirror clear of the bed using its existing interaction tile. The artwork and runtime placements remain subject to individual review.
