@@ -4,7 +4,7 @@ Install Node 22 or newer. Run `npm test` and `npm run dev`. The game uses native
 
 | Entry point | Purpose |
 |---|---|
-| [Willowbrook](https://iramler.github.io/paw-quest/willowbrook/) | Current opening and Woodland Trail through the cave entrance |
+| [Willowbrook](https://iramler.github.io/paw-quest/willowbrook/) | Chapter 1 exploration. On the cave branch, continue to Gaunt’s chamber. |
 | [Combat sandbox](https://iramler.github.io/paw-quest/sandbox/) | Standalone party combat, Gaunt/Angel and balance fixtures |
 | [Exploration sandbox](https://iramler.github.io/paw-quest/exploration/) | Independent movement and interaction checks |
 | [Battle interface comparison](https://iramler.github.io/paw-quest/battle-visual/) | Playable layouts, independent battlefield and interface styles, and occupancy fixtures |
@@ -48,7 +48,7 @@ User screenshot confirms Pages publishes main / (root). PR #1 merged after succe
 
 ## Willowbrook playtest
 Run `npm test` and `npm run dev`, then open `http://127.0.0.1:8080/willowbrook/`.
-Start a new game, meet Whiskerpaw, follow the clue, and escort Halo back. Check Party and Upgrades before trying the eastern trail. Save and reload during the escort and after recruitment. The route currently ends at Gaunt’s Cave entrance. Combat and exploration sandboxes retain their own entry points.
+Start a new game, meet Whiskerpaw, follow the clue, and escort Halo back. Check Party and Upgrades before trying the eastern trail. Save and reload during the escort and after recruitment. On the cave branch, the route ends at the sign inside Gaunt’s chamber. Combat and exploration sandboxes retain their own entry points.
 
 Willowbrook uses browser-local slots and a separate autosave. The version 1 portable JSON envelope is implemented in `src/engine/willowbrook.js`. It stores persistent gameplay state and reconstructs derived hero stats on load. Future versions will need migrations when the schema changes.
 
@@ -94,3 +94,7 @@ The production exploration renderer uses four approved directional sheets for Mo
 For a hands-on check, run `npm run dev` from the PR branch and open `http://127.0.0.1:8080/willowbrook/`. Speak to both parents, watch Hazel’s short stroll and follow her clue, then speak to the Rabbit Lookout on the route to the guarded chest. Check the rabbits’ ear height next to Lyra and the return to idle at the end of each stroll. Verify scale and legibility on a physical phone in landscape.
 
 Verification on the integration branch: 127 Node tests passed. Chromium at 1366 × 850 and emulated landscape touch at 844 × 390 loaded the production exploration page. The checks covered a fresh opening, existing ambient frame transitions, parent dialogue and facing, Hazel’s clue, Halo discovery, the Lookout’s warning, a scripted boar victory and collecting the guarded chest. The focused interactions used valid staged saves with the existing game state and the usual in-game controls. No page errors or failed asset requests were observed. Physical devices and visual acceptance remain open.
+
+### Gaunt’s Cave development
+
+Check out the cave integration branch, run `npm test` and `npm run dev`, and open `http://127.0.0.1:8080/willowbrook/`. Continue an existing exploration save through the Rocky Foothills or import a version 1 fixture through Load. See the [cave route guide](design/gaunt-cave-route.md) for the map, simulation commands, optional treasure and boss arrival fixtures.

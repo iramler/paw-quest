@@ -1,24 +1,22 @@
+import {pathToFileURL} from 'node:url';
+import {caveSpring,caveTreasure} from '../src/data/gaunt-cave.js';
 import {readFileSync} from 'node:fs';
 import {data as combatData,policy} from './simulate.mjs';
 import {maps} from '../src/data/willowbrook.js';
 import {walkable,directions} from '../src/engine/exploration.js';
 import {newGame,dialogueChoices,interactVillage,walkVillage} from '../src/engine/willowbrook.js';
 import {recordTravel,beginEncounter,finishEncounter,recoverAtSpring,collectGuardedTreasure} from '../src/engine/woodland.js';
-import {resolvePartyRound} from '../src/engine/party-battle.js';
+import {attemptFlee,resolvePartyRound} from '../src/engine/party-battle.js';
 
-const data={...combatData,encounters:JSON.parse(readFileSync(new URL('../src/data/encounters.json',import.meta.url))).records};
-const override=process.argv[4]?.split(',').map(Number);
-if (override?.length===6) for(const [i,id] of ['lower','middle','upper'].entries()){
-  data.encounters[id].steps=override.slice(i*2,i*2+2);
-  delete data.encounters[id].stepWeights;
-}
-const policyName=process.argv[5]??'coordinated';
-if(!['basic','coordinated','specials'].includes(policyName))throw Error('Unknown combat policy');
+export const data={...combatData,encounters:JSON.parse(readFileSync(new URL('../src/data/encounters.json',import.meta.url))).records};
 const destinations={
   home:[7,8],village:[46,14],lower:[45,10],middle:[45,15],upper:[45,8],foothills:[26,9],
 };
-const regions=['lower','middle','upper','foothills'];
-function route(state,target) {
+const caveDestinations={
+  foothills:[27,9],cave_outer:[28,6],cave_central:[30,9],cave_deep:[33,16],cave_recovery:[15,6],
+};
+const regions=['lower','middle','upper','foothills','cave_outer','cave_central','cave_deep'];
+export function route(state,target) {
   const map=maps[state.mapId],goal=target.join(','),start=[state.x,state.y];
   const queue=[[...start,[]]],seen=new Set([start.join(',')]);
   for(let i=0;i<queue.length;i++){
@@ -35,7 +33,7 @@ function route(state,target) {
   throw Error('No route to '+state.mapId+':'+goal);
 }
 
-function travel(seed,difficulty,exploratory) {
+export function departedParty(seed,difficulty) {
   let state=newGame(data,difficulty);
   while(state.dialogue) state=interactVillage(state,data);
   state={...state,opening:{...state.opening,titleSeen:true},quest:'escort',mapId:'elder',x:6,y:3,facing:'up',followers:[{id:'halo',x:6,y:4}]};
@@ -44,11 +42,19 @@ function travel(seed,difficulty,exploratory) {
   state={...state,mapId:'village',x:45,y:14,facing:'right',encounter:{...state.encounter,seed}};
   state=interactVillage(state,data);
   while(state.dialogue) state=interactVillage(state,data);
+  return state;
+}
+
+export function travel(seed,difficulty,exploratory,{policyName='coordinated',caveRoute}={}) {
+  let state=departedParty(seed,difficulty);
   const result={finished:false,battles:0,defeats:0,springs:0,guardWins:0,defeatRegions:{},peakHpLoss:0,peakMpLoss:0,regions:{},regularByRegion:{},specials:0,actions:0};
   const restored=()=>state.party.reduce((a,h)=>[a[0]+h.hp,a[1]+h.mp,a[2]+h.stats.hp,a[3]+h.stats.mp],[0,0,0,0]);
   function battle(configuration,guard){
     const begun=beginEncounter(state,configuration,data);
     let current=begun.battle;
+    if (caveRoute==='challenge'&&state.encounter.zone==='gaunts_cave'&&state.party[0].level===4) {
+      while(current.outcome==='active') current=attemptFlee(current,data,begun.rng);
+    }
     while(current.outcome==='active'&&current.round<40){
       const events=[];
       current=resolvePartyRound(current,policy(current,policyName),data,begun.rng,events);
@@ -75,12 +81,16 @@ function travel(seed,difficulty,exploratory) {
     state=finishEncounter(begun.state,current,guard);
     return current.outcome;
   }
+  function resources() {
+    return state.party.map(({id,level,xp,hp,mp,stats,bonuses})=>({id,level,xp,hp,mp,maxHp:stats.hp,maxMp:stats.mp,bonuses}));
+  }
   function follow(target){
     for(const direction of route(state,target)){
       const previous=state;
       const traversed=recordTravel(previous,walkVillage(previous,direction),data);
       state=traversed.state;
       if(traversed.encounter&&battle(traversed.encounter)==='defeat')return false;
+      if (previous.mapId==='foothills'&&state.mapId==='cave_outer') result.entry??=resources();
       if(previous.mapId!==state.mapId&&regions.includes(previous.mapId)){
         const [hp,mp,maxHp,maxMp]=restored();
         result.regions[previous.mapId]??={level:state.party[0].level,xp:state.party[0].xp,hp:100*hp/maxHp,mp:100*mp/maxMp};
@@ -91,10 +101,30 @@ function travel(seed,difficulty,exploratory) {
   const visited=new Set();
   for(let pass=0;pass<40;pass++){
     if(result.defeats>5)break;
-    if(state.mapId==='foothills'){
+    if(state.mapId==='foothills'&&!caveRoute){
       if(!follow(destinations.foothills))continue;
       result.finished=true;
       break;
+    }
+    if(state.mapId==='gaunt_room'){
+      result.finished=true;
+      break;
+    }
+    if(caveRoute==='treasure'&&state.mapId==='cave_central'&&!state.treasures.includes(caveTreasure)){
+      if(!follow([20,4]))continue;
+      state=interactVillage({...state,facing:'right'},data);
+      while(state.dialogue)state=interactVillage(state,data);
+    }
+    if(caveRoute==='explore'&&state.mapId==='cave_deep'&&!visited.has('cave detour')){
+      if(!follow([22,8])||!follow([5,9]))continue;
+      visited.add('cave detour');
+    }
+    if(state.mapId==='cave_recovery'){
+      if(!follow([7,8]))continue;
+      result.beforeSpring=resources();
+      const before=state;
+      state=recoverAtSpring(state,caveSpring);
+      if(state!==before)result.springs++;
     }
     if(state.mapId==='middle'&&exploratory&&!visited.has('guard')){
       if(!follow([21,5]))continue;
@@ -110,37 +140,46 @@ function travel(seed,difficulty,exploratory) {
       if(state!==before)result.springs++;
       visited.add('spring');
     }
-    if(!follow(destinations[state.mapId]))continue;
+    if(!follow((caveRoute?caveDestinations[state.mapId]:undefined)??destinations[state.mapId]))continue;
   }
   const [hp,mp,maxHp,maxMp]=restored();
-  return {...result,hp,maxHp,mp,maxMp,xp:state.party[0].xp,level:state.party[0].level};
+  return {...result,arrival:result.finished?resources():null,hp,maxHp,mp,maxMp,xp:state.party[0].xp,level:state.party[0].level};
 }
 
-const count=Number(process.argv[2]??200),base=Number(process.argv[3]??42000);
-const results=[];
-for(const difficulty of ['normal','easy','hard'])for(const exploratory of [false,true]){
-  const trials=Array.from({length:count},(_,i)=>travel((base+i)>>>0,difficulty,exploratory));
-  const complete=trials.filter(t=>t.finished);
-  const mean=(xs,fn)=>xs.length?Number((xs.reduce((s,t)=>s+fn(t),0)/xs.length).toFixed(2)):null;
-  results.push({
-    difficulty,route:exploratory?'guard clearing':'direct',trials:count,completed:complete.length,
-    battles:mean(complete,t=>t.battles),defeats:mean(trials,t=>t.defeats),trialsWithDefeat:trials.filter(t=>t.defeats).length,
-    defeatRegions:Object.fromEntries(regions.map(id=>[id,trials.reduce((n,t)=>n+(t.defeatRegions[id]??0),0)])),
-    xp:mean(complete,t=>t.xp),level:mean(complete,t=>t.level),
-    arrivalByRegion:Object.fromEntries(regions.slice(0,3).map(id=>[id,{
-      encounters:mean(complete,t=>t.regularByRegion[id]??0),
-      exitLevel:mean(complete,t=>t.regions[id]?.level??0),
-      exitXp:mean(complete,t=>t.regions[id]?.xp??0),
-      exitHpPercent:mean(complete,t=>t.regions[id]?.hp??0),
-      exitMpPercent:mean(complete,t=>t.regions[id]?.mp??0),
-    }])),
-    specialActions:mean(complete,t=>t.specials),
-    specialActionPercent:mean(complete,t=>t.actions?100*t.specials/t.actions:0),
-    hpPercent:mean(complete,t=>100*t.hp/t.maxHp),mpPercent:mean(complete,t=>100*t.mp/t.maxMp),
-    peakHpLossPercent:mean(complete,t=>100*t.peakHpLoss),peakMpLossPercent:mean(complete,t=>100*t.peakMpLoss),
-    springs:mean(complete,t=>t.springs),guardWins:trials.reduce((sum,t)=>sum+t.guardWins,0),
-  });
+if (process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const override=process.argv[4]?.split(',').map(Number);
+  if (override?.length===6) for (const [i,id] of ['lower','middle','upper'].entries()) {
+    data.encounters[id].steps=override.slice(i*2,i*2+2);
+    delete data.encounters[id].stepWeights;
+  }
+  const policyName=process.argv[5]??'coordinated';
+  if (!['basic','coordinated','specials'].includes(policyName)) throw Error('Unknown combat policy');
+  const count=Number(process.argv[2]??200),base=Number(process.argv[3]??42000);
+  const results=[];
+  for(const difficulty of ['normal','easy','hard'])for(const exploratory of [false,true]){
+    const trials=Array.from({length:count},(_,i)=>travel((base+i)>>>0,difficulty,exploratory,{policyName}));
+    const complete=trials.filter(t=>t.finished);
+    const mean=(xs,fn)=>xs.length?Number((xs.reduce((s,t)=>s+fn(t),0)/xs.length).toFixed(2)):null;
+    results.push({
+      difficulty,route:exploratory?'guard clearing':'direct',trials:count,completed:complete.length,
+      battles:mean(complete,t=>t.battles),defeats:mean(trials,t=>t.defeats),trialsWithDefeat:trials.filter(t=>t.defeats).length,
+      defeatRegions:Object.fromEntries(regions.slice(0,4).map(id=>[id,trials.reduce((n,t)=>n+(t.defeatRegions[id]??0),0)])),
+      xp:mean(complete,t=>t.xp),level:mean(complete,t=>t.level),
+      arrivalByRegion:Object.fromEntries(regions.slice(0,3).map(id=>[id,{
+        encounters:mean(complete,t=>t.regularByRegion[id]??0),
+        exitLevel:mean(complete,t=>t.regions[id]?.level??0),
+        exitXp:mean(complete,t=>t.regions[id]?.xp??0),
+        exitHpPercent:mean(complete,t=>t.regions[id]?.hp??0),
+        exitMpPercent:mean(complete,t=>t.regions[id]?.mp??0),
+      }])),
+      specialActions:mean(complete,t=>t.specials),
+      specialActionPercent:mean(complete,t=>t.actions?100*t.specials/t.actions:0),
+      hpPercent:mean(complete,t=>100*t.hp/t.maxHp),mpPercent:mean(complete,t=>100*t.mp/t.maxMp),
+      peakHpLossPercent:mean(complete,t=>100*t.peakHpLoss),peakMpLossPercent:mean(complete,t=>100*t.peakMpLoss),
+      springs:mean(complete,t=>t.springs),guardWins:trials.reduce((sum,t)=>sum+t.guardWins,0),
+    });
+  }
+  console.log(JSON.stringify({baseSeed:base,policy:policyName,thresholds:Object.fromEntries(regions.slice(0,3).map(id=>{
+    const {steps,stepWeights}=data.encounters[id];return [id,{steps,stepWeights}];
+  })),results},null,2));
 }
-console.log(JSON.stringify({baseSeed:base,policy:policyName,thresholds:Object.fromEntries(regions.filter(id=>data.encounters[id]).map(id=>{
-  const {steps,stepWeights}=data.encounters[id];return [id,{steps,stepWeights}];
-})),results},null,2));

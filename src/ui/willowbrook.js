@@ -1,3 +1,4 @@
+import {caveTreasure,caveZone} from '../data/gaunt-cave.js';
 import {advanceAmbient,discoveryPose,residentPose} from './willowbrook-staging.js';
 import {scripts} from '../data/willowbrook-dialogue.js';
 import {currentDialoguePage} from '../data/dialogue.js';
@@ -21,7 +22,7 @@ import {styleNpcPortrait} from './npc-sprite-art.js';
 import {createPainter,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterAsset} from './sprite-sheet.js';
-import {recordTravel,beginEncounter,finishEncounter} from '../engine/woodland.js';
+import {recordTravel,beginEncounter,finishEncounter,springCheckpoints} from '../engine/woodland.js';
 import {createTrailBattle,createBattleSession,enemySprite,trailSkills} from './trail-battle.js';
 
 const byId = id => document.getElementById(id);
@@ -423,7 +424,7 @@ function act(selection) {
   if (state.dialogue) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
       before.difficulty!==state.difficulty || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
-      ['spring','treasure'].includes(before.dialogue?.next) || before.dialogue?.choice==='rest' && selection===0)) save('auto');
+      (Object.hasOwn(springCheckpoints,before.dialogue?.next)||['treasure',caveTreasure].includes(before.dialogue?.next)) || before.dialogue?.choice==='rest' && selection===0)) save('auto');
   renderDialogue();
 }
 function finishTitle() {
@@ -591,7 +592,7 @@ function frame(now) {
   previousFrameTime=now;
   if (scene==='battle') {
     if(battleSession.update(now))updateBattleResources();
-    battlePainter(battleSession.displayed,battleSession.frame,now,settings);
+    battlePainter(battleSession.displayed,battleSession.frame,now,settings,maps[state.mapId].zone===caveZone);
     lastFrame=requestAnimationFrame(frame);
     return;
   }
@@ -705,7 +706,7 @@ try {
   ]);
   painter=art;
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
-  battlePainter=await createTrailBattle(byId('world'),[...new Set(['lower','middle','upper'].flatMap(region=>data.encounters[region].groups.flatMap(group=>group.enemies)))]);
+  battlePainter=await createTrailBattle(byId('world'),[...new Set(Object.values(data.encounters).flatMap(table=>table.groups?.flatMap(group=>group.enemies)??[]))]);
   try {
     const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
     settings={battleSpeed:saved.battleSpeed??1,enemyBars:saved.enemyBars??true,...audioPreferences(saved)};

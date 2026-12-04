@@ -285,6 +285,138 @@
           "weight": 950
         }
       ]
+    },
+    "cave_outer": {
+      "steps": [
+        9,
+        11
+      ],
+      "groups": [
+        {
+          "enemies": [
+            "amber_slime",
+            "amber_slime"
+          ],
+          "weight": 10
+        },
+        {
+          "enemies": [
+            "amber_slime",
+            "cave_beetle"
+          ],
+          "weight": 40
+        },
+        {
+          "enemies": [
+            "cave_beetle",
+            "cave_beetle"
+          ],
+          "weight": 10
+        },
+        {
+          "enemies": [
+            "amber_slime",
+            "cave_beetle",
+            "cave_beetle"
+          ],
+          "weight": 32
+        },
+        {
+          "enemies": [
+            "amber_slime",
+            "amber_slime",
+            "cave_beetle"
+          ],
+          "weight": 8
+        }
+      ]
+    },
+    "cave_deep": {
+      "steps": [
+        9,
+        11
+      ],
+      "groups": [
+        {
+          "enemies": [
+            "amber_slime",
+            "cave_beetle"
+          ],
+          "weight": 12
+        },
+        {
+          "enemies": [
+            "cave_beetle",
+            "cave_beetle"
+          ],
+          "weight": 12
+        },
+        {
+          "enemies": [
+            "cave_beetle",
+            "iron_beetle"
+          ],
+          "weight": 6
+        },
+        {
+          "enemies": [
+            "amber_slime",
+            "cave_beetle",
+            "iron_beetle"
+          ],
+          "weight": 30
+        },
+        {
+          "enemies": [
+            "cave_beetle",
+            "cave_beetle",
+            "iron_beetle"
+          ],
+          "weight": 6
+        },
+        {
+          "enemies": [
+            "cave_beetle",
+            "iron_beetle",
+            "iron_beetle"
+          ],
+          "weight": 16
+        },
+        {
+          "enemies": [
+            "amber_slime",
+            "cave_beetle",
+            "cave_beetle"
+          ],
+          "weight": 7
+        },
+        {
+          "enemies": [
+            "cave_beetle",
+            "cave_beetle",
+            "cave_beetle"
+          ],
+          "weight": 1
+        },
+        {
+          "enemies": [
+            "amber_slime",
+            "cave_beetle",
+            "cave_beetle",
+            "iron_beetle"
+          ],
+          "weight": 7
+        },
+        {
+          "enemies": [
+            "cave_beetle",
+            "cave_beetle",
+            "cave_beetle",
+            "iron_beetle"
+          ],
+          "weight": 3
+        }
+      ]
     }
   }
 }

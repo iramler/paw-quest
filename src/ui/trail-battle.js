@@ -4,7 +4,15 @@ import {createBattlePlayback} from './battle-playback.js';
 import {drawHealing} from './healing-art.js';
 import {availableSkills,attemptFlee,fleeChance,resolvePartyRound} from '../engine/party-battle.js';
 
-export const enemySprite=id=>new URL('../../assets/trail/'+id+'.webp',import.meta.url).href;
+const asset=path=>new URL('../../assets/'+path,import.meta.url).href;
+export const enemySprite=id=>asset(['cave_beetle','iron_beetle'].includes(id)
+  ? 'experimental/battle-visual/beetle.webp' : 'trail/'+id+'.webp');
+async function imageAt(url) {
+  const image=new Image();
+  image.src=url;
+  await image.decode();
+  return image;
+}
 const forest='#476b55';
 const skillName=id=>id.replace(/^(lyra|halo)_/,'').split('_').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ');
 export const trailSkills={
@@ -13,23 +21,22 @@ export const trailSkills={
 };
 
 export async function createTrailBattle(canvas,enemyIds) {
-  const [lyra,halo,monsters,backdrop]=await Promise.all([
+  const [lyra,halo,monsters,backdrop,caveBackdrop]=await Promise.all([
     loadCharacterSheet('lyra','battle','battle.png'),
     loadCharacterSheet('halo','battle','battle.png'),
-    Promise.all(enemyIds.map(async id=>{
-      const image=new Image();image.src=enemySprite(id);await image.decode();return [id,image];
-    })),
-    (async()=>{const image=new Image();image.src=new URL('../../assets/trail/battle-woodland.webp',import.meta.url);await image.decode();return image;})(),
+    Promise.all(enemyIds.map(async id=>[id,await imageAt(enemySprite(id))])),
+    imageAt(asset('trail/battle-woodland.webp')),
+    imageAt(asset('experimental/battle-visual/cave-d.webp')),
   ]);
   const ctx=canvas.getContext('2d'),sprites=Object.fromEntries(monsters);
   const starts={lyra:{x:520,y:229},halo:{x:660,y:244}};
-  return function draw(battle,frame,now,settings){
+  return function draw(battle,frame,now,settings,inCave=false){
     const scale=canvas.width/768;
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.imageSmoothingEnabled=false;
     ctx.fillStyle=forest;
     ctx.fillRect(0,0,768,432);
-    ctx.drawImage(backdrop,0,0,768,432);
+    ctx.drawImage(inCave?caveBackdrop:backdrop,0,0,768,432);
     const event=frame?.action;
     const damage=frame?.damage??[];
     const phase=frame?.progress??0;
@@ -49,7 +56,9 @@ export async function createTrailBattle(canvas,enemyIds) {
       const image=sprites[foe.definition],size=foe.definition==='shadow_touched_boar'?104:76;
       const width=size,height=size*image.height/image.width;
       const hop=event?.actor===foe.id&&event.type==='action'?Math.sin(phase*Math.PI)*16:0;
+      if (foe.definition==='iron_beetle') ctx.filter='saturate(.5) brightness(.8)';
       ctx.drawImage(image,x-width/2+hop,y-height,width,height);
+      ctx.filter='none';
       ctx.globalAlpha=1;
       ctx.fillStyle='#fff4d9';ctx.font='bold 13px system-ui';ctx.textAlign='center';
       ctx.fillText(foe.name,x,y+20,145);

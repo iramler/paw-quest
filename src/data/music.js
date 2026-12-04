@@ -14,7 +14,7 @@ const locationMusic = {
   home:'willowbrook', village:'willowbrook', elder:'willowbrook',
   lower:'forest', middle:'forest', upper:'forest', foothills:'forest',
 };
-const environmentMusic = {forest:'forest',cave:'cave',woodland:'forest'};
+const environmentMusic = {forest:'forest',cave:'cave',gaunts_cave:'cave',woodland:'forest'};
 
 export function explorationMusic(state,map) {
   if (!state) return null;

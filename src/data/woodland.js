@@ -63,6 +63,5 @@ export const woodlandMaps={
     {...prop('cave-mouth',24.5,5.8,4.5,4.6),depth:9.25},
   ],[
     npc('goat','Goat',15,12,'goat'),
-    object('cave_entrance','Gaunt’s Cave',27,9),
-  ],[door(0,8,'upper',44,8)],true),
+  ],[door(0,8,'upper',44,8),door(27,9,'cave_outer',1,10)],true),
 };

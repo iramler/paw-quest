@@ -1,3 +1,4 @@
+import {caveSpring,caveSpringCheckpoint,caveZone} from '../data/gaunt-cave.js';
 import {maps} from '../data/willowbrook.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
@@ -5,9 +6,12 @@ import {applyUpgrade, heal} from './calculations.js';
 
 export const springId='trail_spring';
 const home={mapId:'home',x:3,y:3};
-const springCheckpoint={mapId:'upper',x:40,y:8};
-export const springAppearance=state=>state.difficulty==='hard'?'spring-dry':
-  state.difficulty==='normal'&&state.springs[springId]?'spring-used':'spring';
+export const springCheckpoints={
+  [springId]:{mapId:'upper',x:40,y:8},
+  [caveSpring]:caveSpringCheckpoint,
+};
+export const springAppearance=(state,id=springId)=>state.difficulty==='hard'?'spring-dry':
+  state.difficulty==='normal'&&state.springs[id]?'spring-used':'spring';
 const emptyCounter=(zone,seed)=>({zone,steps:0,threshold:null,seed});
 const partyFields=({id,definition,name,level,xp,bonuses,stats,hp,mp})=>
   ({id,definition,name,level,xp,bonuses,stats,hp,mp});
@@ -41,7 +45,7 @@ export function recordTravel(previous,next,data) {
     return {state:{...next,springs:{},encounter:emptyCounter(zone,previous.encounter.seed)},encounter:null};
   }
   const region=maps[next.mapId].region;
-  if (!region||previous.mapId!==next.mapId||previous.steps===next.steps) return {state:next,encounter:null};
+  if (!region||(zone===caveZone&&next.radiantUnlocked===true)||previous.mapId!==next.mapId||previous.steps===next.steps) return {state:next,encounter:null};
   const table=data.encounters[region];
   let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table) : next.encounter;
   counter={...counter,steps:counter.steps+1};
@@ -83,12 +87,12 @@ export function finishEncounter(state,battle,guardId) {
     party:next.party.map(hero=>({...hero,hp:hero.stats.hp,mp:hero.stats.mp})),
   };
 }
-export function recoverAtSpring(state) {
-  if (springAppearance(state)!=='spring') return state;
+export function recoverAtSpring(state,id=springId) {
+  if (!Object.hasOwn(springCheckpoints,id)||springAppearance(state,id)!=='spring') return state;
   const fraction=state.difficulty==='easy'?1:.5;
   return {
-    ...state,checkpoint:{...springCheckpoint},
-    springs:state.difficulty==='normal'?{...state.springs,[springId]:true}:state.springs,
+    ...state,checkpoint:{...springCheckpoints[id]},
+    springs:state.difficulty==='normal'?{...state.springs,[id]:true}:state.springs,
     party:state.party.map(hero=>({...hero,hp:heal(hero.hp,hero.stats.hp,fraction),mp:heal(hero.mp,hero.stats.mp,fraction)})),
   };
 }
