@@ -7,39 +7,8 @@
 <title>Battle Interface Sandbox · Paw Quest</title>
 <link rel="stylesheet" href="../src/ui/battle-visual.css">
 </head>
-<body>
-<main id="game" data-style="d" data-mode="d" data-region="woodland" aria-label="Paw Quest battle interface sandbox">
-  <section id="battlefield" aria-label="Battlefield">
-    <header id="toolbar">
-      <div id="speed" class="speed panel" role="group" aria-label="Battle speed">
-        <button type="button" data-speed="1">1×</button>
-        <button type="button" data-speed="1.5">1.5×</button>
-        <button type="button" data-speed="2">2×</button>
-        <button type="button" data-speed="3">3×</button>
-      </div>
-      <div class="tools">
-        <button id="settings" class="panel" type="button">Compare</button>
-        <button id="fullscreen" class="panel icon" type="button" aria-label="Enter fullscreen">⛶</button>
-        <button id="log" class="panel icon" type="button" aria-label="Open battle log" title="Battle log">
-          <svg width="21" height="19" viewBox="0 0 24 22" fill="none" aria-hidden="true"><path d="M12 5c-3-2-7-3-10-2v15c3-1 7 0 10 2 3-2 7-3 10-2V3c-3-1-7 0-10 2Zm0 0v15M5 7l4 1m6 0 4-1M5 11l4 1m6 0 4-1" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-    </header>
-    <p id="narration" class="panel" role="status" aria-live="polite">Preparing the encounter…</p>
-    <div id="stage">
-      <canvas aria-hidden="true"></canvas>
-      <div id="fighters"></div>
-    </div>
-    <div id="demo-controls" class="panel" role="group" aria-label="Animation playback" hidden>
-      <button id="demo-replay" type="button">Replay</button>
-      <button id="demo-pause" type="button">Pause</button>
-      <button id="demo-loop" type="button" aria-pressed="false">Loop</button>
-      <button id="demo-setup" type="button">Moves</button>
-      <button id="demo-exit" type="button" aria-label="Exit preview">Exit</button>
-    </div>
-    <div id="commands" class="panel" aria-label="Battle commands"></div>
-  </section>
-  <div id="party" aria-label="Party status"></div>
+<body class="battle-sandbox">
+<main id="game" class="battle-ui" data-style="d" data-mode="d" data-region="woodland" aria-label="Paw Quest battle interface sandbox">
   <p class="rotate panel">Rotate your device for landscape battle.</p>
   <dialog id="comparison" class="panel" aria-labelledby="compare-title">
     <div class="dialog-heading"><h1 id="compare-title">Battle comparison</h1><button type="button" data-close>Done</button></div>

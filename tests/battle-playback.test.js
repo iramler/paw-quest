@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {startPartyBattle,resolvePartyRound} from '../src/engine/party-battle.js';
 import {createBattlePlayback} from '../src/ui/battle-playback.js';
-import {createBattleSession} from '../src/ui/trail-battle.js';
+import {createBattleSession} from '../src/ui/battle-session.js';
 
 const data=Object.fromEntries(['characters','enemies','skills','balance'].map(key=>[
   key,JSON.parse(readFileSync(new URL('../src/data/'+key+'.json',import.meta.url))).records,
@@ -86,27 +86,27 @@ test('a KO and victory revival are displayed separately, with Continue gated unt
   battle.party[0].hp=1;
   battle.foes[0].hp=1;
   battle.foes[0].stats.spd=110;
-  let result;
-  const session=createBattleSession({battle,data,rng:()=>.25,speed:1,render:()=>{},finish:state=>{result=state;}});
+  const session=createBattleSession({battle,data,rng:()=>.25});
   for(let i=0;i<2;i++){
-    session.view().choices.find(([label])=>label==='Attack')[1]();
-    session.view().choices[0][1]();
+    session.select('attack');
+    session.target('enemy_0');
   }
-  const start=performance.now();
-  assert.equal(session.view().title,'Battle in progress');
-  assert.equal(session.displayed.party[0].hp,1);
-  session.update(start+400);
-  assert.equal(session.displayed.party[0].hp,0);
-  session.update(start+1060);
-  assert.equal(session.displayed.party[0].hp,0);
-  assert.equal(session.displayed.foes[0].hp,0);
+  session.confirm();
+  assert.equal(session.phase,'playback');
+  assert.equal(session.visible.party[0].hp,1);
+  session.advance(400,1);
+  assert.equal(session.visible.party[0].hp,0);
+  const attackStarted=session.frame.action;
+  session.advance(1400,1);
+  assert.equal(session.visible.party[0].hp,0);
+  assert.equal(session.visible.foes[0].hp,0);
   assert.equal(session.frame.damage[0].actor,'enemy_0');
-  assert.deepEqual(session.view().choices,[]);
-  session.update(start+1400);
-  assert.equal(session.view().title,'Victory!');
-  assert.equal(session.displayed.party[0].hp,1);
-  session.view().choices[0][1]();
-  assert.equal(result.outcome,'victory');
+  assert.equal(session.phase,'playback');
+  assert.notEqual(session.frame.action,attackStarted);
+  while(session.phase==='playback')session.advance(60,1);
+  assert.equal(session.phase,'result');
+  assert.equal(session.visible.party[0].hp,1);
+  assert.equal(session.state.outcome,'victory');
 });
 
 test('Gaunt’s scripted heal and enraged knockout have their own impact cues',()=>{

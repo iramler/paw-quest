@@ -1,0 +1,173 @@
+import {canWait, attemptFlee, fleeChance, radiantRestrictions, resolvePartyRound} from '../engine/party-battle.js';
+import {restorationReason} from '../engine/restoration.js';
+import {createChoreographedPlayback, animationClock} from './battle-animation.js';
+
+export const titleCase = id => id.replace(/^(lyra|halo)_/,'').split('_')
+  .map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ');
+
+const descriptions={
+  sweeping_slash:'Strike all enemies',power_slash:'Deliver a powerful overhead strike',
+  holy_light:'Strike one enemy with light',healing_wave:'Restore 30% max HP to all conscious allies',
+  radiant_blade:'Strike one enemy together and restore 10% max HP to the party',
+};
+export function specialDescription(id,skill) {
+  return skill?.description??descriptions[id]??(skill?.revive!==undefined ? 'Revive a fallen ally' :
+    skill?.heal!==undefined ? 'Restore '+Math.round(skill.heal*100)+'% max HP' :
+    skill?.target==='enemies' ? 'Strike all enemies' : 'Strike one enemy');
+}
+
+export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0}) {
+  let state=battle, clock, frame, active, phase, choice, origin, pending, revising=false;
+  let error='', logLength=state.log.length;
+  const observed=new Map();
+  const queue=new Map();
+  const living=()=>state.party.filter(actor=>actor.hp>0);
+  const current=()=>living().find(actor=>actor.id===active);
+  const actions=()=>[...new Set(living().map(actor=>queue.get(actor.id)).filter(Boolean))];
+  const skill=id=>data.skills[id]??data.combos?.[id];
+  const participants=(id,actor)=>data.combos?.[id]?.participants??[actor];
+
+  function next() {
+    active=living().find(actor=>!queue.has(actor.id))?.id;
+    phase=active?'command':'review';
+    choice=pending=null;
+    revising=false;
+    error='';
+  }
+  function targets(id=choice) {
+    const selected=skill(id), kind=selected?.target;
+    if (kind==='self') return [current()];
+    const group=kind?.startsWith('enem')?state.foes:state.party;
+    return group.filter(actor=>selected?.revive!==undefined ? !restorationReason(actor,selected) : actor.hp>0);
+  }
+  function blocked(id) {
+    const actor=current();
+    if (!actor) return 'This hero cannot act';
+    if (id==='wait') return canWait(actor)?'':'Wait is available while Entangled';
+    if (id==='flee') return state.scripted?'Scripted encounters cannot be fled':'';
+    if (id==='radiant_blade') return radiantRestrictions(state,data).join(' · ');
+    if (actor.entangled && skill(id).physical) return 'Entangled';
+    if (actor.mp<skill(id).mp) return 'Insufficient MP';
+    if (skill(id).revive!==undefined && !targets(id).length) return 'No eligible recipients';
+    return '';
+  }
+  function specials() {
+    const actor=current();
+    if (!actor) return [];
+    const ids=data.characters[actor.definition].skills.filter(id=>actor.level>=(skill(id).level??1));
+    if (state.radiantUnlocked && participants('radiant_blade').includes(actor.id)) ids.push('radiant_blade');
+    return ids;
+  }
+  function replace(action) {
+    const ids=participants(action.skill,action.actor);
+    const replaced=new Set(ids.map(id=>queue.get(id)).filter(Boolean));
+    for (const [id,old] of queue) if (replaced.has(old)) queue.delete(id);
+    for (const id of ids) queue.set(id,action);
+    if (origin==='special') {
+      remembered={...remembered,[action.actor]:action.skill};
+      remember(action.actor,action.skill);
+    }
+    next();
+  }
+  function select(id,from='command') {
+    if (phase!==from||from==='special'&&!specials().includes(id)||blocked(id)) return;
+    error='';
+    origin=from;
+    choice=id;
+    if (id==='flee') {
+      pending={actor:active,skill:id};
+      phase='decision';
+    } else if (id==='defend'||id==='wait') replace({actor:active,skill:id});
+    else if (data.combos?.[id]&&participants(id,active).some(member=>queue.has(member)&&member!==active&&queue.get(member)!==queue.get(active))) {
+      pending={actor:active,skill:id};
+      phase='warning';
+    } else phase='target';
+  }
+  function target(id) {
+    if (phase!=='target'||!targets().some(actor=>actor.id===id)) return;
+    const kind=skill(choice).target;
+    replace({actor:active,skill:choice,...(['enemy','ally'].includes(kind)?{target:id}:{})});
+  }
+  function perform(commands,flee) {
+    const before=state, events=[];
+    try {
+      const resolved=flee?attemptFlee(before,data,rng,events):resolvePartyRound(before,commands,data,rng,events);
+      const playback=createChoreographedPlayback(before,events);
+      frame=playback.frame(0);
+      clock=animationClock(playback);
+      state=resolved;
+      error='';
+      phase='playback';
+    } catch (cause) {
+      error='Round could not resolve. '+cause.message+'. Revise a command.';
+    }
+  }
+  function observe(action) {
+    const enemy=action&&state.foes.find(foe=>foe.id===action.actor);
+    if (enemy) {
+      const skills=observed.get(enemy.definition)??new Set();
+      skills.add(action.skill);
+      observed.set(enemy.definition,skills);
+    }
+  }
+  next();
+  return {
+    get state(){return state;},
+    get visible(){return frame?.state??state;},
+    get frame(){return frame;},
+    get active(){return active;},
+    get error(){return error;},
+    get defenseCommand(){return canWait(current())?'wait':'defend';},
+    get phase(){return phase;},
+    get choice(){return choice;},
+    get multiTarget(){return ['allies','enemies'].includes(skill(choice)?.target);},
+    get pending(){return pending;},
+    get chanceToFlee(){return fleeChance(state,data);},
+    get lastSpecial(){return remembered[active];},
+    get history(){return state.log.slice(historyOffset,Math.max(logLength,frame?.logLength??0));},
+    observedSkills(actor){return [...(observed.get(actor.definition)??[])];},
+    actions, targets, blocked, specials, select, target,
+    queued:id=>queue.get(id),
+    openSpecial(){if(phase==='command')phase='special';},
+    choose(actor) {
+      if (!['command','special','review'].includes(phase)||!living().some(hero=>hero.id===actor)) return;
+      error='';
+      revising=phase==='review'||revising;
+      active=actor;
+      phase='command';
+    },
+    back() {
+      error='';
+      if (phase==='decision') phase='command';
+      else if (phase==='warning'||phase==='target') phase=origin;
+      else if (phase==='special') phase='command';
+      else if (phase==='command' && (revising || queue.has(active))) next();
+      else if (phase==='review' || phase==='command') {
+        const action=actions().at(-1);
+        if (action) this.choose(action.actor);
+      }
+    },
+    confirm() {
+      if (phase==='warning') phase='target';
+      else if (phase==='decision') perform([pending],true);
+      else if (phase==='review') perform(actions(),false);
+    },
+    advance(ms,speed,onCue) {
+      if (!clock) return false;
+      const before=frame;
+      frame=clock.advance(ms,speed,false,(cue,rate)=>{
+        if(cue.action)observe(cue.action);
+        onCue?.(cue,rate);
+      });
+      if (clock.done) {
+        clock=frame=null;
+        logLength=state.log.length;
+        queue.clear();
+        if (state.outcome==='active') next();
+        else {phase='result';active=null;}
+        return true;
+      }
+      return before.state!==frame.state || before.action!==frame.action||before.feedback[0]?.type!==frame.feedback[0]?.type;
+    },
+  };
+}

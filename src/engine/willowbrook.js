@@ -330,5 +330,11 @@ export function parseSave(text, data) {
     throw new Error('Invalid encounter progress.');
   }
   const encounter=zone===counter.zone?counter:{...counter,zone,steps:0,threshold:null};
-  return {...s,party,encounter,dialogue:null,followers};
+  const lastSpecials=Object.fromEntries(party.flatMap(actor=>{
+    const id=s.lastSpecials?.[actor.id], skill=data.skills?.[id];
+    if (id==='radiant_blade'&&s.radiantUnlocked&&data.combos?.[id]?.participants.includes(actor.id)||
+        skill&&data.characters[actor.id].skills.includes(id)&&actor.level>=(skill.level??1)) return [[actor.id,id]];
+    return [];
+  }));
+  return {...s,party,encounter,dialogue:null,followers,...(s.lastSpecials!==undefined?{lastSpecials}:{})};
 }

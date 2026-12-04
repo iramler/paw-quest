@@ -6,13 +6,13 @@
 
 | Area | Status | Current evidence |
 |---|---|---|
-| Combat resolution | Implemented | The party engine supports two heroes and up to six enemies. Its sequential impact snapshots address PQ-005. Five-member battle support and the interface below are pending. |
-| Command flow | Implemented | The woodland UI uses button menus and starts resolving once the last action is chosen. The independent combat sandbox has an explicit resolve button. |
-| Battle log and speed | Implemented | Current battle UI shows recent messages and reads an existing speed setting. The approved expandable log and upper-left live 1×/1.5×/2×/3× control are pending. Normal speed has been reported too fast. |
-| Progression | Implemented | Current heroes receive matching XP and recruits match the party. The runtime stores XP per hero. The shared progression presentation is pending. |
-| Scripted encounters | Implemented | The [production finale](chapter-1-finale.md) connects Gaunt, Angel and the Radiant Blade unlock through the compact battle interface. Broader interface production work remains open. |
+| Combat resolution | Implemented | The seeded party engine provides action and impact snapshots to the shared production and sandbox choreography. The renderer and command view support five heroes and six enemies through sandbox fixtures. |
+| Command flow | Implemented | Production includes contextual Wait, direct targeting, confirmation, independent revisions and Radiant Blade reservations. The fixed Special list restores the most recent confirmed choice per hero when available in the save. |
+| Battle log and speed | Implemented | The log retains exposed timeline information by round and pauses the current battle frame when opened. Live speed choices persist at 1×, 1.5×, 2× and 3×. |
+| Progression | Implemented | The shared XP display, level announcements, individual stat and ability details, and summary use authoritative battle rewards. |
+| Scripted encounters | Implemented | [Production Gaunt](chapter-1-finale.md) runs through the new interface and retains the captive reveal, failure priority, recovery and post-victory unlock through exploration scripting. |
 
-A separate [playable comparison](battle-visual-comparison.md) exercises this layout and core command flow with the existing engine. Its verification and limitations are recorded there.
+In production use **L** or controller **Y / Triangle** for the log and **I** or controller **X / Square** for inspection. The toolbar also exposes both actions. **Menu / Options** opens battle settings, **A / Cross** selects, and **B / Circle** backs out. Use arrows or the D-pad to move focus. The separate [playable sandbox](battle-visual-comparison.md) keeps its existing appearance, animation and audio controls. See the [integration checks](production-battle-integration.md) for implementation and pending acceptance.
 
 ## Battlefield layout
 
@@ -110,7 +110,7 @@ Future selected powerful enemy attacks can include an optional preparation phase
 
 ## Interface themes
 
-Navy and gold is the default production interface theme. Parchment is an optional theme in game settings. Persist the choice and apply it immediately with the same layout, interactions and selection cues. Environmental art selection is independent. The sandbox stores its preference separately; production integration will add a field to the existing settings record with navy and gold as the fallback for older saves.
+Navy and gold is the default production interface theme. Parchment is an optional theme in game settings. Persist the choice and apply it immediately with the same layout, interactions and selection cues. Environmental art selection is independent. The sandbox stores its preference separately. Production stores the theme in the existing settings record with navy and gold as the fallback.
 
 ## Sound and accessibility
 

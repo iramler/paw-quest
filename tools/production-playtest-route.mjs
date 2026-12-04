@@ -1,0 +1,117 @@
+// Deterministic commands for the production browser run. Plans are generated
+// with the same engine and map data, then played through the browser UI.
+import {data,route} from './simulate-trail.mjs';
+import {policy} from './simulate.mjs';
+import {bossCommands} from './simulate-gaunt-route.mjs';
+import {maps,villageMap} from '../src/data/willowbrook.js';
+import {interactVillage,newGame,dialogueChoices,walkVillage,findTarget} from '../src/engine/willowbrook.js';
+import {recordTravel,beginEncounter} from '../src/engine/woodland.js';
+import {finishStoryBattle} from '../src/engine/chapter-finale.js';
+import {canRadiant,resolvePartyRound} from '../src/engine/party-battle.js';
+import {castFieldSpecial} from '../src/engine/restoration.js';
+
+const seed=Number(process.argv[2]??42000);
+let state={...newGame(data),encounter:{zone:null,steps:0,threshold:null,seed}};
+const script=[];
+let fieldTested=false, radiantTested=false;
+const add=(type,params={})=>script.push({type,...params});
+function pages(pick=0) {
+  while(state.dialogue){
+    const choice=dialogueChoices(state.dialogue)?pick:undefined;
+    add('dialogue',{choice});
+    state=interactVillage(state,data,maps,choice);
+  }
+}
+function interactAt(id,choice=0){
+  if(findTarget(state)?.id!==id)throw new Error('Expected '+id+' at '+state.mapId+' '+[state.x,state.y,state.facing]);
+  add('act',{id});
+  state=interactVillage(state,data);
+  pages(choice);
+}
+function fight(encounter,guardId,bossStory=false) {
+  const begun=beginEncounter(state,encounter,data,{bossStory});
+  let battle=begun.battle;
+  const rounds=[];
+  while(battle.outcome==='active'&&rounds.length<80){
+    const actions=bossStory?bossCommands(battle,'tactical'):policy(battle,'coordinated');
+    const combo=!radiantTested&&canRadiant(battle,data);
+    const selected=combo?[{actor:'halo',skill:'radiant_blade',target:battle.foes.find(foe=>foe.hp).id}]:
+      actions.map(action=>battle.party.find(hero=>hero.id===action.actor)?.entangled&&data.skills[action.skill].physical
+        ? {actor:action.actor,skill:'wait'} : action);
+    if(combo)radiantTested=true;
+    rounds.push(selected);
+    battle=resolvePartyRound(battle,selected,data,begun.rng);
+  }
+  if(battle.outcome==='active')throw new Error('Battle exceeded route limit');
+  add('battle',{bossStory,guardId,rounds,outcome:battle.outcome});
+  state=finishStoryBattle(begun.state,battle,guardId);
+  pages();
+  if(!bossStory&&!fieldTested&&battle.outcome==='victory'){
+    const result=castFieldSpecial(state.party,'halo','halo_heal','lyra',data);
+    if(!result.reason){
+      fieldTested=true;
+      add('field',{changes:result.changes,mp:result.party[1].mp});
+      state={...state,party:result.party};
+    }
+  }
+}
+function walk(direction) {
+  const last=script.at(-1);
+  if(last?.type==='move')last.directions.push(direction);
+  else add('move',{directions:[direction]});
+  const moved=recordTravel(state,walkVillage(state,direction),data);
+  state=moved.state;
+  if(moved.encounter)fight(moved.encounter);
+  if(state.chapterTitle){
+    add('chapter-title');
+    state=interactVillage(state,data);
+  }
+  if(state.dialogue)pages();
+}
+function go(x,y,nextMap=state.mapId){
+  const from=state.mapId;
+  for(const direction of route(state,[x,y],state.mapId==='village'?villageMap(state):undefined)){
+    walk(direction);
+    if(state.mapId!==from)break;
+  }
+  if(state.mapId!==nextMap||(nextMap===from&&(state.x!==x||state.y!==y))){
+    throw new Error('Route diverged at '+state.mapId+' '+[state.x,state.y]+' toward '+nextMap+' '+[x,y]);
+  }
+}
+function facing(direction){walk(direction);}
+function door(destination){
+  const exit=maps[state.mapId].doors.find(candidate=>candidate.map===destination);
+  go(exit.x,exit.y,destination);
+}
+pages();
+door('village');
+door('elder');
+go(6,3);facing('up');interactAt('elder');
+door('village');
+go(40,13);facing('right');interactAt('hazel');
+go(43,13);facing('right');interactAt('bush');
+door('elder');
+go(6,3);facing('up');interactAt('elder',1);
+door('village');
+go(45,14);facing('right');interactAt('buck');
+go(46,14,'lower');
+door('middle');
+door('upper');
+go(40,8);facing('up');interactAt('trail_spring');
+door('foothills');
+door('cave_outer');
+door('cave_central');
+door('cave_deep');
+door('cave_recovery');
+go(7,8);facing('up');interactAt('cave_spring');
+door('gaunt_room');
+go(13,8);facing('up');interactAt('gaunt_confrontation');
+if(!state.startGaunt)throw new Error('Missing confrontation');
+delete state.startGaunt;
+fight(data.encounters.gaunt,undefined,true);
+if(state.finale!=='escort')throw new Error('Expected a successful boss route');
+for(const destination of ['cave_recovery','cave_deep','cave_central','cave_outer','foothills','upper','middle','lower','village','elder'])door(destination);
+go(6,3);facing('up');interactAt('elder');
+if(state.finale!=='complete'||!radiantTested||!fieldTested)throw new Error('Route omitted required coverage');
+add('complete',{party:state.party.map(({id,hp,mp,level,xp})=>({id,hp,mp,level,xp}))});
+console.log(JSON.stringify({seed,script}));

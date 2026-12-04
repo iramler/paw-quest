@@ -16,8 +16,8 @@ const caveDestinations={
   foothills:[27,9],cave_outer:[28,6],cave_central:[30,9],cave_deep:[33,16],cave_recovery:[15,6],
 };
 const regions=['lower','middle','upper','foothills','cave_outer','cave_central','cave_deep'];
-export function route(state,target) {
-  const map=maps[state.mapId],goal=target.join(','),start=[state.x,state.y];
+export function route(state,target,map=maps[state.mapId]) {
+  const goal=target.join(','),start=[state.x,state.y];
   const queue=[[...start,[]]],seen=new Set([start.join(',')]);
   for(let i=0;i<queue.length;i++){
     const [x,y,path]=queue[i];

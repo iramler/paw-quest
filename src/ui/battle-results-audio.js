@@ -32,6 +32,13 @@ export function createBattleResultsAudio(audio,{notify=()=>{}}={}) {
   }
   return {
     stop,
+    celebrateLevel(){
+      releaseLevel?.();
+      const release=audio.override('level',{restart:true,onEnded:()=>{
+        if(releaseLevel===release){release();releaseLevel=null;}
+      }});
+      releaseLevel=release;
+    },
     play(kind,{levels=0,returnAfterDefeat=false}={}){
       stop();
       const id=sequence;

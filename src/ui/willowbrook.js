@@ -14,7 +14,7 @@ import {
   difficulties, objectives, people, newGame, dialogueChoices, findTarget,
   interactVillage, walkVillage, serializeSave, parseSave,
 } from '../engine/willowbrook.js';
-import {musicTracks,explorationMusic} from '../data/music.js';
+import {musicTracks,battleMusicTracks,explorationMusic} from '../data/music.js';
 import {audioDefaults,audioPreferences,createAudioManager} from './audio-manager.js';
 import {readSettings,sharedSettingsKey} from './audio-settings.js';
 import {createBrowserAudio} from './browser-audio.js';
@@ -26,7 +26,13 @@ import {createPainter,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterAsset} from './sprite-sheet.js';
 import {recordTravel,beginEncounter,springCheckpoints} from '../engine/woodland.js';
-import {createTrailBattle,createBattleSession,enemySprite,trailSkills} from './trail-battle.js';
+import {enemySprite} from './enemy-art.js';
+import {titleCase} from './battle-session.js';
+import {battleSpeed,battleSpeeds} from './battle-interface-view.js';
+import {createProductionBattle} from './production-battle.js';
+import {openFieldSpecials} from './field-specials.js';
+import {createBattleSound} from './battle-audio-cues.js';
+import {createBattleSynth} from './battle-synth.js';
 
 const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
@@ -35,7 +41,6 @@ const controls={
   ArrowUp:'up', w:'up', ArrowDown:'down', s:'down',
   ArrowLeft:'left', a:'left', ArrowRight:'right', d:'right',
 };
-const skillLabels={sweeping_slash:'Sweeping Slash',lyra_heal:'Heal',halo_heal:'Heal',power_slash:'Power Slash',holy_light:'Holy Light',healing_wave:'Healing Wave'};
 const entries=['Party','Specials','Upgrades','Quests','Bestiary','Save','Load','Settings','Title Screen'];
 const held=new Map();
 let queuedDirection, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
@@ -54,14 +59,22 @@ let comparison,buildComparisonVisit,comparisonVisit=false;
 const saveKey=slot=>(comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
 const activeMaps={...maps};
 let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
-let settings={battleSpeed:1,enemyBars:true,...audioDefaults};
+let settings={battleSpeed:1,battleTheme:'d',...audioDefaults};
+function changePreferences(patch) {
+  settings={...settings,...patch};
+  audio.setPreferences(settings);
+  try {localStorage.setItem(settingsKey,JSON.stringify(settings));}
+  catch {inform('This browser couldn’t save preferences.');}
+}
 let informedAudioBlock=false;
-const audio=createAudioManager({tracks:musicTracks,backend:createBrowserAudio(),onBlocked:()=>{
+const audio=createAudioManager({tracks:{...musicTracks,...battleMusicTracks},backend:createBrowserAudio(),onBlocked:()=>{
   if (informedAudioBlock) return;
   informedAudioBlock=true;
   inform('Tap, click, or press a key to enable music.');
 }});
 const openingAudio=createOpeningAudio(audio);
+const synth=createBattleSynth(audio);
+const battleSounds=createBattleSound(synth);
 function syncMusic() {
   audio.setExploration(explorationMusic(state,state&&activeMaps[state.mapId]));
 }
@@ -70,7 +83,13 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const dialogueGestures={hat:'thimble',glasses:'pebble',inspect:'elder','elder-gesture':'elder',
   'mother-gesture':'mother','father-gesture':'father'};
 let ambientElapsed=0, previousFrameTime;
-let battleSession,battlePainter;
+let productionBattle;
+const battleRoot=document.createElement('section');
+battleRoot.className='battle-ui production-battle';
+battleRoot.dataset.mode='d';
+battleRoot.setAttribute('aria-label','Battle');
+battleRoot.hidden=true;
+byId('screen').append(battleRoot);
 const encounterSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 
 function inform(message) {
@@ -256,6 +275,18 @@ function slots(writing,fromTitle=false) {
 }
 function submenu(entry) {
   if (entry==='Save'||entry==='Load') {slots(entry==='Save');return;}
+  if(entry==='Specials') {
+    openFieldSpecials({data,party:()=>state.party,begin:()=>show('submenu'),heading,line,button,back:backToMenu,
+      apply(result,skill){
+        state=previous={...state,party:result.party};
+        save('auto');
+        const revived=result.changes.some(change=>change.revived);
+        synth.stop('field');
+        synth.play({sound:revived?'angelChoir':'waters',args:[1,skill.target==='allies'?1.25:1]},
+          {channel:'field'});
+      }});
+    return;
+  }
   show('submenu');
   heading(entry,backToMenu);
   if (entry==='Title Screen') {
@@ -266,11 +297,6 @@ function submenu(entry) {
     line(hero.name+' · Level '+hero.level+' · '+hero.xp+' XP');
     line('HP '+hero.hp+'/'+hero.stats.hp+' · MP '+hero.mp+'/'+hero.stats.mp+' · ATK '+hero.stats.atk+' · DEF '+hero.stats.def+' · SPD '+hero.stats.spd);
   }
-  if (entry==='Specials') for (const hero of state.party) {
-    const skills=data.characters[hero.id].skills.filter(id=>(data.skills[id].level??1)<=hero.level);
-    line(hero.name+' · '+skills.map(id=>skillLabels[id]+' ('+data.skills[id].mp+' MP)').join(', '));
-  }
-  if (entry==='Specials'&&state.radiantUnlocked) line('Radiant Blade · Lyra and Halo · 3 MP each');
   if (entry==='Upgrades') for (const hero of state.party) {
     const upgrades=Object.entries(hero.bonuses).map(([stat,value])=>'+'+value+' '+stat.toUpperCase());
     line(hero.name+' · '+(upgrades.join(', ')||'No permanent upgrades yet'));
@@ -292,27 +318,23 @@ function submenu(entry) {
       line(foe.name+(record.defeated?' · Defeated '+record.defeated:' · Seen'),listing);
       if (record.defeated&&foe.description) line(foe.description);
       if (record.defeated) line('HP '+foe.stats.hp+' · MP '+foe.stats.mp+' · '+foe.xp+' XP · '+
-        Object.keys(foe.ai??{}).map(id=>trailSkills[id]??id.replaceAll('_',' ')).join(', '),listing);
+        Object.keys(foe.ai??{}).map(id=>titleCase(id)).join(', '),listing);
     }
   }
   if (entry==='Settings') {
-    const persist=()=>{
-      try {localStorage.setItem(settingsKey,JSON.stringify(settings));}
-      catch {inform('This browser couldn’t save preferences.');}
-    };
     const speed=document.createElement('fieldset');
     speed.className='row';
     const legend=document.createElement('legend');
     legend.textContent='Battle Speed';
     speed.append(legend);
-    for (const [value,name] of [[.75,'Slow'],[1,'Normal'],[1.5,'Fast']]) {
+    for (const value of battleSpeeds) {
       const label=document.createElement('label'), choice=document.createElement('input');
       choice.type='radio';
       choice.name='battle-speed';
       choice.value=value;
       choice.checked=settings.battleSpeed===value;
-      choice.onchange=()=>{settings={...settings,battleSpeed:value};persist();};
-      label.append(choice,' '+name);
+      choice.onchange=()=>changePreferences({battleSpeed:value});
+      label.append(choice,' '+value+'×');
       speed.append(label);
     }
     panel.append(speed);
@@ -338,8 +360,7 @@ function submenu(entry) {
           input.setAttribute('aria-valuetext',input.value+'%');
           caption.textContent=labelText+' · '+input.value+'%';
         }
-        audio.setPreferences(settings);
-        persist();
+        changePreferences({[key]:settings[key]});
       };
       input.setAttribute('aria-label',labelText);
       label.append(caption,input);
@@ -350,17 +371,15 @@ function submenu(entry) {
     audioControl('musicMuted','Mute music','checkbox');
     audioControl('effectsMuted','Mute sound effects','checkbox');
     button('Restore audio defaults',()=>{
-      Object.assign(settings,audioDefaults);
-      audio.setPreferences(settings);
-      persist();
+      changePreferences(audioDefaults);
       submenu('Settings');
     },audioOptions);
     panel.append(audioOptions);
-    const hp=row(), checkbox=document.createElement('input'), bars=document.createElement('label');
-    checkbox.type='checkbox';checkbox.id='enemy-hp-bars';checkbox.checked=settings.enemyBars;
-    bars.htmlFor=checkbox.id;bars.textContent='Show enemy HP bars';
-    checkbox.onchange=()=>{settings={...settings,enemyBars:checkbox.checked};persist();};
-    hp.append(checkbox,bars);
+    const theme=row();
+    for(const [value,label] of [['d','Navy and gold'],['c','Parchment']]){
+      const option=button(label,()=>{changePreferences({battleTheme:value});submenu('Settings');},theme);
+      option.setAttribute('aria-pressed',String(settings.battleTheme===value));
+    }
   }
 }
 function renderDialogue() {
@@ -461,7 +480,7 @@ function finishTitle() {
   renderDialogue();
 }
 function cancel() {
-  if (scene==='battle') {battleSession.back();return;}
+  if (scene==='battle') {productionBattle.back();return;}
   if (scene==='title') return;
   if (!state) {title();return;}
   if (scene!=='play') {
@@ -502,7 +521,10 @@ function padMenu(direction) {
 
 function pollGamepad(now) {
   const previous=previousPad;
-  const pad=document.hasFocus() ? readGamepad(navigator.getGamepads?.()) : null;
+  const pads=document.hasFocus()?navigator.getGamepads?.():null;
+  const standard=readGamepad(pads);
+  const buttons=standard&&Array.from(pads).find(pad=>pad?.index===standard.index)?.buttons;
+  const pad=standard&&{...standard,log:!!buttons?.[3]?.pressed,inspect:!!buttons?.[2]?.pressed};
   previousPad=pad;
   if (!pad) {held.delete('gamepad');comparisonButtonHeld=false;return;}
   const same=previous?.index===pad.index;
@@ -524,6 +546,16 @@ function pollGamepad(now) {
     }
     return;
   }
+  if(scene==='battle') {
+    held.delete('gamepad');
+    const action=['menu','cancel','confirm','log','inspect'].find(key=>pad[key]&&(!same||!previous[key]));
+    if(action){audio.unlock();productionBattle.input(action);}
+    else if(pad.direction&&(!same||previous.direction!==pad.direction||now>=padRepeatAt)){
+      productionBattle.input(pad.direction);
+      padRepeatAt=now+(!same||previous.direction!==pad.direction?300:130);
+    }
+    return;
+  }
   if (pad.menu && (!same || !previous.menu)) {
     menu();
   } else if (pad.cancel && (!same || !previous.cancel)) {
@@ -542,6 +574,7 @@ function pollGamepad(now) {
 }
 
 function handleKey(event) {
+  if(scene==='battle'&&event.target!==byId('fullscreen')){productionBattle.key(event);return;}
   const k=event.key.length===1?event.key.toLowerCase():event.key;
   if (comparison) {
     if (k==='c' && !event.repeat && !event.target.matches('input')) {
@@ -614,11 +647,7 @@ function frame(now) {
   ambientElapsed=advanceAmbient(ambientElapsed,now-(previousFrameTime??now),scene,state);
   previousFrameTime=now;
   if (scene==='battle') {
-    if(battleSession.update(now))updateBattleResources();
-    const narration=battleSession.frame?.action?.narration;
-    const live=panel.querySelector('.battle-cue');
-    if (live&&live.textContent!==(narration??'')) live.textContent=narration??'';
-    battlePainter(battleSession.displayed,battleSession.frame,now,settings,maps[state.mapId].zone===caveZone);
+    productionBattle.update(now);
     lastFrame=requestAnimationFrame(frame);
     return;
   }
@@ -691,43 +720,23 @@ function frame(now) {
   }
   lastFrame=requestAnimationFrame(frame);
 }
-function updateBattleResources() {
-  panel.querySelector('.battle-resources').textContent=battleSession.displayed.party.map(hero=>
-    hero.name+' HP '+hero.hp+'/'+hero.stats.hp+' · MP '+hero.mp+'/'+hero.stats.mp+
-    (hero.entangled?' · Entangled':'')).join('  | ');
-}
-function renderBattle() {
-  show('battle');
-  const view=battleSession.view();
-  syncMusic();
-  panel.setAttribute('aria-label','Battle commands');
-  const heading=document.createElement('h2');heading.textContent=view.title;
-  panel.append(heading);
-  const resources=panel.appendChild(document.createElement('p'));
-  resources.className='battle-resources';
-  updateBattleResources();
-  if (view.recent.length) {
-    const log=panel.appendChild(document.createElement('p'));
-    log.className='battle-log';log.setAttribute('aria-live','polite');
-    log.textContent=view.recent.join(' ');
-  }
-  const live=panel.appendChild(document.createElement('p'));
-  live.className='battle-log battle-cue';
-  live.setAttribute('aria-live','polite');
-  const controls=row();
-  for(const [label,action,disabled] of view.choices) button(label,action,controls).disabled=!!disabled;
-}
 function startBattle(encounter,guardId,options) {
   const begun=beginEncounter(state,encounter,data,options);
   state=begun.state;
-  battleSession=createBattleSession({...begun,data,render:renderBattle,speed:settings.battleSpeed,finish:battle=>{
-    const next=finishStoryBattle(state,battle,guardId);
-    enterGame(next);
-    if (!next.dialogue||battle.outcome==='defeat') save('auto',{...next,dialogue:null});
-    if (battle.outcome==='defeat'&&!next.dialogue) inform('You wake fully recovered at your resting place. Your progress is safe.');
-    if (guardId&&battle.outcome==='victory') inform('The boar shakes off the shadow and trots away.');
-  }});
-  renderBattle();
+  show('battle');
+  panel.hidden=true;
+  productionBattle.start({...begun,region:maps[state.mapId].zone===caveZone?'cave':'woodland',
+    name:options?.bossStory?'Gaunt’s chamber':guardId?'Guarded clearing':maps[state.mapId].name,
+    remembered:state.lastSpecials,remember:(actor,skill)=>{
+      state={...state,lastSpecials:{...state.lastSpecials,[actor]:skill}};
+    },
+    finish:battle=>{
+      const next=finishStoryBattle(state,battle,guardId);
+      enterGame(next);
+      if (!next.dialogue||battle.outcome==='defeat') save('auto',{...next,dialogue:null});
+      if (battle.outcome==='defeat'&&!next.dialogue) inform('You wake fully recovered at your resting place. Your progress is safe.');
+      if (guardId&&battle.outcome==='victory') inform('The boar shakes off the shadow and trots away.');
+    }});
 }
 try {
   const canvas=byId('world');
@@ -743,11 +752,13 @@ try {
   ]);
   painter=art;
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
-  battlePainter=await createTrailBattle(byId('world'),[...new Set(Object.values(data.encounters).flatMap(table=>table.enemies??table.groups.flatMap(group=>group.enemies)))],{modeD});
   try {
     const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
-    settings={battleSpeed:saved.battleSpeed??1,enemyBars:saved.enemyBars??true,...audioPreferences(saved)};
+    settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
+  productionBattle=await createProductionBattle(battleRoot,{data,audio,sounds:battleSounds,
+    preferences:()=>settings,changePreferences,reduced:()=>reducedMotion.matches,
+    fullscreen:()=>byId('fullscreen').click()});
   audio.setPreferences(settings);
   if (comparisonPage) {
     const sandbox=await import('./visual-comparison.js');
@@ -773,7 +784,7 @@ try {
   addEventListener('keyup',event=>held.delete(event.key.length===1?event.key.toLowerCase():event.key));
   addEventListener('blur',clearMovement);
   function setAudioHidden(hidden) {
-    if (hidden) openingAudio.stop();
+    if (hidden) {openingAudio.stop();productionBattle.suspend();synth.stop('field');}
     audio.setHidden(hidden);
   }
   document.addEventListener('visibilitychange',()=>setAudioHidden(document.hidden));

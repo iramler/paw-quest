@@ -1,6 +1,6 @@
 # Battle animation choreography
 
-**Design approved December 2, 2026.** The animation sandbox implements this pass for review. Exact 1× timing, effect density, Whirlwind legibility and mobile presentation remain subject to physical playtesting in [#42](https://github.com/iramler/paw-quest/issues/42). The [combat specification](combat-and-progression.md) governs levels, MP, outcomes and targets.
+**Design approved December 2, 2026.** The production battle interface and animation sandbox implement this pass for review. Exact 1× timing, effect density, Whirlwind legibility and mobile presentation remain subject to physical playtesting in [#42](https://github.com/iramler/paw-quest/issues/42). The [combat specification](combat-and-progression.md) governs levels, MP, outcomes and targets.
 
 ## Approved references and assets
 
@@ -43,12 +43,12 @@ Independent physical sword attacks communicate power through speed, motion, forc
 
 ## Shared playback and effects
 
-- The current combat resolver runs before playback. The sandbox converts its action, impact and state cues to a clock-driven sequence. The active round, costs, result, and recovery continue to come from the engine. Existing production playback still uses its original adapter.
+- The current combat resolver runs before playback. Both battle surfaces convert its action, impact and state cues to a clock-driven sequence. The active round, costs, result, and recovery continue to come from the engine.
 - The choreographies define preparation, approach, contact, pose changes and return in elapsed milliseconds. Motion starts from the current formation slot, aims for actual target silhouettes and returns to the original slot. Dynamic depth ordering uses the moving ground anchor. Shadows follow the actor. Flight remains a sprite offset.
 - Shared effects cover sword trails, dust, recoil, magic charge, projectiles, expanding waves, revival columns and floating values. Major hits can use a brief small canvas offset. Reduced motion suppresses that offset, afterimages and sprite foreshortening, while preserving the essential movement and timing cues.
 - MP costs appear at the engine’s action snapshot. Damage, healing, KO and changes to HP appear at the planned contact using the corresponding engine snapshot. Multi-target outcomes advance together. Radiant Blade stages the damage first and the already-resolved party healing on Lyra’s return. The engine’s combined result is authoritative and is never recomputed by playback.
 - One clock accumulates elapsed time at 1×, 1.5×, 2× or 3×, including live speed changes. Opening Compare or the battle log pauses playback. Music, ambient idle cycles and noncombat dialogue keep separate timing. Ordered action/impact/restoration cues provide a hook for future sound.
-- Common poses retain the approved idle, Defend, hurt, KO and victory assets. The sandbox adds generic recoil, a short enemy fade, and readable floating values. The current engine generates no miss/evasion outcomes. Formal evasion presentation, additional victory choreography, XP and level-up presentation, and full persistent status art remain separately tracked.
+- Common poses retain the approved idle, Defend, hurt, KO and victory assets. The shared renderer adds generic recoil, a short enemy fade, and readable floating values. The current engine generates no miss/evasion outcomes. See [production integration](production-battle-integration.md) for XP, level-up presentation, and the working Chapter 1 status effects. Evasion, additional victory choreography and final status artwork remain separately tracked.
 
 Ordered animation events now feed the [battle audio cue dispatcher](battle-audio.md), which follows the same pause and speed clock.
 

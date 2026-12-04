@@ -1,6 +1,6 @@
 # Battle audio
 
-**Approved recordings and sound designs, implemented in the standalone battle sandbox.** Physical listening, final mix acceptance, and production battle-interface integration remain open. The Chapter 1 roadmap still prioritizes the connected playable route.
+**Approved recordings and sound designs, implemented in the standalone battle sandbox and production Chapter 1.** Physical listening and final mix acceptance remain open. The Chapter 1 roadmap still prioritizes the connected playable route.
 
 ## Approved sources
 
@@ -36,11 +36,11 @@ The battle timeline emits ordered action, contact, release, restoration and othe
 
 The same audio manager handles the three results tracks and existing environmental music. Exploration music continues through combat, then a result override takes over. The victory loop repeats a 32-beat section at approximately 126 BPM. On the approved MP3, the selected buffer points are **1.90739229–17.14548753 s**. Signal analysis located the bar transition and minimized the stereo sample discontinuity near it. The buffer plays from zero once, then loops from the post-fanfare boundary without re-encoding. Chromium verified the configured loop points and positive-offset resume. The musical join still needs by-ear review on physical hardware. Browsers without Web Audio stream the complete recording once. Failed audio never blocks an encounter.
 
-The result sequencer queues one Rising Paws recording per shared level gained. Each one-shot completes before the next. When the queue finishes, victory resumes at its retained position. A small sandbox result cue demonstrates the handoff. Full XP and per-character screens remain tracked in [#44](https://github.com/iramler/paw-quest/issues/44). A Moment to Rest plays once. Returning from defeat restores the environmental track, including the plain cave track at Gaunt's checkpoint. Purification selects the uncorrupted cave arrangement under the result override. Future production narrative and checkpoint code can release the same override at its own transition.
+The result sequencer queues one Rising Paws recording per shared level gained. Each one-shot completes before the next. When the queue finishes, victory resumes at its retained position. The sandbox plays a timed audition. Production starts a level cue on each level celebration, with character panels silent. Voluntary skip advances directly to the summary. [#44](https://github.com/iramler/paw-quest/issues/44) tracks acceptance. A Moment to Rest plays once. Returning from defeat restores the environmental track, including the plain cave track at Gaunt's checkpoint. Purification selects the uncorrupted cave arrangement under the result override. Production releases the override on Continue and lets the active exploration map and purification flags select the next theme.
 
 ## Settings and access
 
-**Compare → Audio settings** pauses the current battle playback. Use the two volume gauges in 5% steps. Music defaults to 50%, SFX to 70%, both unmuted. Mute keeps the configured level. Restore Defaults resets only the four audio preferences. Battle and production Willowbrook share `paw-quest.settings`. Sandbox speed, theme and battle state retain their own storage behavior. Audio preferences do not write a game save.
+**Settings** in production or **Compare → Audio settings** in the sandbox pauses the current battle playback. Use the two volume gauges in 5% steps. Music defaults to 50%, SFX to 70%, both unmuted. Mute keeps the configured level. Restore Defaults resets only the four audio preferences. Battle and production Willowbrook share `paw-quest.settings`. Sandbox speed, theme and battle state retain their own storage behavior. Audio preferences do not write a game save.
 
 Use **Audio preview** for individual cues, the three recordings, victory to level-up and back, defeat to exploration, or a representative sound sequence. Play / replay and Stop control the current audition. **Ability sounds with animations** opens the existing animation preview with all fixtures intact. A browser may require the first tap, click or keypress before a controller can start audio.
 
