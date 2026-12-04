@@ -1,4 +1,5 @@
 import {characterAsset} from './sprite-sheet.js';
+import {actingCombatants} from './battle-animation.js';
 import {specialDescription,titleCase} from './battle-session.js';
 
 const effectsArt={tibbons:'../../assets/willowbrook-pixel/raccoon.webp',
@@ -47,7 +48,7 @@ function meter(value,max,kind) {
   const fraction=max>0?value/max:0;
   fill.style.setProperty('--fill',100*fraction+'%');
   fill.style.setProperty('--meter',kind==='mp'?'var(--blue)':'var(--green)');
-  fill.style.setProperty('--enemy-color',fraction>.5?'var(--green)':fraction>.25?'var(--amber)':'var(--red)');
+  fill.style.setProperty('--enemy-color',fraction>.5?'var(--health-high,var(--green))':fraction>.25?'var(--health-mid,var(--amber))':'var(--health-low,var(--red))');
   track.append(fill);
   track.setAttribute('aria-hidden','true');
   return track;
@@ -62,28 +63,35 @@ function queueLabel(command) {
 }
 export function actionNarration(frame,actorName,round) {
   const action=frame?.action;
-  const first=frame?.feedback.find(hit=>hit.type!=='mp');
-  if(first){
-    const name=actorName(first.actor);
-    if(first.type==='revive')return name+' returns with '+first.amount+' HP';
-    if(first.type==='heal')return name+' recovers '+first.amount+' HP';
-    if(first.type==='miss')return actorName(action.actor)+' misses '+name;
-    return name+' takes '+first.amount+' damage';
+  if(!action)return 'Resolving round '+(frame?.state.round||round);
+  const actor=actorName(action.actor);
+  const name=action.skill==='radiant_blade'?'Lyra and Halo':actor;
+  const outcome=frame.feedback.find(hit=>hit.type!=='mp');
+  if(outcome){
+    const target=actorName(outcome.actor);
+    if(outcome.type==='miss')return actor+' misses '+target;
+    const feedback=outcome.type==='revive'?target+' revived':
+      outcome.type==='heal'?target+' +'+outcome.amount+' HP':target+' −'+outcome.amount+' HP';
+    return name+' · '+titleCase(action.skill)+' · '+feedback;
   }
-  return action?action.narration??actorName(action.actor)+' · '+titleCase(action.skill):'Resolving round '+(frame?.state.round||round);
+  if(action.narration)return action.narration;
+  const targets=(action.targets??[]).filter(id=>id!==action.actor).map(actorName);
+  return name+' · '+titleCase(action.skill)+(targets.length?' → '+targets.join(', '):'');
 }
-export function renderFighters({session,visible,interactive,layout,marked,fighterBox,partyBox,chooseTarget,chooseActor,inspect}) {
+export function renderFighters({session,visible,interactive,layout,marked,fighterBox,partyBox,chooseTarget,chooseActor,inspect,frame=session.frame}) {
   const {phase}=session;
   const actors=new Map([...visible.foes,...visible.party].map(actor=>[actor.id,actor]));
-  const targets=interactive&&phase==='target'?session.targets():[];
+  const targets=interactive&&['target','group'].includes(phase)?session.targets():[];
+  const actorsInMotion=new Set(actingCombatants(frame));
+  const aimed=new Set((frame?.action?.targets??[]).filter(id=>!actorsInMotion.has(id)));
   const targetIds=new Set(targets.map(actor=>actor.id));
-  const group=interactive&&phase==='target'&&session.multiTarget;
+  const group=phase==='group';
   const isMarked=id=>targetIds.has(id)&&(group||marked===id);
 
   fighterBox.replaceChildren(...layout.spots.map(spot=>{
     const actor=actors.get(spot.id), enemy=spot.side==='enemy';
-    const valid=targetIds.has(actor.id);
-    const inspectable=inspect&&enemy&&interactive&&phase!=='target'&&actor.hp;
+    const valid=phase==='target'&&targetIds.has(actor.id);
+    const inspectable=inspect&&enemy&&interactive&&!['target','group','playback'].includes(phase)&&actor.hp;
     const item=node(valid||inspectable?'button':'div',['fighter',!enemy&&'ally',spot.boss&&'boss'].filter(Boolean).join(' '));
     item.dataset.fighter=actor.id;
     item.style.left=spot.x+'px';
@@ -112,11 +120,13 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
     if(inspectable) {item.type='button';item.dataset.inspect=actor.id;item.onclick=()=>inspect(actor.id);}
     item.toggleAttribute('data-marker',isMarked(actor.id));
     item.toggleAttribute('data-active',interactive&&actor.id===session.active && ['command','special'].includes(phase));
+    item.toggleAttribute('data-acting',actorsInMotion.has(actor.id));
+    item.toggleAttribute('data-aim',aimed.has(actor.id)&&actor.hp);
     return item;
   }));
   partyBox.dataset.count=visible.party.length;
   partyBox.replaceChildren(...visible.party.map(actor=>{
-    const valid=targetIds.has(actor.id);
+    const valid=phase==='target'&&targetIds.has(actor.id);
     const commandable=interactive&&actor.hp&&['command','special','review'].includes(phase);
     const item=node(valid||commandable?'button':'div','panel hero-panel');
     if(valid||commandable)item.type='button';
@@ -128,10 +138,12 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
     label.append(' ',effects(actor));
     const queued=interactive?session.queued(actor.id):null;
     details.append(label,resource('HP',actor.hp,actor.stats.hp),resource('MP',actor.mp,actor.stats.mp),
-      node('span','queued',!actor.hp?'Knocked out':queueLabel(queued)));
+      node('span','queued',!actor.hp?'Knocked out':actorsInMotion.has(actor.id)?'Acting now':aimed.has(actor.id)?'Targeted':queueLabel(queued)));
     item.append(portrait,details);
     item.toggleAttribute('data-active',interactive&&actor.id===session.active && phase!=='playback');
     item.toggleAttribute('data-ko',!actor.hp);
+    item.toggleAttribute('data-acting',actorsInMotion.has(actor.id));
+    item.toggleAttribute('data-aim',aimed.has(actor.id)&&actor.hp);
     item.toggleAttribute('data-marker',isMarked(actor.id));
     if(valid) {
       item.dataset.target=actor.id;
@@ -144,13 +156,14 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
   }));
 }
 
-export function renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,result}) {
-  function actionButton(label, activate, {disabled=false, detail, cls}={}) {
+export function renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,result,abilityLabel='Special'}) {
+  function actionButton(label, activate, {disabled=false, detail, cls, ariaLabel}={}) {
     const button=node('button',cls,label);
     button.type='button';
     // Keep unavailable controls focusable and announce the reason. Activation
     // produces the approved unavailable cue and never enters the command flow.
     if(disabled)button.setAttribute('aria-disabled','true');
+    if(ariaLabel)button.setAttribute('aria-label',ariaLabel);
     if(detail)button.append(node('span','sub',detail));
     button.onclick=()=>{
       if(!button.isConnected)return;
@@ -162,20 +175,20 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
   }
 
   const {phase,active}=session;
-  commandBox.classList.toggle('target-controls',phase==='target');
+  commandBox.classList.toggle('target-controls',['target','group'].includes(phase));
   commandBox.replaceChildren();
   const heading=label=>commandBox.append(node('h2','',label));
   const add=(label,activate,options)=>commandBox.append(actionButton(label,activate,options));
   if(phase==='command') {
     heading(actorName(active));
-    for(const [id,label] of [['attack','Attack'],['special','Special'],[session.defenseCommand,titleCase(session.defenseCommand)],['flee','Flee']]) {
+    for(const [id,label] of [['attack','Attack'],['special',abilityLabel],[session.defenseCommand,titleCase(session.defenseCommand)],['flee','Flee']]) {
       const reason=id==='special'?(session.specials().length?'':'No learned abilities'):session.blocked(id);
       const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
       add(label,activate,{disabled:reason,detail:reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')});
     }
     if(session.actions().length)add('Back',back);
   } else if(phase==='special') {
-    heading(actorName(active)+' · Special');
+    heading(actorName(active)+' · '+abilityLabel);
     const list=node('div','choices');
     for(const id of session.specials()) {
       const def=data.skills[id], reason=session.blocked(id);
@@ -187,6 +200,10 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
     }
     commandBox.append(list);
     add('Back',back);
+  } else if(phase==='group') {
+    add('Confirm',()=>commit(()=>session.confirm()),
+      {cls:'confirm-button',ariaLabel:'Confirm '+titleCase(session.choice)});
+    add('Cancel',back);
   } else if(phase==='target') {
     add('Cancel target',back);
   } else if(phase==='review') {
@@ -251,13 +268,13 @@ export function moveFocus(direction,{fromPad,choices,entries,sounds}) {
 export const battleSpeeds=[1,1.5,2,3];
 export const battleSpeed=value=>battleSpeeds.includes(value)?value:1;
 
-export function battleLayout(renderer, state, get) {
+export function battleLayout(renderer, state, get, {textScale=1}={}) {
   const field=get('battlefield'), toolbar=get('toolbar');
   const width=field.clientWidth, height=field.clientHeight;
-  return renderer.layout(state,{width,height,
+  return renderer.layout(state,{width,height,textScale,
     sideInset:Math.max(toolbar.offsetLeft,field.clientWidth-toolbar.offsetLeft-toolbar.offsetWidth),
     header:toolbar.offsetTop+toolbar.offsetHeight,
-    menuWidth:Math.max(142,Math.min(width*.29,340)),
+    menuWidth:Math.max(142,Math.min(width*(textScale>1?.34:.29),textScale>1?355:340)),
   });
 }
 

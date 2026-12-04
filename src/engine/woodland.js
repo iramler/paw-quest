@@ -70,7 +70,9 @@ export function finishEncounter(state,battle,guardId) {
   for(const foe of battle.foes){
     if(foe.definition==='angel'&&battle.bossStory)continue;
     const old=bestiary.get(foe.definition)??{id:foe.definition,seen:0,defeated:0};
-    bestiary.set(foe.definition,{...old,seen:old.seen+1,defeated:old.defeated+Number(victories&&foe.hp===0)});
+    const observed=[...new Set([...(old.observed??[]),...(battle.observations?.[foe.definition]??[])])];
+    bestiary.set(foe.definition,{...old,seen:old.seen+1,defeated:old.defeated+Number(victories&&foe.hp===0),
+      ...(observed.length?{observed}:{})});
   }
   const next={
     ...state,party:battle.party.map(partyFields),bestiary:[...bestiary.values()],

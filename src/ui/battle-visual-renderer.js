@@ -1,5 +1,5 @@
 import {characterAsset,loadCharacterSheet} from './sprite-sheet.js';
-import {animationScene,lyraPose} from './battle-animation.js';
+import {actingCombatants,animationScene,lyraPose} from './battle-animation.js';
 import {drawAnimationEffects,drawPersistentEffects} from './battle-animation-effects.js';
 import {battleFormation,enemyLabelSize} from './battle-formation.js';
 
@@ -78,7 +78,7 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
     }
     ctx.restore();
   }
-  function draw(state,layout,frame,now,reduced,debug) {
+  function draw(state,layout,frame,now,reduced,debug,{shake=true,brightEffects=true,textScale=1}={}) {
     if(!width||!height)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,width,height);
@@ -86,7 +86,8 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
     const actors=new Map([...state.foes,...state.party].map(actor=>[actor.id,actor]));
     const staged=animationScene(frame,spots,reduced,ground);
     ctx.save();
-    ctx.translate(staged.cameraX??0,0);
+    if(shake)ctx.translate(staged.cameraX??0,0);
+    const acting=new Set(actingCombatants(frame));
     const t=frame?.t??0, phase=frame?.plan;
     const since=phase?t-phase.impact:Infinity;
     const contact=frame?.contact&&since<300;
@@ -116,6 +117,12 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
       ctx.globalAlpha=scriptedResponse?1:fade;
       ctx.fillStyle='#161c2477';
       ctx.beginPath();ctx.ellipse(view.x,view.y+1,Math.max(6,spot.w*.34),Math.max(2,spot.w*.06),0,0,2*Math.PI);ctx.fill();
+      if(acting.has(actor.id)){
+        ctx.beginPath();
+        ctx.ellipse(view.x,view.y+1,Math.max(10,spot.w*.42),Math.max(3,spot.w*.09),0,0,Math.PI*2);
+        ctx.strokeStyle='#171823';ctx.lineWidth=5;ctx.stroke();
+        ctx.strokeStyle='#fff2c4';ctx.lineWidth=2;ctx.stroke();
+      }
       if(actor.id==='lyra'||actor.id==='halo'){
         drawHero(actor,spot,view,hurt?'hurt':null,t,reduced?0:now,state.outcome==='victory'&&!frame);
       } else {
@@ -132,6 +139,7 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
       drawPersistentEffects(ctx,actor,spot,view,now,reduced);
       ctx.restore();
     }
+    if(!brightEffects)ctx.globalAlpha=.44;
     drawAnimationEffects(ctx,spots,frame,staged,reduced);
     ctx.restore();
     if(debug) {
@@ -157,7 +165,7 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
       if(!spot)continue;
       const point=entries.find(e=>e.spot===spot).view;
       const rise=Math.max(47,point.y-spot.h-spot.offset-(reduced?2:hit.age*.036));
-      const font=Math.max(14,Math.min(hit.critical?26:21,spot.size*.30));
+      const font=Math.max(14,Math.min(hit.critical?26:21,spot.size*.30))*textScale;
       const mp=hit.type==='mp', restore=hit.type==='heal'||hit.type==='revive';
       const label=mp?hit.amount+' MP':hit.type==='revive'?'Revived +'+hit.amount:restore?'+'+hit.amount:String(hit.amount);
       ctx.save();
@@ -173,7 +181,7 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
     draw,
     layout(battle,field) {
       ctx.save();
-      ctx.font='750 '+enemyLabelSize(field.width,field.height)+'px system-ui';
+      ctx.font='750 '+(enemyLabelSize(field.width,field.height)*(field.textScale??1))+'px system-ui';
       const layout=battleFormation(battle,shapes,{...field,measureLabel:text=>ctx.measureText(text).width});
       ctx.restore();
       return layout;

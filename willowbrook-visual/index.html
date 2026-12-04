@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../src/ui/willowbrook.css">
   <link rel="stylesheet" href="../src/ui/visual-comparison.css">
   <link rel="stylesheet" href="../src/ui/battle-visual.css">
+  <link rel="stylesheet" href="../src/ui/accessibility.css">
 </head>
 <body>
   <main aria-label="Willowbrook Visual Sandbox" data-visual-comparison>
@@ -20,6 +21,7 @@
         </svg>
       </button>
       <button id="compare" title="Compare modes (C or controller Y / Triangle)" type="button" aria-expanded="false" aria-controls="comparison-controls">Compare</button>
+      <button id="movement" type="button" hidden>Walk</button>
       <button id="menu" type="button" hidden>Menu</button>
     </header>
     <div id="screen">
@@ -41,11 +43,15 @@
         <p id="comparison-status" role="status"></p>
       </section>
       <p id="prompt" hidden></p>
+      <p id="save-indicator" role="status" hidden></p>
       <section id="dialogue" aria-live="polite" hidden>
         <img id="portrait" alt="" hidden>
         <span id="npc-portrait" aria-hidden="true" hidden></span>
         <div class="dialogue-copy"><strong id="speaker"></strong><p id="line"></p><div id="dialogue-choices" class="row" hidden></div></div>
-        <button id="next" type="button" aria-label="Continue dialogue">›</button>
+        <div class="dialogue-controls">
+          <button id="dialogue-dismiss" type="button" hidden>Close</button>
+          <button id="next" type="button" aria-label="Continue dialogue">›</button>
+        </div>
       </section>
       <section id="chapter-title" aria-label="Chapter I — The First Ember" hidden>
         <div class="ember-mark" aria-hidden="true"></div>

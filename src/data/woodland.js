@@ -39,7 +39,7 @@ function createMap(name, roads, props, npcs, doors, rocky=false) {
 }
 
 export const woodlandMaps={
-  lower:{...createMap('Lower Woodland',[lower],[],[
+  lower:{...createMap('Lower Woodland',[lower],[prop('cave-mushrooms',5.11,14.18,.8,.61)],[
     npc('trail-keeper','Trail Keeper',7,12,'tortoise'),
     {...npc('lookout','Rabbit Lookout',23,11),sprite:'gray-rabbit'},
   ],[door(0,13,'village',45,14),door(45,10,'middle',1,10)]),region:'lower'},
@@ -52,6 +52,7 @@ export const woodlandMaps={
   ],[door(0,10,'lower',44,10),door(45,15,'upper',1,15)]),region:'middle'},
   upper:{...createMap('Upper Woodland',[upper,blocked],[
     prop('fallen-log',18.7,1.83,5.2,2.08),
+    prop('fallen-log',18,9.12,1.04,.66),
     prop('spring',39.3,6.15,2.35,2.05,'spring'),
   ],[
     npc('beaver-a','Beaver',19,5,'beaver'),

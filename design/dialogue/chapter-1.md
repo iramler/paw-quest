@@ -219,9 +219,9 @@ Player control resumes. The bush interaction indicator remains inactive; this co
 Repeat before discovery: **Hazel:** There it goes again! Did you hear it?
 
 ### D/E — Finn and Poppy, fox siblings
-Playing near fountain.
+Playing near well.
 
-*Finn and Poppy chase each other around the fountain, spreading their arms like dragon wings.*
+*Finn and Poppy chase each other around the well, spreading their arms like dragon wings.*
 
 **Finn:** I'm a mighty dragon!
 
@@ -246,7 +246,7 @@ Yes:
 
 **Poppy:** ROOOAAAR!
 
-*The siblings resume chasing each other around the fountain, flapping their imaginary wings.*
+*The siblings resume chasing each other around the well, flapping their imaginary wings.*
 
 No:
 *Poppy tilts her head and looks at Lyra with pleading eyes.*
@@ -302,9 +302,9 @@ Fishing beside brook; Avatar references.
 *Dock takes a deep breath and resumes fishing.*
 
 ### H — Eugene the Raccoon
-Teenager watching children near fountain; Dragons references.
+Teenager watching children near well; Dragons references.
 
-*Eugene stands near the fountain, watching Finn and Poppy chase each other.*
+*Eugene stands near the well, watching Finn and Poppy chase each other.*
 
 **Eugene:** I used to play dragons with those two.
 
@@ -560,7 +560,7 @@ Both lead to farewell.
 
 *Whiskerpaw nods.*
 
-**Whiskerpaw:** Precisely! You'll become stronger, tougher and faster. You may even learn new Specials.
+**Whiskerpaw:** Precisely! You'll become stronger, tougher and faster. You may even learn new Abilities.
 
 *Lyra looks down at Halo.*
 
@@ -583,7 +583,7 @@ Both lead to farewell.
 
 **Lyra:** That doesn't sound good.
 
-**Whiskerpaw:** MP represents your magical energy. You'll use it whenever you perform a Special.
+**Whiskerpaw:** MP represents your magical energy. You'll use it whenever you perform an ability.
 
 *Lyra pauses thoughtfully.*
 
@@ -593,14 +593,14 @@ Both lead to farewell.
 
 **Whiskerpaw:** Very wise, Lyra.
 
-#### C — Attacks and Specials
-**Whiskerpaw:** An ordinary Attack doesn't require any MP. Specials, however, can do remarkable things.
+#### C — Attacks and Abilities
+**Whiskerpaw:** An ordinary Attack doesn't require any MP. Abilities, however, can do remarkable things.
 
 *Lyra leans forward eagerly.*
 
 **Lyra:** Like what?
 
-**Whiskerpaw:** Some deal powerful blows, while others can restore health. Each adventurer has their own unique Specials.
+**Whiskerpaw:** Some deal powerful blows, while others can restore health. Each adventurer has their own unique Abilities.
 
 *Halo flutters her wings.*
 
@@ -726,6 +726,6 @@ The story order, characters’ motivations, nonverbal communication, purificatio
 | Retry | After a committed attempt, Halo answers the captive’s wibble and Lyra says, “We’re here to help.” The player can back away again. |
 | Defeat | A brief italicized action, distinct when Gaunt’s enraged wind takes over, followed by waking fully recovered at the existing checkpoint. The Guiding Light concept remains open in [#39](https://github.com/iramler/paw-quest/issues/39). |
 | Purification | Gaunt falls still shrouded in darkness. Halo’s light enters Lyra’s sword and Lyra strikes the shadow. Gaunt apologizes and releases the captive. Lyra asks, “You’re safe now. Is it all right if I call you Angel?” Angel answers with a wibble. |
-| Return and closing | Angel settles near Willowbrook’s fountain on arrival. Lyra reports to Whiskerpaw. He recalls something he once saw and says, “You’ve both done more than enough for one day. Get some rest, Lyra, and come see me in the morning.” A dismissible chapter title card follows. |
+| Return and closing | Angel settles near Willowbrook’s well on arrival. Lyra reports to Whiskerpaw. He recalls something he once saw and says, “You’ve both done more than enough for one day. Get some rest, Lyra, and come see me in the morning.” A dismissible chapter title card follows. |
 
 The final cottage placement, parents’ exchange, overnight staging and permanent ending presentation remain open for approval. This playable pass leaves the party at Whiskerpaw’s cottage and allows continued exploration immediately. No next-chapter quest begins.

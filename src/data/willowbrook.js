@@ -21,11 +21,11 @@ fill(grid, 15, 14, 32, 2, '.');
 fill(grid, 19, 8, 2, 7, '.');
 fill(grid, 36, 8, 2, 7, '.');
 fill(grid, 25, 11, 8, 8, '.');
-fill(grid, 27, 13, 3, 3, '~');
+fill(grid, 28, 14, 2, 2, '#');
 fill(grid, 19, 16, 2, 3, '.');
 fill(grid, 38, 16, 2, 3, '.');
 
-const villageArt = [scenery('fountain', 26.6, 12.2, 3.8, 3.8, 15.8)];
+const villageArt = [scenery('well', 27.75, 12.7, 2.5, 3.1, 15.8)];
 for (const {art, x, y, w, door} of [
   {art: 'lyra-house', x: 16, y: 3, w: 8, door: 20},
   {art: 'elder-house', x: 33, y: 3, w: 8, door: 37},
@@ -100,7 +100,10 @@ export const maps = {
   ...woodlandMaps,
   ...caveMaps,
   village: {
-    name: 'Willowbrook', tiles: grid.map(row => row.join('')), art: villageArt,
+    name: 'Willowbrook',
+    well:{id:'willowbrook-well',arrival:{x:29,y:16}},
+    boundaryThought:'I should stick to the path when leaving town.',
+    tiles: grid.map(row => row.join('')), art: villageArt,
     npcs: [
       {...actor('thimble','Thimble',21,9,'left'),art:'hedgehog'},
       {...actor('pebble','Pebble',34,18,'left'),art:'tortoise'},
@@ -122,9 +125,7 @@ export const maps = {
       {...actor('mother','Mom',10,3),sprite:'calico-mother'},
       {...actor('father','Dad',4,4,'right'),sprite:'orange-tabby-father'},
       {id:'bed',name:'Lyra’s bed',x:2,y:2,object:true},
-      {id:'mirror',name:'Change Difficulty',...mirrorPosition,object:true},
-      {id:'bookshelf',name:'Bookshelf',x:4,y:1,object:true},
-      {id:'kitchen',name:'Kitchen',x:9,y:2,object:true}],
+      {id:'mirror',name:'Change Difficulty',...mirrorPosition,object:true}],
     doors:[{x:7,y:8,map:'village',toX:20,toY:8}],
   },
   elder: {

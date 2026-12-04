@@ -25,6 +25,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
   const current=()=>living().find(actor=>actor.id===active);
   const actions=()=>[...new Set(living().map(actor=>queue.get(actor.id)).filter(Boolean))];
   const skill=id=>data.skills[id]??data.combos?.[id];
+  const groupTarget=id=>['allies','enemies'].includes(skill(id)?.target);
   const participants=(id,actor)=>data.combos?.[id]?.participants??[actor];
 
   function next() {
@@ -81,12 +82,11 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     else if (data.combos?.[id]&&participants(id,active).some(member=>queue.has(member)&&member!==active&&queue.get(member)!==queue.get(active))) {
       pending={actor:active,skill:id};
       phase='warning';
-    } else phase='target';
+    } else phase=groupTarget(id)?'group':'target';
   }
   function target(id) {
     if (phase!=='target'||!targets().some(actor=>actor.id===id)) return;
-    const kind=skill(choice).target;
-    replace({actor:active,skill:choice,...(['enemy','ally'].includes(kind)?{target:id}:{})});
+    replace({actor:active,skill:choice,target:id});
   }
   function perform(commands,flee) {
     const before=state, events=[];
@@ -120,7 +120,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     get defenseCommand(){return canWait(current())?'wait':'defend';},
     get phase(){return phase;},
     get choice(){return choice;},
-    get multiTarget(){return ['allies','enemies'].includes(skill(choice)?.target);},
+    get multiTarget(){return groupTarget(choice);},
     get pending(){return pending;},
     get chanceToFlee(){return fleeChance(state,data);},
     get lastSpecial(){return remembered[active];},
@@ -139,7 +139,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     back() {
       error='';
       if (phase==='decision') phase='command';
-      else if (phase==='warning'||phase==='target') phase=origin;
+      else if (phase==='warning'||phase==='target'||phase==='group') phase=origin;
       else if (phase==='special') phase='command';
       else if (phase==='command' && (revising || queue.has(active))) next();
       else if (phase==='review' || phase==='command') {
@@ -149,6 +149,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     },
     confirm() {
       if (phase==='warning') phase='target';
+      else if(phase==='group'&&targets().length)replace({actor:active,skill:choice});
       else if (phase==='decision') perform([pending],true);
       else if (phase==='review') perform(actions(),false);
     },

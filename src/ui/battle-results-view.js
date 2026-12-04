@@ -2,7 +2,7 @@ import {titleCase,specialDescription} from './battle-session.js';
 import {victoryProgression} from './battle-progression.js';
 import {node} from './battle-interface-view.js';
 
-export function showBattleResults(box,{start,state,data,finish,audio,reduced}) {
+export function showBattleResults(box,{start,state,data,finish,audio,reduced,manualDetails=()=>false}) {
   const victory=state.outcome==='victory';
   const progress=victory?victoryProgression(start,state,data):null;
   let screens, index=0, elapsed=0, bar, timer, focus;
@@ -52,12 +52,12 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced}) {
         table.append(node('dt','',stat.toUpperCase()),node('dd','',before+' → '+value+' (+'+increase+')'));
       }
       box.append(table);
-      for (const id of hero.learned) box.append(node('p','new-special','Learned '+titleCase(id)+' · '+specialDescription(id,data.skills[id])));
-      if(!hero.learned.length)timer=3800;
+      for (const id of hero.learned) box.append(node('p','new-special','Ability learned · '+titleCase(id)+' · '+specialDescription(id,data.skills[id])));
+      if(!hero.learned.length&&!manualDetails())timer=3800;
     } else if(level) {
       audio.celebrateLevel();
       box.append(node('p','','Lyra and her party grow stronger.'));
-      timer=1800;
+      if(!manualDetails())timer=1800;
     } else if (victory) {
       box.append(node('p','',(progress.gained?'+'+progress.gained+' XP · ':'')+'Party level '+progress.to+(progress.to>progress.from?' (from '+progress.from+')':'')));
     }

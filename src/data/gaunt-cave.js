@@ -38,7 +38,7 @@ export const caveMaps={
     doors:[door(0,11,'cave_outer',27,6),door(30,9,'cave_deep',1,9)],
     region:'cave_outer',corruption:.27,blockers:[[11,11],[17,11],[25,8]],
     npcs:[object(caveTreasure,'Treasure chest',21,4)],
-    art:[prop('crag',9.7,8.4,2.8,3.6),prop('crag',16.6,8.2,2.4,3.3),
+    art:[prop('crag',9.7,8.4,2.8,3.6),prop('crag',16.6,8.2,2.4,3.3),prop('crystals',17,10.56,.96,1.34),
       prop('crag',24.2,6.2,2.2,2.8),prop('chest',21.06,4.05,.9,.78,caveTreasure)],
   }),
   cave_deep:cavern('Gaunt’s Cave · Deep Cavern',34,22,{

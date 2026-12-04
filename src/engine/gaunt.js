@@ -26,7 +26,7 @@ export function gauntOutcome(state,cue){
  if(!angel.hp){
   state.failure='captive';
   const narration=(state.bossStory?'The captive slime':'Angel')+' collapses. Gaunt unleashes an enraged Wing Buffet!';
-  cue?.({type:'action',actor:gaunt.id,skill:'wing_buffet',narration});
+  cue?.({type:'action',actor:gaunt.id,skill:'wing_buffet',targets:state.party.filter(hero=>hero.hp>0).map(hero=>hero.id),narration});
   state.log.push(narration);for(const a of state.party){if(a.hp>0)state.log.push(a.name+' is knocked out!');a.hp=0;}
   cue?.({type:'impact'});
   return 'defeat';

@@ -61,7 +61,7 @@ export function battleFormation(state, art, field) {
     const total = weights.reduce((sum,weight)=>sum+weight,0);
     const columns = lanes.map((_,i)=>(right-left-gap)*weights[i]/total);
     const drift=wide?12:width<=550?2:4;
-    const fontSize=enemyLabelSize(width,height);
+    const fontSize=enemyLabelSize(width,height)*(field.textScale??1);
     const measure=field.measureLabel ?? (name=>name.length*fontSize*.56);
     const metrics=lanes.map((lane,i)=>{
       const labelWidth=columns[i]-2*drift-2;

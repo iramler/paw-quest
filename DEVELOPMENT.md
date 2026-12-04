@@ -43,6 +43,10 @@ See [Battle audio](design/battle-audio.md) for the approved source index, synchr
 
 See [Production battles and field healing](design/production-battle-integration.md) for the shared runtime, test routes, screenshots and remaining acceptance. With the local server running, run `python tools/check-production-battles.py` with Playwright Chromium for the continuous Chapter 1 route. Set `PAW_QUEST_STAGED=1` for short fixture-based input and defeat checks. The port, browser executable and optional capture directory can be set through `PAW_QUEST_URL`, `CHROMIUM` and `PAW_QUEST_CAPTURE`.
 
+## December 4 usability verification
+
+See [Playtest refinements](design/playtest-refinements.md) for controls, changed defaults and capture links. With the local server running, use `python tools/check-playtest-refinements.py` for focused tests. Run the continuous Chapter 1 checker as well when changes touch map or combat flow.
+
 ## Retained verification and development notes
 
 The dated notes below describe the build at the time of each check. Use the roadmap and current specifications for present status.

@@ -41,11 +41,25 @@ export const animations={
 const ordinary={kind:'ordinary',impact:330,duration:720,poses:[]};
 const stance={kind:'stance',impact:240,duration:470,poses:[pose(470,'defend')]};
 const wait={kind:'wait',impact:325,duration:545,poses:[]};
+const enemyStrike=move('enemy-strike',980,440,420,540,950,[],{depart:150});
+const enemyCharge=move('enemy-charge',1190,560,540,650,1150,[],{depart:215});
+const enemyBuffet={kind:'enemy-buffet',duration:1160,impact:530,poses:[]};
+const enemyVines={kind:'enemy-vines',duration:1030,impact:510,poses:[]};
 export function animationFor(action) {
-  if(action.skill==='attack')return action.actor==='lyra'?lyraAttack:action.actor==='halo'?haloAttack:ordinary;
+  if(action.skill==='attack')return action.actor==='lyra'?lyraAttack:action.actor==='halo'?haloAttack:
+    action.actor.startsWith('enemy_')?enemyStrike:ordinary;
+  if(action.skill==='wing_buffet')return enemyBuffet;
+  if(action.skill==='reckless_charge')return enemyCharge;
+  if(action.skill==='thorn_whip')return enemyStrike;
+  if(action.skill==='tangled_vines')return enemyVines;
   if(action.skill==='defend')return stance;
   if(action.skill==='wait')return wait;
   return animations[action.skill]??ordinary;
+}
+
+export function actingCombatants(frame) {
+  const action=frame?.action;
+  return action?.skill==='radiant_blade'?['lyra','halo']:action?[action.actor]:[];
 }
 
 const actors=state=>[...state.party,...state.foes];
@@ -164,6 +178,12 @@ export function animationScene(frame,spots,reduced=false,ground) {
   const front=targets.reduce((nearest,s)=>Math.max(nearest,sign*s.x+s.w*.45),sign*targetCenter.x);
   const reach=source.size*(kind==='lunge'?.12:kind==='spin'?.21:.27);
   let destination={x:sign*front+sign*reach,y:targetCenter.y};
+  if(kind==='enemy-charge'){
+    destination={x:source.x+(destination.x-source.x)*.82,y:source.y+(targetCenter.y-source.y)*.6};
+  }
+  if(reduced&&kind.startsWith('enemy-')){
+    destination={x:source.x+(destination.x-source.x)*.28,y:source.y};
+  }
   if(ground)destination={x:Math.max(ground.left,Math.min(ground.right,destination.x)),
     y:Math.max(ground.top,Math.min(ground.bottom,destination.y))};
   // Visit distinct target-relative waypoints for the physical ultimate.
@@ -173,7 +193,11 @@ export function animationScene(frame,spots,reduced=false,ground) {
   })):[];
 
   function position(at) {
-    if(!arrive||at<=depart||at>=home||!targets.length)return {x:source.x,y:source.y};
+    if(!arrive||at>=home||!targets.length)return {x:source.x,y:source.y};
+    if(at<=depart) {
+      const anticipation=!reduced&&kind.startsWith('enemy-')?Math.sin(at/depart*Math.PI)*(-sign)*source.size*.10:0;
+      return {x:source.x-anticipation,y:source.y};
+    }
     if(at<arrive)return mix(source,destination,clamp((at-depart)/(arrive-depart)));
     if(at<impact&&tour.length){
       const route=[destination,...tour,destination];

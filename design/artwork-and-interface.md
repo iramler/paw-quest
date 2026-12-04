@@ -130,3 +130,7 @@ For Mom, Dad and Hazel, the source sheet stores idle at column 2 and walk steps 
 Add a sheet to `assets/npc/` and register its row order, frame geometry, idle column, walk sequence, frame duration, scale and foot point in [npc-sprites.js](../src/data/npc-sprites.js). Point any map actor’s `sprite` field at that template ID. Multiple NPCs share the same runtime sheet and animation rules. An actor’s existing movement determines whether walking frames are used. Dialogue can use the same sheet without a separate image.
 
 The sprites follow the approved Clean Illustrated RPG direction. The [Mode D runtime environment set](mode-d-production.md) preserves these character assets. Final compatibility and physical-device scale remain playtest items.
+
+### December 4 usability settings
+
+The [production text and contrast settings](playtest-refinements.md) are reachable from the title, exploration and battle settings. They are device preferences, independent of character artwork and save files. Essential battlefield cues use labels, borders, rings and meter fills. The production command label **Abilities** is provisional.

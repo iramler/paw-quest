@@ -5,6 +5,8 @@ import {maps,mirrorPosition,villageMap,woodlandOpen} from '../data/willowbrook.j
 import {caveSpring,caveTreasure} from '../data/gaunt-cave.js';
 import {collectGuardedTreasure,recoverAtSpring,springAppearance,springCheckpoints} from './woodland.js';
 
+import {inspections} from '../data/environment-inspection.js';
+import {narrate} from '../data/dialogue.js';
 import {enhancementCue} from '../data/stat-enhancements.js';
 import {scripts,dinners} from '../data/willowbrook-dialogue.js';
 
@@ -52,15 +54,18 @@ export function findTarget(state, activeMaps = maps) {
   // Furniture can span several collision tiles around a single anchor.
   const furniture = state.mapId === 'home' && state.y + dy <= 2 && state.x + dx <= 2 &&
     state.x + dx >= 1 && state.y + dy >= 1;
-  return map.npcs.find(n => n.x === state.x + dx && n.y === state.y + dy)
-    ?? (furniture ? map.npcs.find(n => n.id === 'bed') : undefined)
-    ?? (state.mapId==='home' && state.y+dy===2 && state.x+dx>=8 && state.x+dx<=11
-      ? map.npcs.find(n=>n.id==='kitchen') : undefined)
-    ?? (state.mapId==='foothills' && map.doors.find(d=>d.map==='cave_outer'&&d.x===state.x+dx&&d.y===state.y+dy)
+  const x=state.x+dx,y=state.y+dy;
+  const target=map.npcs.find(n => n.x===x&&n.y===y)
+    ?? (furniture ? map.npcs.find(n => n.id==='bed') : undefined)
+    ?? (state.mapId==='foothills' && map.doors.find(d=>d.map==='cave_outer'&&d.x===x&&d.y===y)
       ? {id:'cave_entrance',name:'Gaunt’s Cave'} : undefined)
-    ?? (state.mapId==='village' && woodlandOpen(state) && state.x+dx===46 && state.y+dy===14
+    ?? (state.mapId==='village' && woodlandOpen(state) && x===46 && y===14
       ? {id:'exit',name:'Woodland trail'} : undefined);
+  if(target||map.doors.some(door=>door.x===x&&door.y===y))return target;
+  return (inspections[state.mapId]??[]).find(item=>
+    x>=item.x&&x<item.x+item.area[0]&&y>=item.y&&y<item.y+item.area[1]);
 }
+
 const cue = (state, lines, next = null, choice = null) => ({...state,dialogue:{lines,page:0,next,choice}});
 const say = (state, id, text, next = null, choice = null) => cue(state,[[id,text]],next,choice);
 const play = (state, script, next, choice) => cue(state,scripts[script],next,choice);
@@ -105,6 +110,35 @@ function choose(state, index) {
     case 'mirror': return changeDifficulty(closed,Object.keys(difficulties)[index]);
   }
 }
+const ordinaryConversations=new Set([
+  'mother','father','thimble','foxes','pebble','moss','dock','eugene',
+  'trail-keeper','lookout','chipmunk','beaver-a','beaver-b','goat','angel','hazel','buck','elder',
+]);
+
+function rememberConversation(state,dialogue) {
+  const key=dialogue.memory;
+  if(!key||state.conversations?.includes(key))return state;
+  return {...state,conversations:[...(state.conversations??[]),key]};
+}
+
+export function canCancelDialogue(state) {
+  const dialogue=state?.dialogue;
+  return !!dialogue&&(dialogue.dismissible||!!dialogue.memory&&state.conversations?.includes(dialogue.memory)===true)&&!dialogue.next;
+}
+
+export function cancelVillageDialogue(state) {
+  return canCancelDialogue(state)?{...state,dialogue:null}:state;
+}
+
+function ordinaryDialogue(before,after,target) {
+  const dialogue=after.dialogue;
+  if(!dialogue||dialogue.next||['tutorial','mentor','gaunt','rest','mirror'].includes(dialogue.choice))return after;
+  const actor=['finn','poppy'].includes(target?.id)?'foxes':target?.id;
+  if(!ordinaryConversations.has(actor))return {...after,dialogue:{...dialogue,dismissible:true}};
+  const context=['hazel','buck','elder','thimble'].includes(actor)?before.quest:actor==='chipmunk'?before.difficulty:'ordinary';
+  return {...after,dialogue:{...dialogue,memory:actor+':'+context}};
+}
+
 export function interactVillage(state, data, activeMaps = maps, selection) {
   if (state.chapterTitle) return {...state,chapterTitle:false,opening:{...state.opening,titleSeen:true}};
   if (state.dialogue) {
@@ -124,8 +158,12 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
       }
       return advanced;
     }
-    if (dialogueChoices(state.dialogue)) return choose(state,selection);
-    const closed = {...state,dialogue:null};
+    if (dialogueChoices(state.dialogue)) {
+      const selected=choose(state,selection);
+      return selected!==state&&selected.dialogue&&state.dialogue.memory
+        ? {...selected,dialogue:{...selected.dialogue,memory:state.dialogue.memory}} : selected;
+    }
+    const closed = rememberConversation({...state,dialogue:null},state.dialogue);
     if (next === 'purification') return commitPurification(closed);
     if (next === 'chapter-finish') return {...closed,finale:'complete'};
     if (next === 'gaunt-recovered') return closed;
@@ -139,7 +177,10 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     return next ? {...closed,quest:next} : closed;
   }
   const target = findTarget(state,activeMaps);
-  const id = target?.id;
+  return ordinaryDialogue(state, beginInteraction(state,data,activeMaps,target),target);
+}
+function beginInteraction(state,data,activeMaps,target) {
+  const id=target?.id;
   if (!id) return state;
   if (id === 'elder') {
     if (state.finale==='resident') return finaleDialogue(state,'elder','chapter-finish');
@@ -174,8 +215,7 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     return cue({...state,opening:{...state.opening,dinner:(dinner+1)%dinners.length}},lines);
   }
   if (id==='mirror') return say(state,'lyra','What kind of adventure am I ready for?',null,'mirror');
-  if (id==='bookshelf') return say(state,'lyra','Stories about brave adventurers. Maybe someday someone will write a book about me!');
-  if (id==='kitchen') return say(state,'lyra',"I wonder what's for dinner.");
+  if (target.inspection) return cue(state,[narrate(target.text)]);
   if (id==='bed') return state.quest==='ready'
     ? say(state,'','Rest here?',null,'rest') : say(state,'lyra','I just woke up!');
   if (['pebble','moss','dock','eugene'].includes(id)) return play(state,id);
@@ -224,8 +264,15 @@ export function walkVillage(state, direction, activeMaps = maps) {
   const currentMaps=state.mapId==='village'&&woodlandOpen(state)
     ? {...activeMaps,village:villageMap(state,activeMaps.village)} : activeMaps;
   const moved=welcomeAngel(state,step(state,direction,currentMaps));
-  return state.mapId==='home' && moved.mapId==='village' && !state.opening.titleSeen
-    ? {...moved,chapterTitle:true} : moved;
+  if(state.mapId==='home'&&moved.mapId==='village'&&!state.opening.titleSeen)return {...moved,chapterTitle:true};
+  return boundaryFeedback(state,moved,activeMaps[state.mapId],state.x+dx,state.y+dy);
+}
+
+function boundaryFeedback(before,moved,map,x,y) {
+  if(!map.boundaryThought||moved.mapId!==before.mapId||moved.steps!==before.steps)return moved;
+  const boundary=x<=0||x>=map.tiles[0].length-1||y<=0||y>=map.tiles.length-1;
+  if(boundary)return {...moved,dialogue:{lines:[narrate(map.boundaryThought)],page:0,next:null,dismissible:true}};
+  return moved;
 }
 
 export function serializeSave(state) {
@@ -336,5 +383,12 @@ export function parseSave(text, data) {
         skill&&data.characters[actor.id].skills.includes(id)&&actor.level>=(skill.level??1)) return [[actor.id,id]];
     return [];
   }));
-  return {...s,party,encounter,dialogue:null,followers,...(s.lastSpecials!==undefined?{lastSpecials}:{})};
+  const bestiary=s.bestiary.map(({observed,...record})=>{
+    const known=Array.isArray(observed)?[...new Set(observed.filter(id=>typeof id==='string'&&
+      (Object.hasOwn(data.skills??{},id)||record.id==='gaunt'&&id==='heal')))]:[];
+    return known.length?{...record,observed:known}:record;
+  });
+  const conversations=Array.isArray(s.conversations)?[...new Set(s.conversations.filter(key=>
+    typeof key==='string'&&ordinaryConversations.has(key.split(':')[0])&&key.length<40))]:[];
+  return {...s,party,bestiary,encounter,dialogue:null,followers,...(s.conversations!==undefined?{conversations}:{}),...(s.lastSpecials!==undefined?{lastSpecials}:{})};
 }

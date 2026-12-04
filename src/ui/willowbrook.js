@@ -1,3 +1,5 @@
+import {previewDisclosure} from '../data/bestiary-preview.js';
+import {accessibilityControls,accessibilityPreferences,applyAccessibility,movementDelay} from './accessibility-settings.js';
 import {observeCanvasResolution} from './canvas-resolution.js';
 import {chapterObjective,finishStoryBattle} from '../engine/chapter-finale.js';
 import {finaleSpriteUrl,stageFinale} from './chapter-finale-art.js';
@@ -12,7 +14,7 @@ import {maps,buckAside,villageMap} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 import {
   difficulties, objectives, people, newGame, dialogueChoices, findTarget,
-  interactVillage, walkVillage, serializeSave, parseSave,
+  interactVillage, walkVillage, serializeSave, parseSave, canCancelDialogue, cancelVillageDialogue,
 } from '../engine/willowbrook.js';
 import {musicTracks,battleMusicTracks,explorationMusic} from '../data/music.js';
 import {audioDefaults,audioPreferences,createAudioManager} from './audio-manager.js';
@@ -41,7 +43,7 @@ const controls={
   ArrowUp:'up', w:'up', ArrowDown:'down', s:'down',
   ArrowLeft:'left', a:'left', ArrowRight:'right', d:'right',
 };
-const entries=['Party','Specials','Upgrades','Quests','Bestiary','Save','Load','Settings','Title Screen'];
+const entries=['Party','Abilities','Upgrades','Quests','Bestiary','Save','Load','Settings','Title Screen'];
 const held=new Map();
 let queuedDirection, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
 function clearMovement() { held.clear(); queuedDirection=undefined; }
@@ -52,19 +54,31 @@ function pressDirection(input, direction) {
   }
   held.set(input,direction);
 }
-const delay=140;
+let delay=movementDelay('walk');
 const comparisonPage=document.querySelector('[data-visual-comparison]');
 const settingsKey=comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
 const saveKey=slot=>(comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
 const activeMaps={...maps};
 let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
-let settings={battleSpeed:1,battleTheme:'d',...audioDefaults};
+let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences()};
 function changePreferences(patch) {
   settings={...settings,...patch};
   audio.setPreferences(settings);
+  updateAccessibility();
   try {localStorage.setItem(settingsKey,JSON.stringify(settings));}
   catch {inform('This browser couldn’t save preferences.');}
+}
+function updateAccessibility() {
+  applyAccessibility(document.documentElement,settings);
+  const control=byId('movement');
+  const running=settings.movement==='run';
+  control.textContent=running?'Run':'Walk';
+  control.setAttribute('aria-label',running?'Running. Switch to walking':'Walking. Switch to running');
+}
+function toggleMovement(){
+  const movement=settings.movement==='run'?'walk':'run';
+  changePreferences({movement});
 }
 let informedAudioBlock=false;
 const audio=createAudioManager({tracks:{...musicTracks,...battleMusicTracks},backend:createBrowserAudio(),onBlocked:()=>{
@@ -79,7 +93,8 @@ function syncMusic() {
   audio.setExploration(explorationMusic(state,state&&activeMaps[state.mapId]));
 }
 let titleUntil=0,dialogueSince=0,dialogueHold=0;
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion={get matches(){return settings.reducedMotion||systemMotion.matches;}};
 const dialogueGestures={hat:'thimble',glasses:'pebble',inspect:'elder','elder-gesture':'elder',
   'mother-gesture':'mother','father-gesture':'father'};
 let ambientElapsed=0, previousFrameTime;
@@ -125,7 +140,7 @@ function heading(text,back) {
   panel.append(header);
 }
 function menuChoices() {
-  return [...panel.querySelectorAll('button:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox],[type=range])')];
+  return [...panel.querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox],[type=range])')];
 }
 function firstMenuChoice(choices) {
   return choices.find(choice=>!choice.closest('header'))??choices[0];
@@ -134,6 +149,7 @@ function show(mode) {
   scene=mode;
   if (mode==='battle') comparison?.setOpen(false);
   panel.dataset.mode=mode;
+  byId('movement').hidden=true;
   if(mode!=='battle')panel.setAttribute('aria-label','Game menu');
   panel.hidden=false;
   panel.replaceChildren();
@@ -153,6 +169,7 @@ function enterGame(nextState) {
   state=previous=nextState.encounter.seed===undefined
     ? {...nextState,encounter:{...nextState.encounter,seed:encounterSeed()}} : nextState;
   activeMaps.middle={...maps.middle,npcs:maps.middle.npcs.filter(n=>!n.guard||!state.scriptedDefeats.includes(n.id))};
+  delay=movementDelay(settings.movement);
   started=performance.now()-delay;
   walkStarted=null;
   clearMovement();
@@ -164,21 +181,41 @@ function enterGame(nextState) {
   syncMusic();
   renderDialogue();
 }
-function save(slot,snapshot=state) {
+let autoStatusAt=-Infinity, autoStatusTimer;
+function save(slot,snapshot=state,{quiet=false}={}) {
   try {
-    localStorage.setItem(saveKey(slot),serializeSave(snapshot));
-    if (slot!=='auto') inform('Saved to slot '+slot+'.');
+    const envelope=JSON.parse(serializeSave(snapshot));
+    envelope.savedAt=new Date().toISOString();
+    localStorage.setItem(saveKey(slot),JSON.stringify(envelope));
+    if(slot!=='auto') inform('Saved to slot '+slot+'.');
+    else if(!quiet&&performance.now()-autoStatusAt>=4200) {
+      autoStatusAt=performance.now();
+      const indicator=byId('save-indicator');
+      indicator.hidden=false;
+      indicator.textContent='✓ Autosaved';
+      clearTimeout(autoStatusTimer);
+      autoStatusTimer=setTimeout(()=>{indicator.hidden=true;indicator.textContent='';},1750);
+    }
   } catch {
     inform('Couldn’t save in this browser. Try exporting your game.');
   }
 }
-function stored(slot) {
+function saveRecord(slot) {
   try {
     const raw=localStorage.getItem(saveKey(slot));
-    return raw ? parseSave(raw,data) : null;
+    return raw?{game:parseSave(raw,data),raw,savedAt:JSON.parse(raw).savedAt}:null;
   } catch {
     return null;
   }
+}
+const stored=slot=>saveRecord(slot)?.game;
+function downloadSave(raw,label) {
+  const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='paw-quest-'+label+'.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function latestAutosave() {
   const saved=stored('auto');
@@ -204,6 +241,7 @@ function title() {
     enterGame(buildComparisonVisit(data));
   },actions);
   button('Load',()=>slots(false,true),actions);
+  button('Accessibility',()=>preferencesPanel(true),actions);
 }
 function requestNewGame() {
   const start=()=>enterGame(newGame(data));
@@ -233,27 +271,42 @@ function slots(writing,fromTitle=false) {
   show(writing?'save':fromTitle?'title-load':'load');
   const again=()=>slots(writing,fromTitle), back=fromTitle?title:backToMenu;
   heading(writing?'Save':'Load',back);
-  for (const slot of writing?[1,2,3]:['auto',1,2,3]) {
-    const saved=stored(slot);
+  const list=document.createElement('div');
+  list.className='save-list';
+  panel.append(list);
+  function savedRow(label,snapshot,savedAt) {
+    const card=document.createElement('section'), summary=document.createElement('div');
+    card.className='save-entry';
+    summary.className='save-summary';
+    const title=document.createElement('strong'), detail=document.createElement('small');
+    title.textContent=label;
+    const time=typeof savedAt==='string'?new Date(savedAt):null;
+    const when=time&&Number.isFinite(time.getTime())?' · '+time.toLocaleString():'';
+    detail.textContent=snapshot?maps[snapshot.mapId].name+' · Lv '+snapshot.party[0].level+' · '+snapshot.difficulty+when:'Empty';
+    summary.append(title,detail);
+    card.append(summary);
+    list.append(card);
+    return card;
+  }
+  if(state){
+    const current=savedRow('Active game',state);
+    button('Export active game',()=>downloadSave(serializeSave(state),'active-game'),current);
+  }
+  for (const slot of ['auto',1,2,3]) {
+    const record=saveRecord(slot), saved=record?.game;
     const label=slot==='auto'?'Autosave':'Slot '+slot;
-    const b=button(label+' · '+(saved?maps[saved.mapId].name:'Empty'),()=>{
-      if (writing && saved) {
+    const card=savedRow(label,saved,record?.savedAt);
+    if(writing&&slot!=='auto')button('Save to '+label,()=>{
+      if(saved){
         show('overwrite');
         heading('Replace '+label.toLowerCase()+'?',again);
         button('Replace Save',()=>{save(slot);again();});
-      } else if (writing) {save(slot);again();}
-      else enterGame(saved);
-    });
-    b.className='choice';
-    b.disabled=!writing&&!saved;
+      }else{save(slot);again();}
+    },card);
+    if(!writing&&saved)button('Load '+label,()=>enterGame(saved),card);
+    if(record)button('Export '+label,()=>downloadSave(record.raw,slot==='auto'?'autosave':'slot-'+slot),card);
   }
-  if (writing) button('Export JSON',()=>{
-    const url=URL.createObjectURL(new Blob([serializeSave(state)],{type:'application/json'}));
-    const a=document.createElement('a');
-    a.href=url;a.download='paw-quest-save.json';a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-  });
-  else {
+  if (!writing) {
     const input=document.createElement('input');
     input.type='file';input.accept='.json,application/json';input.hidden=true;
     button('Import JSON',()=>{
@@ -274,12 +327,13 @@ function slots(writing,fromTitle=false) {
   }
 }
 function submenu(entry) {
+  if(entry==='Settings'){preferencesPanel();return;}
   if (entry==='Save'||entry==='Load') {slots(entry==='Save');return;}
-  if(entry==='Specials') {
+  if(entry==='Abilities') {
     openFieldSpecials({data,party:()=>state.party,begin:()=>show('submenu'),heading,line,button,back:backToMenu,
       apply(result,skill){
         state=previous={...state,party:result.party};
-        save('auto');
+        save('auto',state,{quiet:true});
         const revived=result.changes.some(change=>change.revived);
         synth.stop('field');
         synth.play({sound:revived?'angelChoir':'waters',args:[1,skill.target==='allies'?1.25:1]},
@@ -308,6 +362,7 @@ function submenu(entry) {
   }
   if (entry==='Bestiary') {
     if (!state.bestiary.length) line('You haven’t encountered any monsters yet.');
+    else button('Preview progressive disclosure',bestiaryPreview);
     for (const record of state.bestiary){
       const foe=data.enemies[record.id];
       if (!foe) continue;
@@ -321,7 +376,32 @@ function submenu(entry) {
         Object.keys(foe.ai??{}).map(id=>titleCase(id)).join(', '),listing);
     }
   }
-  if (entry==='Settings') {
+}
+function bestiaryPreview() {
+  show('submenu');
+  heading('Bestiary · Disclosure preview',()=>submenu('Bestiary'));
+  line('Experimental preview from this save. The main Bestiary uses the existing reveal rules.');
+  for(const entry of state.bestiary){
+    const foe=data.enemies[entry.id];
+    if(!foe||entry.id==='angel')continue;
+    const section=document.createElement('section');
+    const title=document.createElement('h3');
+    title.textContent=foe.name;
+    section.append(title);
+    panel.append(section);
+    const {description,actions,combatDetails,remaining}=previewDisclosure(entry,foe);
+    if(description)line(description,section);
+    line('Seen '+entry.seen+' · Defeated '+entry.defeated,section);
+    line('Observed abilities · '+(actions.map(titleCase).join(', ')||'None recorded'),section);
+    if(combatDetails)line('HP '+combatDetails.hp+' · MP '+combatDetails.mp+' · '+combatDetails.xp+' XP',section);
+    else line('Combat details after '+remaining+' more '+(remaining===1?'defeat':'defeats')+'.',section);
+  }
+}
+function preferencesPanel(fromTitle=false) {
+  show(fromTitle?'title-settings':'submenu');
+  heading(fromTitle?'Accessibility':'Settings',fromTitle?title:backToMenu);
+  panel.append(accessibilityControls(settings,changePreferences,{includeMovement:true}));
+  if(!fromTitle) {
     const speed=document.createElement('fieldset');
     speed.className='row';
     const legend=document.createElement('legend');
@@ -338,7 +418,6 @@ function submenu(entry) {
       speed.append(label);
     }
     panel.append(speed);
-    speed.querySelector(':checked')?.focus({preventScroll:true});
     const audioOptions=document.createElement('fieldset');
     audioOptions.className='audio-settings';
     const audioLegend=document.createElement('legend');
@@ -384,6 +463,7 @@ function submenu(entry) {
 }
 function renderDialogue() {
   byId('menu').hidden=!!(state.dialogue||state.chapterTitle);
+  byId('movement').hidden=!!(state.dialogue||state.chapterTitle);
   if (lastDialogue===state.dialogue && !dialogue.hidden) return;
   lastDialogue=state.dialogue;
   dialogueSince=performance.now();
@@ -410,6 +490,7 @@ function renderDialogue() {
     ? characterAsset(speaker,'overworld/portrait.png') : ['gaunt','angel'].includes(speaker)?finaleSpriteUrl(speaker):spriteUrl(actor?.art??speaker);
   const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);
   byId('next').hidden=!!choices;
+  byId('dialogue-dismiss').hidden=!canCancelDialogue(state);
   byId('next').disabled=dialogueHold>0;
   row.hidden=!choices;
   row.replaceChildren();
@@ -465,7 +546,7 @@ function act(selection) {
   }
   if (state.dialogue) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
-      before.difficulty!==state.difficulty || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
+      before.difficulty!==state.difficulty || before.conversations!==state.conversations || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
       (Object.hasOwn(springCheckpoints,before.dialogue?.next)||['treasure',caveTreasure].includes(before.dialogue?.next)) || before.dialogue?.choice==='rest' && selection===0)) save('auto');
   renderDialogue();
 }
@@ -489,10 +570,10 @@ function cancel() {
     return;
   }
   if (state.chapterTitle) {finishTitle();return;}
-  if (state.dialogue && !state.dialogue.next && !['tutorial','dragons'].includes(state.dialogue.choice)) {
+  if(canCancelDialogue(state)) {
     const before=state;
-    state={...state,dialogue:null};
-    if (before.dialogue.lines.some(([speaker])=>speaker==='father')) save('auto');
+    state=cancelVillageDialogue(state);
+    if(before.opening.dinner!==undefined&&before.dialogue.memory?.startsWith('father:'))save('auto');
     renderDialogue();
   }
   clearMovement();
@@ -509,14 +590,19 @@ function padMenu(direction) {
     current.dispatchEvent(new Event('input',{bubbles:true}));
     return;
   }
+  if (current.tagName==='SELECT'&&(direction==='left'||direction==='right')) {
+    current.selectedIndex=(current.selectedIndex+current.length+(direction==='left'?-1:1))%current.length;
+    current.dispatchEvent(new Event('change',{bubbles:true}));
+    return;
+  }
   if (direction==='confirm') {
-    if (!current.matches('input[type=range]')) (options[index]??firstMenuChoice(options)).click();
+    if (!current.matches('select,input[type=range]')) (options[index]??firstMenuChoice(options)).click();
     return;
   }
   const horizontal=direction==='left'||direction==='right';
   const offset=direction==='up'||direction==='left' ? -1 : 1;
   const step=!horizontal && current.closest('.menu-grid') ? offset*3 : offset;
-  options[index<0?0:(index+step+options.length)%options.length].focus();
+  options[index<0?0:((index+step)%options.length+options.length)%options.length].focus();
 }
 
 function pollGamepad(now) {
@@ -524,7 +610,7 @@ function pollGamepad(now) {
   const pads=document.hasFocus()?navigator.getGamepads?.():null;
   const standard=readGamepad(pads);
   const buttons=standard&&Array.from(pads).find(pad=>pad?.index===standard.index)?.buttons;
-  const pad=standard&&{...standard,log:!!buttons?.[3]?.pressed,inspect:!!buttons?.[2]?.pressed};
+  const pad=standard&&{...standard,pace:!!buttons?.[10]?.pressed,log:!!buttons?.[3]?.pressed,inspect:!!buttons?.[2]?.pressed};
   previousPad=pad;
   if (!pad) {held.delete('gamepad');comparisonButtonHeld=false;return;}
   const same=previous?.index===pad.index;
@@ -556,6 +642,7 @@ function pollGamepad(now) {
     }
     return;
   }
+  if(scene==='play'&&!state.dialogue&&!state.chapterTitle&&pad.pace&&(!same||!previous.pace))toggleMovement();
   if (pad.menu && (!same || !previous.menu)) {
     menu();
   } else if (pad.cancel && (!same || !previous.cancel)) {
@@ -564,6 +651,13 @@ function pollGamepad(now) {
     if (scene==='play'&&!dialogueChoices(state.dialogue)) act(); else padMenu('confirm');
   }
   if (!pad.direction) {held.delete('gamepad');return;}
+  if(scene==='play'&&state.dialogue&&!dialogueChoices(state.dialogue)&&['up','down'].includes(pad.direction)){
+    if(!same||previous.direction!==pad.direction||now>=padRepeatAt){
+      dialogue.scrollBy(0,pad.direction==='up'?-40:40);
+      padRepeatAt=now+140;
+    }
+    return;
+  }
   const changed=!same||pad.direction!==previous.direction;
   if (scene==='play'&&!dialogueChoices(state.dialogue)) {
     if (!state.dialogue && !state.chapterTitle && (changed || held.has('gamepad'))) pressDirection('gamepad',pad.direction);
@@ -583,7 +677,9 @@ function handleKey(event) {
     if (comparison.open&&k==='Escape') {event.preventDefault();comparison.setOpen(false);return;}
     if (comparison.contains(event.target)||event.target===byId('compare')&&['Enter',' '].includes(k)) return;
   }
-  if (event.target===byId('fullscreen')&&['Enter',' '].includes(k)) return;
+  const focusedButton=event.target.closest('button');
+  if (focusedButton?.getClientRects().length&&['Enter',' '].includes(k)) return;
+  if(k==='r'&&!event.repeat&&scene==='play'&&!state.dialogue&&!state.chapterTitle){event.preventDefault();toggleMovement();return;}
   if (scene==='play'&&dialogueChoices(state.dialogue)) {
     if (controls[k]) {event.preventDefault();padMenu(controls[k]);return;}
     if (k==='z'||k==='Enter') {event.preventDefault();if(!event.repeat)padMenu('confirm');return;}
@@ -603,7 +699,8 @@ function handleKey(event) {
   }
   if (scene==='play'&&controls[k]) {
     event.preventDefault();
-    if (!state.dialogue&&!state.chapterTitle) pressDirection(k,controls[k]);
+    if(state.dialogue&&['up','down'].includes(controls[k]))dialogue.scrollBy(0,controls[k]==='up'?-40:40);
+    if (!event.repeat&&!state.dialogue&&!state.chapterTitle) pressDirection(k,controls[k]);
     return;
   }
   if (k==='Tab' && scene==='play' && !state.dialogue&&!state.chapterTitle) {event.preventDefault();if(!event.repeat)menu();return;}
@@ -624,6 +721,7 @@ function frame(now) {
       state=travel.state;
       if (travel.encounter) startBattle(travel.encounter);
       started=now;
+      delay=movementDelay(settings.movement);
       if (state.mapId!==previous.mapId) {
         walkStarted=null;
         previous=state;
@@ -754,8 +852,9 @@ try {
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
   try {
     const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
-    settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved)};
+    settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
+  updateAccessibility();
   productionBattle=await createProductionBattle(battleRoot,{data,audio,sounds:battleSounds,
     preferences:()=>settings,changePreferences,reduced:()=>reducedMotion.matches,
     fullscreen:()=>byId('fullscreen').click()});
@@ -775,8 +874,10 @@ try {
   }
   window.addEventListener('storage',event=>{
     if(event.key!==settingsKey)return;
-    Object.assign(settings,audioPreferences(readSettings(localStorage,settingsKey)));
+    const saved=readSettings(localStorage,settingsKey);
+    Object.assign(settings,audioPreferences(saved),accessibilityPreferences(saved));
     audio.setPreferences(settings);
+    updateAccessibility();
   });
   const unlockAudio=event=>{if(event.isTrusted&&!event.repeat)audio.unlock();};
   for (const type of ['keydown','pointerup','click']) addEventListener(type,unlockAudio,true);
@@ -808,6 +909,8 @@ try {
   }
   byId('confirm').onclick=()=>dialogueChoices(state?.dialogue)?padMenu('confirm'):act();
   byId('next').onclick=()=>act();
+  byId('dialogue-dismiss').onclick=cancel;
+  byId('movement').onclick=toggleMovement;
   byId('skip-chapter').onclick=finishTitle;
   byId('cancel').onclick=cancel;
   byId('menu').onclick=menu;

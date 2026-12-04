@@ -2,7 +2,7 @@
 // their illustrated footprints never change movement or interaction tiles.
 export const modeDProps = new Set([
   'lyra-house','elder-house','rose-house','blue-house','oak','amber-tree','shrub','flowers',
-  'fountain','bank-rocks','sign','reeds','bed','hearth','counter','table','books','desk',
+  'well','bank-rocks','sign','reeds','bed','hearth','counter','table','books','desk',
   'portrait','mirror','garden-flower','rug','sofa','crates','plant','threshold','blue-rug',
   'fallen-log','chest','chest-open','crag','spring','spring-used','spring-dry','cave-mouth',
   'fern','scree','crystals','cave-rock','cave-mushrooms','lantern',
@@ -143,7 +143,12 @@ export function drawModeDZone(ctx,map,tile,{cavern=false,cleansed=false}={}) {
   ctx.clip(fill);
   fillField(ctx,width,height,palette);
   if(!cavern) {
-    const road=lines(ctx,map.roads,tile);
+    const join=(end)=>{
+      const [x,y]=end;
+      if(!map.doors.some(door=>door.x===x&&door.y===y))return end;
+      return [x===0?x-2:x===tiles[0].length-1?x+2:x,y===0?y-2:y===tiles.length-1?y+2:y];
+    };
+    const road=lines(ctx,map.roads.map(points=>[join(points[0]),...points.slice(1,-1),join(points.at(-1))]),tile);
     stroke(ctx,road,map.rocky?'#dac8aa':'#9ab55e',tile*3.65);
     stroke(ctx,road,map.rocky?'#d4bf9d':'#d9c581',tile*2.88);
     stroke(ctx,road,map.rocky?'#decba9':'#e2ce93',tile*2.43);
@@ -204,15 +209,14 @@ export function drawModeDVillage(ctx,map,tile) {
   }
   ctx.restore();
   const streets=lines(ctx,[
-    [[14.7,14.88],[20,14.95],[27,15.12],[38,14.99],[47.4,14.76]],
+    [[14.7,14.88],[20,14.95],[27,15.12],[38,14.99],[50,14.76]],
     [[20.5,7.42],[20.25,10.1],[19.88,13.2],[20,15],[19.95,18.65]],
     [[37.5,7.42],[37.18,10.5],[36.8,13.3],[37,15],[39.1,18.8]],
   ],tile,0);
   stroke(ctx,streets,'#a3ad60',tile*2.14);
   stroke(ctx,streets,'#d6bc83',tile*1.92);
   stroke(ctx,streets,'#e5cb94',tile*1.66);
-  // The square's masonry surrounds the existing fountain and does not
-  // extend to the building doors or change the original walkable plaza.
+  // The masonry is centered on the well and stays clear of doorways.
   ellipse(ctx,29.05*tile,15*tile,3.85*tile,3.14*tile,'#aca77b');
   ellipse(ctx,29.05*tile,14.97*tile,3.69*tile,2.99*tile,'#d8c5a1');
   ctx.save();

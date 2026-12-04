@@ -15,9 +15,10 @@ export function openFieldSpecials({data,party,apply,begin,back,heading,line,butt
     return control;
   }
   function recipients(caster,id,focus,feedback) {
-    screen(titleCase(id)+' · '+caster.name,()=>skills(caster.id,id),feedback);
     const plan=fieldRestoration(party(),caster.id,id,data);
     const multi=plan.skill.target==='allies';
+    screen(titleCase(id)+' · '+caster.name,()=>skills(caster.id,id),feedback);
+    if(multi)line('Affects every eligible ally.');
     function cast(target) {
       const result=castFieldSpecial(party(),caster.id,id,target,data);
       if(result.reason){recipients(caster,id,target,result.reason);return;}
@@ -34,14 +35,14 @@ export function openFieldSpecials({data,party,apply,begin,back,heading,line,butt
       }
     }
     if(multi){
-      const b=option('Restore eligible allies'+(plan.reason?' · '+plan.reason:''),()=>cast(),plan.reason);
+      const b=option('Cast '+titleCase(id)+' on eligible allies'+(plan.reason?' · '+plan.reason:''),()=>cast(),plan.reason);
       if(feedback)b.focus();
     }
     else if(plan.reason)line(plan.reason);
   }
   function skills(casterId,focus) {
     const caster=party().find(actor=>actor.id===casterId);
-    screen(caster.name+' · Specials',selectCaster);
+    screen(caster.name+' · Abilities',selectCaster);
     line(resources(caster));
     for(const id of fieldSkills(caster,data)){
       const {skill,reason}=fieldRestoration(party(),caster.id,id,data);
@@ -50,9 +51,9 @@ export function openFieldSpecials({data,party,apply,begin,back,heading,line,butt
     }
   }
   function selectCaster() {
-    screen('Specials',back);
+    screen('Abilities',back);
     for(const caster of party()){
-      const reason=!caster.hp?'Knocked out':!fieldSkills(caster,data).length?'No learned field Specials':'';
+      const reason=!caster.hp?'Knocked out':!fieldSkills(caster,data).length?'No learned field abilities':'';
       option(resources(caster)+(reason?' · '+reason:''),()=>skills(caster.id),reason);
     }
   }

@@ -1,3 +1,5 @@
+import {accessibilityControls,textScale} from './accessibility-settings.js';
+import {enemyLabelSize} from './battle-formation.js';
 import {createBattleSession,titleCase} from './battle-session.js';
 import {createBattleRenderer} from './battle-visual-renderer.js';
 import {createBattleResultsAudio} from './battle-results-audio.js';
@@ -50,10 +52,12 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     labelButtons();
   }
   function syncNarration() {
+    root.dataset.phase=intro>0?'intro':session.phase;
     let text=title;
     if(session.error)text=session.error;
     else if(intro>0)text=session.state.boss?'Gaunt blocks the way.':'An encounter!';
-    else if(session.phase==='target')text=titleCase(session.choice)+' · '+(session.multiTarget?'Confirm highlighted group':'Select target');
+    else if(session.phase==='group')text=titleCase(session.choice)+' · '+(data.skills[session.choice]?.target==='enemies'?'All enemies':'All allies');
+    else if(session.phase==='target')text=titleCase(session.choice)+' · Select target';
     else if(session.phase==='playback')text=actionNarration(session.frame,actorName,session.state.round);
     else if(session.phase!=='result')text+=' · Round '+(session.state.round+1);
     if(narration.textContent!==text)narration.textContent=text;
@@ -76,7 +80,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     syncNarration();
     if(intro>0||results){commandBox.replaceChildren();return;}
     renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,
-      result:()=>{}});
+      result:()=>{},abilityLabel:'Abilities'});
     if(!focus||dialog.open)return;
     const target=[...fighterBox.querySelectorAll('[data-target]')].find(el=>el.dataset.target===marked);
     const remembered=[...commandBox.querySelectorAll('[data-special]')].find(el=>el.dataset.special===session.lastSpecial);
@@ -100,7 +104,9 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   }
   function updateLayout() {
     if(!session||root.hidden)return;
-    layout=battleLayout(renderer,initial,get);
+    root.style.setProperty('--enemy-font',enemyLabelSize(field.clientWidth,field.clientHeight)+'px');
+    const scale=textScale(preferences().textSize);
+    layout=battleLayout(renderer,initial,get,{textScale:scale});
     fighters();
   }
   new ResizeObserver(updateLayout).observe(field);
@@ -159,12 +165,16 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     modal('Battle settings');
     const theme=node('label','','Interface theme');
     const select=node('select');
+    select.setAttribute('aria-label','Interface theme');
     select.add(new Option('Navy and gold','d'));
     select.add(new Option('Parchment','c'));
     select.value=root.dataset.style;
     select.onchange=()=>{changePreferences({battleTheme:select.value});labelButtons();};
     theme.append(select);
-    body.append(theme);
+    body.append(theme,accessibilityControls(preferences(),patch=>{
+      changePreferences(patch);
+      updateLayout();
+    }));
     for(const [group,name] of [['music','Music'],['effects','Sound effects']]){
       const volume=node('label'), caption=node('span'), range=node('input'), mute=node('label','check'), check=node('input');
       const key=group+'Volume', muted=group+'Muted';
@@ -207,7 +217,9 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     moveFocus(direction,{fromPad,choices,entries:get('entries'),sounds});
   }
   function finish() {
-    const result=session.state, complete=endBattle;
+    const result={...session.state, observations:Object.fromEntries(session.state.foes
+      .filter(foe=>foe.definition!=='angel').map(foe=>[foe.definition,session.observedSkills(foe)]))};
+    const complete=endBattle;
     session=null;
     results=null;
     resultsBox.hidden=true;
@@ -258,13 +270,17 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
             const {state}=session;
             if(['victory','defeat'].includes(state.outcome))resultsAudio.play(state.outcome);
             commandBox.replaceChildren();
+            syncNarration();
             fighters();
-            results=showBattleResults(resultsBox,{start:initial,state,data,finish,audio:resultsAudio,reduced});
+            results=showBattleResults(resultsBox,{start:initial,state,data,finish,audio:resultsAudio,reduced,
+              manualDetails:()=>reduced()||preferences().textSize!=='standard'});
           } else if(session.phase==='playback'){fighters();syncNarration();}
           else render(true);
         }
       } else if(!wait&&results)results.update(dt);
-      if(session)renderer.draw(session.visible,layout,session.frame,now,reduced(),false);
+      const prefs=preferences();
+      if(session)renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
+        {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize)});
       audio.update();
     },
     key(event) {

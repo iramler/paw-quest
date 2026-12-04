@@ -117,3 +117,7 @@ Navy and gold is the default production interface theme. Parchment is an optiona
 Support distinct navigation, confirmation, attack, impact, critical hit, magic, healing, defense, miss, status, defeat and combination sounds. Synchronize event cues to animation frames, limit overlap, preserve natural playback speed and pitch, and retain independent music and effects volume. Repetitive vocal grunts and spoken attack names are out of scope. The [battle audio specification](battle-audio.md) records the approved sound palette, results recordings and shared settings.
 
 Essential information must also have a non-color, non-audio and non-motion presentation. Use health-bar fill, distinguishable status icon shapes, reasons for disabled commands, visible selection and focus and text for important outcomes. Reduced-motion settings retain core character animations. Preserve keyboard, mouse, controller and touchscreen input.
+
+### December 4 target and playback refinements
+
+Production presents all eligible recipients with ground indicators and one Confirm button for all-enemy and all-ally abilities. The subsequent round review is unchanged. Single-target selection retains its individual hit areas. Acting combatants have a solid ground ring and playback label. Recipients use a dashed marker and narration. Affordances and larger text settings are described in [Playtest refinements](playtest-refinements.md).

@@ -82,7 +82,7 @@ function back() {
 }
 function renderFighters() {
   fighterControls({session,visible:demo?.visible??session.visible,interactive:!demo,
-    layout,marked,fighterBox,partyBox,chooseTarget,chooseActor:id=>commit(()=>session.choose(id))});
+    layout,marked,frame:demo?.frame??session.frame,fighterBox,partyBox,chooseTarget,chooseActor:id=>commit(()=>session.choose(id))});
 }
 function renderCommands() {
   if(demo){commandBox.replaceChildren();return;}
@@ -107,7 +107,8 @@ function renderNarration() {
   let text;
   if(demo)text='Preview · '+demo.def.label+(demo.paused?' · Paused':demo.done?' · Complete':'');
   else if(session.error)text=session.error;
-  else if(phase==='target')text=titleCase(choice)+' · Select '+(data.skills[choice]?.target?.endsWith('s')?'group':'target');
+  else if(phase==='group')text=titleCase(choice)+' · All eligible targets';
+  else if(phase==='target')text=titleCase(choice)+' · Select target';
   else if(phase==='playback')text=actionNarration(frame,actorName,state.round);
   else if(phase==='result')text=resultLabel||(session.history.at(-1)??'Encounter complete');
   else text=(presets[config.preset]?.title??'Custom woodland')+' · Round '+(state.round+1);
