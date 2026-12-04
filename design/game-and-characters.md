@@ -5,7 +5,7 @@
 - Paw Quest 1 is a family-oriented JRPG, drawing inspiration from Dragon Quest and Final Fantasy rather than cloning either.
 - Lyra is the central character. Halo is a companion. Tibbons is a treasure hunter introduced in Chapter 2. Silkena and Tibbons acquire a combo during Chapter 3. Spruce joins after being defeated as a corrupted forest guardian in Chapter 4.
 - Angel is rescued in Chapter 1; Halo artwork may serve as a palette-swap basis for Angel (art approach discussed, not final asset).
-- Silkena is introduced in Chapter 3, daughter of at least one former adventuring companion of Whiskerpaw. Her innocent preteen Aang–Katara-inspired chemistry with Tibbons motivates Silken Ambush. Whether both parents were companions remains open.
+- Silkena is introduced in Chapter 3, initially its sole playable character, daughter of at least one former adventuring companion of Whiskerpaw. Her innocent preteen Aang–Katara-inspired chemistry with Tibbons motivates Silken Ambush. Whether both parents were companions remains open.
 - Leah is a dog, slightly older than Lyra, and a cameo in Chapter 3 foreshadowing her hero role in Paw Quest 2.
 - Gargle is the current name of the antagonist formerly called Bargle.
 - The true nature of the corruption (the Dark Lord in Paw Quest 2) is not revealed in Paw Quest 1; the immediate objective is stopping it.
@@ -16,7 +16,7 @@ Alice is Flora's younger sister. The user intends eventual quest incorporation. 
 
 ## Character progression
 
-All party members share a level and XP total. Chapter 2 introduces a separate Tibbons-only playable prologue with leveling before the perspective switches to Lyra. How separate progression states reconcile at recruitment remains open; do not change the shared-party rule or discard earned progress by assumption. Gargle as a temporary non-playable escort companion is proposed, not a sixth permanent playable hero. Keep character-specific stats, unlocks and upgrades. See [Combat and progression](combat-and-progression.md#progression--approved-working-coefficients) and the [shared XP presentation](battle-interface.md#victory-level-up-and-return).
+All party members share a level and XP total. Chapter 2 introduces a separate Tibbons-only playable prologue with leveling before the perspective switches to Lyra. Chapter 3 likewise opens with Silkena as the sole playable character. How separate progression states reconcile at recruitment remains open for both prologues; do not change the shared-party rule or discard earned progress by assumption. Gargle as a temporary non-playable escort companion is proposed, not a sixth permanent playable hero. Keep character-specific stats, unlocks and upgrades. See [Combat and progression](combat-and-progression.md#progression--approved-working-coefficients) and the [shared XP presentation](battle-interface.md#victory-level-up-and-return).
 
 - Each character has three types of permanent stat boosts: HP, MP, and that character's primary stat; minor, regular and major tiers. Automatically applied on acquisition, cumulative, no inventory. See [Chapter 1 rewards](chapter-1.md#rewards-and-progression).
 - Multiple copies of these items can be obtained, analogous to seeds in Dragon Quest.
