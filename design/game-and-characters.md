@@ -16,7 +16,7 @@ Alice is Flora's younger sister. The user intends eventual quest incorporation. 
 
 ## Character progression
 
-All party members share a level and XP total. Keep character-specific stats, unlocks and upgrades. See [Combat and progression](combat-and-progression.md#progression--approved-working-coefficients) and the [shared XP presentation](battle-interface.md#victory-level-up-and-return).
+All party members share a level and XP total. Chapter 2 introduces a separate Tibbons-only playable prologue with leveling before the perspective switches to Lyra. How separate progression states reconcile at recruitment remains open; do not change the shared-party rule or discard earned progress by assumption. Gargle as a temporary non-playable escort companion is proposed, not a sixth permanent playable hero. Keep character-specific stats, unlocks and upgrades. See [Combat and progression](combat-and-progression.md#progression--approved-working-coefficients) and the [shared XP presentation](battle-interface.md#victory-level-up-and-return).
 
 - Each character has three types of permanent stat boosts: HP, MP, and that character's primary stat; minor, regular and major tiers. Automatically applied on acquisition, cumulative, no inventory. See [Chapter 1 rewards](chapter-1.md#rewards-and-progression).
 - Multiple copies of these items can be obtained, analogous to seeds in Dragon Quest.
