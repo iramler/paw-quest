@@ -56,3 +56,6 @@ In a short stationary sample after setup, all three modes reached a median frame
 Clean Illustrated RPG Mode D was Proposed during the original comparison. The workshop explored a brighter, cleaner illustrated treatment. Mode C remained the preferred existing sandbox mode in the workshop, with final direction still open. The follow-up mockups explored Willowbrook, Lyra’s house, the forest and Gaunt’s Cave in both directions. Mode D is a mockup reference and is absent from the playable comparison selector. Use rough mockup geometry and characters only as atmosphere reference. Keep approved Lyra and Halo assets and test a higher Halo hover as a placement experiment.
 
 The separate [battle interface comparison](battle-visual-comparison.md) makes C and D playable in battle. Physical playtesting of woodland and cave approved Mode D for future production art. Mode C remains a battle reference. The Willowbrook environment selector retains its original three modes. Individual assets and production rollout require separate review.
+
+
+The [production Mode D pass](mode-d-production.md) uses the archived D village, house, woodland and cave references. The separate three-mode viewer preserves its original comparison art.

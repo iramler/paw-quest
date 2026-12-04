@@ -1,3 +1,4 @@
+import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone} from './mode-d-ground.js';
 import {finaleActors,finaleSpriteUrl,paintPurification} from './chapter-finale-art.js';
 import {caveZone} from '../data/gaunt-cave.js';
 import {paintCaveGround} from './cave-art.js';
@@ -18,13 +19,16 @@ const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry
 export const spriteUrl = name => trailProps.includes(name)
   ? new URL('../../assets/trail/' + name + '.webp',import.meta.url).href : new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
 
-export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybook=false,load=decodeImage}={}) {
+export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybook=false,modeD=false,load=decodeImage}={}) {
   const ctx = canvas.getContext('2d');
+  const oldNames=[...(props+' '+actors).split(' '),...trailProps];
+  const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
+  const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name))]):oldNames;
   const [lyra,halo,sprites,npcs,finale]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
-    Promise.all([...(props+' '+actors).split(' '),...trailProps].map(async name=>{
-      return [name,await load(asset(name))];
+    Promise.all([...names].map(async name=>{
+      return [name,await load(modeD&&modeDProps.has(name)?modeDUrl(name):asset(name))];
     })),
     Promise.all(Object.keys(npcSprites).map(async id=>[id,await load(npcSpriteUrl(id))])),
     Promise.all(finaleActors.map(async id=>[id,await load(finaleSpriteUrl(id))])),
@@ -32,7 +36,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   const images=Object.fromEntries([...sprites,...finale]);
   const npcImages=Object.fromEntries(npcs);
   ctx.imageSmoothingEnabled=false;
-  const textures = Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
+  const textures = modeD?{}:Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
     .map(name=>{
       const image=images[name],pattern=ctx.createPattern(image,'repeat');
       if (smooth&&asset(name)!==spriteUrl(name)) {
@@ -52,7 +56,20 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       ctx.translate(-w*tile/2,-h*tile*.85);
     }
     if (mirror) {ctx.translate(w*tile,0);ctx.scale(-1,1);}
-    ctx.drawImage(images[name],0,0,w*tile,h*tile);
+    const image=images[name];
+    if (modeD&&modeDProps.has(name)) {
+      // Preserve the original illustration proportions within each existing
+      // footprint. Align the base so doors, trunks and solid props stay grounded.
+      const fit=Math.min(w*tile/image.width,h*tile/image.height);
+      const width=image.width*fit,height=image.height*fit;
+      if (['oak','amber-tree','crag','cave-rock','fountain','sofa','table','counter','bed','chest','chest-open'].includes(name)||name.endsWith('-house')) {
+        ctx.beginPath();
+        ctx.ellipse(w*tile*.52,h*tile-1,width*.45,Math.min(6,height*.11),0,0,2*Math.PI);
+        ctx.fillStyle='#352f2038';
+        ctx.fill();
+      }
+      ctx.drawImage(image,(w*tile-width)/2,h*tile-height,width,height);
+    } else ctx.drawImage(image,0,0,w*tile,h*tile);
     ctx.restore();
   }
   function surface(name,x,y,w,h) {
@@ -235,7 +252,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       const phase=Math.floor(now/frameMs)%sequence.length;
       const scale=1.28*tile/80;
       ctx.drawImage(image,sequence[phase]*frameWidth,directions.indexOf(facing)*frameHeight,frameWidth,frameHeight,
-        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile+(-80+bob[phase])*scale,frameWidth*scale,frameHeight*scale);
+        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile+((modeD?-96:-80)+bob[phase])*scale,frameWidth*scale,frameHeight*scale);
       return;
     }
     if (finaleActors.includes(id)) {
@@ -284,6 +301,41 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     ctx.fillRect(x*tile-size,y*tile-1,size*2+1,2);
     ctx.fillRect(x*tile-1,y*tile-size,2,size*2+1);
   }
+  // Bound the illustration cache to the current map, even when the player
+  // visits the whole chapter. The moving camera only crops the cached layer.
+  let field,fieldKey,fieldCleared,environmentDetails=[];
+  function modeDField(map,mapId,cleared) {
+    if (fieldKey!==map.tiles||fieldCleared!==cleared) {
+      const density=2;
+      fieldKey=map.tiles;fieldCleared=cleared;
+      field=document.createElement('canvas');
+      field.width=map.tiles[0].length*tile*density;
+      field.height=map.tiles.length*tile*density;
+      const ground=field.getContext('2d');
+      ground.scale(density,density);
+      environmentDetails=[];
+      const lantern=(x,y)=>({art:'lantern',x,y,w:.52,h:.82,depth:y+.8});
+      if (mapId==='village') {
+        drawModeDVillage(ground,map,tile);
+        environmentDetails.push(lantern(26,11.7),lantern(31.5,16.8),lantern(19.24,7.05),lantern(38.25,6.95));
+      } else if (map.zone) {
+        const cavern=map.zone===caveZone;
+        drawModeDZone(ground,map,tile,{cavern,cleansed:cleared});
+        for(let y=1;y<map.tiles.length-2;y++) for(let x=2;x<map.tiles[y].length-2;x++){
+          if(map.tiles[y][x]!=='#'||map.tiles[y+1][x]==='#'||(x*19+y*7)%13>1)continue;
+          if(map.art.some(prop=>Math.abs(prop.x+prop.w/2-x)<.9&&Math.abs(prop.depth-y)<1.2)) continue;
+          const crystal=cavern&&map.corruption>.24&&!cleared&&(x+y)%3!==0;
+          const art=cavern?(crystal?'crystals':(x+y)%3===0?'cave-mushrooms':'crag'):map.rocky?'scree':'shrub';
+          environmentDetails.push({art,x:x-.14,y:y-.32,w:1.28,h:1.27,depth:y+.9});
+        }
+      } else {
+        drawModeDInterior(ground,map,tile);
+        environmentDetails.push(lantern(mapId==='home'?5.65:4.33,.48));
+      }
+    }
+    ctx.drawImage(field,0,0,field.width/2,field.height/2);
+    if (!map.zone&&mapId!=='village') stamp('threshold',map.doors[0].x,map.tiles.length-.55,1,.47);
+  }
   return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0) {
     const zoom=state.mapId==='village' ? .72 : map.zone?.length ? .84 : 1;
     const w=view.width/zoom,h=view.height/zoom;
@@ -300,7 +352,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     const effect=state.dialogue?.lines[state.dialogue.page][2];
     const cleared=state.mapId==='gaunt_room'&&(state.radiantUnlocked||
       state.dialogue?.lines.slice(0,state.dialogue.page+1).some(line=>line[2]==='gaunt-cleansed'));
-    if (state.mapId==='village'&&smooth) {
+    if (modeD) modeDField(map,state.mapId,cleared);
+    else if (state.mapId==='village'&&smooth) {
       if (!villageGround) {
         villageGround=document.createElement('canvas');
         const density=1.5;
@@ -316,16 +369,20 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     else if(map.zone)woodland(map,cleared);
     else interior(map);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
-    const depth = [...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84}))];
+    const depth = [...environmentDetails,...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84}))];
     depth.sort((a,b)=>a.depth-b.depth);
     for (const item of depth) {
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
-      if (item.id) actor(item,now);
+      if (item.id) {
+        ctx.imageSmoothingEnabled=smooth&&!modeD;
+        actor(item,now);
+        ctx.imageSmoothingEnabled=smooth;
+      }
       else {
         const shake=item.art==='shrub'&&(effect==='bush-rustle'||state.quest==='tipped' && now%1450<460) ? Math.sin(now/29)*.09 : 0;
         const art=item.art==='spring'?springAppearance(state,item.flag==='spring'?undefined:item.flag):
           item.art==='chest'&&state.treasures.includes(item.flag==='treasure'?'boar_treasure':item.flag)?'chest-open':item.art;
-        stamp(art,item.x+shake,item.y,item.w,item.h);
+        stamp(modeD&&art==='crag'&&map.zone===caveZone&&map.corruption>.24&&!cleared?'cave-rock':art,item.x+shake,item.y,item.w,item.h);
         if (art==='spring') {
           const offset=Math.floor(now/240)%3;
           ctx.fillStyle='#eaffc3';
@@ -342,7 +399,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
           ctx.fillRect((item.x+.99)*tile,y+7,1,1);
         }
         if (art==='mirror' && (['look-mirror','mirror-sparkle'].includes(effect) || now%1900<470)) {
-          sparkle(item.x+.62,item.y+.35,2+Math.floor(Math.sin(now/65)**2*3));
+          sparkle(item.x+item.w*.54,item.y+item.h*.42,2+Math.floor(Math.sin(now/65)**2*3));
         }
       }
     }

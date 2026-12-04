@@ -76,13 +76,13 @@ function interior(w, h, door, furniture, divider) {
 }
 export const mirrorPosition = {x:3,y:1};
 const homeArt = [
-  {...scenery('bed', 1, .8, 2.6, 2.5), block:[1,1,2,2]},
+  {...scenery('bed', 1.06, .84, 2.08, 2.47), block:[1,1,2,2]},
   {...scenery('plant', 4.6, .8, 1.3, 1.55), block:[5,1,1,1]},
-  {...scenery('counter', 8, .5, 3.7, 2.7), block:[8,1,4,2]},
+  {...scenery('counter', 8.03, .59, 3.91, 2.56), block:[8,1,4,2]},
   {...scenery('hearth', 11.85, .1, 2.15, 3), block:[12,1,2,2]},
   {...scenery('table', 10.03, 4.61, 2.94, 2.38), block:[10,5,3,2]},
   {...scenery('sofa', 1.25, 4.95, 3.7, 2.2), block:[1,6,4,1]},
-  {...scenery('mirror', mirrorPosition.x+.24, mirrorPosition.y-.78, .84, 1.17), block:[mirrorPosition.x,mirrorPosition.y,1,1]},
+  {...scenery('mirror', mirrorPosition.x+.22, mirrorPosition.y-.76, .81, 1.32), block:[mirrorPosition.x,mirrorPosition.y,1,1]},
   {...scenery('books', 4.10, .12, 1.18, 1.74), block:[4,1,1,1]},
   {...scenery('blue-rug', 5.85, 4.2, 3.4, 3.55), ground:true},
   {...scenery('rug', 1.2, 3.35, 3, 1.7), ground:true},

@@ -13,3 +13,19 @@ export async function decodeImage(url) {
   await image.decode();
   return image;
 }
+
+
+export function observeCanvasResolution(canvas) {
+  const update=width=>{
+    if (!width) return;
+    const size=canvasResolution(width,globalThis.devicePixelRatio);
+    if (canvas.width!==size.width||canvas.height!==size.height) {
+      canvas.width=size.width;
+      canvas.height=size.height;
+    }
+  };
+  update(canvas.getBoundingClientRect().width);
+  const observer=new ResizeObserver(([entry])=>update(entry.contentRect.width));
+  observer.observe(canvas);
+  window.addEventListener('resize',()=>update(canvas.getBoundingClientRect().width));
+}

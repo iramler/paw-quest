@@ -1,0 +1,272 @@
+// Environment-only drawing. Paths and rock ledges use existing map geometry;
+// their illustrated footprints never change movement or interaction tiles.
+export const modeDProps = new Set([
+  'lyra-house','elder-house','rose-house','blue-house','oak','amber-tree','shrub','flowers',
+  'fountain','bank-rocks','sign','reeds','bed','hearth','counter','table','books','desk',
+  'portrait','mirror','garden-flower','rug','sofa','crates','plant','threshold','blue-rug',
+  'fallen-log','chest','chest-open','crag','spring','spring-used','spring-dry','cave-mouth',
+  'fern','scree','crystals','cave-rock','cave-mushrooms','lantern',
+]);
+
+export const modeDUrl = name => new URL('../../assets/mode-d/'+name+'.webp', import.meta.url).href;
+
+const grass = {field:'#94b95c', edge:'#8bab4f', light:'#afd06a', shade:'#739c48', detail:'#526d30'};
+const forest = {field:'#5e934f', edge:'#407747', light:'#87b552', shade:'#497f46', detail:'#365b34'};
+const foothills = {field:'#aba18b',edge:'#837c75',light:'#c0b397',shade:'#91867b',detail:'#70675b'};
+const cave = {field:'#9d8b9e',edge:'#2d2b45',light:'#bfacac',shade:'#836c88',detail:'#624e69'};
+const corrupted = {field:'#7c5896',edge:'#271c3c',light:'#aa76b6',shade:'#644280',detail:'#8547a2'};
+
+function noise(x,y,salt=0) {
+  const n=Math.sin((x+17)*12.9898+(y+5)*78.233+salt*41.7)*43758.5453;
+  return n-Math.floor(n);
+}
+function ellipse(ctx,x,y,rx,ry,fill,rotation=0) {
+  ctx.fillStyle=fill;
+  ctx.beginPath();
+  ctx.ellipse(x,y,rx,ry,rotation,0,2*Math.PI);
+  ctx.fill();
+}
+function surface(ctx,tiles,tile,palette) {
+  for(let y=0;y<tiles.length;y++) for(let x=0;x<tiles[y].length;x++){
+    const roll=noise(x,y);
+    const px=(x+.12+noise(x,y,1)*.76)*tile,py=(y+.12+noise(x,y,2)*.76)*tile;
+    if (roll<.24) {
+      const alpha=roll<.12?'44':'27';
+      const width=tile*(.17+roll),height=tile*.115;
+      ctx.beginPath();
+      ctx.moveTo(px-width,py);
+      ctx.quadraticCurveTo(px-width*.57,py-height*1.8,px+width*.27,py-height);
+      ctx.quadraticCurveTo(px+width*1.34,py-height*.39,px+width,py+height*.49);
+      ctx.quadraticCurveTo(px,py+height*1.6,px-width,py);
+      ctx.fillStyle=(roll<.12?palette.light:palette.shade)+alpha;
+      ctx.fill();
+    }
+    if (roll>.89) {
+      ctx.strokeStyle=palette.detail+'72';
+      ctx.lineWidth=.8;
+      ctx.lineCap='round';
+      if (palette===grass||palette===forest) {
+        ctx.beginPath();
+        ctx.moveTo(px-2,py-2);
+        ctx.quadraticCurveTo(px,py-3,px,py);
+        ctx.quadraticCurveTo(px+1,py-3,px+3,py-4);
+        ctx.stroke();
+      } else {
+        ellipse(ctx,px,py,tile*.13,tile*.065,palette.shade+'a8',.24);
+      }
+    }
+  }
+}
+function fillField(ctx,width,height,palette) {
+  const wash=ctx.createLinearGradient(0,0,0,height);
+  wash.addColorStop(0,palette.shade);
+  wash.addColorStop(.48,palette.field);
+  wash.addColorStop(1,palette.field);
+  ctx.fillStyle=wash;
+  ctx.fillRect(0,0,width,height);
+}
+function lines(ctx,paths,tile,offset=.5) {
+  const trail=new Path2D();
+  for (const [start,...stops] of paths) {
+    const at=([x,y])=>[(x+offset)*tile,(y+offset)*tile];
+    trail.moveTo(...at(start));
+    for (let i=0;i<stops.length;i++) {
+      const [x,y]=at(stops[i]);
+      if (i===stops.length-1) trail.lineTo(x,y);
+      else {
+        const [nextX,nextY]=at(stops[i+1]);
+        trail.quadraticCurveTo(x,y,(x+nextX)/2,(y+nextY)/2);
+      }
+    }
+  }
+  return trail;
+}
+function stroke(ctx,path,color,width) {
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.stroke(path);
+}
+function floorMask(tiles,tile) {
+  const fill=new Path2D(), rim=new Path2D();
+  const open=(x,y)=>!!tiles[y]?.[x]&&tiles[y][x]!=='#';
+  for (let y=0;y<tiles.length;y++) for (let x=0;x<tiles[y].length;x++){
+    if(!open(x,y)) continue;
+    const px=x*tile,py=y*tile;
+    fill.rect(px,py,tile,tile);
+    for (const [dx,dy,sx,sy,ex,ey] of [
+      [0,-1,0,0,1,0],[1,0,1,0,1,1],[0,1,1,1,0,1],[-1,0,0,1,0,0],
+    ]) {
+      if(open(x+dx,y+dy)) continue;
+      rim.moveTo(px+sx*tile,py+sy*tile);
+      rim.lineTo(px+ex*tile,py+ey*tile);
+    }
+  }
+  return {fill,rim};
+}
+
+function caveLedges(ctx,tiles,tile,palette) {
+  const open=(x,y)=>Boolean(tiles[y]?.[x]&&tiles[y][x]!=='#');
+  const face=(points,color)=>{
+    ctx.fillStyle=color;
+    ctx.beginPath();ctx.moveTo(...points[0]);
+    for(const xy of points.slice(1))ctx.lineTo(...xy);
+    ctx.closePath();ctx.fill();
+  };
+  for (let y=0;y<tiles.length;y++) for(let x=0;x<tiles[y].length;x++){
+    if(open(x,y)||![open(x+1,y),open(x-1,y),open(x,y+1),open(x,y-1)].some(Boolean))continue;
+    const px=x*tile,py=y*tile,split=tile*(.35+noise(x,y,3)*.31);
+    const inset=tile*(.13+noise(x,y,1)*.21);
+    const left=[px-1,py+inset],top=[px+tile*.42,py+2],right=[px+tile+1,py+inset*.83];
+    const bottom=[px+tile*.56,py+tile+2],seam=[px+split,py+tile*.67];
+    face([left,top,right,seam],palette.shade+'bb');
+    face([left,seam,bottom,[px,py+tile]],palette.edge);
+    face([seam,right,[px+tile,py+tile],bottom],palette.light+'43');
+    ctx.strokeStyle='#26243986';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(...top);ctx.lineTo(...seam);ctx.lineTo(...bottom);ctx.stroke();
+  }
+}
+
+export function drawModeDZone(ctx,map,tile,{cavern=false,cleansed=false}={}) {
+  const {tiles}=map,width=tiles[0].length*tile,height=tiles.length*tile;
+  const palette=cavern?(map.corruption>.45&&!cleansed?corrupted:cave):map.rocky?foothills:forest;
+  const {fill,rim}=floorMask(tiles,tile);
+  ctx.fillStyle=palette.edge;
+  ctx.fillRect(0,0,width,height);
+  if (cavern) {
+    // The outer strokes add thickness on the blocked side of the boundary.
+    stroke(ctx,rim,'#393347',tile*.74);
+    caveLedges(ctx,tiles,tile,palette);
+    stroke(ctx,rim,palette.shade,tile*.21);
+  } else {
+    surface(ctx,tiles,tile,palette);
+  }
+  ctx.save();
+  ctx.clip(fill);
+  fillField(ctx,width,height,palette);
+  if(!cavern) {
+    const road=lines(ctx,map.roads,tile);
+    stroke(ctx,road,map.rocky?'#dac8aa':'#9ab55e',tile*3.65);
+    stroke(ctx,road,map.rocky?'#d4bf9d':'#d9c581',tile*2.88);
+    stroke(ctx,road,map.rocky?'#decba9':'#e2ce93',tile*2.43);
+  }
+  surface(ctx,tiles,tile,palette);
+  if(cavern) {
+    stroke(ctx,rim,'#30273e55',5);
+    if(!cleansed&&map.corruption>.15){
+      for(let y=0;y<tiles.length;y++) for(let x=0;x<tiles[y].length;x++){
+        if(tiles[y][x]!=='#'&&noise(x,y,6)<map.corruption*.15) {
+          const px=(x+.5)*tile,py=(y+.68)*tile;
+          ctx.beginPath();
+          ctx.moveTo(px-13,py+1);ctx.quadraticCurveTo(px-5,py-7,px+2,py-3);
+          ctx.quadraticCurveTo(px+9,py+1,px+14,py-6);
+          ctx.strokeStyle='#46265565';ctx.lineWidth=2;ctx.stroke();
+        }
+      }
+    }
+  } else {
+    stroke(ctx,rim,palette.shade+'54',2);
+  }
+  ctx.restore();
+}
+
+export function drawModeDVillage(ctx,map,tile) {
+  const {tiles}=map,width=tiles[0].length*tile,height=tiles.length*tile;
+  fillField(ctx,width,height,grass);
+  surface(ctx,tiles,tile,grass);
+  const bank=new Path2D();
+  const edge=y=>{
+    let east=8;
+    while(tiles[y][east]==='~') east++;
+    return east*tile;
+  };
+  bank.moveTo(8*tile,0);bank.lineTo(8*tile,height);
+  bank.lineTo(edge(30),height);
+  for(let y=30;y>0;y--) {
+    bank.quadraticCurveTo(edge(y),(y+.5)*tile,(edge(y)+edge(y-1))*.5,y*tile);
+  }
+  bank.lineTo(edge(1),0);
+  bank.closePath();
+  stroke(ctx,bank,'#718b49',14);
+  stroke(ctx,bank,'#beb27b',9);
+  stroke(ctx,bank,'#acc5a1',3);
+  ctx.save();
+  ctx.clip(bank);
+  const water=ctx.createLinearGradient(8*tile,0,15*tile,0);
+  water.addColorStop(0,'#408d97');
+  water.addColorStop(.52,'#4facad');
+  water.addColorStop(1,'#62b6ac');
+  ctx.fillStyle=water;ctx.fillRect(0,0,width,height);
+  for(let y=0;y<tiles.length;y++) for(let x=8;x<16;x++){
+    if(noise(x,y,3)>.42)continue;
+    const px=(x+.15+noise(x,y)*.65)*tile,py=(y+.35)*tile;
+    ctx.beginPath();
+    ctx.moveTo(px-6,py);ctx.quadraticCurveTo(px,py+3,px+7,py);
+    ctx.lineWidth=.85;ctx.strokeStyle='#c2e5d190';ctx.stroke();
+  }
+  ctx.restore();
+  const streets=lines(ctx,[
+    [[14.7,14.88],[20,14.95],[27,15.12],[38,14.99],[47.4,14.76]],
+    [[20.5,7.42],[20.25,10.1],[19.88,13.2],[20,15],[19.95,18.65]],
+    [[37.5,7.42],[37.18,10.5],[36.8,13.3],[37,15],[39.1,18.8]],
+  ],tile,0);
+  stroke(ctx,streets,'#a3ad60',tile*2.14);
+  stroke(ctx,streets,'#d6bc83',tile*1.92);
+  stroke(ctx,streets,'#e5cb94',tile*1.66);
+  // The square's masonry surrounds the existing fountain and does not
+  // extend to the building doors or change the original walkable plaza.
+  ellipse(ctx,29.05*tile,15*tile,3.85*tile,3.14*tile,'#aca77b');
+  ellipse(ctx,29.05*tile,14.97*tile,3.69*tile,2.99*tile,'#d8c5a1');
+  ctx.save();
+  ctx.beginPath();ctx.ellipse(29.05*tile,14.97*tile,3.69*tile,2.99*tile,0,0,Math.PI*2);ctx.clip();
+  for(let row=12;row<19;row++) for(let col=24;col<34;col++) {
+    const x=(col+(row%2)*.45)*tile,y=(row+.19)*tile;
+    ctx.fillStyle=['#e2d0ad','#cbb995','#d9c6a4'][Math.floor(noise(col,row)*3)];
+    ctx.beginPath();ctx.roundRect(x+1,y, tile-2,tile-3,3);ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawModeDInterior(ctx,map,tile) {
+  const w=map.tiles[0].length*tile,h=map.tiles.length*tile;
+  ctx.fillStyle='#443127';ctx.fillRect(0,0,w,h);
+  const floor=ctx.createLinearGradient(0,0,0,h);
+  floor.addColorStop(0,'#c58d50');floor.addColorStop(.67,'#e4b674');floor.addColorStop(1,'#c69559');
+  ctx.fillStyle=floor;ctx.fillRect(.35*tile,.6*tile,w-.7*tile,h-.9*tile);
+  ctx.save();
+  ctx.beginPath();ctx.rect(.35*tile,.6*tile,w-.7*tile,h-.9*tile);ctx.clip();
+  for(let y=1;y<h/(tile*.47);y++){
+    const py=y*tile*.47;
+    ctx.strokeStyle='#8e5d3d90';ctx.lineWidth=.85;
+    ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(w,py);ctx.stroke();
+    for(let x=(y%3)*.53*tile;x<w;x+=2.15*tile){
+      ctx.fillStyle=noise(x,y)>.53?'#fff1af18':'#984c2113';
+      ctx.fillRect(x,py,2.15*tile-1,tile*.47);
+      ctx.fillStyle='#9e704486';ctx.fillRect(x,py,.74,tile*.47);
+    }
+  }
+  ctx.restore();
+  const plaster=ctx.createLinearGradient(0,0,0,tile);
+  plaster.addColorStop(0,'#f5d69e');plaster.addColorStop(1,'#d3a26b');
+  ctx.fillStyle=plaster;ctx.fillRect(.24*tile,.18*tile,w-.48*tile,.71*tile);
+  ctx.fillStyle='#815537';ctx.fillRect(0,0,w,tile*.19);
+  ctx.fillRect(0,tile*.84,w,tile*.16);
+  ctx.fillRect(0,0,tile*.34,h);
+  ctx.fillRect(w-tile*.34,0,tile*.34,h);
+  ctx.fillRect(0,h-tile*.28,w,tile*.28);
+  for(let x=3;x<w/tile-1;x+=3) {
+    ctx.fillRect((x-.09)*tile,0,tile*.18,tile*.91);
+    ctx.fillStyle='#b17a4c';ctx.fillRect(x*tile,.18*tile,tile*.06,tile*.68);
+    ctx.fillStyle='#815537';
+  }
+  for (const x of (w===15*tile?[1.78,7.1]:[4.1,8.18])) {
+    const left=x*tile,top=.23*tile,win=tile*.75;
+    ctx.fillStyle='#503e31';
+    ctx.beginPath();ctx.roundRect(left,top,win,tile*.54,2);ctx.fill();
+    ctx.fillStyle='#95c2b2';ctx.fillRect(left+2,top+2,win-4,tile*.54-4);
+    ctx.fillStyle='#d3e2ac';ctx.fillRect(left+3,top+3,win-6,3);
+    ctx.fillStyle='#76513a';ctx.fillRect(left+win*.48,top,1.5,tile*.54);
+  }
+  if (w===15*tile) {
+    ctx.fillStyle='#76513a';ctx.fillRect(6.12*tile,.9*tile,.76*tile,2.05*tile);
+    ctx.fillStyle='#b68256';ctx.fillRect(6.17*tile,.9*tile,.56*tile,1.94*tile);
+  }
+}

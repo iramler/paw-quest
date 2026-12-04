@@ -1,3 +1,4 @@
+import {observeCanvasResolution} from './canvas-resolution.js';
 import {chapterObjective,finishStoryBattle} from '../engine/chapter-finale.js';
 import {finaleSpriteUrl,stageFinale} from './chapter-finale-art.js';
 import {caveTreasure,caveZone} from '../data/gaunt-cave.js';
@@ -729,14 +730,20 @@ function startBattle(encounter,guardId,options) {
   renderBattle();
 }
 try {
+  const canvas=byId('world');
+  const modeD=!comparisonPage;
+  if (modeD) {
+    canvas.dataset.mode='d';
+    observeCanvasResolution(canvas);
+  }
   const [art,...records]=await Promise.all([
-    createPainter(byId('world')),
+    createPainter(canvas,{modeD,smooth:modeD}),
     ...['characters','balance','skills','enemies','encounters','combos'].map(name=>fetch(new URL('../data/'+name+'.json',import.meta.url))
       .then(response=>{if(!response.ok)throw new Error('Couldn’t load '+name);return response.json();})),
   ]);
   painter=art;
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
-  battlePainter=await createTrailBattle(byId('world'),[...new Set(Object.values(data.encounters).flatMap(table=>table.enemies??table.groups.flatMap(group=>group.enemies)))]);
+  battlePainter=await createTrailBattle(byId('world'),[...new Set(Object.values(data.encounters).flatMap(table=>table.enemies??table.groups.flatMap(group=>group.enemies)))],{modeD});
   try {
     const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
     settings={battleSpeed:saved.battleSpeed??1,enemyBars:saved.enemyBars??true,...audioPreferences(saved)};
