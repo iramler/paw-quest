@@ -286,3 +286,9 @@ Source: physical visual playtest and the user’s Battle Interface Sandbox Refin
 - Approved: Silkena starts Chapter 3 as the only playable character, mirroring Tibbons's Chapter 2 opening. This supersedes the proposed-only status in the preceding scratchpad follow-up; Chapter 4 opening remains proposed.
 - Provisional user idea: angel slimes appearing more frequently may motivate Silkena's story. Assistant suggestions only: injured visitor, mysterious gathering, missing slimes, parental recollections, possible response to corruption, and avoiding another permanent angel slime companion. No cause, plot or lore revelation selected.
 - Open: starting level, duration, progression and recruitment reconciliation, perspective transition, save/checkpoint behavior, and exact story. No numerical mechanics or Chapter 1 release scope changed.
+
+## Chapter 3 rescued angel slime party — 2026-12-03
+
+- Preferred user working concept: Silkena starts alone, rescues angel slimes that join her temporary playable group, and escorts them somewhere they can leave the group. This may be where she meets Lyra. Exact destination and meeting sequence are provisional.
+- User endorsed the magic-blasting combat direction. Proposed treatments: larger enemy formations, Silkena's AoE specials, angel slime healing and Holy Light, differentiated colors/ability kits, and Tibbons impressed by her magic. These are not finalized mechanics or scripts.
+- Existing five-member limit implies at most four temporary slimes alongside Silkena; no exact count approved. No new permanent heroes, numerical balance changes, or Chapter 1 scope changes authorized. Temporary progression, recruitment, departure and save behavior remain open.
