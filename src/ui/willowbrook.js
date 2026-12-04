@@ -1,3 +1,5 @@
+import {chapterObjective,finishStoryBattle} from '../engine/chapter-finale.js';
+import {finaleSpriteUrl,stageFinale} from './chapter-finale-art.js';
 import {caveTreasure,caveZone} from '../data/gaunt-cave.js';
 import {advanceAmbient,discoveryPose,residentPose} from './willowbrook-staging.js';
 import {scripts} from '../data/willowbrook-dialogue.js';
@@ -22,7 +24,7 @@ import {styleNpcPortrait} from './npc-sprite-art.js';
 import {createPainter,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterAsset} from './sprite-sheet.js';
-import {recordTravel,beginEncounter,finishEncounter,springCheckpoints} from '../engine/woodland.js';
+import {recordTravel,beginEncounter,springCheckpoints} from '../engine/woodland.js';
 import {createTrailBattle,createBattleSession,enemySprite,trailSkills} from './trail-battle.js';
 
 const byId = id => document.getElementById(id);
@@ -59,10 +61,8 @@ const audio=createAudioManager({tracks:musicTracks,backend:createBrowserAudio(),
   inform('Tap, click, or press a key to enable music.');
 }});
 const openingAudio=createOpeningAudio(audio);
-function syncMusic(battle) {
-  const location=state&&activeMaps[state.mapId];
-  const musicState=battle?.radiantUnlocked&&state ? {...state,radiantUnlocked:true} : state;
-  audio.setExploration(explorationMusic(musicState,location));
+function syncMusic() {
+  audio.setExploration(explorationMusic(state,state&&activeMaps[state.mapId]));
 }
 let titleUntil=0,dialogueSince=0,dialogueHold=0;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -144,9 +144,9 @@ function enterGame(nextState) {
   syncMusic();
   renderDialogue();
 }
-function save(slot) {
+function save(slot,snapshot=state) {
   try {
-    localStorage.setItem(saveKey(slot),serializeSave(state));
+    localStorage.setItem(saveKey(slot),serializeSave(snapshot));
     if (slot!=='auto') inform('Saved to slot '+slot+'.');
   } catch {
     inform('Couldn’t save in this browser. Try exporting your game.');
@@ -269,13 +269,14 @@ function submenu(entry) {
     const skills=data.characters[hero.id].skills.filter(id=>(data.skills[id].level??1)<=hero.level);
     line(hero.name+' · '+skills.map(id=>skillLabels[id]+' ('+data.skills[id].mp+' MP)').join(', '));
   }
+  if (entry==='Specials'&&state.radiantUnlocked) line('Radiant Blade · Lyra and Halo · 3 MP each');
   if (entry==='Upgrades') for (const hero of state.party) {
     const upgrades=Object.entries(hero.bonuses).map(([stat,value])=>'+'+value+' '+stat.toUpperCase());
     line(hero.name+' · '+(upgrades.join(', ')||'No permanent upgrades yet'));
   }
   if (entry==='Quests') {
     line('An adventurer’s first task');
-    line(objectives[state.quest]);
+    line(chapterObjective(state)??objectives[state.quest]);
     if (state.quest==='ready') line('Completed · Helped Halo and brought her to Whiskerpaw.');
   }
   if (entry==='Bestiary') {
@@ -375,6 +376,7 @@ function renderDialogue() {
   renderDialogueText(byId('line'),page);
   const upgrade=enhancementCue(effect);
   if (upgrade) dialogueHold=enhancementDuration(upgrade.phase,reducedMotion.matches);
+  if (['halo-approach','purify-charge','purify-strike','angel-joins'].includes(effect)&&!reducedMotion.matches) dialogueHold=390;
   if (effect==='buck-step'&&!reducedMotion.matches) dialogueHold=390;
   if (effect==='approach') openingAudio.play('recruit');
   if (upgrade?.phase==='celebrate') openingAudio.play('enhancement');
@@ -385,7 +387,7 @@ function renderDialogue() {
   if (actor?.sprite) styleNpcPortrait(npcPortrait,actor.sprite,npcSprites[actor.sprite]);
   portrait.hidden=!!actor?.sprite||!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);
   if (!portrait.hidden) portrait.src=['lyra','halo'].includes(speaker)
-    ? characterAsset(speaker,'overworld/portrait.png') : spriteUrl(actor?.art??speaker);
+    ? characterAsset(speaker,'overworld/portrait.png') : ['gaunt','angel'].includes(speaker)?finaleSpriteUrl(speaker):spriteUrl(actor?.art??speaker);
   const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);
   byId('next').hidden=!!choices;
   byId('next').disabled=dialogueHold>0;
@@ -421,6 +423,26 @@ function act(selection) {
     return;
   }
   if (state===before) return;
+  if (state.startGaunt) {
+    const {startGaunt,...ready}=state;
+    state=ready;
+    save('auto');
+    startBattle(data.encounters.gaunt,undefined,{bossStory:true});
+    return;
+  }
+  if (!state.dialogue&&before.finale!==state.finale) {
+    syncMusic();
+    save('auto');
+    if (state.finale==='complete') {
+      show('chapter-complete');
+      const title=document.createElement('h1');
+      title.textContent='Chapter 1 — The First Ember';
+      panel.append(title);
+      line('Chapter complete');
+      button('Continue exploring',()=>enterGame(state));
+      return;
+    }
+  }
   if (state.dialogue) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
       before.difficulty!==state.difficulty || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
@@ -592,6 +614,9 @@ function frame(now) {
   previousFrameTime=now;
   if (scene==='battle') {
     if(battleSession.update(now))updateBattleResources();
+    const narration=battleSession.frame?.action?.narration;
+    const live=panel.querySelector('.battle-cue');
+    if (live&&live.textContent!==(narration??'')) live.textContent=narration??'';
     battlePainter(battleSession.displayed,battleSession.frame,now,settings,maps[state.mapId].zone===caveZone);
     lastFrame=requestAnimationFrame(frame);
     return;
@@ -653,9 +678,10 @@ function frame(now) {
     cast.push({id:'lyra',x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
       crouching:effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }
+  stageFinale(map,current,cast,effect,beat);
   const reveal=state?.chapterTitle ? Math.max(0,Math.min(1,(titleUntil-now)/500)) : 0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
-    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches));
+    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat);
   if (effect==='wake'&&beat<1) {
     const canvas=byId('world'), ctx=canvas.getContext('2d');
     ctx.resetTransform();
@@ -672,7 +698,7 @@ function updateBattleResources() {
 function renderBattle() {
   show('battle');
   const view=battleSession.view();
-  syncMusic(battleSession.displayed);
+  syncMusic();
   panel.setAttribute('aria-label','Battle commands');
   const heading=document.createElement('h2');heading.textContent=view.title;
   panel.append(heading);
@@ -684,16 +710,20 @@ function renderBattle() {
     log.className='battle-log';log.setAttribute('aria-live','polite');
     log.textContent=view.recent.join(' ');
   }
+  const live=panel.appendChild(document.createElement('p'));
+  live.className='battle-log battle-cue';
+  live.setAttribute('aria-live','polite');
   const controls=row();
   for(const [label,action,disabled] of view.choices) button(label,action,controls).disabled=!!disabled;
 }
-function startBattle(encounter,guardId) {
-  const begun=beginEncounter(state,encounter,data);
+function startBattle(encounter,guardId,options) {
+  const begun=beginEncounter(state,encounter,data,options);
   state=begun.state;
   battleSession=createBattleSession({...begun,data,render:renderBattle,speed:settings.battleSpeed,finish:battle=>{
-    const next=finishEncounter(state,battle,guardId);
-    enterGame(next);save('auto');
-    if (battle.outcome==='defeat') inform('You wake fully recovered at your resting place. Your progress is safe.');
+    const next=finishStoryBattle(state,battle,guardId);
+    enterGame(next);
+    if (!next.dialogue||battle.outcome==='defeat') save('auto',{...next,dialogue:null});
+    if (battle.outcome==='defeat'&&!next.dialogue) inform('You wake fully recovered at your resting place. Your progress is safe.');
     if (guardId&&battle.outcome==='victory') inform('The boar shakes off the shadow and trots away.');
   }});
   renderBattle();
@@ -706,7 +736,7 @@ try {
   ]);
   painter=art;
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
-  battlePainter=await createTrailBattle(byId('world'),[...new Set(Object.values(data.encounters).flatMap(table=>table.groups?.flatMap(group=>group.enemies)??[]))]);
+  battlePainter=await createTrailBattle(byId('world'),[...new Set(Object.values(data.encounters).flatMap(table=>table.enemies??table.groups.flatMap(group=>group.enemies)))]);
   try {
     const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
     settings={battleSpeed:saved.battleSpeed??1,enemyBars:saved.enemyBars??true,...audioPreferences(saved)};

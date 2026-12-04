@@ -48,7 +48,7 @@ User screenshot confirms Pages publishes main / (root). PR #1 merged after succe
 
 ## Willowbrook playtest
 Run `npm test` and `npm run dev`, then open `http://127.0.0.1:8080/willowbrook/`.
-Start a new game, meet Whiskerpaw, follow the clue, and escort Halo back. Check Party and Upgrades before trying the eastern trail. Save and reload during the escort and after recruitment. On the cave branch, the route ends at the sign inside Gaunt’s chamber. Combat and exploration sandboxes retain their own entry points.
+Start a new game, meet Whiskerpaw, follow the clue, and escort Halo back. Check Party and Upgrades before trying the eastern trail. Save and reload during the escort and after recruitment. Gaunt’s chamber now begins the [production finale](design/chapter-1-finale.md). Combat and exploration sandboxes retain their own entry points.
 
 Willowbrook uses browser-local slots and a separate autosave. The version 1 portable JSON envelope is implemented in `src/engine/willowbrook.js`. It stores persistent gameplay state and reconstructs derived hero stats on load. Future versions will need migrations when the schema changes.
 
@@ -98,3 +98,7 @@ Verification on the integration branch: 127 Node tests passed. Chromium at 1366 
 ### Gaunt’s Cave development
 
 Check out the cave integration branch, run `npm test` and `npm run dev`, and open `http://127.0.0.1:8080/willowbrook/`. Continue an existing exploration save through the Rocky Foothills or import a version 1 fixture through Load. See the [cave route guide](design/gaunt-cave-route.md) for the map, simulation commands, optional treasure and boss arrival fixtures.
+
+### Chapter 1 finale playtesting
+
+Use the [finale guide](design/chapter-1-finale.md) for local play, the seeded evaluation and migration fixture. Import an old arrival save to jump to the cave or use the regular Chapter 1 route. On the finale branch, Whiskerpaw’s last conversation autosaves completion before the title card. Final character art, script wording and physical device playtesting remain subject to review.

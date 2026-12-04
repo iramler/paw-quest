@@ -154,10 +154,10 @@ test('pre-boss spring obeys difficulty, per-zone uses, checkpoint and defeat res
   }
 });
 
-test('chamber ends at a removable preview interaction without a boss or unlock',()=>{
+test('Gaunt’s chamber remains freely explorable before confronting Gaunt',()=>{
   const state={...travel(legacy(),'right').state,mapId:'gaunt_room',x:13,y:8,facing:'up'};
-  assert.equal(findTarget(state).id,'gaunt_boundary');
-  assert.match(act(state).dialogue.lines[0][1],/confrontation will be added/);
-  assert.deepEqual(finish(act(state)),state);
+  assert.equal(findTarget(state).id,'gaunt_confrontation');
+  assert.equal(act(state).dialogue.next,'gaunt-intro');
   assert.equal(state.radiantUnlocked,undefined);
+  assert.equal(travel({...state,x:1},'left').state.mapId,'cave_recovery');
 });

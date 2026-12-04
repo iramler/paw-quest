@@ -57,9 +57,9 @@ export function recordTravel(previous,next,data) {
   };
 }
 
-export function beginEncounter(state,encounter,data) {
+export function beginEncounter(state,encounter,data,{bossStory=false}={}) {
   const [random,counter]=nextRoll(state.encounter);
-  const battle=startPartyBattle(data,state.party,encounter.enemies,{difficulty:state.difficulty,scripted:encounter.scripted});
+  const battle=startPartyBattle(data,state.party,encounter.enemies,{difficulty:state.difficulty,scripted:encounter.scripted,radiantUnlocked:state.radiantUnlocked,bossStory});
   return {state:{...state,encounter:counter},battle,rng:createRng(Math.floor(random*0x100000000))};
 }
 
@@ -68,6 +68,7 @@ export function finishEncounter(state,battle,guardId) {
   const victories=battle.outcome==='victory';
   const bestiary=new Map(state.bestiary.map(entry=>[entry.id,entry]));
   for(const foe of battle.foes){
+    if(foe.definition==='angel'&&battle.bossStory)continue;
     const old=bestiary.get(foe.definition)??{id:foe.definition,seen:0,defeated:0};
     bestiary.set(foe.definition,{...old,seen:old.seen+1,defeated:old.defeated+Number(victories&&foe.hp===0)});
   }

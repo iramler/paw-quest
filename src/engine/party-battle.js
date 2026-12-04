@@ -20,7 +20,7 @@ export function chooseEnemyAction(actor,opponents,data,rng){
 }
 function clearEffects(a){delete a.entangled;delete a.modifiers;delete a.defendMultiplier;}
 
-export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,radiantUnlocked=false}={}){
+export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,radiantUnlocked=false,bossStory=false}={}){
  if(!Object.hasOwn(data.balance.flee,difficulty))throw new RangeError('Invalid difficulty');
  if(!heroes.length||heroes.length>2||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
  const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={},hp,mp})=>{
@@ -35,10 +35,10 @@ export function startPartyBattle(data,heroes,enemies,{difficulty='normal',script
  const foes=enemies.map((id,i)=>{
   const def=data.enemies[id];if(!def)throw new Error('Unsupported enemy');
   const ordinal=seen.get(id)??0;seen.set(id,ordinal+1);
-  const name=def.name+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
+  const name=(bossStory&&id==='angel'?'Captive slime':def.name)+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
   return {id:'enemy_'+i,definition:id,name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
  });
- return {party,foes,round:0,outcome:'active',log:boss?['Protect Angel! Defeat Gaunt without knocking her out.']:[],difficulty,scripted:scripted||boss,fleeAttempts:0,boss,radiantUnlocked:!boss&&radiantUnlocked};
+ return {party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive slime.']:['Protect Angel! Defeat Gaunt without knocking her out.']):[],difficulty,scripted:scripted||boss,fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
 }
 export function availableSkills(actor,data){
  return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
@@ -102,7 +102,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   }
  }
  const order=[...(forfeit||combo?[]:alive(state.party)).filter(a=>!a.defendMultiplier).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
- if(combo){const participants=state.party.filter(a=>data.combos.radiant_blade.participants.includes(a.id));order.push({a:participants.reduce((a,b)=>effectiveStat(a,'spd')>=effectiveStat(b,'spd')?a:b),hero:true,combo:true});}
+ if(combo){const participants=state.party.filter(a=>data.combos.radiant_blade.participants.includes(a.id));order.push({a:participants.reduce((a,b)=>effectiveStat(a,'spd')<=effectiveStat(b,'spd')?a:b),hero:true,combo:true});}
  // Fisher-Yates before stable speed sort gives uniform tie ordering.
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
  order.sort((a,b)=>effectiveStat(b.a,'spd')-effectiveStat(a.a,'spd'));
@@ -116,8 +116,9 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    if(blocked){cue?.({type:'state'});state.log.push('Radiant Blade is interrupted!');continue;}
    const target=alive(state.foes).find(f=>f.id===commands[0].target)??alive(state.foes)[0];
    for(const p of participants)p.mp-=def.mpEach;
-   cue?.({type:'action',actor:'lyra',skill:'radiant_blade',targets:[target.id]});
-   state.log.push('Lyra and Halo unleash Radiant Blade!');
+   const narration='Lyra and Halo unleash Radiant Blade!';
+   cue?.({type:'action',actor:'lyra',skill:'radiant_blade',targets:[target.id],narration});
+   state.log.push(narration);
    let total=0,crits=0;participants.forEach((p,i)=>{const hit=damage(effectiveStat(p,'atk'),effectiveStat(target,'def'),def.multipliers[i],balance,rng,target.criticalImmune);total+=hit.amount;crits+=Number(hit.critical);});
    target.hp=Math.max(0,target.hp-total);if(!target.hp)clearEffects(target);state.log.push(target.name+' takes '+total+' damage'+(crits?' ('+crits+' critical hit'+(crits===1?'':'s')+'!)':'.'));
    for(const p of alive(state.party)){const before=p.hp;p.hp=heal(p.hp,p.stats.hp,def.heal);state.log.push(p.name+' recovers '+(p.hp-before)+' HP.');}
@@ -125,7 +126,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    continue;
   }
   if(!a.hp)continue;
-  if(state.boss&&a.definition==='angel'){angelWibble(a,state);continue;}
+  if(state.boss&&a.definition==='angel'){angelWibble(a,state,cue);continue;}
   const allies=hero?state.party:state.foes, opponents=hero?state.foes:state.party;
   const c=hero?commands.find(c=>c.actor===a.id):(state.boss&&a.definition==='gaunt'?gauntAction(a,state,data,rng,cue):chooseEnemyAction(a,opponents,data,rng));
   if(state.boss&&a.definition==='gaunt'&&!c)continue;
@@ -193,7 +194,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    actor.xp=progress.xp;
   }
  }
- if(state.boss&&state.outcome==='victory'){state.radiantUnlocked=true;state.log.push('Halo’s light flows into Lyra’s blade. Gaunt is purified! Radiant Blade unlocked.');}
+ if(state.boss&&!state.bossStory&&state.outcome==='victory'){state.radiantUnlocked=true;state.log.push('Halo’s light flows into Lyra’s blade. Gaunt is purified! Radiant Blade unlocked.');}
  if(state.outcome!=='active')for(const a of [...state.party,...state.foes])clearEffects(a);
  return state;
 }

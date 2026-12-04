@@ -1,0 +1,91 @@
+{
+  "format": "paw-quest",
+  "version": 1,
+  "game": {
+    "mapId": "elder",
+    "x": 6,
+    "y": 3,
+    "facing": "up",
+    "followers": [
+      {
+        "id": "halo",
+        "x": 6,
+        "y": 3
+      }
+    ],
+    "steps": 34,
+    "checkpoint": {
+      "mapId": "cave_recovery",
+      "x": 7,
+      "y": 8
+    },
+    "difficulty": "normal",
+    "quest": "ready",
+    "party": [
+      {
+        "id": "lyra",
+        "definition": "lyra",
+        "name": "Lyra",
+        "level": 7,
+        "xp": 2100,
+        "bonuses": {
+          "hp": 5
+        },
+        "stats": {
+          "hp": 134,
+          "mp": 30,
+          "atk": 69,
+          "def": 61,
+          "spd": 37
+        },
+        "hp": 134,
+        "mp": 15
+      },
+      {
+        "id": "halo",
+        "definition": "halo",
+        "name": "Halo",
+        "level": 7,
+        "xp": 2100,
+        "bonuses": {},
+        "stats": {
+          "hp": 112,
+          "mp": 40,
+          "atk": 45,
+          "def": 45,
+          "spd": 41
+        },
+        "hp": 112,
+        "mp": 40
+      }
+    ],
+    "treasures": [],
+    "scriptedDefeats": [],
+    "bestiary": [
+      {
+        "id": "gaunt",
+        "seen": 2,
+        "defeated": 1
+      }
+    ],
+    "springs": {},
+    "encounter": {
+      "zone": null,
+      "steps": 0,
+      "threshold": null,
+      "seed": 3663173626
+    },
+    "chapter": 1,
+    "opening": {
+      "wakeSeen": true,
+      "titleSeen": true,
+      "dinner": 0,
+      "tutorial": "declined",
+      "buckCleared": true,
+      "heartstone": true
+    },
+    "gauntAttempted": true,
+    "radiantUnlocked": true,
+    "finale": "complete"
+  }
+}

@@ -61,8 +61,8 @@ export const caveMaps={
     ...cavern('Gaunt’s Chamber',19,15,{
       paths:[[2.6,[0,8],[6,8]],[5.4,[6,8],[12,8]]],
       doors:[door(0,8,'cave_recovery',14,6)],
-      npcs:[object('gaunt_boundary','End of cave preview',13,7)],
-      art:[prop('sign',13.1,6.95,.8,.78),prop('crag',9.1,1.8,2.3,3),prop('crag',14.1,4.4,2.5,3.1),
+      npcs:[object('gaunt_confrontation','Approach Gaunt',13,7)],
+      art:[prop('crag',9.1,1.8,2.3,3),prop('crag',14.1,4.4,2.5,3.1),
         prop('crag',11.6,10.6,2.8,3.4)],
       corruption:1,blockers:[[10,4],[15,7],[13,13]],
     }),

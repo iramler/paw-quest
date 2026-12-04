@@ -1,3 +1,4 @@
+import {angelResident} from './chapter-finale.js';
 import {caveMaps} from './gaunt-cave.js';
 import {woodlandMaps} from './woodland.js';
 
@@ -141,5 +142,7 @@ export const woodlandOpen = state => state.quest==='ready' && state.opening?.buc
 // Buck's farewell, rather than mentor authorization, clears the entrance.
 export function villageMap(state, village = maps.village) {
   if (!woodlandOpen(state)) return village;
-  return {...village,npcs:village.npcs.map(npc=>npc.id==='buck' ? {...npc,...buckAside} : npc)};
+  const npcs=village.npcs.map(npc=>npc.id==='buck' ? {...npc,...buckAside} : npc);
+  if (state.finale==='resident'||state.finale==='complete') npcs.push(angelResident);
+  return {...village,npcs};
 }

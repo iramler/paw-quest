@@ -10,7 +10,7 @@
 | Command flow | Implemented | The woodland UI uses button menus and starts resolving once the last action is chosen. The independent combat sandbox has an explicit resolve button. |
 | Battle log and speed | Implemented | Current battle UI shows recent messages and reads an existing speed setting. The approved expandable log and upper-left live 1×/1.5×/2×/3× control are pending. Normal speed has been reported too fast. |
 | Progression | Implemented | Current heroes receive matching XP and recruits match the party. The runtime stores XP per hero. The shared progression presentation is pending. |
-| Scripted encounters | Implemented | Gaunt, Angel and the Radiant Blade unlock are testable in the combat sandbox. Cave integration, opening narration and full chapter completion are pending. |
+| Scripted encounters | Implemented | The [production finale](chapter-1-finale.md) connects Gaunt, Angel and the Radiant Blade unlock through the compact battle interface. Broader interface production work remains open. |
 
 A separate [playable comparison](battle-visual-comparison.md) exercises this layout and core command flow with the existing engine. Its verification and limitations are recorded there.
 
