@@ -273,3 +273,10 @@ Source: physical visual playtest and the user’s Battle Interface Sandbox Refin
 - **Approved:** Navy and gold as the default interface theme, with persistent optional parchment. Theme and environment are independent selections.
 - **Approved:** BI-001 contextual Wait replaces Defend for conscious Entangled heroes, using the existing action opportunity without bonuses, resources or a status cleanse. BI-002 uses environment ground zones, compact size-aware staggered formations and a five-member HUD that fills the available width.
 - **Implemented for review:** BI-003 regression coverage reproduces one targetless fallback rejection and verifies Wait and visible queue recovery. Exact circumstances of the intermittent physical report remain unconfirmed. Revised formation geometry, maximum-occupancy readability, exact Halo height, physical-device usability and comprehensive functional playtesting remain open.
+
+## Chapters 2–4 scratchpad follow-up — 2026-12-03
+
+- Approved (2026-11-29): Tibbons's village very loosely inspired by Waterville from Emmet Otter's Jug-Band Christmas; specific architecture, inhabitants and music remain proposals.
+- Approved (2026-12-03): Chapter 2 begins with Tibbons as the sole playable character, develops his story and levels him up, then switches to Lyra; the characters meet within the chapter. Dragon Quest IV is structural inspiration. Preserve shrine first and Gargle second after the prologue.
+- Preferred working concept: Gargle hires Tibbons as bodyguard, accompanies him on an expedition and parts ways after a disagreement. Non-playable companion behavior, artifact activation dispute, destination and exact scripts are provisional. Level 1 and 20–30 minutes were assistant suggestions only; no numerical targets approved. Shared XP reconciliation and release integration remain open.
+- Chapters 3 and 4: existing consolidated story decisions retained. Silkena-focused Chapter 3 opening and established-party Chapter 4 opening are assistant proposals only, not approved. Preserve Spruce's mid-chapter recruitment and unresolved Gargle chronology. No implementation or Chapter 1 release-scope change.
