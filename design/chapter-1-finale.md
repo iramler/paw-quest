@@ -1,0 +1,61 @@
+# The First Ember finale implementation
+
+The production route runs from Willowbrook and the Woodland Trail, through [Gaunt’s Cave](gaunt-cave-route.md), to Gaunt’s defeat and purification, Angel’s return, and Elder Whiskerpaw’s final conversation. [Issue #45](https://github.com/iramler/paw-quest/issues/45) tracks the milestone. The approval boundaries and reviewable script are recorded in [Chapter 1 dialogue](dialogue/chapter-1.md#finale-playtest-script-and-approval-boundaries).
+
+## Playtest and progression
+
+Run `npm test` and `npm run dev` on the finale branch, then open `http://127.0.0.1:8080/willowbrook/`. A version 1 save from PR #56 can continue into the confrontation. The encounter trigger occupies the preview sign’s old blocked tile at (13,7), so earlier chamber saves and staging geometry remain valid. Face the trigger near Gaunt and choose **Step forward**. **Not yet** returns movement control so the party can retreat. The battle is scripted and cannot be fled.
+
+Gaunt and the captive share the existing combat engine, action snapshots, autosave and checkpoint rules with the rest of the game. The production battle calls her **Captive slime** and sets **Free the captive slime** as the objective. Vital mechanical clues appear as actions, including cracks in her Wibble when MP runs low. No new dedicated boss recording is used. The existing corrupted exploration theme continues through battle. The original theme returns after the committed purification, with the existing synced crossfade.
+
+Gaunt’s defeat, narrative purification, +600 XP per hero, cave safety and Radiant Blade become durable together. Before the sequence ends, only the pre-fight attempt state has been saved. Reloading mid-fight or mid-purification restarts at a clean, replayable attempt with the pre-fight resources. Defeat saves the recovered checkpoint before the short scene. Retry starts from full enemy resources, retaining party progression and obtained treasures. The first full confrontation is replaced by a short recap after committing an attempt. Hard keeps its established home checkpoint on defeat.
+
+After purification, only the chamber loses its stronger visual corruption while regular encounters are disabled throughout the cave. The chest, spring and return route remain accessible. Angel is carried in the existing noncombat follower chain and remains attached after ordinary battles and recovery. When Lyra walks from the Lower Woodland into Willowbrook, Angel becomes a resident near the fountain at (32,16). A defeat that sends the party home leaves the escort attached. Return through the woodland exit to finish the escort. The woodland stays active and its future spur remains blocked.
+
+Whiskerpaw’s last scene autosaves completion at the cottage before opening the **Chapter 1 — The First Ember** card. Dismissal returns control where the player was standing. Loading completed progress resumes at its saved location. Manual save and export remain available. Chapter 2 and its Specials remain pending.
+
+## Save and presentation contracts
+
+Version 1 retains its envelope. Optional `gauntAttempted` records the committed introduction for retry wording. Optional `finale` progresses through `escort`, `resident` and `complete`. The existing `radiantUnlocked` persists from the same atomic purification commit and powers cave safety, the music selector, and combat combo access. Missing new fields in pre-boss saves mean the corresponding scene is still pending. A legacy development save already carrying the purification flag migrates to escort without a duplicate battle reward. The load path validates stage and restores follower order from role and valid saved positions. No story cue, combat object or completion card is serialized.
+
+The Regular **Special** submenu exposes Radiant Blade after purification. Either hero can initiate it. A queued action requires replacement confirmation before targeting, and backing out retains it. The existing resolver checks both heroes at selection and execution, runs at the slower participating SPD and spends 3 MP each on success. It uses the approved damage and party healing. The production interface keeps its current compact commands and playback. For the broader command-flow and choreography work see [#46](https://github.com/iramler/paw-quest/issues/46) and [#42](https://github.com/iramler/paw-quest/issues/42).
+
+The exploration and battle sprites reuse the provisional sandbox assets with a lighter treatment for cleansed Gaunt. Temporary light effects stage the transfer and strike. Replace the corrupted and cleansed exploration sprites, final battle sprites, the captive/released/resident assets, and the purification effect under [#41](https://github.com/iramler/paw-quest/issues/41). The cottage, final resident placement, and precise removal of visual corruption beyond the chamber remain open. No new artwork or audio recording was produced.
+
+## Boss evaluation
+
+Run `node tools/simulate-gaunt-route.mjs 300 42000` to reproduce the report. It uses the production reducer and all 24 earlier controlled fixtures. The coordinated policy uses Power Slash and reactive healing, including Healing Wave when useful. The conservation policy saves some MP for Gaunt’s lower HP, uses single-target attacks and healing, and checks both heroes before party healing. These policies avoid targeting the captive. A separate negative control intentionally targets her. The route-derived trials retain each row’s joint HP, MP, XP, level and boosts. Each uses the Normal, Easy or Hard direct cave arrival and both boss policies, with a separately derived seed. The depleted quarter is chosen by each arrival’s mean fraction across both heroes’ HP and MP.
+
+Victory resources are the actual post-battle values including level-up recovery. Rounds, failure HP, captive HP/MP and post-victory resources report p10/median/p90 in the JSON. The two main policies produced zero captive failures across the controlled and route-derived groups. The negative control isolates captive failure and confirms it is distinct from ordinary defeat.
+
+| Scenario | Coordinated wins | Conservation wins | Median rounds, coordinated | Median Gaunt HP on failure | Median captive HP / MP | Mean forced heals |
+|---|---:|---:|---:|---:|---:|---:|
+| L4 full, Heartstone | 0/300 | 0/300 | 5 | 281 | 50 / 12 | 0.13 |
+| L5 full, Heartstone | 265/300 | 263/300 | 13 | 44 | 50 / 0 | 4.00 |
+| L5 partial, Heartstone | 9/300 | 9/300 | 13 | 91 | 50 / 0 | 3.81 |
+| L6 full, Heartstone | 300/300 | 300/300 | 8 | — | 50 / 0 | 3.90 |
+| L6 partial, Heartstone | 292/300 | 298/300 | 11 | 12 | 50 / 0 | 4.00 |
+| Normal direct, all levels | 234/300 | 241/300 | 15 | 34 | 50 / 0 | 3.98 |
+| Normal direct, L5 | 194/260 | 201/260 | 15 | 34 | 50 / 0 | 3.98 |
+| Normal direct, depleted quarter | 62/75 | 58/75 | 15 | 32 | 50 / 0 | 4.00 |
+| Easy direct, L5 | 225/260 | 219/260 | 13 | 41 | 50 / 0 | 4.00 |
+| Hard direct, all levels | 32/300 | 35/300 | 4 | 277 | 50 / 12 | 0.76 |
+| Hard direct, L5 | 0/236 | 0/236 | 3 | 288 | 50 / 12 | 0.07 |
+| Hard direct, depleted quarter | 0/75 | 0/75 | 3 | 308 | 50 / 12 | 0.00 |
+
+| Normal Level 5 fixture | Full wins, coordinated / conserve | Partial wins, coordinated / conserve |
+|---|---:|---:|
+| Heartstone | 265/300 · 263/300 | 9/300 · 9/300 |
+| Woodland +2 MP | 265/300 · 264/300 | 9/300 · 9/300 |
+| Cave +2 ATK | 265/300 · 270/300 | 21/300 · 25/300 |
+| Both | 265/300 · 270/300 | 21/300 · 25/300 |
+
+With actual Normal Level 5 arrivals, the coordinated policy won 194/260 and lost the other 66 to ordinary defeat. Median HP/MP before battle was 106/14 for Lyra and 88/35 for Halo. Median victory HP/MP was 120/15 and 100/21 after the Level 6 recovery. Among the comparable Hard starts, medians were 59/2 and 10/2, and neither policy won any of 236 attempts. The unsafe control lost the captive in 300/300 runs, with median round 1 and 357 Gaunt HP remaining.
+
+These results support human testing of Normal’s direct arrival as the primary reference. Hard’s resource floor is the main balance concern. Test tactical retreat, recovery via the existing checkpoint system, and route planning on Hard before proposing a change. Level 4 is a feasible exploration arrival, but neither tested policy won it even at full resources. The isolated low-resource fixture is much harsher than most actual Normal arrivals. Chapter caps, damage, AI, experience, resources and encounter pacing were left at their approved settings.
+
+## Verification and reference save
+
+The local Chromium walkthrough exercised keyboard and pointer on desktop, landscape touch emulation and a simulated standard gamepad. It loaded an old cave-arrival save, walked to the confrontation, tested retreat, lost by captive KO, woke at the spring, walked back and won. It then reloaded while purification was pending, replayed the victory and finished purification. It used Radiant Blade in the next staged woodland battle, transferred the escort into Willowbrook, and completed and reloaded the chapter. The walkthrough used staged saves to position the party at selected route points, and accelerated battles to drive repeated runs. Separate automated coverage walks the full return route and verifies regular cave combat is disabled and followers survive reload and defeat. Physical device input, subjective art and audible mixing remain open.
+
+The [reference Chapter 1 completion save](../tests/fixtures/chapter-1-complete.json) comes from the verified browser run. It loads in Whiskerpaw’s cottage after the completion card. It has the mandatory +5 HP boost, leaves both optional upgrades uncollected, and preserves the Level 7 party, rescued resident, safe cave and Radiant Blade. It is a migration fixture rather than a typical balance reference.

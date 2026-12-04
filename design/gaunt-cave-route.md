@@ -1,6 +1,6 @@
 # Gaunt’s Cave exploration route
 
-**Status: Implemented on the integration branch.** The route links the Rocky Foothills through a single-floor cave to the preview boundary inside Gaunt’s chamber. Completion of the encounter and chapter remains [#45](https://github.com/iramler/paw-quest/issues/45).
+**Status: Implemented.** The route links the Rocky Foothills through a single-floor cave to [the production finale](chapter-1-finale.md).
 
 ```mermaid
 flowchart TD
@@ -9,12 +9,12 @@ flowchart TD
   C <--> T["Optional chest · Lyra +2 ATK"]
   C <--> D["Deep Cavern"]
   D <--> S["Quiet Spring · safe"]
-  S <--> G["Gaunt’s chamber · safe preview"]
+  S <--> G["Gaunt’s chamber · scripted encounter"]
 ```
 
 ## Maps and encounters
 
-Coordinates are zero-based tile indices. Each connector works both ways. Room entry puts Lyra and Halo one tile inside the room. The outer and central maps use the outer encounter table. The deep map has its own table. No wall, corruption effect, or safe-map step can trigger a fight. The two dungeon regions share one `gaunts_cave` visit. Transitions and safe maps preserve the current interval, and exiting to the woodland zone resets it. Once an interval is rolled it persists until it resolves, with encounters sampled from the region occupied when it triggers. Future purification can set the existing saved `radiantUnlocked` flag to suppress cave encounters and restore the standard theme. The route never awards that flag.
+Coordinates are zero-based tile indices. Each connector works both ways. Room entry puts Lyra and Halo one tile inside the room. The outer and central maps use the outer encounter table. The deep map has its own table. No wall, corruption effect, or safe-map step can trigger a fight. The two dungeon regions share one `gaunts_cave` visit. Transitions and safe maps preserve the current interval, and exiting to the woodland zone resets it. Once an interval is rolled it persists until it resolves, with encounters sampled from the region occupied when it triggers. Future purification can set the existing saved `radiantUnlocked` flag to suppress cave encounters and restore the standard theme. The finale commits that flag after the purification sequence.
 
 | From | Forward door | Entry on next map | Reverse door |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Coordinates are zero-based tile indices. Each connector works both ways. Room en
 | Deep Cavern | (33,16) | Quiet Spring (1,8) | Quiet Spring (0,8) |
 | Quiet Spring | (15,6) | Chamber (1,8) | Chamber (0,8) |
 
-Splitstone’s treasure is on the north branch at (21,4), reachable from the west at (20,4). The deep passage bends south toward the spring. The spring occupies (7,7) and activation checks in at (7,8). The chamber reserves open ground for Gaunt (12,6), Angel (15,8), Lyra (9,8) and Halo (8,8). A sign at (13,7) identifies the preview boundary. Remove its `gaunt_boundary` data and interaction when the actual encounter is ready. Backtracking remains free.
+Splitstone’s treasure is on the north branch at (21,4), reachable from the west at (20,4). The deep passage bends south toward the spring. The spring occupies (7,7) and activation checks in at (7,8). The chamber reserves open ground for Gaunt (12,6), Angel (15,8), Lyra (9,8) and Halo (8,8). The interaction at (13,7) opens the deliberate confrontation. Backtracking remains free.
 
 The initial 6–8 outer and 7–9 deep intervals produced about 13.7 cave fights and roughly 34 total fights on a direct Normal run. Most parties arrived at Level 6. **Working default:** uniform 9/10/11 successful steps in both regions. Each table preserves the approved marginal distributions. A is Amber Slime, B Cave Beetle, I Iron Beetle. Percentages are group weights.
 

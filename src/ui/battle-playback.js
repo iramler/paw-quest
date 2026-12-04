@@ -1,5 +1,5 @@
 const beat = 330;
-const healingSkills = ['lyra_heal','halo_heal','healing_wave','heal'];
+const healingSkills = ['lyra_heal','halo_heal','healing_wave','heal','radiant_blade'];
 
 // An action winds up before its impact. All targets of a single action share
 // one impact frame, so an area attack does not play a separate hit per enemy.

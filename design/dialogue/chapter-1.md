@@ -715,3 +715,17 @@ Angel follows as a noncombat escort and becomes a Willowbrook resident as specif
 ## Future dialogue work
 
 Woodland tutorial, beaver and foothills lines exist in the playable route. Confirm any final script refinements separately. Gaunt’s battle cues, purification, the return to Willowbrook and the chapter ending still need final scripted wording and staging. Angel naming timing and wording remain draft.
+
+## Finale playtest script and approval boundaries
+
+The story order, characters’ motivations, nonverbal communication, purification, escort, eventual village residency and Whiskerpaw’s instructions are approved. Exact wording from the earlier draft remains provisional. The production branch uses the [reviewable sequence](../../src/data/chapter-finale.js). Treat the following as playtest wording and staging pending review.
+
+| Beat | Current proposal |
+|---|---|
+| Confrontation | A faint wibble draws Halo toward the captive. Gaunt says, “Stay back! The pain only stops when she’s near. Please, don’t take her away.” Lyra promises to free the captive. The player can step forward or wait. |
+| Retry | After a committed attempt, Halo answers the captive’s wibble and Lyra says, “We’re here to help.” The player can back away again. |
+| Defeat | A brief italicized action, distinct when Gaunt’s enraged wind takes over, followed by waking fully recovered at the existing checkpoint. The Guiding Light concept remains open in [#39](https://github.com/iramler/paw-quest/issues/39). |
+| Purification | Gaunt falls still shrouded in darkness. Halo’s light enters Lyra’s sword and Lyra strikes the shadow. Gaunt apologizes and releases the captive. Lyra asks, “You’re safe now. Is it all right if I call you Angel?” Angel answers with a wibble. |
+| Return and closing | Angel settles near Willowbrook’s fountain on arrival. Lyra reports to Whiskerpaw. He recalls something he once saw and says, “You’ve both done more than enough for one day. Get some rest, Lyra, and come see me in the morning.” A dismissible chapter title card follows. |
+
+The final cottage placement, parents’ exchange, overnight staging and permanent ending presentation remain open for approval. This playable pass leaves the party at Whiskerpaw’s cottage and allows continued exploration immediately. No next-chapter quest begins.

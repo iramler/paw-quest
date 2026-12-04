@@ -1,3 +1,4 @@
+import {beginGauntConfrontation,commitPurification,finaleDialogue,welcomeAngel} from './chapter-finale.js';
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
 import {maps,mirrorPosition,villageMap,woodlandOpen} from '../data/willowbrook.js';
@@ -21,7 +22,7 @@ export const objectives = {
   ready:'Investigate the woods with Halo.',
 };
 export const people = Object.fromEntries([
-  ['lyra','Lyra'],['halo','Halo'],['unknown','???'],['notification',''],
+  ['lyra','Lyra'],['halo','Halo'],['gaunt','Gaunt'],['angel','Angel'],['unknown','???'],['notification',''],
   ...['home','elder','village'].flatMap(id=>maps[id].npcs.filter(npc=>!npc.object).map(npc=>[npc.id,npc.name])),
 ]);
 function hero(id, data, xp = 0, level = 1) {
@@ -69,6 +70,7 @@ const options = {
   tutorial:["Yes, please!","I think I'm ready!"],
   mentor:['Remind me about adventuring.','Just saying hello!'],
   mirror:['Easy','Normal','Hard'],
+  gaunt:['Step forward','Not yet'],
 };
 const flavor = {
   portrait:'A younger Whiskerpaw stands with a group of travelers. One has enormous antlers.',
@@ -99,6 +101,7 @@ function choose(state, index) {
       return cue({...closed,opening},[...lesson,...scripts.farewell],'ready');
     }
     case 'mentor': return play(closed,index===0?'tutorial':'mentorHello');
+    case 'gaunt': return index===0?{...closed,gauntAttempted:true,startGaunt:true}:closed;
     case 'mirror': return changeDifficulty(closed,Object.keys(difficulties)[index]);
   }
 }
@@ -123,6 +126,9 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     }
     if (dialogueChoices(state.dialogue)) return choose(state,selection);
     const closed = {...state,dialogue:null};
+    if (next === 'purification') return commitPurification(closed);
+    if (next === 'chapter-finish') return {...closed,finale:'complete'};
+    if (next === 'gaunt-recovered') return closed;
     if (next === 'wake') return {...closed,opening:{...state.opening,wakeSeen:true}};
     if (next === 'escort') return {...recruit(closed,'halo'),quest:next};
     if (next === 'ready') return {...closed,quest:next};
@@ -136,6 +142,8 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
   const id = target?.id;
   if (!id) return state;
   if (id === 'elder') {
+    if (state.finale==='resident') return finaleDialogue(state,'elder','chapter-finish');
+    if (state.finale==='complete') return finaleDialogue(state,'elderAfter');
     if (state.quest==='opening') return play(state,'assignment','looking');
     if (state.quest==='escort') return cue(state,[...scripts.rescue,...scripts.heartstone,...scripts.tutorialPrompt],null,'tutorial');
     if (state.quest==='ready') return say(state,'elder','',null,'mentor');
@@ -182,7 +190,8 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
   if (id === 'beaver-b') return say(state,target.name,'I measured the branch twice because somebody ate the first measuring stick.');
   if (id === 'blocked_path') return say(state,'','Fallen trees block this spur while the beavers work. The path to the foothills continues east.');
   if (id === 'goat') return say(state,target.name,'There’s a ruckus in that cave. I heard wings flapping, and something that sounded like a very worried bubble.');
-  if (id === 'gaunt_boundary') return say(state,'','You reached Gaunt’s chamber. The confrontation will be added in a later build. You can still explore the cave and return to Willowbrook.');
+  if (id==='gaunt_confrontation') return beginGauntConfrontation(state);
+  if (id==='angel') return finaleDialogue(state,'resident');
   if (Object.hasOwn(springCheckpoints,id)) {
     const appearance=springAppearance(state,id);
     if (appearance==='spring-dry') return say(state,'','The spring has dried up.');
@@ -214,13 +223,13 @@ export function walkVillage(state, direction, activeMaps = maps) {
   }
   const currentMaps=state.mapId==='village'&&woodlandOpen(state)
     ? {...activeMaps,village:villageMap(state,activeMaps.village)} : activeMaps;
-  const moved=step(state,direction,currentMaps);
+  const moved=welcomeAngel(state,step(state,direction,currentMaps));
   return state.mapId==='home' && moved.mapId==='village' && !state.opening.titleSeen
     ? {...moved,chapterTitle:true} : moved;
 }
 
 export function serializeSave(state) {
-  if (state.dialogue||state.chapterTitle) throw new Error('Finish the scene before saving.');
+  if (state.dialogue||state.chapterTitle||state.startGaunt) throw new Error('Finish the scene before saving.');
   const {dialogue, ...game} = state;
   return JSON.stringify({format:'paw-quest',version:1,game});
 }
@@ -264,6 +273,13 @@ export function parseSave(text, data) {
       !Object.hasOwn(objectives,s.quest) || (maps[s.mapId].zone&&!woodlandOpen(s)) || s.chapter !== 1 || !Number.isSafeInteger(s.steps) || s.steps < 0) {
     throw new Error('Invalid Willowbrook save.');
   }
+  // The cave preview already reserved the unlock flag. A legacy purified
+  // development save has earned the reward and can resume at the escort.
+  if (s.finale===undefined&&s.radiantUnlocked===true&&woodlandOpen(s)) s={...s,finale:'escort'};
+  if ((s.finale!==undefined&&(!['escort','resident','complete'].includes(s.finale)||s.radiantUnlocked!==true||!woodlandOpen(s)))||
+      (s.gauntAttempted!==undefined&&typeof s.gauntAttempted!=='boolean')||s.startGaunt) {
+    throw new Error('Invalid Chapter 1 finale progress.');
+  }
   const {opening}=s;
   if (!opening || opening.wakeSeen!==true || typeof opening.titleSeen!=='boolean' ||
       (!opening.titleSeen && s.mapId!=='home') || s.chapterTitle ||
@@ -296,10 +312,14 @@ export function parseSave(text, data) {
     }
     return {...base,stats,bonuses:member.bonuses,hp:member.hp,mp:member.mp};
   });
-  const activeFollower = s.quest === 'escort' || s.quest === 'ready';
-  const savedFollower = s.followers?.[0];
-  const follower = savedFollower?.id === 'halo' && validPosition(s.mapId==='village'?villageMap(s):maps[s.mapId],savedFollower.x,savedFollower.y,s.scriptedDefeats)
-    ? {id:'halo',x:savedFollower.x,y:savedFollower.y} : {id:'halo',x:s.x,y:s.y};
+  const followerIds=s.quest==='escort'||s.quest==='ready' ? ['halo'] : [];
+  if (s.finale==='escort') followerIds.push('angel');
+  const map=s.mapId==='village'?villageMap(s):maps[s.mapId];
+  const followers=followerIds.map(id=>{
+    const saved=s.followers?.find?.(f=>f?.id===id);
+    return saved&&validPosition(map,saved.x,saved.y,s.scriptedDefeats)
+      ? {id,x:saved.x,y:saved.y} : {id,x:s.x,y:s.y};
+  });
   const zone=maps[s.mapId].zone??null;
   const counter=s.encounter;
   if (!Number.isSafeInteger(counter.steps)||counter.steps<0||
@@ -310,5 +330,5 @@ export function parseSave(text, data) {
     throw new Error('Invalid encounter progress.');
   }
   const encounter=zone===counter.zone?counter:{...counter,zone,steps:0,threshold:null};
-  return {...s,party,encounter,dialogue:null,followers:activeFollower?[follower]:[]};
+  return {...s,party,encounter,dialogue:null,followers};
 }

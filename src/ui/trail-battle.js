@@ -1,11 +1,12 @@
+import {finaleActors,finaleSpriteUrl} from './chapter-finale-art.js';
 import {lyraBattlePoses} from './lyra-art.js';
 import {loadCharacterSheet} from './sprite-sheet.js';
 import {createBattlePlayback} from './battle-playback.js';
 import {drawHealing} from './healing-art.js';
-import {availableSkills,attemptFlee,fleeChance,resolvePartyRound} from '../engine/party-battle.js';
+import {availableSkills,attemptFlee,canRadiant,fleeChance,resolvePartyRound} from '../engine/party-battle.js';
 
 const asset=path=>new URL('../../assets/'+path,import.meta.url).href;
-export const enemySprite=id=>asset(['cave_beetle','iron_beetle'].includes(id)
+export const enemySprite=id=>finaleActors.includes(id)?finaleSpriteUrl(id):asset(['cave_beetle','iron_beetle'].includes(id)
   ? 'experimental/battle-visual/beetle.webp' : 'trail/'+id+'.webp');
 async function imageAt(url) {
   const image=new Image();
@@ -51,13 +52,15 @@ export async function createTrailBattle(canvas,enemyIds) {
     battle.foes.forEach((foe,i)=>{
       const x=115+(i%2)*154,y=217+Math.floor(i/2)*58;
       positions[foe.id]={x,y};
-      if (!foe.hp) ctx.globalAlpha=.38;
+      if (!foe.hp&&event?.actor!==foe.id) ctx.globalAlpha=.38;
       groundShadow(x,y,29);
-      const image=sprites[foe.definition],size=foe.definition==='shadow_touched_boar'?104:76;
+      const image=sprites[foe.definition],size=foe.definition==='gaunt'?143:foe.definition==='angel'?65:foe.definition==='shadow_touched_boar'?104:76;
       const width=size,height=size*image.height/image.width;
-      const hop=event?.actor===foe.id&&event.type==='action'?Math.sin(phase*Math.PI)*16:0;
+      const acting=event?.actor===foe.id&&event.type==='action';
+      const hop=acting&&event.skill!=='wibble'?Math.sin(phase*Math.PI)*16:0;
+      const bob=acting&&event.skill==='wibble'?Math.sin(phase*Math.PI)*-7:0;
       if (foe.definition==='iron_beetle') ctx.filter='saturate(.5) brightness(.8)';
-      ctx.drawImage(image,x-width/2+hop,y-height,width,height);
+      ctx.drawImage(image,x-width/2+hop,y-height+bob,width,height);
       ctx.filter='none';
       ctx.globalAlpha=1;
       ctx.fillStyle='#fff4d9';ctx.font='bold 13px system-ui';ctx.textAlign='center';
@@ -67,7 +70,8 @@ export async function createTrailBattle(canvas,enemyIds) {
     for(const hero of battle.party){
       const {x,y}=starts[hero.id];
       groundShadow(x,y,30);
-      const action=hero.hp>0 && (damage.find(hit=>hit.actor===hero.id)??(event?.actor===hero.id?event:null));
+      const comboCast=hero.id==='halo'&&event?.skill==='radiant_blade'&&phase<.5;
+      const action=hero.hp>0 && (damage.find(hit=>hit.actor===hero.id)??(event?.actor===hero.id||comboCast?event:null));
       const posePhase=action?.type==='action'?frame.actionProgress:phase;
       if (hero.id==='lyra'){
         const {image,manifest}=lyra,poses=action?lyraBattlePoses([action]):[];
@@ -95,14 +99,16 @@ export async function createTrailBattle(canvas,enemyIds) {
       ctx.strokeText(label,x,rise);ctx.fillText(label,x,rise);
     }
     if (frame?.healing) {
-      drawHealing(ctx,event.targets.map(id=>({x:positions[id].x,y:positions[id].y-40})),phase,event.skill==='healing_wave');
+      const combo=event.skill==='radiant_blade';
+      const targets=combo?battle.party.filter(hero=>hero.hp>0).map(hero=>hero.id):event.targets;
+      drawHealing(ctx,targets.map(id=>({x:positions[id].x,y:positions[id].y-40})),phase,combo||event.skill==='healing_wave');
     }
   };
 }
 
 export function createBattleSession({battle,rng,data,render,finish,speed}) {
-  let current=battle,selection=[],playback=null,frame=null,started=0,phase='command',choice=null,recent=[],logStart=0;
-  const targetType=skill=>data.skills[skill].target;
+  let current=battle,selection=[],playback=null,frame=null,started=0,phase='command',choice=null,recent=battle.log.slice(-4),logStart=0;
+  const targetType=skill=>skill==='radiant_blade'?'enemy':data.skills[skill].target;
   const living=()=>current.party.filter(hero=>hero.hp>0);
   const actor=()=>living()[selection.length];
   const targets=skill=>(targetType(skill)==='enemy'?current.foes:current.party).filter(f=>f.hp>0);
@@ -117,6 +123,10 @@ export function createBattleSession({battle,rng,data,render,finish,speed}) {
     render();
   };
   const queue=(skill,target)=>{
+    if (skill==='radiant_blade') {
+      perform(events=>resolvePartyRound(current,[{skill,target}],data,rng,events));
+      return;
+    }
     selection.push({actor:actor().id,skill,target});
     if(selection.length===living().length)perform(events=>resolvePartyRound(current,selection,data,rng,events));
     else {phase='command';choice=null;render();}
@@ -141,7 +151,7 @@ export function createBattleSession({battle,rng,data,render,finish,speed}) {
       return before!==frame.state;
     },
     back(){
-      if(phase==='target'||phase==='special'){phase='command';choice=null;render();}
+      if(phase==='target'||phase==='special'||phase==='combo-warning'){phase='command';choice=null;render();}
       else if(phase==='command'&&selection.length){selection.pop();render();}
     },
     view(){
@@ -151,14 +161,26 @@ export function createBattleSession({battle,rng,data,render,finish,speed}) {
       if(phase==='result')return {...view,title:{victory:'Victory!',defeat:'The party fell',fled:'Escaped!'}[current.outcome],
         choices:[['Continue',()=>finish(current)]]};
       const back=['Back',()=>this.back()];
-      if(phase==='target')return {...view,title:trailSkills[choice]+' · Choose target',
+      if(phase==='target')return {...view,title:(trailSkills[choice]??skillName(choice))+' · Choose target',
         choices:[...targets(choice).map(target=>[target.name,()=>queue(choice,target.id)]),back]};
+      if(phase==='combo-warning')return {...view,title:'Replace the queued action with Radiant Blade?',
+        choices:[['Choose target',()=>select('radiant_blade')],back]};
+      const comboBlocked=!current.radiantUnlocked?[]:current.party.flatMap(member=>{
+        if(!member.hp) return [member.name+' is knocked out'];
+        return [...(member.mp<data.combos.radiant_blade.mpEach?[member.name+' needs MP']:[]),
+          ...(member.id==='lyra'&&member.entangled?['Lyra is entangled']:[])];
+      });
+      const comboChoice=current.radiantUnlocked ? [[
+        'Radiant Blade · 3 MP each'+(comboBlocked.length?' · '+comboBlocked.join(', '):''),
+        ()=>{if(selection.length){phase='combo-warning';render();}else select('radiant_blade');},
+        !canRadiant(current,data),
+      ]] : [];
       const specials=availableSkills(hero,data).filter(id=>id!=='attack'&&id!=='defend');
       if(phase==='special')return {...view,title:hero.name+' · Special',
-        choices:[...specials.map(id=>[(trailSkills[id]??skillName(id))+' · '+data.skills[id].mp+' MP',()=>select(id)]),back]};
+        choices:[...specials.map(id=>[(trailSkills[id]??skillName(id))+' · '+data.skills[id].mp+' MP',()=>select(id)]),...comboChoice,back]};
       return {...view,title:hero.name+' · Choose action',choices:[
         ['Attack',()=>select('attack')],
-        ['Special',()=>{phase='special';render();},specials.length===0],
+        ['Special',()=>{phase='special';render();},specials.length===0&&!comboChoice.length],
         ['Defend',()=>select('defend')],
         [current.scripted?'Flee unavailable':'Flee · '+Math.round(fleeChance(current,data)*100)+'%',()=>perform(events=>attemptFlee(current,data,rng,events)),current.scripted],
         ...(selection.length?[back]:[]),

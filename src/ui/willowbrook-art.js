@@ -1,3 +1,4 @@
+import {finaleActors,finaleSpriteUrl,paintPurification} from './chapter-finale-art.js';
 import {caveZone} from '../data/gaunt-cave.js';
 import {paintCaveGround} from './cave-art.js';
 import {decodeImage,logicalWidth} from './canvas-resolution.js';
@@ -19,15 +20,16 @@ export const spriteUrl = name => trailProps.includes(name)
 
 export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybook=false,load=decodeImage}={}) {
   const ctx = canvas.getContext('2d');
-  const [lyra,halo,sprites,npcs]=await Promise.all([
+  const [lyra,halo,sprites,npcs,finale]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
     Promise.all([...(props+' '+actors).split(' '),...trailProps].map(async name=>{
       return [name,await load(asset(name))];
     })),
     Promise.all(Object.keys(npcSprites).map(async id=>[id,await load(npcSpriteUrl(id))])),
+    Promise.all(finaleActors.map(async id=>[id,await load(finaleSpriteUrl(id))])),
   ]);
-  const images=Object.fromEntries(sprites);
+  const images=Object.fromEntries([...sprites,...finale]);
   const npcImages=Object.fromEntries(npcs);
   ctx.imageSmoothingEnabled=false;
   const textures = Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
@@ -144,16 +146,18 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   }
   let villageGround;
   const terrainCache=new WeakMap();
-  function woodland(map) {
+  const cleansedTerrain=new WeakMap();
+  function woodland(map,cleansed) {
+    const cache=cleansed?cleansedTerrain:terrainCache;
     const key=map.tiles;
-    let terrain=terrainCache.get(key);
+    let terrain=cache.get(key);
     if (!terrain) {
       terrain=document.createElement('canvas');
       terrain.width=map.tiles[0].length*tile;
       terrain.height=map.tiles.length*tile;
       const ground=terrain.getContext('2d');
       if (map.zone===caveZone) {
-        paintCaveGround(ground,map,images['rock-floor'],tile);
+        paintCaveGround(ground,cleansed?{...map,corruption:0}:map,images['rock-floor'],tile);
       } else {
         ground.fillStyle=map.rocky?'#7c756a':'#53765b';
         ground.fillRect(0,0,terrain.width,terrain.height);
@@ -185,7 +189,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
           }
         }
       }
-      terrainCache.set(key,terrain);
+      cache.set(key,terrain);
     }
     ctx.drawImage(terrain,0,0);
   }
@@ -234,6 +238,16 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile+(-80+bob[phase])*scale,frameWidth*scale,frameHeight*scale);
       return;
     }
+    if (finaleActors.includes(id)) {
+      const image=images[id],height=tile*(id==='gaunt'?2.35:1.05);
+      const width=height*image.width/image.height;
+      const bob=pose.wince?Math.sin(now/70)*1.3:id==='angel'&&!pose.captive?Math.sin(now/280)*1.5:0;
+      ctx.save();
+      if (pose.cleared) ctx.filter='saturate(.65) brightness(1.27)';
+      ctx.drawImage(image,(x+.5)*tile-width/2,(y+.86)*tile-height+bob,width,height);
+      ctx.restore();
+      return;
+    }
     if (sprite) {
       drawNpcSprite(ctx,npcImages[sprite],npcSprites[sprite],pose,tile);
       return;
@@ -270,7 +284,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     ctx.fillRect(x*tile-size,y*tile-1,size*2+1,2);
     ctx.fillRect(x*tile-1,y*tile-size,2,size*2+1);
   }
-  return function paint(map,state,x,y,cast,now,enhancement) {
+  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0) {
     const zoom=state.mapId==='village' ? .72 : map.zone?.length ? .84 : 1;
     const w=view.width/zoom,h=view.height/zoom;
     const c=camera(map,x,y,w,h);
@@ -283,6 +297,9 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     ctx.scale(scale,scale);
     ctx.translate(smooth?-c.x*tile:Math.round(-c.x*tile*zoom)/zoom,
       smooth?-c.y*tile:Math.round(-c.y*tile*zoom)/zoom);
+    const effect=state.dialogue?.lines[state.dialogue.page][2];
+    const cleared=state.mapId==='gaunt_room'&&(state.radiantUnlocked||
+      state.dialogue?.lines.slice(0,state.dialogue.page+1).some(line=>line[2]==='gaunt-cleansed'));
     if (state.mapId==='village'&&smooth) {
       if (!villageGround) {
         villageGround=document.createElement('canvas');
@@ -296,10 +313,9 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       }
       ctx.drawImage(villageGround,0,0,48*tile,32*tile);
     } else if (state.mapId==='village') village(map,ctx);
-    else if(map.zone)woodland(map);
+    else if(map.zone)woodland(map,cleared);
     else interior(map);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
-    const effect=state.dialogue?.lines[state.dialogue.page][2];
     const depth = [...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84}))];
     depth.sort((a,b)=>a.depth-b.depth);
     for (const item of depth) {
@@ -331,5 +347,6 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       }
     }
     drawEnhancement(ctx,enhancement,cast,tile);
+    paintPurification(ctx,cast,effect,storyBeat,tile);
   };
 }
