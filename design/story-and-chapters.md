@@ -45,7 +45,11 @@ See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered que
 
 ## Chapter 4 — Forest guardian
 
-- Proposed only (Chapter 2 discussion, 2026-12-03): retain the established party as the opening perspective rather than a solo Spruce prologue, preserving his corrupted-guardian introduction.
+- Preferred working opening (Chapter 4 scratchpad, 2026-12-03): flash back to Spruce's old adventuring party, including Whiskerpaw and both of Silkena's parents. They save the forest from a villain, and Spruce becomes its guardian. This replaces the earlier assistant proposal to open with the established present-day party as the preferred concept, not a finalized script.
+- User-proposed origin alternative: Spruce was originally a deer named Bruce who merges with a dying bear guardian. The simpler origin in which Spruce becomes guardian without this merger remains possible. The merger explains his deer/bear appearance and may foreshadow Gargle's eventual merged form. Voluntary sacrifice, permanent union, shared memories and a distinct combined identity are assistant suggestions, not settled lore.
+- User-proposed historical villain connection: the villain may set up Gargle's benefactor. Options include the benefactor, an earlier servant (assistant preference), or a previously corrupted creature. Identity, relationship and historical corruption details remain open; do not reveal the Dark Lord or the benefactor's identity/motives in Paw Quest 1.
+- Proposed playable flashback: Bruce, young Whiskerpaw and Silkena's parents form a temporary party, defeat the historical villain, then transition to Lyra's present-day party. Bruce as physical attacker, Whiskerpaw as mage/support, predetermined levels and advanced specials are suggestions only; parental roles, exact mechanics, duration, levels, transition and save/progression behavior remain open. Whiskerpaw occasionally calling Spruce Bruce is a possible dialogue beat only.
+- Thematic proposal: contrast a protective merger with Gargle's selfish pursuit of power, reinforcing Paw of Unity. Preserve the established present-day mid-chapter boss, recruitment and Gargle defeat below.
 
 - Corrupted Spruce is the mid-chapter boss. After defeat and cleansing, Spruce joins the party immediately.
 - This chapter includes a fight against Gargle, whom the party beats, leading to jealousy and his voluntary embrace of full corruption.
