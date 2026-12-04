@@ -16,6 +16,8 @@ import {readSettings,sharedSettingsKey} from './audio-settings.js';
 import {createBrowserAudio} from './browser-audio.js';
 import {createOpeningAudio} from './willowbrook-audio.js';
 import {setupFullscreen} from './fullscreen.js';
+import {npcSprites} from '../data/npc-sprites.js';
+import {styleNpcPortrait} from './npc-sprite-art.js';
 import {createPainter,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterAsset} from './sprite-sheet.js';
@@ -376,8 +378,11 @@ function renderDialogue() {
   if (effect==='approach') openingAudio.play('recruit');
   if (upgrade?.phase==='celebrate') openingAudio.play('enhancement');
   const portrait=byId('portrait');
-  portrait.hidden=!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);
-  const actor=maps[state.mapId].npcs.find(npc=>npc.id===speaker);
+  const actor=maps[state.mapId].npcs.find(npc=>!npc.object&&(npc.id===speaker||npc.name===speaker));
+  const npcPortrait=byId('npc-portrait');
+  npcPortrait.hidden=!actor?.sprite;
+  if (actor?.sprite) styleNpcPortrait(npcPortrait,actor.sprite,npcSprites[actor.sprite]);
+  portrait.hidden=!!actor?.sprite||!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);
   if (!portrait.hidden) portrait.src=['lyra','halo'].includes(speaker)
     ? characterAsset(speaker,'overworld/portrait.png') : spriteUrl(actor?.art??speaker);
   const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);

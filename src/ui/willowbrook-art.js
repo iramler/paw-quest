@@ -3,26 +3,30 @@ import {drawEnhancement} from './stat-enhancement-art.js';
 import {camera} from '../engine/exploration.js';
 import {walkCell} from './lyra-art.js';
 import {loadCharacterSheet} from './sprite-sheet.js';
+import {npcSprites} from '../data/npc-sprites.js';
+import {drawNpcSprite,npcSpriteUrl} from './npc-sprite-art.js';
 import {springAppearance} from '../engine/woodland.js';
 
 const tile = 24;
 const view = {width:16,height:9};
 const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait mirror garden-flower rug sofa crates plant floor wall threshold blue-rug';
-const actors = 'elder elder-right elder-up elder-left mother father rabbit tortoise hedgehog fox badger otter raccoon deer';
+const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
 const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry cave-mouth guard-boar chipmunk beaver goat fern scree rock-floor'.split(' ');
 export const spriteUrl = name => trailProps.includes(name)
   ? new URL('../../assets/trail/' + name + '.webp',import.meta.url).href : new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
 
 export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybook=false,load=decodeImage}={}) {
   const ctx = canvas.getContext('2d');
-  const [lyra,halo,sprites]=await Promise.all([
+  const [lyra,halo,sprites,npcs]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
     Promise.all([...(props+' '+actors).split(' '),...trailProps].map(async name=>{
       return [name,await load(asset(name))];
     })),
+    Promise.all(Object.keys(npcSprites).map(async id=>[id,await load(npcSpriteUrl(id))])),
   ]);
   const images=Object.fromEntries(sprites);
+  const npcImages=Object.fromEntries(npcs);
   ctx.imageSmoothingEnabled=false;
   const textures = Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
     .map(name=>{
@@ -195,7 +199,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     stamp('threshold',map.doors[0].x,h-.48,1,.48);
     if (w===15) surface('wall',6.1,1,.76,2);
   }
-  function actor({id,x,y,facing,moving,walkElapsed,crouching=false,tilt=0,glassesOn=false,art:override},now) {
+  function actor(pose,now) {
+    const {id,x,y,facing,moving,walkElapsed,crouching=false,tilt=0,glassesOn=false,art:override,sprite}=pose;
     ctx.beginPath();
     ctx.ellipse((x+.5)*tile,(y+.84)*tile,tile*.28,tile*.105,0,0,2*Math.PI);
     if (storybook) {
@@ -221,6 +226,10 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       const scale=1.28*tile/80;
       ctx.drawImage(image,sequence[phase]*frameWidth,directions.indexOf(facing)*frameHeight,frameWidth,frameHeight,
         (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile+(-80+bob[phase])*scale,frameWidth*scale,frameHeight*scale);
+      return;
+    }
+    if (sprite) {
+      drawNpcSprite(ctx,npcImages[sprite],npcSprites[sprite],pose,tile);
       return;
     }
     const bob = moving ? Math.sin(now/29)*.043 : 0;

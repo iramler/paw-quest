@@ -20,3 +20,7 @@ Keep runtime sprites separate from original artwork. Use lowercase snake_case fi
 ## Audio
 
 `audio/` contains the approved exploration recordings. `audio/reference/` contains provisional originals and alternate arrangements outside the runtime manifest. See the [audio design reference](../design/audio.md) for assignments.
+
+## Approved NPC sheets
+
+`npc/` holds one transparent PNG sheet per reusable exploration template. The approved ZIPs' individual frames were packed losslessly into three columns and four rows. No separate preview, portrait or duplicate frame files are needed. The front-facing idle cell also serves as the dialogue image. See the [template configuration and source mapping](../design/artwork-and-interface.md#approved-npc-sprite-integration).

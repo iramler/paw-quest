@@ -35,7 +35,7 @@ export function residentPose(npc, elapsed, active) {
   const outbound=phase<stride, inbound=phase>=returnAt&&phase<returnAt+stride;
   const facing=outbound ? direction : inbound ? opposite[direction] : npc.facing;
   return {...npc,x:npc.x+dx*distance,y:npc.y+dy*distance,
-    facing,moving:active&&(outbound||inbound)};
+    facing,moving:active&&(outbound||inbound),walkElapsed:inbound?phase-returnAt:phase};
 }
 
 const west = {x:42.63,y:13.28};
