@@ -280,3 +280,9 @@ Source: physical visual playtest and the user’s Battle Interface Sandbox Refin
 - Approved (2026-12-03): Chapter 2 begins with Tibbons as the sole playable character, develops his story and levels him up, then switches to Lyra; the characters meet within the chapter. Dragon Quest IV is structural inspiration. Preserve shrine first and Gargle second after the prologue.
 - Preferred working concept: Gargle hires Tibbons as bodyguard, accompanies him on an expedition and parts ways after a disagreement. Non-playable companion behavior, artifact activation dispute, destination and exact scripts are provisional. Level 1 and 20–30 minutes were assistant suggestions only; no numerical targets approved. Shared XP reconciliation and release integration remain open.
 - Chapters 3 and 4: existing consolidated story decisions retained. Silkena-focused Chapter 3 opening and established-party Chapter 4 opening are assistant proposals only, not approved. Preserve Spruce's mid-chapter recruitment and unresolved Gargle chronology. No implementation or Chapter 1 release-scope change.
+
+## Chapter 3 solo opening — 2026-12-03
+
+- Approved: Silkena starts Chapter 3 as the only playable character, mirroring Tibbons's Chapter 2 opening. This supersedes the proposed-only status in the preceding scratchpad follow-up; Chapter 4 opening remains proposed.
+- Provisional user idea: angel slimes appearing more frequently may motivate Silkena's story. Assistant suggestions only: injured visitor, mysterious gathering, missing slimes, parental recollections, possible response to corruption, and avoiding another permanent angel slime companion. No cause, plot or lore revelation selected.
+- Open: starting level, duration, progression and recruitment reconciliation, perspective transition, save/checkpoint behavior, and exact story. No numerical mechanics or Chapter 1 release scope changed.
