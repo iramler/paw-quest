@@ -1,3 +1,5 @@
+import {caveZone} from '../data/gaunt-cave.js';
+import {paintCaveGround} from './cave-art.js';
 import {decodeImage,logicalWidth} from './canvas-resolution.js';
 import {drawEnhancement} from './stat-enhancement-art.js';
 import {camera} from '../engine/exploration.js';
@@ -150,33 +152,37 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       terrain.width=map.tiles[0].length*tile;
       terrain.height=map.tiles.length*tile;
       const ground=terrain.getContext('2d');
-      ground.fillStyle=map.rocky?'#7c756a':'#53765b';
-      ground.fillRect(0,0,terrain.width,terrain.height);
-      const layers=[
-        [3.18,map.rocky?'#938b7a':'#638862',.20],
-        [2.80,ground.createPattern(images[map.rocky?'rock-floor':'grass'],'repeat'),.19],
-        [1.51,ground.createPattern(images[map.rocky?'rock-floor':'path'],'repeat'),.15],
-      ];
-      for (const [width,texture,wiggle] of layers) {
-        const patches=new Path2D();
-        for(const route of map.roads)for(let i=1;i<route.length;i++){
-          const [sx,sy]=route[i-1],[ex,ey]=route[i];
-          const segments=Math.ceil(Math.hypot(ex-sx,ey-sy)*4);
-          for(let n=0;n<=segments;n++){
-            const fraction=n/segments,x=sx+(ex-sx)*fraction+.5,y=sy+(ey-sy)*fraction+.5;
-            const radius=(width+wiggle*(Math.sin(x*1.62+y*1.72)+.43*Math.sin(x*5.11-y*2.31)))*tile;
-            patches.moveTo(x*tile+radius,y*tile);
-            patches.arc(x*tile,y*tile,radius,0,Math.PI*2);
+      if (map.zone===caveZone) {
+        paintCaveGround(ground,map,images['rock-floor'],tile);
+      } else {
+        ground.fillStyle=map.rocky?'#7c756a':'#53765b';
+        ground.fillRect(0,0,terrain.width,terrain.height);
+        const layers=[
+          [3.18,map.rocky?'#938b7a':'#638862',.20],
+          [2.80,ground.createPattern(images[map.rocky?'rock-floor':'grass'],'repeat'),.19],
+          [1.51,ground.createPattern(images[map.rocky?'rock-floor':'path'],'repeat'),.15],
+        ];
+        for (const [width,texture,wiggle] of layers) {
+          const patches=new Path2D();
+          for(const route of map.roads)for(let i=1;i<route.length;i++){
+            const [sx,sy]=route[i-1],[ex,ey]=route[i];
+            const segments=Math.ceil(Math.hypot(ex-sx,ey-sy)*4);
+            for(let n=0;n<=segments;n++){
+              const fraction=n/segments,x=sx+(ex-sx)*fraction+.5,y=sy+(ey-sy)*fraction+.5;
+              const radius=(width+wiggle*(Math.sin(x*1.62+y*1.72)+.43*Math.sin(x*5.11-y*2.31)))*tile;
+              patches.moveTo(x*tile+radius,y*tile);
+              patches.arc(x*tile,y*tile,radius,0,Math.PI*2);
+            }
           }
+          ground.fillStyle=texture;
+          ground.fill(patches);
         }
-        ground.fillStyle=texture;
-        ground.fill(patches);
-      }
-      if (!map.rocky) {
-        for(let y=0;y<map.tiles.length;y++) for(let x=0;x<map.tiles[y].length;x++){
-          if(map.tiles[y][x]!=='.'||(x*19+y*11)%9!==0)continue;
-          ground.fillStyle='#b99b7499';
-          ground.fillRect((x+.12)*tile,(y+.64)*tile,4,2);
+        if (!map.rocky) {
+          for(let y=0;y<map.tiles.length;y++) for(let x=0;x<map.tiles[y].length;x++){
+            if(map.tiles[y][x]!=='.'||(x*19+y*11)%9!==0)continue;
+            ground.fillStyle='#b99b7499';
+            ground.fillRect((x+.12)*tile,(y+.64)*tile,4,2);
+          }
         }
       }
       terrainCache.set(key,terrain);
@@ -301,8 +307,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       if (item.id) actor(item,now);
       else {
         const shake=item.art==='shrub'&&(effect==='bush-rustle'||state.quest==='tipped' && now%1450<460) ? Math.sin(now/29)*.09 : 0;
-        const art=item.flag==='spring'?springAppearance(state):
-          item.flag==='treasure'&&state.treasures.includes('boar_treasure')?'chest-open':item.art;
+        const art=item.art==='spring'?springAppearance(state,item.flag==='spring'?undefined:item.flag):
+          item.art==='chest'&&state.treasures.includes(item.flag==='treasure'?'boar_treasure':item.flag)?'chest-open':item.art;
         stamp(art,item.x+shake,item.y,item.w,item.h);
         if (art==='spring') {
           const offset=Math.floor(now/240)%3;

@@ -1,6 +1,6 @@
 # Paw Quest RPG development roadmap
 
-The release goal is a complete, playable Chapter 1, **The First Ember**, for the Christmas playtest. The [live game](https://iramler.github.io/paw-quest/willowbrook/) currently runs from Lyra waking in Willowbrook to the entrance of Gaunt’s Cave. The [combat sandbox](https://iramler.github.io/paw-quest/sandbox/) and [visual comparison](https://iramler.github.io/paw-quest/willowbrook-visual/) are separate test surfaces.
+The release goal is a complete, playable Chapter 1, **The First Ember**, for the Christmas playtest. The [live game](https://iramler.github.io/paw-quest/willowbrook/) runs from Lyra waking in Willowbrook through the Woodland Trail. The cave integration branch extends the route to [Gaunt’s chamber](design/gaunt-cave-route.md). The [combat sandbox](https://iramler.github.io/paw-quest/sandbox/) and [visual comparison](https://iramler.github.io/paw-quest/willowbrook-visual/) are separate test surfaces.
 
 [Design index](design/README.md) · [Open decisions](design/unresolved-decisions.md) · [Development workflow](DEVELOPMENT.md) · [GitHub Issues](https://github.com/iramler/paw-quest/issues)
 
@@ -23,10 +23,10 @@ Automated tests establish specific regressions and mechanics. Record acceptance 
 |---|---|---|
 | Willowbrook opening and departure | Implemented | Approved Scenes 01–05, resident interactions and branching, Halo recruitment, Heartstone, Whiskerpaw’s tutorial and Buck’s separate farewell. Earlier Willowbrook functionality was provisionally accepted. Current fixes and device coverage are in [#48](https://github.com/iramler/paw-quest/issues/48). |
 | Woodland and Rocky Foothills | Implemented | Connected maps, randomized encounters, guarded chest, spring/checkpoint, persistent party state and safe foothills. Human pacing across the full route remains open. |
-| Combat and progression | Implemented | Lyra/Halo, nine regular enemies, resolution, recovery and impact snapshots. Gaunt, Angel and Radiant Blade can be exercised in the combat sandbox. Production cave integration remains pending. |
+| Combat and progression | Implemented | Lyra/Halo, nine regular enemies, resolution, recovery and impact snapshots. Gaunt, Angel and Radiant Blade can be exercised in the combat sandbox. Regular cave combat is connected. The production Gaunt encounter and ending remain pending. |
 | Saves and controls | Implemented | Save slots, portable JSON, autosave, keyboard, pointer, touch and standard gamepad. Fullscreen was tested in browser emulation. Physical device and completion-save tests remain open. |
 | Artwork | Implemented | Approved Lyra and Halo assets are in use, alongside [approved sheets for Mom, Dad, Hazel and the Rabbit Lookout](design/artwork-and-interface.md#approved-npc-sprite-integration). Other NPC and monster artwork remains provisional. The existing production environment remains in use. The [battle comparison](design/battle-visual-comparison.md) implements provisional Mode C and D backdrops. Mode D is approved for future production environment work. Individual backdrops and replacement artwork remain open. |
-| Audio | Implemented | Approved exploration assets and playback settings are in place. Cave and corruption use production audio logic exercised in fixtures. Listening and connected cave coverage remain open. |
+| Audio | Implemented | Approved exploration assets and playback settings are in place. Exploration switches between forest, cave and chamber themes. Physical listening and the purification transition remain open. |
 | Historical foundation checks | Verified | User accepted the initial desktop smoke test in PR #1 and one-on-one combat smoke test in PR #3. See [Development](DEVELOPMENT.md) for scope. |
 
 ## Chapter 1 Christmas release
@@ -35,7 +35,7 @@ P0 items are release-critical for a complete, playable chapter. P1 covers core i
 
 | Work | Status | Sequence and dependency |
 |---|---|---|
-| [Connect Gaunt’s Cave](https://github.com/iramler/paw-quest/issues/38) | Approved | P0. Build the structure, encounters, +2 ATK reward and pre-boss checkpoint first. |
+| [Connect Gaunt’s Cave](https://github.com/iramler/paw-quest/issues/38) | Implemented | P0. [Route, pacing and arrival fixtures](design/gaunt-cave-route.md) are ready for review. Production boss activation is separate. |
 | [Set defeat narrative](https://github.com/iramler/paw-quest/issues/39) and [connect the boss, rescue and ending](https://github.com/iramler/paw-quest/issues/45) | Proposed / Approved | Set usable defeat staging and confirm exact remaining dialogue. Integrate existing boss mechanics, purification, escort, ending and save once the cave is connected. |
 | [Improve 1× playback and live speed controls](https://github.com/iramler/paw-quest/issues/42) | Approved | P1. [Sandbox choreography and preview](design/battle-animations.md) implement approved Lyra and Halo moves at review timings. Physical acceptance and production integration remain open. Protect sequential impact playback. |
 | [Core command and confirmation flow](https://github.com/iramler/paw-quest/issues/40) and [combination commands](https://github.com/iramler/paw-quest/issues/46) | Approved | P1. The [battle comparison](design/battle-visual-comparison.md) implements contextual Wait, grounded formations, a full-width five-member HUD and recoverable confirmation. Physical validation, production integration, long Special lists and full combo transactions remain open. |

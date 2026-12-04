@@ -1,7 +1,8 @@
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
 import {maps,mirrorPosition,villageMap,woodlandOpen} from '../data/willowbrook.js';
-import {collectGuardedTreasure,recoverAtSpring,springAppearance} from './woodland.js';
+import {caveSpring,caveTreasure} from '../data/gaunt-cave.js';
+import {collectGuardedTreasure,recoverAtSpring,springAppearance,springCheckpoints} from './woodland.js';
 
 import {enhancementCue} from '../data/stat-enhancements.js';
 import {scripts,dinners} from '../data/willowbrook-dialogue.js';
@@ -54,6 +55,8 @@ export function findTarget(state, activeMaps = maps) {
     ?? (furniture ? map.npcs.find(n => n.id === 'bed') : undefined)
     ?? (state.mapId==='home' && state.y+dy===2 && state.x+dx>=8 && state.x+dx<=11
       ? map.npcs.find(n=>n.id==='kitchen') : undefined)
+    ?? (state.mapId==='foothills' && map.doors.find(d=>d.map==='cave_outer'&&d.x===state.x+dx&&d.y===state.y+dy)
+      ? {id:'cave_entrance',name:'Gaunt’s Cave'} : undefined)
     ?? (state.mapId==='village' && woodlandOpen(state) && state.x+dx===46 && state.y+dy===14
       ? {id:'exit',name:'Woodland trail'} : undefined);
 }
@@ -110,6 +113,12 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
         const lyra=applyUpgrade(state.party[0],data.characters[reward.recipient],reward.stat,reward.tier,data.balance);
         advanced={...advanced,party:[lyra,hero('halo',data,lyra.xp,lyra.level)],opening:{...state.opening,heartstone:true}};
       }
+      if (reward?.id===caveTreasure && reward.phase==='award' && next===caveTreasure && !state.treasures.includes(caveTreasure)) {
+        const {recipient,stat,tier}=reward;
+        advanced={...advanced,treasures:[...state.treasures,caveTreasure],
+          party:state.party.map(member=>member.id===recipient
+            ? applyUpgrade(member,data.characters[recipient],stat,tier,data.balance) : member)};
+      }
       return advanced;
     }
     if (dialogueChoices(state.dialogue)) return choose(state,selection);
@@ -118,7 +127,8 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     if (next === 'escort') return {...recruit(closed,'halo'),quest:next};
     if (next === 'ready') return {...closed,quest:next};
     if (next === 'buck-cleared') return {...closed,opening:{...state.opening,buckCleared:true}};
-    if (next === 'spring') return recoverAtSpring(closed);
+    if (Object.hasOwn(springCheckpoints,next)) return recoverAtSpring(closed,next);
+    if (next === caveTreasure) return closed;
     if (next === 'treasure') return collectGuardedTreasure(closed,data);
     return next ? {...closed,quest:next} : closed;
   }
@@ -145,7 +155,7 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     const script={opening:'buckBefore',looking:'buckLooking',tipped:'buckLooking',escort:'buckEscort'};
     return play(state,script[state.quest]);
   }
-  if (id==='exit') return walkVillage(state,state.facing,activeMaps);
+  if (id==='exit'||id==='cave_entrance') return walkVillage(state,state.facing,activeMaps);
   if (id==='thimble') return state.quest==='opening' ? play(state,'thimbleBefore') : play(state,'thimble',null,'hat');
   if (id==='finn'||id==='poppy') return play(state,'foxes',null,'dragons');
   if (id==='mother') return play(state,'mom');
@@ -172,12 +182,21 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
   if (id === 'beaver-b') return say(state,target.name,'I measured the branch twice because somebody ate the first measuring stick.');
   if (id === 'blocked_path') return say(state,'','Fallen trees block this spur while the beavers work. The path to the foothills continues east.');
   if (id === 'goat') return say(state,target.name,'There’s a ruckus in that cave. I heard wings flapping, and something that sounded like a very worried bubble.');
-  if (id === 'cave_entrance') return say(state,'','Gaunt’s Cave. Strange noises echo from inside. This is the end of the Woodland Trail playtest.');
-  if (id === 'trail_spring') {
-    const appearance=springAppearance(state);
+  if (id === 'gaunt_boundary') return say(state,'','You reached Gaunt’s chamber. The confrontation will be added in a later build. You can still explore the cave and return to Willowbrook.');
+  if (Object.hasOwn(springCheckpoints,id)) {
+    const appearance=springAppearance(state,id);
     if (appearance==='spring-dry') return say(state,'','The spring has dried up.');
-    if (appearance==='spring-used') return say(state,'','The spring will recover when you leave the woods and return.');
-    return say(state,'','You rest at the spring. It becomes your new resting place.','spring');
+    if (appearance==='spring-used') return say(state,'',id===caveSpring?'The spring will recover when you leave the cave and return.':'The spring will recover when you leave the woods and return.');
+    return say(state,'','You rest at the spring. It becomes your new resting place.',id);
+  }
+  if (id === caveTreasure) {
+    if (state.treasures.includes(id)) return say(state,'','The chest is empty.');
+    return cue(state,[
+      ['', 'Lyra finds a Strength Stone.', 'upgrade:cave_treasure:receive'],
+      [null, 'The stone dissolves into sparks of warm light.', 'upgrade:cave_treasure:dissolve'],
+      [null, '', 'upgrade:cave_treasure:celebrate'],
+      ['notification', 'Strength Stone received! Lyra’s attack increased permanently by 2.', 'upgrade:cave_treasure:award'],
+    ],caveTreasure);
   }
   if (id === 'boar_treasure') {
     if (state.treasures.includes(id)) return say(state,'','The chest is empty.');
