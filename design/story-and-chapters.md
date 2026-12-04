@@ -12,6 +12,9 @@ See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered que
 
 ## Chapter 2 — Angel slime shrine and Gargle
 
+- Approved opening: Tibbons is initially the sole playable character. Develop his own story and level him up before switching perspective to Lyra and Halo; they meet him within Chapter 2. Dragon Quest IV is a structural inspiration, not a requirement to copy its chapter separation.
+- Approved environmental direction: Tibbons's village is very loosely inspired by Waterville from Emmet Otter's Jug-Band Christmas. Rustic riverside architecture, docks, workshops and acoustic jug-band influences are possible treatments, not approved asset or music specifications.
+- Preferred working concept: Gargle hires Tibbons as a bodyguard for an expedition. Gargle may accompany him as a non-playable companion, preserving Tibbons as the only playable character. Their interests diverge and they part ways after a disagreement; they need not be enemies yet. Possible cause: Gargle wants to activate an ancient artifact and Tibbons considers it reckless. Destination, discovery, payment, combat participation and departure script remain open; the expedition need not visit the Angel Slime Shrine.
 - Elder Whiskerpaw asks Lyra to investigate why animals are behaving strangely and learn more about Radiant Blade.
 - Lyra and Halo leave town through the newly opened woodland path. Earlier woodland monsters can be comically easy.
 - Introduce Tibbons, a treasure hunter who links the heroes to the chapter's main area.
@@ -25,6 +28,8 @@ See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered que
 
 ## Chapter 3 — Dog village
 
+- Proposed only (Chapter 2 discussion, 2026-12-03): a Silkena-focused playable opening before meeting the established party, analogous to Tibbons's prologue. No approval of this structure yet.
+
 - Introduce Silkena, daughter of at least one former adventuring companion of Elder Whiskerpaw; whether both parents were companions is open.
 - Silkena and Tibbons immediately hit it off; innocent preteen flirtation inspired by Aang and Katara motivates their combo.
 - Dog village retains recognizable canine stereotypes and humor. Leah is slightly older than Lyra, a cameo foreshadowing her hero role in Paw Quest 2. Her parents preventing her from investigating is provisional.
@@ -35,6 +40,8 @@ See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered que
 - Boss identity, reformation mechanism, exact scripts, village customs and chapter progression remain open.
 
 ## Chapter 4 — Forest guardian
+
+- Proposed only (Chapter 2 discussion, 2026-12-03): retain the established party as the opening perspective rather than a solo Spruce prologue, preserving his corrupted-guardian introduction.
 
 - Corrupted Spruce is the mid-chapter boss. After defeat and cleansing, Spruce joins the party immediately.
 - This chapter includes a fight against Gargle, whom the party beats, leading to jealousy and his voluntary embrace of full corruption.
@@ -55,4 +62,4 @@ Gargle is the final antagonist; the mysterious benefactor's identity and motives
 Paw Quest 2 reveals the Dark Lord as the true nature of corruption and features Leah as a hero. Alice is Flora's younger sister. The user intends to incorporate her into the quest eventually; chapter, role and whether this is in Paw Quest 1 or a later game are not fixed. A concept sheet was generated from the user's drawing; final artwork and personality are not approved.
 
 ## Chapter 2 opening — approved travel and release integration
-After Chapter 1 completion, interaction with Elder Whiskerpaw initiates Chapter 2 when available. He assigns the investigation and teaches Lyra Homeward and Escape (0 MP, exploration only) in preparation for travel beyond familiar woodland; unlock new route. Exact teaching dialogue deferred. Before release he gives closing dialogue; loading does not automatically relocate the party or initiate a cutscene. See exploration-and-saving.md.
+After Chapter 1 completion, interaction with Elder Whiskerpaw initiates Chapter 2 when available. He assigns the investigation and teaches Lyra Homeward and Escape (0 MP, exploration only) in preparation for travel beyond familiar woodland; unlock new route. Exact teaching dialogue deferred. This describes Lyra's segment; the approved Tibbons prologue precedes the perspective switch. The interaction/release gate must be reconciled with that prologue before implementation. Before release he gives closing dialogue; loading does not automatically relocate the party or initiate a cutscene. See exploration-and-saving.md.
