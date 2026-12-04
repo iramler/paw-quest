@@ -25,6 +25,7 @@ p{margin:.45em 0 .85em}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #dialogue{position:absolute;z-index:2;bottom:4%;left:4%;right:4%;min-height:21%;display:flex;align-items:center;gap:1em;background:#25291ff7;border:1px solid #c0ae7b;border-radius:9px;padding:.6em .85em;box-shadow:0 5px 14px #14150fb0}
 #dialogue img{width:9%;max-height:75px;object-fit:contain;image-rendering:pixelated}
+#npc-portrait{flex:0 0 min(9%,50px);background-repeat:no-repeat}
 #dialogue strong{color:#ffdf9b;font-family:Georgia,serif;font-size:1.11em}
 #dialogue p{margin:.23em 0;line-height:1.4}
 #dialogue em{color:#efe2c3}

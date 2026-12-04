@@ -101,7 +101,7 @@ export const maps = {
     npcs: [
       {...actor('thimble','Thimble',21,9,'left'),art:'hedgehog'},
       {...actor('pebble','Pebble',34,18,'left'),art:'tortoise'},
-      {...actor('hazel','Hazel',41,13,'right'),art:'rabbit'},
+      {...actor('hazel','Hazel',41,13,'right'),sprite:'hazel'},
       {...actor('finn','Finn',25,11,'right'),art:'fox'},
       {...actor('poppy','Poppy',26,11,'left'),art:'fox'},
       {...actor('moss','Moss',26,23,'up'),art:'badger'},
@@ -115,7 +115,9 @@ export const maps = {
   },
   home: {
     name: 'Lyra’s home', tiles: interior(15,9,7,homeArt,[6,1,1,2]), art: homeArt,
-    npcs:[actor('mother','Mom',10,3),actor('father','Dad',4,4,'right'),
+    npcs:[
+      {...actor('mother','Mom',10,3),sprite:'calico-mother'},
+      {...actor('father','Dad',4,4,'right'),sprite:'orange-tabby-father'},
       {id:'bed',name:'Lyra’s bed',x:2,y:2,object:true},
       {id:'mirror',name:'Change Difficulty',...mirrorPosition,object:true},
       {id:'bookshelf',name:'Bookshelf',x:4,y:1,object:true},

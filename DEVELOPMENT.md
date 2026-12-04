@@ -86,3 +86,11 @@ The playtest report was traced to presentation. The woodland battle and combat s
 ### Willowbrook narrative refinements
 
 Scenes 01–05 use shared narrative-page data and semantic italics. Poppy’s No loop repeats the pleading gesture, and Buck’s farewell uses a separate saved clearance flag after mentor authorization. The Heartstone keeps its +5 maximum HP reward and is the first data-configured use of the reusable stat enhancement presentation. Effects use existing sprites, a small Canvas item and particles, and a short synthesized cue. Reduced-motion mode uses a shorter, subdued effect.
+
+### Approved NPC sprites
+
+The production exploration renderer uses four approved directional sheets for Mom, Dad, Hazel and the existing Lower Woodland Rabbit Lookout. See [asset mapping and registration](design/artwork-and-interface.md#approved-npc-sprite-integration). Runtime actor IDs, collision and dialogue remain unchanged.
+
+For a hands-on check, run `npm run dev` from the PR branch and open `http://127.0.0.1:8080/willowbrook/`. Speak to both parents, watch Hazel’s short stroll and follow her clue, then speak to the Rabbit Lookout on the route to the guarded chest. Check the rabbits’ ear height next to Lyra and the return to idle at the end of each stroll. Verify scale and legibility on a physical phone in landscape.
+
+Verification on the integration branch: 127 Node tests passed. Chromium at 1366 × 850 and emulated landscape touch at 844 × 390 loaded the production exploration page. The checks covered a fresh opening, existing ambient frame transitions, parent dialogue and facing, Hazel’s clue, Halo discovery, the Lookout’s warning, a scripted boar victory and collecting the guarded chest. The focused interactions used valid staged saves with the existing game state and the usual in-game controls. No page errors or failed asset requests were observed. Physical devices and visual acceptance remain open.
