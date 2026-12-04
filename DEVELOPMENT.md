@@ -39,6 +39,10 @@ See [Battle animations](design/battle-animations.md) for the design, asset prove
 
 See [Battle audio](design/battle-audio.md) for the approved source index, synchronized preview, loop boundaries and listening checks. With the server running, use `python tools/check-battle-audio.py` with Playwright Chromium.
 
+## Production battle verification
+
+See [Production battles and field healing](design/production-battle-integration.md) for the shared runtime, test routes, screenshots and remaining acceptance. With the local server running, run `python tools/check-production-battles.py` with Playwright Chromium for the continuous Chapter 1 route. Set `PAW_QUEST_STAGED=1` for short fixture-based input and defeat checks. The port, browser executable and optional capture directory can be set through `PAW_QUEST_URL`, `CHROMIUM` and `PAW_QUEST_CAPTURE`.
+
 ## Retained verification and development notes
 
 The dated notes below describe the build at the time of each check. Use the roadmap and current specifications for present status.

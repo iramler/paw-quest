@@ -12,7 +12,7 @@ import {beginEncounter,recordTravel} from '../src/engine/woodland.js';
 import {finishStoryBattle} from '../src/engine/chapter-finale.js';
 import {dialogueChoices,interactVillage,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
 import {createBattlePlayback} from '../src/ui/battle-playback.js';
-import {createBattleSession} from '../src/ui/trail-battle.js';
+import {createBattleSession} from '../src/ui/battle-session.js';
 import {explorationMusic} from '../src/data/music.js';
 
 const legacy=(difficulty='normal')=>{
@@ -204,25 +204,24 @@ test('elder concludes once and completed saves retain location and content gates
 test('production combo menu can cancel a replacement without losing the prior command',()=>{
   const state=purified();
   const begun=beginEncounter(state,{enemies:['amber_slime'],scripted:false},data);
-  const session=createBattleSession({...begun,data,render:()=>{},finish:()=>{},speed:1});
-  const click=label=>session.view().choices.find(choice=>choice[0]===label)[1]();
-  click('Attack');
-  click('Amber Slime');
-  assert.match(session.view().title,/Halo/);
-  click('Special');
-  click('Radiant Blade · 3 MP each');
-  assert.match(session.view().title,/Replace/);
-  click('Choose target');
-  click('Back');
-  assert.match(session.view().title,/Halo/);
-  click('Special');
-  click('Radiant Blade · 3 MP each');
-  click('Choose target');
-  click('Amber Slime');
-  assert.equal(session.view().title,'Battle in progress');
-  session.update(performance.now()+10000);
-  assert.ok(session.displayed.log.some(line=>line.includes('unleash Radiant Blade')));
-  assert.deepEqual(session.displayed.party.map(a=>a.mp),begun.battle.party.map(a=>a.mp-3));
+  const session=createBattleSession({...begun,data});
+  session.select('attack');
+  session.target('enemy_0');
+  assert.equal(session.active,'halo');
+  session.openSpecial();
+  session.select('radiant_blade','special');
+  assert.equal(session.phase,'warning');
+  session.confirm();
+  session.back();
+  assert.deepEqual(session.actions().map(action=>action.skill),['attack']);
+  session.select('radiant_blade','special');
+  session.confirm();
+  session.target('enemy_0');
+  assert.equal(session.phase,'review');
+  session.confirm();
+  while(session.phase==='playback')session.advance(60,3);
+  assert.ok(session.history.some(line=>line.includes('unleash Radiant Blade')));
+  assert.deepEqual(session.state.party.map(a=>a.mp),begun.battle.party.map(a=>a.mp-3));
 });
 
 test('reference completion save from the production browser round-trips in place',()=>{

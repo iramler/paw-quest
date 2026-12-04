@@ -136,3 +136,30 @@ export function drawAnimationEffects(ctx,spots,frame,scene,reduced) {
     }
   }
 }
+
+// The same effects follow the displayed actor snapshot through every phase,
+// including menus and held frames. The UI also supplies text and status icons.
+export function drawPersistentEffects(ctx,actor,spot,view,now,reduced) {
+  if(!actor.hp)return;
+  const x=view.x,y=view.y-spot.offset,scale=spot.w;
+  if(actor.entangled){
+    ctx.lineCap='round';
+    for(const [height,tilt] of [[.10,-.15],[.20,.12]]){
+      const point={x,y:y-spot.h*height};
+      ring(ctx,point,scale*.35,scale*.075,'35,72,35',.88,4,0,Math.PI,tilt);
+      ring(ctx,point,scale*.35,scale*.075,'151,200,88',.94,2,0,Math.PI,tilt);
+    }
+  }
+  if(actor.defendMultiplier){
+    const point={x,y:y-spot.h*.36};
+    ring(ctx,point,scale*.42,scale*.37,'250,215,140',.60,2,.20,Math.PI-.20);
+  }
+  if(Object.keys(actor.modifiers??{}).length){
+    const up=Object.values(actor.modifiers).some(modifier=>modifier.fraction>0);
+    const down=Object.values(actor.modifiers).some(modifier=>modifier.fraction<0);
+    const point={x,y:y-spot.h*.38};
+    const t=reduced?380:now;
+    if(up)rising(ctx,point,scale*.44,t,.55,'119,206,245',4);
+    if(down)rising(ctx,{x:x+scale*.18,y:point.y},scale*.35,t+250,.58,'218,156,240',4);
+  }
+}

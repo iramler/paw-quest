@@ -55,16 +55,7 @@ p{margin:.45em 0 .85em}
 #panel button:focus,#panel input:focus{outline:3px solid #f7d28b;outline-offset:2px}
 #panel button:focus{background:#59623c}
 
-#panel[data-mode=battle]{inset:auto 2% 2%;max-height:52%;padding:clamp(6px,1.5vw,15px);gap:.3em;background:#262a20f5;border:1px solid #b9a878;border-radius:8px;justify-content:flex-start}
-#panel[data-mode=battle] h2,#panel[data-mode=battle] p{margin:0}
-#panel[data-mode=battle] h2{font-size:clamp(1rem,2vw,1.4rem)}
-.battle-resources,.battle-log{font-size:.83em}
-.battle-log{color:#e5dabd}
 .bestiary-sprite{width:48px;height:40px;object-fit:contain;image-rendering:pixelated}
-@media (max-height:500px) and (orientation:landscape){
-  #panel[data-mode=battle]{max-height:46%;padding:5px 8px}
-  #panel[data-mode=battle] button{padding:.3em .55em}
-}
 
 body{overflow:hidden}
 main{
@@ -160,3 +151,6 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
 .battle-cue:empty{display:none}
 
 #world[data-mode=d]{image-rendering:auto}
+
+#panel button[aria-disabled=true]{opacity:.65;cursor:not-allowed}
+main:has(.production-battle:not([hidden])) > header #fullscreen{visibility:hidden}

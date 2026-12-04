@@ -1,0 +1,294 @@
+import {createBattleSession,titleCase} from './battle-session.js';
+import {createBattleRenderer} from './battle-visual-renderer.js';
+import {createBattleResultsAudio} from './battle-results-audio.js';
+import {showBattleResults} from './battle-results-view.js';
+import {mountBattleInterface} from './battle-interface-shell.js';
+import {
+  actionNarration,approximateHealth,battleLayout,battleSpeeds,canFocus,moveFocus,node,renderCommands,renderFighters,renderHistory,statusDetails,
+} from './battle-interface-view.js';
+
+const directions={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+
+export async function createProductionBattle(root,{data,audio,sounds,preferences,changePreferences,reduced,fullscreen}) {
+  mountBattleInterface(root,{tools:`
+    <button id="inspect" class="panel icon" type="button" aria-label="Inspect combatants" title="Inspect combatants">ⓘ</button>
+    <button id="battle-settings" class="panel" type="button">Settings</button>
+    <button id="battle-fullscreen" class="panel icon" type="button" aria-label="Toggle fullscreen">⛶</button>
+  `});
+  const get=id=>root.querySelector('#'+id);
+  const toolbar=get('toolbar'), commandBox=get('commands'), partyBox=get('party'), fighterBox=get('fighters'), narration=get('narration');
+  const renderer=await createBattleRenderer(get('stage').querySelector('canvas'),{production:true});
+  const resultsAudio=createBattleResultsAudio(audio);
+  const field=get('battlefield'), resultsBox=node('section','panel battle-results');
+  resultsBox.setAttribute('aria-label','Battle results');
+  resultsBox.hidden=true;
+  field.append(resultsBox);
+  const dialog=node('dialog','panel battle-dialog'), body=node('div','battle-dialog-content');
+  const dialogHeader=node('div','dialog-heading'), dialogTitle=node('h1');
+  dialogTitle.id='battle-dialog-title';
+  dialog.setAttribute('aria-labelledby',dialogTitle.id);
+  const close=node('button','','Done');
+  close.type='button';
+  dialogHeader.append(dialogTitle,close);
+  dialog.append(dialogHeader,body);
+  root.append(dialog);
+  let session, initial, layout, marked, title, endBattle, results, lastTick, returnFocus, paused, intro;
+
+  const actorName=id=>[...session.state.foes,...session.state.party].find(actor=>actor.id===id)?.name??'';
+  const options=()=>[...(dialog.open?dialog:root).querySelectorAll('button,input,select,[tabindex]')].filter(canFocus);
+  const labelButtons=()=>{
+    root.dataset.style=preferences().battleTheme==='c'?'c':'d';
+    for(const button of get('speed').querySelectorAll('button')){
+      button.setAttribute('aria-pressed',String(Number(button.dataset.speed)===preferences().battleSpeed));
+    }
+  };
+  function setSpeed(speed) {
+    if(!battleSpeeds.includes(speed)||preferences().battleSpeed===speed)return;
+    sounds.cancelAction();
+    if(!paused)sounds.resumeBed(session.frame,speed);
+    changePreferences({battleSpeed:speed});
+    labelButtons();
+  }
+  function syncNarration() {
+    let text=title;
+    if(session.error)text=session.error;
+    else if(intro>0)text=session.state.boss?'Gaunt blocks the way.':'An encounter!';
+    else if(session.phase==='target')text=titleCase(session.choice)+' · '+(session.multiTarget?'Confirm highlighted group':'Select target');
+    else if(session.phase==='playback')text=actionNarration(session.frame,actorName,session.state.round);
+    else if(session.phase!=='result')text+=' · Round '+(session.state.round+1);
+    if(narration.textContent!==text)narration.textContent=text;
+  }
+  function fighters() {
+    const focus=document.activeElement;
+    const fighter=focus.dataset.fighter;
+    const party=partyBox.contains(focus) && (focus.dataset.target??focus.dataset.actor);
+    renderFighters({session,visible:session.visible,interactive:intro<=0&&session.phase!=='result',
+      layout,marked,fighterBox,partyBox,chooseTarget:id=>commit(()=>session.target(id)),
+      chooseActor:id=>commit(()=>session.choose(id)),inspect});
+    if(fighter||party){
+      const box=fighter?fighterBox:partyBox;
+      [...box.querySelectorAll('button')].find(el=>fighter?el.dataset.fighter===fighter:
+        [el.dataset.actor,el.dataset.target].includes(party))?.focus({preventScroll:true});
+    }
+  }
+  function render(focus=false){
+    fighters();
+    syncNarration();
+    if(intro>0||results){commandBox.replaceChildren();return;}
+    renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,
+      result:()=>{}});
+    if(!focus||dialog.open)return;
+    const target=[...fighterBox.querySelectorAll('[data-target]')].find(el=>el.dataset.target===marked);
+    const remembered=[...commandBox.querySelectorAll('[data-special]')].find(el=>el.dataset.special===session.lastSpecial);
+    const first=target??remembered??commandBox.querySelector('.confirm-button, button:not([aria-disabled=true])')??get('log');
+    first.focus({preventScroll:!remembered});
+  }
+  function commit(change,feedback='confirm') {
+    const was=session.phase;
+    change();
+    if(session.phase==='target')marked=session.targets()[0]?.id;
+    if(session.error)sounds.menu('invalid');
+    else if(was!=='playback'&&session.phase==='playback')sounds.menu('round');
+    else sounds.menu(feedback);
+    render(true);
+  }
+  function beginTarget(id,origin){commit(()=>session.select(id,origin));}
+  function back() {
+    if(dialog.open){sounds.menu('back');dialog.close();return;}
+    if(intro>0||results||session.phase==='playback')return;
+    commit(()=>session.back(),'back');
+  }
+  function updateLayout() {
+    if(!session||root.hidden)return;
+    layout=battleLayout(renderer,initial,get);
+    fighters();
+  }
+  new ResizeObserver(updateLayout).observe(field);
+
+  function modal(label) {
+    if(!dialog.open)returnFocus=document.activeElement;
+    dialogTitle.textContent=label;
+    body.replaceChildren();
+    sounds.menu('confirm');
+    if(!dialog.open)dialog.showModal();
+    close.focus({preventScroll:true});
+  }
+  function log() {
+    if(dialog.open&&dialogTitle.textContent==='Battle log'){dialog.close();return;}
+    modal('Battle log');
+    const entries=node('div');
+    entries.id='entries';
+    entries.tabIndex=0;
+    entries.setAttribute('aria-label','Encounter history');
+    body.append(entries);
+    renderHistory(entries,session.history);
+    entries.focus({preventScroll:true});
+  }
+  function inspect(id) {
+    modal('Inspect combatants');
+    const {foes,party}=session.visible;
+    const selection=node('div','inspection-options'), detail=node('div','inspection-detail');
+    function show(actor){
+      for(const button of selection.children)button.setAttribute('aria-pressed',String(button.dataset.combatant===actor.id));
+      const enemy=foes.includes(actor);
+      detail.replaceChildren(node('h2','',actor.name));
+      if(enemy){
+        const description=actor.definition==='angel'?'A small winged slime held captive.':data.enemies[actor.definition].description;
+        if(description)detail.append(node('p','',description));
+        detail.append(node('p','',approximateHealth(actor)));
+        const observed=session.observedSkills(actor);
+        detail.append(node('p','','Observed abilities · '+(observed.map(titleCase).join(', ')||'None yet')));
+      }
+      const statuses=statusDetails(actor);
+      if(statuses.length)detail.append(...statuses.map(([mark,label,meaning])=>node('p','',mark+' '+label+' · '+meaning)));
+      else detail.append(node('p','','No active status effects'));
+    }
+    const actors=[...foes.filter(actor=>actor.hp),...party];
+    for(const actor of actors) {
+      const button=node('button','',actor.name);
+      button.type='button';
+      button.dataset.combatant=actor.id;
+      button.onclick=()=>show(actor);
+      selection.append(button);
+    }
+    body.append(selection,detail);
+    show(actors.find(actor=>actor.id===id)??actors[0]);
+  }
+  function settings() {
+    if(dialog.open&&dialogTitle.textContent==='Battle settings'){dialog.close();return;}
+    modal('Battle settings');
+    const theme=node('label','','Interface theme');
+    const select=node('select');
+    select.add(new Option('Navy and gold','d'));
+    select.add(new Option('Parchment','c'));
+    select.value=root.dataset.style;
+    select.onchange=()=>{changePreferences({battleTheme:select.value});labelButtons();};
+    theme.append(select);
+    body.append(theme);
+    for(const [group,name] of [['music','Music'],['effects','Sound effects']]){
+      const volume=node('label'), caption=node('span'), range=node('input'), mute=node('label','check'), check=node('input');
+      const key=group+'Volume', muted=group+'Muted';
+      range.type='range';range.min=0;range.max=100;range.step=5;range.value=preferences()[key];
+      function update(){caption.textContent=name+' volume · '+range.value+'%';}
+      range.oninput=()=>{changePreferences({[key]:range.valueAsNumber});update();};
+      check.type='checkbox';check.checked=preferences()[muted];
+      check.onchange=()=>changePreferences({[muted]:check.checked});
+      update();
+      volume.append(caption,range);
+      mute.append(check,'Mute '+name.toLowerCase());
+      body.append(volume,mute);
+    }
+  }
+  close.onclick=back;
+  dialog.addEventListener('cancel',event=>{event.preventDefault();back();});
+  dialog.addEventListener('close',()=>{
+    if(!session)return;
+    if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});
+    else if(results)results.focus();
+    else if(intro<=0&&session.phase!=='playback')render(true);
+  });
+  toolbar.onclick=event=>{if(event.target.dataset.speed)setSpeed(Number(event.target.dataset.speed));};
+  get('log').onclick=log;
+  get('inspect').onclick=()=>inspect();
+  get('battle-settings').onclick=settings;
+  get('battle-fullscreen').onclick=fullscreen;
+  root.addEventListener('pointerdown',()=>root.classList.remove('navigating'));
+  root.addEventListener('focusin',event=>{
+    if(session.phase!=='target'||!event.target.dataset.target)return;
+    marked=event.target.dataset.target;
+    for(const target of root.querySelectorAll('[data-target]')){
+      target.toggleAttribute('data-marker',session.multiTarget||target.dataset.target===marked);
+    }
+  });
+  function move(direction,fromPad=false) {
+    root.classList.add('navigating');
+    const choices=()=>session.phase==='target'&&!dialog.open&&document.activeElement.dataset.target
+      ? [...fighterBox.querySelectorAll('[data-target]')] : options();
+    moveFocus(direction,{fromPad,choices,entries:get('entries'),sounds});
+  }
+  function finish() {
+    const result=session.state, complete=endBattle;
+    session=null;
+    results=null;
+    resultsBox.hidden=true;
+    root.hidden=true;
+    sounds.stop();
+    // Recovery or the destination map chooses the new exploration track.
+    complete(result);
+    resultsAudio.stop();
+  }
+  return {
+    start({battle,rng,region,name,remembered,remember,finish}) {
+      session=createBattleSession({data,battle,rng,remembered,remember});
+      initial=battle;
+      title=name;
+      endBattle=finish;
+      results=null;
+      intro=reduced()?0:1450;
+      marked=null;
+      lastTick=undefined;
+      paused=false;
+      root.dataset.region=region;
+      root.hidden=false;
+      labelButtons();
+      updateLayout();
+      render(true);
+      if(intro>0)get('log').focus({preventScroll:true});
+    },
+    update(now) {
+      if(!session)return;
+      const dt=lastTick===undefined?0:Math.min(80,now-lastTick);
+      lastTick=now;
+      const wait=dialog.open||document.hidden;
+      const speed=preferences().battleSpeed;
+      if(paused!==wait) {
+        paused=wait;
+        sounds.cancelAction();
+        if(!paused)sounds.resumeBed(session.frame,speed);
+      }
+      root.toggleAttribute('data-reduced',reduced());
+      if(!wait&&intro>0){
+        intro-=dt*speed;
+        if(intro<=0)render(true);
+      } else if(!wait&&session.phase==='playback'){
+        if(session.advance(dt,speed,sounds.cue)){
+          if(session.phase==='result'){
+            // Keep the last action on-screen until the animation clock settles.
+            sounds.cancelAction();
+            const {state}=session;
+            if(['victory','defeat'].includes(state.outcome))resultsAudio.play(state.outcome);
+            commandBox.replaceChildren();
+            fighters();
+            results=showBattleResults(resultsBox,{start:initial,state,data,finish,audio:resultsAudio,reduced});
+          } else if(session.phase==='playback'){fighters();syncNarration();}
+          else render(true);
+        }
+      } else if(!wait&&results)results.update(dt);
+      if(session)renderer.draw(session.visible,layout,session.frame,now,reduced(),false);
+      audio.update();
+    },
+    key(event) {
+      if(event.ctrlKey||event.metaKey||event.altKey)return;
+      const key=event.key.toLowerCase();
+      if(event.repeat&&['enter','z',' '].includes(key)){event.preventDefault();return;}
+      if(key==='escape'||key==='x'){event.preventDefault();back();return;}
+      if(event.target.matches('input,select')&&!['z'].includes(key))return;
+      if(directions[key]){event.preventDefault();move(directions[key]);}
+      else if(key==='z'){event.preventDefault();document.activeElement.click();}
+      else if(key==='l'&&!event.repeat){event.preventDefault();log();}
+      else if(key==='i'&&!event.repeat){event.preventDefault();inspect();}
+    },
+    input(action) {
+      if(action==='cancel')back();
+      else if(action==='confirm'){
+        const current=document.activeElement;
+        if(!current.matches('select,input[type=range]'))(options().includes(current)?current:options()[0])?.click();
+      } else if(action==='menu')settings();
+      else if(action==='log')log();
+      else if(action==='inspect')inspect();
+      else move(action,true);
+    },
+    back,
+    suspend(){sounds.cancelAction();},
+  };
+}

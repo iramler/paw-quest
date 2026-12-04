@@ -1,6 +1,6 @@
 import {characterAsset,loadCharacterSheet} from './sprite-sheet.js';
 import {animationScene,lyraPose} from './battle-animation.js';
-import {drawAnimationEffects} from './battle-animation-effects.js';
+import {drawAnimationEffects,drawPersistentEffects} from './battle-animation-effects.js';
 import {battleFormation,enemyLabelSize} from './battle-formation.js';
 
 const provisional = id => '../../assets/experimental/battle-visual/'+id+'.webp';
@@ -28,15 +28,16 @@ const loadImage = async path => {
   return image;
 };
 
-export async function createBattleRenderer(canvas) {
+export async function createBattleRenderer(canvas,{production=false}={}) {
+  const assets=Object.entries(sprites).filter(([id])=>!production||!['tibbons','silkena','spruce'].includes(id));
   const extraNames={powerReady:'power_slash_ready',powerStrike:'power_slash_strike',raise:'raise'};
   const [lyra,halo,optional,...images]=await Promise.all([
     loadCharacterSheet('lyra','battle','battle.png'),loadCharacterSheet('halo','battle','battle.png'),
     Promise.allSettled(Object.values(extraNames).map(name=>loadImage(characterAsset('lyra','battle/'+name+'.png')))),
-    ...Object.values(sprites).map(([path])=>loadImage(path)),
+    ...assets.map(([, [path]])=>loadImage(path)),
   ]);
   const standalone=Object.fromEntries(Object.keys(extraNames).map((key,i)=>[key,optional[i].value]));
-  const art=Object.fromEntries(Object.keys(sprites).map((id,index)=>[id,images[index]]));
+  const art=Object.fromEntries(assets.map(([id],index)=>[id,images[index]]));
   const shapes={
     lyra:{width:.70,height:.68,float:0},
     halo:{width:.54,height:.39,float:.27},
@@ -109,9 +110,10 @@ export async function createBattleRenderer(canvas) {
       });
     }
     for(const {spot,actor,view,hurt,fade} of entries){
-      if(!actor.hp&&spot.side==='enemy'&&(!frame?.fallen?.includes(actor.id)||fade<=0))continue;
+      const scriptedResponse=actor.definition==='gaunt'&&frame?.action?.actor===actor.id&&frame.action.narration?.includes('enraged');
+      if(!actor.hp&&spot.side==='enemy'&&!scriptedResponse&&(!frame?.fallen?.includes(actor.id)||fade<=0))continue;
       ctx.save();
-      ctx.globalAlpha=fade;
+      ctx.globalAlpha=scriptedResponse?1:fade;
       ctx.fillStyle='#161c2477';
       ctx.beginPath();ctx.ellipse(view.x,view.y+1,Math.max(6,spot.w*.34),Math.max(2,spot.w*.06),0,0,2*Math.PI);ctx.fill();
       if(actor.id==='lyra'||actor.id==='halo'){
@@ -122,8 +124,12 @@ export async function createBattleRenderer(canvas) {
         ctx.translate(view.x,view.y-spot.offset);
         if(flip)ctx.scale(-1,1);
         if(!actor.hp&&spot.side==='party')ctx.rotate(-.30);
+        if(production&&actor.definition==='iron_beetle')ctx.filter='saturate(.5) brightness(.8)';
         ctx.drawImage(image,-spot.w/2,-spot.h,spot.w,spot.h);
       }
+      ctx.restore();
+      ctx.save();
+      drawPersistentEffects(ctx,actor,spot,view,now,reduced);
       ctx.restore();
     }
     drawAnimationEffects(ctx,spots,frame,staged,reduced);

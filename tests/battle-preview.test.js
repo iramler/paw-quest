@@ -117,14 +117,18 @@ test('Radiant Blade reuses the two-hero joint action and requires confirmation',
   attack(session);
   session.openSpecial();
   session.select('radiant_blade','special');
-  session.target('enemy_0');
-  assert.equal(session.phase,'decision');
+  assert.equal(session.phase,'warning');
+  session.confirm();
+  assert.equal(session.phase,'target');
+  session.target('obsolete-target');
   session.back();
   session.back();
   assert.equal(session.actions()[0].skill,'attack');
   session.openSpecial();
   session.select('radiant_blade','special');
+  session.confirm();
   session.target('enemy_0');
+  assert.equal(session.phase,'review');
   const before=session.state.party.map(actor=>actor.mp);
   session.confirm();
   complete(session);
@@ -198,17 +202,15 @@ test('Wait can be revised and canceled independently of attacks and Specials',()
   assert.equal(session.state.round,1);
 });
 
-test('invalid queue remains available for revision and reports the rejection',t=>{
+test('invalid queue remains available for revision and reports the rejection',()=>{
   const session=create();
   attack(session);
   attack(session);
   session.actions()[0].target='obsolete-target';
-  const warning=t.mock.method(console,'warn',()=>{});
   session.confirm();
   assert.equal(session.phase,'review');
   assert.equal(session.state.round,0);
   assert.match(session.error,/Invalid target.*Revise/);
-  assert.equal(warning.mock.callCount(),1);
   session.choose('lyra');
   attack(session);
   session.confirm();

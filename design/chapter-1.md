@@ -98,3 +98,7 @@ Gaunt’s 600 XP advances a level-5 entrant with 1,000–1,499 XP to level 6. Le
 **Implemented:** Gaunt’s encounter, rescue, purification, escort, village ending and Chapter 1 completion save are connected with provisional presentation. The objective presented to the player is to free Angel. Keep her mechanical loss condition undisclosed. The sandbox expresses it explicitly today. Preserve the approved Radiant Blade unlock at purification and the numerical defaults above.
 
 **Proposed:** Final dialogue outside the approved opening, release art and dungeon-level encounter tuning remain for review. See the [roadmap](../ROADMAP.md) and [open register](unresolved-decisions.md).
+
+### Production battle and field healing
+
+Chapter 1 uses the shared battle interface from the first random encounter through Gaunt and post-chapter play. The finale unlocks Radiant Blade during purification. The return journey provides ordinary woodland encounters where it can be used. [Field Specials](exploration-and-saving.md#field-specials) provide optional HP recovery between fights. See [production battle verification](production-battle-integration.md) for continuous and staged checks.

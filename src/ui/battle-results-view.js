@@ -1,0 +1,78 @@
+import {titleCase,specialDescription} from './battle-session.js';
+import {victoryProgression} from './battle-progression.js';
+import {node} from './battle-interface-view.js';
+
+export function showBattleResults(box,{start,state,data,finish,audio,reduced}) {
+  const victory=state.outcome==='victory';
+  const progress=victory?victoryProgression(start,state,data):null;
+  let screens, index=0, elapsed=0, bar, timer, focus;
+
+  function advancingButton(label,activate) {
+    const button=node('button','',label);
+    button.type='button';
+    button.onclick=activate;
+    box.append(button);
+    return button;
+  }
+  if (victory) {
+    screens=progress.stages.flatMap((stage,i)=>{
+      const gain=progress.levelPages[i];
+      return [{stage},...(gain?[{level:gain.level},...gain.heroes.map(hero=>({hero,level:gain.level}))]:[])];
+    });
+    screens.push({summary:true});
+  } else screens=[{summary:true}];
+
+  function next() {
+    if(index===screens.length-1){finish();return;}
+    index++;
+    render(true);
+  }
+  function render(moveFocus) {
+    const {stage,level,hero,summary}=screens[index];
+    elapsed=0;
+    timer=Infinity;
+    bar=null;
+    box.replaceChildren();
+    box.hidden=false;
+    box.classList.toggle('level-celebration',!!level&&!hero&&!reduced());
+    box.append(node('h2','',summary?{victory:'Victory',defeat:'The party fell',fled:'Escaped'}[state.outcome]:
+      (stage?'Party experience':hero?hero.name+' · Level '+level:'Party reaches level '+level+'!')));
+    if(stage) {
+      box.append(node('p','',(progress.gained?'+'+progress.gained+' XP · ':'')+'Level '+stage.level));
+      bar=node('progress','shared-xp');
+      bar.setAttribute('aria-label','Shared party experience');
+      bar.max=1;
+      bar.value=reduced()?stage.to:stage.from;
+      box.append(bar,node('p','',stage.level===stage.cap?'Chapter level cap reached':stage.xp+' / '+stage.required+' XP'));
+      timer=stage.from===stage.to||reduced()?600:1150;
+    } else if(hero) {
+      const table=node('dl','stat-gains');
+      for (const [stat,value] of Object.entries(hero.current)) {
+        const before=hero.previous[stat], increase=value-before;
+        table.append(node('dt','',stat.toUpperCase()),node('dd','',before+' → '+value+' (+'+increase+')'));
+      }
+      box.append(table);
+      for (const id of hero.learned) box.append(node('p','new-special','Learned '+titleCase(id)+' · '+specialDescription(id,data.skills[id])));
+      if(!hero.learned.length)timer=3800;
+    } else if(level) {
+      audio.celebrateLevel();
+      box.append(node('p','','Lyra and her party grow stronger.'));
+      timer=1800;
+    } else if (victory) {
+      box.append(node('p','',(progress.gained?'+'+progress.gained+' XP · ':'')+'Party level '+progress.to+(progress.to>progress.from?' (from '+progress.from+')':'')));
+    }
+    focus=advancingButton(summary?'Continue':'Next',next);
+    if(!summary)advancingButton('Skip to summary',()=>{index=screens.length-1;render(true);});
+    if(moveFocus)focus.focus({preventScroll:true});
+  }
+  render(true);
+  return {
+    focus:()=>focus.focus({preventScroll:true}),
+    update(ms) {
+      elapsed+=ms;
+      const {stage}=screens[index];
+      if(bar&&stage&&!reduced())bar.value=stage.from+(stage.to-stage.from)*Math.min(1,elapsed/800);
+      if(elapsed>=timer)next();
+    },
+  };
+}

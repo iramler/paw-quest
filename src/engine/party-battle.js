@@ -1,6 +1,8 @@
 import {deriveStats,damage,heal,awardXp,cumulativeXp,levelUpResources} from './calculations.js';
+import {restorationReason,restoreHealth} from './restoration.js';
 import {gauntAction,angelWibble,gauntOutcome} from './gaunt.js';
 const alive=xs=>xs.filter(x=>x.hp>0);
+const restorativeTargets=(actors,skill)=>skill.revive===undefined?alive(actors):actors.filter(actor=>!restorationReason(actor,skill));
 export const effectiveStat=(actor,stat)=>actor.stats[stat]*(1+(actor.modifiers?.[stat]?.fraction??0))*(stat==='def'?(actor.defendMultiplier??1):1);
 export function applyModifier(actor,stat,fraction,round,duration){
  actor.modifiers??={};
@@ -45,10 +47,18 @@ export function availableSkills(actor,data){
 }
 export const canWait = actor => actor?.hp>0 && !!actor.entangled;
 
-export function canRadiant(state,data){
+export function radiantRestrictions(state,data) {
  const combo=data.combos?.radiant_blade;
- return !!(combo&&state.radiantUnlocked&&state.outcome==='active'&&combo.participants.every(id=>state.party.some(a=>a.id===id&&a.hp>0&&a.mp>=combo.mpEach))&&!state.party.find(a=>a.id==='lyra').entangled);
+ if(!combo||!state.radiantUnlocked||state.outcome!=='active')return ['Radiant Blade is unavailable'];
+ return combo.participants.flatMap(id=>{
+  const member=state.party.find(actor=>actor.id===id);
+  const name=data.characters[id].name;
+  if(!member)return [name+' is not in the party'];
+  return [...(!member.hp?[name+' is knocked out']:[]),...(member.mp<combo.mpEach?[name+' needs '+combo.mpEach+' MP']:[]),
+   ...(id==='lyra'&&member.entangled?['Lyra is Entangled']:[])];
+ });
 }
+export const canRadiant=(state,data)=>radiantRestrictions(state,data).length===0;
 export function fleeChance(state,data){
  if(state.scripted||state.outcome!=='active')return 0;
  const rates=data.balance.flee[state.difficulty??'normal'];return rates[Math.min(state.fleeAttempts??0,rates.length-1)];
@@ -70,29 +80,35 @@ export function resolvePartyRound(previous,commands,data,rng,events){return reso
 function resolveRound(previous,commands,data,rng,forfeit,events){
  if(previous.outcome!=='active')return previous;
  const {balance,skills}=data;
- const combo=commands.length===1&&commands[0].skill==='radiant_blade';
- if(combo&&(!canRadiant(previous,data)||!alive(previous.foes).some(a=>a.id===commands[0].target)))throw new Error('Unavailable combo or target');
- const active=forfeit||combo?[]:alive(previous.party);
- if(!combo&&(commands.length!==active.length||new Set(commands.map(c=>c.actor)).size!==active.length))throw new Error('Choose one action per conscious hero');
- for(const c of (combo?[]:commands)){
+ const joint=commands.filter(command=>command.skill==='radiant_blade');
+ const combo=joint[0];
+ if(joint.length>1||combo&&(!canRadiant(previous,data)||!alive(previous.foes).some(a=>a.id===combo.target)||
+    (combo.actor!==undefined&&!data.combos.radiant_blade.participants.includes(combo.actor))))throw new Error('Unavailable combo or target');
+ const participants=combo?data.combos.radiant_blade.participants:[];
+ const individual=commands.filter(command=>command!==combo);
+ const active=forfeit?[]:alive(previous.party).filter(actor=>!participants.includes(actor.id));
+ if(individual.length!==active.length||new Set(individual.map(c=>c.actor)).size!==active.length)throw new Error('Choose one action per conscious hero');
+ for(const c of individual){
   const actor=active.find(a=>a.id===c.actor);
   if(c.skill==='wait'){
    if(!canWait(actor)||c.target!==undefined)throw new Error('Wait requires a conscious, Entangled hero and no target');
    continue;
   }
   if(!actor||!availableSkills(actor,data).includes(c.skill))throw new Error('Unavailable action');
-  const target=skills[c.skill].target;
+  const skill=skills[c.skill],target=skill.target;
   if(target==='enemy'||target==='ally'){
-   if(!alive(target==='enemy'?previous.foes:previous.party).some(a=>a.id===c.target))throw new Error('Invalid target');
+   const group=target==='enemy'?alive(previous.foes):restorativeTargets(previous.party,skill);
+   if(!group.some(a=>a.id===c.target))throw new Error('Invalid target');
   }
  }
  const state=structuredClone(previous);state.round++;state.log.push('Round '+state.round);
  // Record the state at each cue while it is still available. The resolver
  // remains authoritative and returns the completed round independently.
- const cue=events ? (event)=>events.push({...event,state:structuredClone({
+ const cue=events ? (event)=>events.push({...event,logLength:state.log.length,state:structuredClone({
   party:state.party,foes:state.foes,round:state.round,outcome:state.outcome,
  })}) : undefined;
- for(const a of (forfeit||combo?[]:alive(state.party))){
+ const individualActors=active.map(member=>state.party.find(actor=>actor.id===member.id));
+ for(const a of individualActors){
   const command=commands.find(c=>c.actor===a.id);
   if(command.skill==='defend'&&!a.entangled){
    a.defendMultiplier=skills.defend.defenseMultiplier;
@@ -101,7 +117,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    state.log.push(a.name+' defends (double effective DEF).');
   }
  }
- const order=[...(forfeit||combo?[]:alive(state.party)).filter(a=>!a.defendMultiplier).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
+ const order=[...individualActors.filter(a=>!a.defendMultiplier).map(a=>({a,hero:true})),...alive(state.foes).map(a=>({a,hero:false}))];
  if(combo){const participants=state.party.filter(a=>data.combos.radiant_blade.participants.includes(a.id));order.push({a:participants.reduce((a,b)=>effectiveStat(a,'spd')<=effectiveStat(b,'spd')?a:b),hero:true,combo:true});}
  // Fisher-Yates before stable speed sort gives uniform tie ordering.
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
@@ -113,8 +129,8 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    const def=data.combos.radiant_blade,participants=def.participants.map(id=>state.party.find(p=>p.id===id));
    const blocked=participants.some(p=>!p.hp||p.mp<def.mpEach)||participants[0].entangled;
    for(const p of participants)delete p.entangled;
-   if(blocked){cue?.({type:'state'});state.log.push('Radiant Blade is interrupted!');continue;}
-   const target=alive(state.foes).find(f=>f.id===commands[0].target)??alive(state.foes)[0];
+   if(blocked){state.log.push('Radiant Blade is interrupted!');cue?.({type:'action',actor:'lyra',skill:'wait',narration:'Radiant Blade is interrupted!'});continue;}
+   const target=alive(state.foes).find(f=>f.id===combo.target)??alive(state.foes)[0];
    for(const p of participants)p.mp-=def.mpEach;
    const narration='Lyra and Halo unleash Radiant Blade!';
    cue?.({type:'action',actor:'lyra',skill:'radiant_blade',targets:[target.id],narration});
@@ -156,8 +172,8 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   const s=skills[c.skill];let targets;
   if(s.target==='enemy')targets=[alive(opponents).find(t=>t.id===c.target)??alive(opponents)[0]];
   if(s.target==='enemies')targets=alive(opponents);
-  if(s.target==='ally')targets=alive(allies).filter(t=>t.id===c.target);
-  if(s.target==='allies')targets=alive(allies);
+  if(s.target==='ally')targets=restorativeTargets(allies,s).filter(t=>t.id===c.target);
+  if(s.target==='allies')targets=restorativeTargets(allies,s);
   if(s.target==='self')targets=[a];
   if(!targets?.length){if(restrained)cue?.({type:'state'});state.log.push(a.name+' has no valid target.');continue;}
   a.mp-=s.mp;
@@ -167,11 +183,11 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   for(const t of targets){
    if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);hits?.push({type:'damage',actor:t.id,amount:hit.amount,critical:hit.critical});state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
    if(s.status==='entangled'&&t.hp>0){t.entangled=true;state.log.push(t.name+' becomes tangled in vines!');}
-   if(s.heal!==undefined){const before=t.hp;t.hp=heal(t.hp,t.stats.hp,s.heal);state.log.push(t.name+' recovers '+(t.hp-before)+' HP.');}
+   if(s.heal!==undefined||s.revive!==undefined){const before=t.hp;t.hp=restoreHealth(t,s);state.log.push(t.name+(before?' recovers ':' revives with ')+(t.hp-before)+' HP.');}
   }
   const bossKnockout=state.boss&&state.foes.some(f=>!f.hp);
   if(!bossKnockout)for(const [stat,fraction] of Object.entries(s.selfModifiers??{})){applyModifier(a,stat,fraction,state.round,balance.modifierRounds);state.log.push(a.name+' '+stat.toUpperCase()+' modifier '+(fraction*100)+'%.');}
-  if(hits?.length||s.heal!==undefined||s.status||s.selfModifiers)cue?.({type:'impact',damage:hits});
+  if(hits?.length||s.heal!==undefined||s.revive!==undefined||s.status||s.selfModifiers)cue?.({type:'impact',damage:hits});
   if(bossKnockout)break;
  }
  for(const a of state.party)delete a.defendMultiplier;

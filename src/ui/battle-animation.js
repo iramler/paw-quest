@@ -59,7 +59,7 @@ const changes=(before,after,key,predicate,type)=>{
 
 export function createChoreographedPlayback(before,events) {
   const actions=[], audioCues=[];
-  let elapsed=0,state=before;
+  let elapsed=0,state=before,logLength=before.log?.length??0;
   for(let i=0;i<events.length;i++){
     const action=events[i];
     if(action.type==='state'){
@@ -67,6 +67,7 @@ export function createChoreographedPlayback(before,events) {
         event,time:elapsed,end:elapsed+300,
       });
       state=action.state;
+      logLength=action.logLength??logLength;
       continue;
     }
     if(action.type!=='action')continue;
@@ -88,13 +89,15 @@ export function createChoreographedPlayback(before,events) {
     const launchEvents=battleEvents(state,launch);
     if(plan.kind==='stance')launchEvents.push('defend');
     const cuesForAudio=[
-      {at:0,kind:'action'},...launchEvents.map(event=>({at:0,event})),
+      {at:0,kind:'action',action},...launchEvents.map(event=>({at:0,event})),
       ...abilityAudio(plan,impact).filter(c=>!(contactEvents.includes('miss')&&
         !damage.some(hit=>hit.amount>0)&&c.at===plan.impact)),
       ...contactEvents.map(event=>({at:plan.impact,event})),
     ];
     for(const c of cuesForAudio)audioCues.push({...c,time:elapsed+c.at,end:elapsed+plan.duration});
-    actions.push({start:elapsed,action,plan,launch,result,strike,damage,heals,revived,fallen,mp,cues});
+    actions.push({start:elapsed,action,plan,launch,result,strike,damage,heals,revived,fallen,mp,cues,
+      launchLog:action.logLength??logLength,impactLog:impact?.logLength??action.logLength??logLength});
+    logLength=impact?.logLength??action.logLength??logLength;
     elapsed+=plan.duration;
     state=result;
   }
@@ -105,8 +108,8 @@ export function createChoreographedPlayback(before,events) {
     cues:actions.flatMap(a=>a.cues.map(cue=>({...cue,time:a.start+cue.at,action:a.action}))),
     frame(time){
       const entry=actions.find(a=>time<a.start+a.plan.duration);
-      if(!entry)return {state,feedback:[]};
-      const {start,action,plan,launch,result,strike,damage,heals,revived,fallen,mp}=entry;
+      if(!entry)return {state,feedback:[],logLength};
+      const {start,action,plan,launch,result,strike,damage,heals,revived,fallen,mp,launchLog,impactLog}=entry;
       const t=Math.max(0,time-start), contact=t>=plan.impact, restored=t>=(plan.restore??plan.impact);
       const feedback=[
         ...(contact&&t-plan.impact<830?damage.map(hit=>({...hit,age:t-plan.impact})):[]),
@@ -116,7 +119,7 @@ export function createChoreographedPlayback(before,events) {
         ...(t<600?mp.map(hit=>({...hit,age:t})):[]),
       ];
       return {state:restored?result:contact?strike:launch,action,plan,t,feedback,contact,restored,
-        damage:contact?damage:[],fallen:contact?fallen:[],revived,healTargets:heals.map(hit=>hit.actor)};
+        logLength:contact?impactLog:launchLog, damage:contact?damage:[],fallen:contact?fallen:[],revived,healTargets:heals.map(hit=>hit.actor)};
     },
   };
 }

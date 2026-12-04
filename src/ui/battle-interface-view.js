@@ -1,0 +1,269 @@
+import {characterAsset} from './sprite-sheet.js';
+import {specialDescription,titleCase} from './battle-session.js';
+
+const effectsArt={tibbons:'../../assets/willowbrook-pixel/raccoon.webp',
+  silkena:'../../assets/experimental/battle-visual/silkena.webp',spruce:'../../assets/experimental/battle-visual/spruce.webp'};
+
+export function node(tag, cls, text) {
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!==undefined)el.textContent=text;
+  return el;
+}
+export const canFocus=element=>element && element.getClientRects().length && !element.disabled &&
+  !element.closest('[hidden]') && element.getAttribute('tabindex')!=='-1';
+
+export function statusDetails(actor) {
+  const statuses=[];
+  if(!actor.hp)statuses.push(['KO','Knocked out','This combatant cannot act.']);
+  if(actor.entangled)statuses.push(['≈','Entangled','Blocks physical actions, including Defend.']);
+  if(actor.defendMultiplier)statuses.push(['◆','Defending','Effective DEF is doubled.']);
+  if(actor.sleep)statuses.push(['Z','Sleep','The sleeping combatant cannot act.']);
+  if(actor.mute)statuses.push(['◌','Mute','Blocks spells.']);
+  if(actor.paralyze)statuses.push(['ϟ','Paralyzed','Prevents actions while active.']);
+  for(const [stat,modifier] of Object.entries(actor.modifiers??{})){
+    const direction=modifier.fraction>0?'increased':'decreased';
+    statuses.push([stat.toUpperCase()+(modifier.fraction>0?'↑':'↓'),stat.toUpperCase()+' '+direction,'Effective '+stat.toUpperCase()+' is '+direction+'.']);
+  }
+  return statuses;
+}
+export const approximateHealth=actor=>actor.hp/actor.stats.hp>.5?'Healthy':actor.hp/actor.stats.hp>.25?'Injured':'Critical health';
+
+function effects(actor) {
+  const result=node('span','effects');
+  const add=(mark,label)=>{
+    const icon=node('span','effect',mark);
+    icon.title=label;
+    icon.setAttribute('aria-label',label);
+    icon.setAttribute('role','img');
+    result.append(icon);
+  };
+  for(const [mark,label] of statusDetails(actor))add(mark,label);
+  return result;
+}
+function meter(value,max,kind) {
+  const track=node('span','meter '+(kind==='enemy'?'enemy-meter':''));
+  const fill=node('span','fill');
+  const fraction=max>0?value/max:0;
+  fill.style.setProperty('--fill',100*fraction+'%');
+  fill.style.setProperty('--meter',kind==='mp'?'var(--blue)':'var(--green)');
+  fill.style.setProperty('--enemy-color',fraction>.5?'var(--green)':fraction>.25?'var(--amber)':'var(--red)');
+  track.append(fill);
+  track.setAttribute('aria-hidden','true');
+  return track;
+}
+function resource(label,value,max) {
+  const el=node('span','resource');
+  el.append(node('span','',label),node('span','',value+'/'+max),meter(value,max,label.toLowerCase()));
+  return el;
+}
+function queueLabel(command) {
+  return command?titleCase(command.skill):'';
+}
+export function actionNarration(frame,actorName,round) {
+  const action=frame?.action;
+  const first=frame?.feedback.find(hit=>hit.type!=='mp');
+  if(first){
+    const name=actorName(first.actor);
+    if(first.type==='revive')return name+' returns with '+first.amount+' HP';
+    if(first.type==='heal')return name+' recovers '+first.amount+' HP';
+    if(first.type==='miss')return actorName(action.actor)+' misses '+name;
+    return name+' takes '+first.amount+' damage';
+  }
+  return action?action.narration??actorName(action.actor)+' · '+titleCase(action.skill):'Resolving round '+(frame?.state.round||round);
+}
+export function renderFighters({session,visible,interactive,layout,marked,fighterBox,partyBox,chooseTarget,chooseActor,inspect}) {
+  const {phase}=session;
+  const actors=new Map([...visible.foes,...visible.party].map(actor=>[actor.id,actor]));
+  const targets=interactive&&phase==='target'?session.targets():[];
+  const targetIds=new Set(targets.map(actor=>actor.id));
+  const group=interactive&&phase==='target'&&session.multiTarget;
+  const isMarked=id=>targetIds.has(id)&&(group||marked===id);
+
+  fighterBox.replaceChildren(...layout.spots.map(spot=>{
+    const actor=actors.get(spot.id), enemy=spot.side==='enemy';
+    const valid=targetIds.has(actor.id);
+    const inspectable=inspect&&enemy&&interactive&&phase!=='target'&&actor.hp;
+    const item=node(valid||inspectable?'button':'div',['fighter',!enemy&&'ally',spot.boss&&'boss'].filter(Boolean).join(' '));
+    item.dataset.fighter=actor.id;
+    item.style.left=spot.x+'px';
+    item.style.top=spot.y+'px';
+    item.style.setProperty('--sprite-width',spot.w+'px');
+    item.style.setProperty('--hit-width',spot.hitWidth+'px');
+    item.style.setProperty('--hit-top',spot.hitTop-spot.y+'px');
+    item.style.setProperty('--hit-height',spot.hitHeight+'px');
+    item.style.setProperty('--label-width',spot.labelWidth+'px');
+    item.hidden=!actor.hp&&enemy;
+    if(enemy) {
+      const tags=effects(actor);
+      const info=node('span','enemy-info');
+      if(tags.childElementCount)info.append(tags);
+      const label=approximateHealth(actor);
+      item.setAttribute('aria-label',actor.name+', '+label);
+      info.append(node('span','enemy-name',actor.name),meter(actor.hp,actor.stats.hp,'enemy'));
+      item.append(info);
+    }
+    if(valid) {
+      item.type='button';
+      item.dataset.target=actor.id;
+      if(!enemy)item.setAttribute('aria-label','Target '+actor.name);
+      item.onclick=()=>{if(item.isConnected)chooseTarget(actor.id);};
+    }
+    if(inspectable) {item.type='button';item.dataset.inspect=actor.id;item.onclick=()=>inspect(actor.id);}
+    item.toggleAttribute('data-marker',isMarked(actor.id));
+    item.toggleAttribute('data-active',interactive&&actor.id===session.active && ['command','special'].includes(phase));
+    return item;
+  }));
+  partyBox.dataset.count=visible.party.length;
+  partyBox.replaceChildren(...visible.party.map(actor=>{
+    const valid=targetIds.has(actor.id);
+    const commandable=interactive&&actor.hp&&['command','special','review'].includes(phase);
+    const item=node(valid||commandable?'button':'div','panel hero-panel');
+    if(valid||commandable)item.type='button';
+    const portrait=node('img');
+    portrait.alt='';
+    portrait.src=effectsArt[actor.id]?new URL(effectsArt[actor.id],import.meta.url):characterAsset(actor.id,'overworld/portrait.png');
+    const details=node('span');
+    const label=node('span','hero-name',actor.name);
+    label.append(' ',effects(actor));
+    const queued=interactive?session.queued(actor.id):null;
+    details.append(label,resource('HP',actor.hp,actor.stats.hp),resource('MP',actor.mp,actor.stats.mp),
+      node('span','queued',!actor.hp?'Knocked out':queueLabel(queued)));
+    item.append(portrait,details);
+    item.toggleAttribute('data-active',interactive&&actor.id===session.active && phase!=='playback');
+    item.toggleAttribute('data-ko',!actor.hp);
+    item.toggleAttribute('data-marker',isMarked(actor.id));
+    if(valid) {
+      item.dataset.target=actor.id;
+      item.onclick=()=>{if(item.isConnected)chooseTarget(actor.id);};
+    } else if(commandable) {
+      item.dataset.actor=actor.id;
+      item.onclick=()=>chooseActor(actor.id);
+    }
+    return item;
+  }));
+}
+
+export function renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,result}) {
+  function actionButton(label, activate, {disabled=false, detail, cls}={}) {
+    const button=node('button',cls,label);
+    button.type='button';
+    // Keep unavailable controls focusable and announce the reason. Activation
+    // produces the approved unavailable cue and never enters the command flow.
+    if(disabled)button.setAttribute('aria-disabled','true');
+    if(detail)button.append(node('span','sub',detail));
+    button.onclick=()=>{
+      if(!button.isConnected)return;
+      audio.unlock();
+      if(disabled){sounds.menu('invalid');return;}
+      activate();
+    };
+    return button;
+  }
+
+  const {phase,active}=session;
+  commandBox.classList.toggle('target-controls',phase==='target');
+  commandBox.replaceChildren();
+  const heading=label=>commandBox.append(node('h2','',label));
+  const add=(label,activate,options)=>commandBox.append(actionButton(label,activate,options));
+  if(phase==='command') {
+    heading(actorName(active));
+    for(const [id,label] of [['attack','Attack'],['special','Special'],[session.defenseCommand,titleCase(session.defenseCommand)],['flee','Flee']]) {
+      const reason=id==='special'?(session.specials().length?'':'No learned abilities'):session.blocked(id);
+      const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
+      add(label,activate,{disabled:reason,detail:reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')});
+    }
+    if(session.actions().length)add('Back',back);
+  } else if(phase==='special') {
+    heading(actorName(active)+' · Special');
+    const list=node('div','choices');
+    for(const id of session.specials()) {
+      const def=data.skills[id], reason=session.blocked(id);
+      const cost=def?def.mp+' MP':data.combos[id].mpEach+' MP each';
+      const effect=specialDescription(id,def);
+      const button=actionButton(titleCase(id),()=>beginTarget(id,'special'),{disabled:reason,detail:[cost,effect,reason].filter(Boolean).join(' · ')});
+      button.dataset.special=id;
+      list.append(button);
+    }
+    commandBox.append(list);
+    add('Back',back);
+  } else if(phase==='target') {
+    add('Cancel target',back);
+  } else if(phase==='review') {
+    heading('Confirm round');
+    const list=node('div','choices');
+    for(const action of session.actions()) {
+      const combo=data.combos[action.skill];
+      const kind=(data.skills[action.skill]??combo)?.target;
+      const target=action.target?actorName(action.target):kind==='enemies'?'All enemies':kind==='allies'?'All allies':'';
+      list.append(actionButton((combo?combo.participants.map(actorName).join(' + '):actorName(action.actor))+' · '+queueLabel(action),
+        ()=>commit(()=>session.choose(action.actor)),{detail:target}));
+    }
+    add('Resolve round',()=>commit(()=>session.confirm()),{cls:'confirm-button'});
+    commandBox.append(list);
+  } else if(phase==='decision'||phase==='warning') {
+    const flee=phase==='decision';
+    heading(flee?'Flee encounter?':'Replace queued actions?');
+    commandBox.append(node('p','',flee?'The party will attempt to escape together.':
+      'Radiant Blade reserves Lyra and Halo. Queued actions are replaced only after you choose a target.'));
+    add(flee?'Attempt escape':'Choose target',()=>commit(()=>session.confirm()),{cls:'confirm-button'});
+    add('Back',back);
+  } else if(phase==='result') result({heading,add});
+}
+export function moveFocus(direction,{fromPad,choices,entries,sounds}) {
+  const current=document.activeElement;
+  if(current.type==='range'&&fromPad&&['left','right'].includes(direction)){
+    if(direction==='left')current.stepDown();else current.stepUp();
+    current.dispatchEvent(new Event('input',{bubbles:true}));
+    sounds.menu('nav');
+    return;
+  }
+  if(current.tagName==='SELECT'&&fromPad&&['left','right'].includes(direction)) {
+    current.selectedIndex=(current.selectedIndex+current.length+(direction==='left'?-1:1))%current.length;
+    current.dispatchEvent(new Event('change',{bubbles:true}));
+    sounds.menu('nav');
+    return;
+  }
+  if(current===entries&&['up','down'].includes(direction)) {
+    current.scrollBy(0,direction==='up'?-52:52);
+    return;
+  }
+  const items=choices(), horizontal=['left','right'].includes(direction);
+  const sign=['left','up'].includes(direction)?-1:1;
+  const center=el=>{
+    const b=el.getBoundingClientRect();
+    return {x:b.left+b.width/2,y:b.top+b.height/2};
+  };
+  const origin=center(current);
+  const ranked=items.filter(el=>el!==current).map(el=>{
+    const point=center(el), dx=point.x-origin.x, dy=point.y-origin.y;
+    return {el,along:(horizontal?dx:dy)*sign,away:Math.abs(horizontal?dy:dx)};
+  }).filter(item=>item.along>4).sort((a,b)=>(a.along+2.4*a.away)-(b.along+2.4*b.away));
+  let next=ranked[0]?.el;
+  if(!next&&current.dataset.target) {
+    const index=items.indexOf(current);
+    next=items[(index+sign+items.length)%items.length];
+  }
+  if(!items.includes(current)&&!next)next=items[0];
+  if(next&&next!==current){next.focus();sounds.menu('nav');}
+}
+
+export const battleSpeeds=[1,1.5,2,3];
+export const battleSpeed=value=>battleSpeeds.includes(value)?value:1;
+
+export function battleLayout(renderer, state, get) {
+  const field=get('battlefield'), toolbar=get('toolbar');
+  const width=field.clientWidth, height=field.clientHeight;
+  return renderer.layout(state,{width,height,
+    sideInset:Math.max(toolbar.offsetLeft,field.clientWidth-toolbar.offsetLeft-toolbar.offsetWidth),
+    header:toolbar.offsetTop+toolbar.offsetHeight,
+    menuWidth:Math.max(142,Math.min(width*.29,340)),
+  });
+}
+
+export function renderHistory(entries, logs) {
+  entries.replaceChildren();
+  if(!logs.length)entries.append(node('p','','Round history will appear here.'));
+  for(const line of logs)entries.append(/^Round \d+$/.test(line)?node('h2','',line):node('p','',line));
+  entries.scrollTop=entries.scrollHeight;
+}

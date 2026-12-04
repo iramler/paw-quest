@@ -6,8 +6,8 @@ export function gauntAction(actor,state,data,rng,cue){
   const action='Gaunt squeezes '+(state.bossStory?'the captive slime':angel.name)+'!';
   cue?.({type:'action',actor:actor.id,skill:'heal',targets:[actor.id],narration:action});
   const before=actor.hp;actor.hp=heal(actor.hp,actor.stats.hp,b.heal);
-  cue?.({type:'impact'});
-  state.log.push(action+' Gaunt recovers '+(actor.hp-before)+' HP.');return null;
+  state.log.push(action+' Gaunt recovers '+(actor.hp-before)+' HP.');
+  cue?.({type:'impact'});return null;
  }
  const weights=actor.hp>actor.stats.hp*b.threshold?b.healthyWeights:b.lowWeights;
  const skill=actor.mp>=data.skills.wing_buffet.mp&&rng()*100>=weights.attack?'wing_buffet':'attack';
