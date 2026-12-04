@@ -28,7 +28,8 @@ See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered que
 
 ## Chapter 3 — Dog village
 
-- Proposed only (Chapter 2 discussion, 2026-12-03): a Silkena-focused playable opening before meeting the established party, analogous to Tibbons's prologue. No approval of this structure yet.
+- Approved (Chapter 3 scratchpad, 2026-12-03): Silkena begins as the sole playable character, analogous to Tibbons's Chapter 2 prologue, before meeting the established party. Exact progression, perspective switch and recruitment remain open.
+- Provisional opening premise: angel slimes are appearing more frequently. Possible hooks include an injured visitor, a mysterious gathering, disappearances, or Silkena's parents recalling a similar phenomenon from their adventures with Whiskerpaw. The gathering is an assistant-preferred suggestion, not a selected plot. Increased appearances may be a response to spreading corruption, but neither the cause nor historical rarity is established. Preserve Halo's distinctive role; avoiding another permanent angel slime companion is a suggestion only. The opening may build on Chapter 2's shrine discoveries without fixing those revelations.
 
 - Introduce Silkena, daughter of at least one former adventuring companion of Elder Whiskerpaw; whether both parents were companions is open.
 - Silkena and Tibbons immediately hit it off; innocent preteen flirtation inspired by Aang and Katara motivates their combo.
