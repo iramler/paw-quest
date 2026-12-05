@@ -19,7 +19,7 @@ Use the [status definitions](../ROADMAP.md#status-conventions). Approved working
 
 | Area | Status | Decision or scope |
 |---|---|---|
-| Bestiary discovery and disclosure | Proposed | The first-defeat full bestiary entry was previously approved. Review how to carry it into the detailed bestiary alongside the newer observed-ability-only *battle inspection* rule. Current discovery/count records are implemented. Undiscovered entries, final UI and cross-feature discovery rules remain open. |
+| Bestiary discovery and disclosure | Implemented / Proposed | Twenty individual defeats unlock an ordinary species’s complete combat stats. Boss/captive discovery, undiscovered entries, and final UI remain open. Battle inspection keeps its existing disclosure rules. |
 | Status icon artwork | Proposed | Shared icon treatment and hidden remaining durations are approved. The shared presentation is a Christmas target. Choose final icon shapes and motion, and exercise Chapter 1 status mechanics. |
 | Input bindings | Proposed | Validate keyboard/controller mappings and conflicts for the log, live speed, inspection and revised confirmation before Christmas acceptance, with visible focus and touch access. Existing exploration mappings remain documented. |
 | Combat sound assets | Deferred | Event types, frame sync and independent volume are approved. Select recordings, mix priorities and volume limits separately. |
@@ -43,3 +43,7 @@ The [pre-consolidation register](https://github.com/iramler/paw-quest/blob/7195a
 ### December 4 playtest defaults to review
 
 Review Walk and Run pace, Abilities terminology, new prop dialogue, enemy timing, expanded text layouts and alternate palette readability on actual devices. The Bestiary’s progressive disclosure preview leaves the established first-defeat policy active. Decide which details to gate, what experience counts and whether grouping is by species or family. The well is approved as Willowbrook’s landmark. Future well-to-well travel rules and unlocks remain separate. See [refinements](playtest-refinements.md).
+
+## December 5 decisions pending
+
+Confirm actual 8BitDo Y/RB layout, narrow-landscape readability, 1× feedback timing, title autoplay and cue mix. Evaluate progression in Upper Woodland, cave entry and Hard boss readiness. A Songbird supporting the guarded boar and a weaker Halo basic attack remain counterfactuals for review. A Buck practice encounter needs ending, repeatability and recovery rules. Dedicated introduction, battle and boss tracks are open. Later seasonal scenery, a water source for the spring and remaining NPC artwork are tracked separately. The [December 5 traceability table](december-5-playtest.md#feedback-traceability) distinguishes observations, decisions and deferred work.

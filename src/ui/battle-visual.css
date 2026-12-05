@@ -242,3 +242,15 @@ body.battle-sandbox { margin:0; }
 .battle-ui .hero-panel[data-acting]{outline:2px solid var(--accent);outline-offset:-3px}
 .battle-ui .hero-panel[data-aim]{border-style:dashed;border-color:var(--ink)}
 [data-reduced-motion] .battle-ui .fighter::before{animation:none}
+.production-battle .fighter .hero-scene-hp {
+  position:absolute;left:50%;top:calc(-1 * var(--hit-top) + 8px);transform:translateX(-50%);
+  width:clamp(28px,var(--sprite-width),73px);pointer-events:none;
+}
+.production-battle .hero-scene-hp .meter{height:7px;margin:0;width:100%;border-color:#19172b;box-shadow:0 0 0 1px #ffefd6}
+.production-battle .party-effects{display:flex;flex-wrap:wrap;gap:3px;margin:.15em 0}
+.production-battle .party-effects .effect{max-width:100%}
+.production-battle[data-enemy-ability] #narration{border:2px solid var(--accent);font-weight:750;box-shadow:0 0 0 2px #181525}
+.production-battle #commands button:focus,.production-battle.navigating #commands button:focus{
+  outline:3px double #fff1ae;outline-offset:-4px;background:var(--selection);font-weight:800;
+}
+.production-battle .level-portrait{height:clamp(35px,12vh,78px);width:auto;object-fit:contain}

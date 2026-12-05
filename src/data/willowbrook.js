@@ -36,14 +36,14 @@ for (const {art, x, y, w, door} of [
   if (door) grid[y + 4][door] = 'd';
   villageArt.push(scenery(art, x - .25, y - 2.15, w + .5, 7.2, y + 4.7));
 }
-for (const [index, [x,y]] of [
+for (const [x,y] of [
   [4,3],[6,8],[3,14],[5,21],[2,29],[14,2],[26,3],[30,5],[44,3],
   [43,9],[14,11],[44,12],[45,17],[14,25],[16,29],[43,28],[45,26],[42,11],
   [19,1],[22,1],[32,2],[38,1],[46,5],[14,19],[22,26],[34,29],
   [1,9],[2,19],[6,27],[29,30],[47,11],[47,18],[30,1],[24,30],
-].entries()) {
+]) {
   grid[y][x] = '#';
-  villageArt.push(scenery(index % 3 === 1 ? 'amber-tree' : 'oak', x - 1, y - 2.45, 3, 3.5, y + .8));
+  villageArt.push(scenery('oak', x - 1, y - 2.45, 3, 3.5, y + .8));
 }
 for (const [x,y] of [[14,6],[17,10],[23,8],[32,9],[35,10],[22,12],[35,17],[24,20],[31,21],[39,25],[15,27],[32,25],[21,28],[44,19],[39,11],[3,17],[3,24],[6,14]]) {
   villageArt.push(scenery('flowers', x, y + .15, 1, .65));
@@ -57,12 +57,14 @@ for (const y of [3,7,10,14,18,22,26,29]) {
   villageArt.push(scenery('bank-rocks',east-.74,y+.16,.89,.69));
   if (y%2===0) villageArt.push(scenery('bank-rocks',7.44,y-.75,.83,.66));
 }
-grid[13][44] = '#';
+export const haloBush={x:24,y:24};
+grid[haloBush.y][haloBush.x]='#';
 // This garden has four separate blooms, using the existing pixel palette.
-for (const [x,y] of [[25.2,22.1],[25.85,22.1],[25.43,22.65],[26.05,22.65]]) {
+for (const [x,y] of [[33.7,22.1],[34.35,22.1],[33.92,22.65],[34.55,22.65]]) {
   villageArt.push(scenery('garden-flower',x,y,.48,.58));
 }
-villageArt.push(scenery('shrub', 43.5, 12.5, 2, 1.5, 13.85));
+villageArt.push({...scenery('shrub',24-.5,24-.5,2,1.5,24.85),haloBush:true});
+villageArt.push(scenery('canoe',12.05,27.15,2.5,1.35,28.48));
 villageArt.push(scenery('sign', 42.9, 15.85, 1.15, 1.25, 16.85));
 grid[16][43] = '#';
 
@@ -102,19 +104,20 @@ export const maps = {
   village: {
     name: 'Willowbrook',
     well:{id:'willowbrook-well',arrival:{x:29,y:16}},
+    guardApproach:{x:44,rows:[12,16]},
     boundaryThought:'I should stick to the path when leaving town.',
     tiles: grid.map(row => row.join('')), art: villageArt,
     npcs: [
-      {...actor('thimble','Thimble',21,9,'left'),art:'hedgehog'},
-      {...actor('pebble','Pebble',34,18,'left'),art:'tortoise'},
-      {...actor('hazel','Hazel',41,13,'right'),sprite:'hazel'},
-      {...actor('finn','Finn',25,11,'right'),art:'fox'},
-      {...actor('poppy','Poppy',26,11,'left'),art:'fox'},
-      {...actor('moss','Moss',26,23,'up'),art:'badger'},
+      {...actor('thimble','Thimble',22,9,'left'),art:'hedgehog'},
+      {...actor('pebble','Velma',41,13,'left'),art:'tortoise'},
+      {...actor('hazel','Hazel',24,22,'right'),sprite:'hazel'},
+      {...actor('finn','Dagur',25,11,'right'),art:'fox'},
+      {...actor('poppy','Heather',26,11,'left'),art:'fox'},
+      {...actor('moss','Moss',34,21,'up'),art:'badger'},
       {...actor('dock','Dock',12,14,'left'),art:'otter'},
       {...actor('eugene','Eugene',24,12,'right'),art:'raccoon'},
-      {...actor('buck','Buck',46,14,'left'),art:'deer'},
-      {id:'bush',name:'Bush',x:44,y:13,object:true},
+      {...actor('buck','Buck',46,14,'left'),art:'deer',scale:1.32},
+      {id:'bush',name:'Bush',...haloBush,object:true},
       {id:'sign',name:'Trail sign',x:43,y:16,object:true},
     ],
     doors: [{x:20,y:7,map:'home',toX:7,toY:7},{x:37,y:7,map:'elder',toX:6,toY:5}],

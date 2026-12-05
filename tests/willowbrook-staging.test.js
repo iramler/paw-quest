@@ -6,10 +6,10 @@ import {advanceAmbient,discoveryPose,residentPose} from '../src/ui/willowbrook-s
 
 test('Halo is visible west of the bush and walks around its collision tile from every approach',()=>{
  const village=maps.village;
- const shrub=village.art.find(item=>item.art==='shrub');
+ const shrub=village.art.find(item=>item.haloBush);
  const start=discoveryPose({},'emerge',false,0);
  assert.ok(start.x+.5<shrub.x);
- const [west,south,east]=[{x:43,y:13},{x:44,y:14},{x:45,y:13}];
+ const [west,south,east]=[{x:23,y:24},{x:24,y:25},{x:25,y:24}];
  for (const lyra of [west,south,east]) {
   for (let i=0;i<=60;i++) {
    const pose=discoveryPose(lyra,'approach',true,i/60);

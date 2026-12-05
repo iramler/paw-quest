@@ -29,8 +29,11 @@ def fixtures():
         edge:fixture('village',1,12,'left'),
         exit:fixture('village',43,14,'right'),
         dad:fixture('home',4,5,'up'),
+        title:fixture('home',7,7,'down',{opening:{...ready.opening,titleSeen:false}}),
+        guard:fixture('middle',23,6,'up',{party}),
+        pond:fixture('lower',20,25,'up'),
         battle:fixture('lower',2,13,'right',{party,
-          encounter:{zone:'woodland',steps:0,threshold:1,seed:42000}}),
+          encounter:{zone:'woodland',steps:0,threshold:1,seed:42000,trailQuarter:2}}),
       }));
     """], text=True))
 
@@ -54,7 +57,7 @@ def usability_exploration(browser, saves):
     page.on("pageerror", lambda error: errors.append(str(error)))
     enter(page)
     button(page, "Accessibility").click()
-    for size, factor in [("standard",1),("large",1.22),("extra-large",1.45)]:
+    for size, factor in [("standard",1),("large",1.33),("extra-large",1.55)]:
         page.get_by_label("Text size",exact=True).select_option(size)
         expect(page.locator("html")).to_have_attribute("data-text-size",size)
         assert page.locator(".text-sample").evaluate("e=>getComputedStyle(e).fontSize")==f"{16*factor:g}px"
@@ -73,6 +76,16 @@ def usability_exploration(browser, saves):
     capture(page,"extra-large-dialogue")
     drain(page)
 
+    enter(page,saves["title"])
+    page.keyboard.press("ArrowDown")
+    expect(page.locator("#chapter-title")).to_be_visible()
+    page.wait_for_timeout(3400)
+    expect(page.locator("#chapter-title")).to_be_visible()
+    page.locator("#skip-chapter").click()
+    expect(page.locator("#chapter-title")).to_be_hidden()
+
+    enter(page,saves["pond"])
+    capture(page,"lower-woodland-pond")
     enter(page,saves["well"])
     expect(page.locator("#prompt")).to_have_text("Village well")
     capture(page,"willowbrook-well")
@@ -165,7 +178,7 @@ def narrow_landscape(browser,saves):
         if size!="standard":
             capture(page,f"{size}-mobile-dialogue")
         button(page,"Close").tap()
-        for name in ("Party","Quests","Bestiary","Save","Load"):
+        for name in ("Party","Journal","Bestiary","Save","Load"):
             button(page,"Menu").tap()
             button(page,name).tap()
             expect(page.get_by_role("heading",name=name,exact=True)).to_be_visible()
@@ -173,11 +186,23 @@ def narrow_landscape(browser,saves):
             button(page,"Back").tap()
 
         enter(page,saves["battle"])
+        if page.locator("#movement").inner_text() == "Run":
+            page.locator("#movement").tap()
         page.locator("#movement").tap()
         expect(page.locator("#movement")).to_have_text("Run")
-        pad(page,10)
-        expect(page.locator("#movement")).to_have_text("Walk")
-        page.locator('.pad [data-dir="right"]').tap()
+        pad(page,3)
+        expect(page.get_by_role("heading",name="Menu",exact=True)).to_be_visible()
+        pad(page,3)
+        expect(page.locator("#movement")).to_have_text("Run")
+        if size == "standard":
+            page.evaluate("window.padButtons[15]=true")
+            expect(page.locator("#commands").get_by_role("button",name="Attack",exact=True)).to_be_focused()
+            page.wait_for_timeout(400)
+            expect(page.locator("#commands").get_by_role("button",name="Attack",exact=True)).to_be_focused()
+            expect(page.get_by_role("dialog",name="Battle log")).to_be_hidden()
+            page.evaluate("window.padButtons[15]=false")
+        else:
+            page.locator('.pad [data-dir="right"]').tap()
         page.locator("#commands").get_by_role("button",name="Abilities",exact=True).tap()
         page.locator('[data-special="sweeping_slash"]').tap()
         expect(page.locator("#fighters [data-marker]")).to_have_count(2)
@@ -215,10 +240,37 @@ def narrow_landscape(browser,saves):
     print("568 × 320 touch and gamepad emulation passed across all text sizes, including group targeting, battle settings, log and fullscreen")
 
 
+def tools_and_guard(browser,saves):
+    page=browser.new_page(viewport=dict(width=1100,height=650),reduced_motion="reduce")
+    errors=[]
+    page.on("pageerror",lambda error:errors.append(str(error)))
+    enter(page,saves["guard"])
+    ordinary=page.evaluate("(key)=>localStorage.getItem(key)", KEY)
+    expect(page.locator("#prompt")).to_have_text("Treasure chest")
+    page.keyboard.press("Enter")
+    expect(page.locator("#commands").get_by_role("button",name="Flee",exact=False)).to_have_attribute("aria-disabled","true")
+    expect(page.locator("#fighters .hero-scene-hp")).to_have_count(2)
+    page.goto(BASE+"/willowbrook/?dev=1")
+    button(page,"Playtest tools").click()
+    page.get_by_label("Party level").fill("5")
+    button(page,"Go to Middle Woodland").click()
+    expect(page.locator("#location")).to_have_text("Middle Woodland")
+    assert page.evaluate("(key)=>localStorage.getItem(key)", KEY)==ordinary
+    button(page,"Menu").click()
+    button(page,"Party").click()
+    expect(page.get_by_text("Party level 5",exact=True)).to_be_visible()
+    expect(page.locator(".party-meter progress")).to_have_count(5)
+    capture(page,"party-progression")
+    assert not errors,errors
+    page.close()
+    print("Guarded chest starts no-flee battle; in-scene HP and isolated developer travel/level verified")
+
+
 if __name__=="__main__":
     saves=fixtures()
     with sync_playwright() as playwright:
         browser=playwright.chromium.launch(**({"executable_path":os.environ["CHROMIUM"]} if "CHROMIUM" in os.environ else {}))
         usability_exploration(browser,saves)
         narrow_landscape(browser,saves)
+        tools_and_guard(browser,saves)
         browser.close()

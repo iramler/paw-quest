@@ -16,9 +16,10 @@ export const inspections={
   ],
   village:[
     prop('willowbrook-well','Village well',28,14,'The stone lip feels cool. A drop of water echoes far below.',[2,2]),
-    prop('garden-blooms','Garden flowers',25,22,'Four little flowers, all leaning toward the light.',[2,1]),
+    prop('garden-blooms','Garden flowers',33,22,'Four little flowers, all leaning toward the light.',[2,1]),
     prop('square-flowers','Wildflowers',22,12,'Someone left a patch of wildflowers growing by the square.'),
-    prop('rose-door','Cottage door',19,23,'The door is shut. I can smell something baking.'),
+    prop('rose-door','Hazel’s house',19,23,"This is Hazel’s house. Oh, it looks like she’s outside. I should talk to her."),
+    prop('canoe','Canoe',13,28,'Someday I want to go on a canoeing trip.',[2,1]),
     prop('blue-door','Cottage door',39,23,'A tiny mat is tucked against the door.'),
   ],
   lower:[prop('trail-mushrooms','Mushrooms',5,14,'These little mushrooms are lined up like they’re waiting for something.')],

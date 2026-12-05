@@ -78,7 +78,7 @@ export function actionNarration(frame,actorName,round) {
   const targets=(action.targets??[]).filter(id=>id!==action.actor).map(actorName);
   return name+' · '+titleCase(action.skill)+(targets.length?' → '+targets.join(', '):'');
 }
-export function renderFighters({session,visible,interactive,layout,marked,fighterBox,partyBox,chooseTarget,chooseActor,inspect,frame=session.frame}) {
+export function renderFighters({session,visible,interactive,layout,marked,fighterBox,partyBox,chooseTarget,chooseActor,inspect,frame=session.frame,sceneHealth=false}) {
   const {phase}=session;
   const actors=new Map([...visible.foes,...visible.party].map(actor=>[actor.id,actor]));
   const targets=interactive&&['target','group'].includes(phase)?session.targets():[];
@@ -111,6 +111,12 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
       info.append(node('span','enemy-name',actor.name),meter(actor.hp,actor.stats.hp,'enemy'));
       item.append(info);
     }
+    if(!enemy&&sceneHealth) {
+      const hp=node('span','hero-scene-hp');
+      hp.append(meter(actor.hp,actor.stats.hp,'enemy'));
+      hp.title=actor.name+' · '+actor.hp+'/'+actor.stats.hp+' HP';
+      item.append(hp);
+    }
     if(valid) {
       item.type='button';
       item.dataset.target=actor.id;
@@ -135,9 +141,12 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
     portrait.src=effectsArt[actor.id]?new URL(effectsArt[actor.id],import.meta.url):characterAsset(actor.id,'overworld/portrait.png');
     const details=node('span');
     const label=node('span','hero-name',actor.name);
-    label.append(' ',effects(actor));
+    const status=effects(actor);
+    status.classList.add('party-effects');
     const queued=interactive?session.queued(actor.id):null;
-    details.append(label,resource('HP',actor.hp,actor.stats.hp),resource('MP',actor.mp,actor.stats.mp),
+    details.append(label);
+    if(status.childElementCount)details.append(status);
+    details.append(resource('HP',actor.hp,actor.stats.hp),resource('MP',actor.mp,actor.stats.mp),
       node('span','queued',!actor.hp?'Knocked out':actorsInMotion.has(actor.id)?'Acting now':aimed.has(actor.id)?'Targeted':queueLabel(queued)));
     item.append(portrait,details);
     item.toggleAttribute('data-active',interactive&&actor.id===session.active && phase!=='playback');

@@ -57,6 +57,15 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       ctx.translate(-w*tile/2,-h*tile*.85);
     }
     if (mirror) {ctx.translate(w*tile,0);ctx.scale(-1,1);}
+    if(name==='canoe'){
+      ctx.scale(w*tile/100,h*tile/45);
+      ctx.beginPath();ctx.moveTo(3,40);ctx.quadraticCurveTo(19,4,96,3);ctx.quadraticCurveTo(78,36,3,40);
+      ctx.fillStyle='#915332';ctx.fill();ctx.strokeStyle='#503323';ctx.lineWidth=3;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(14,34);ctx.quadraticCurveTo(31,11,88,7);ctx.quadraticCurveTo(67,30,14,34);
+      ctx.fillStyle='#583828';ctx.fill();
+      ctx.strokeStyle='#dabb84';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(37,19);ctx.lineTo(48,27);
+      ctx.moveTo(61,13);ctx.lineTo(71,20);ctx.stroke();ctx.restore();return;
+    }
     const image=images[name];
     if (modeD&&modeDProps.has(name)||name==='well') {
       // Preserve the original illustration proportions within each existing
@@ -273,7 +282,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     const bob = moving ? Math.sin(now/29)*.043 : 0;
     const art = override??(id==='elder' && facing!=='down' ? 'elder-'+facing : id);
     const image=images[art];
-    const h=id==='finn'||id==='poppy' ? .89 : id==='guard_boar'?1.35:1.16;
+    const h=(id==='finn'||id==='poppy'?.89:id==='guard_boar'?1.35:1.16)*(pose.scale??1);
     const w=h*image.width/image.height;
     stamp(art,x+.5-w/2,y+.89-h+bob,w,h,facing==='left' && id!=='elder',tilt);
     if (id==='pebble') {
@@ -315,10 +324,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       const ground=field.getContext('2d');
       ground.scale(density,density);
       environmentDetails=[];
-      const lantern=(x,y)=>({art:'lantern',x,y,w:.52,h:.82,depth:y+.8});
       if (mapId==='village') {
         drawModeDVillage(ground,map,tile);
-        environmentDetails.push(lantern(26,11.7),lantern(31.5,16.8),lantern(19.24,7.05),lantern(38.25,6.95));
       } else if (map.zone) {
         const cavern=map.zone===caveZone;
         drawModeDZone(ground,map,tile,{cavern,cleansed:cleared});
@@ -331,7 +338,6 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         }
       } else {
         drawModeDInterior(ground,map,tile);
-        environmentDetails.push(lantern(mapId==='home'?5.65:4.33,.48));
       }
     }
     ctx.drawImage(field,0,0,field.width/2,field.height/2);
@@ -380,7 +386,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         ctx.imageSmoothingEnabled=smooth;
       }
       else {
-        const shake=item.art==='shrub'&&(effect==='bush-rustle'||state.quest==='tipped' && now%1450<460) ? Math.sin(now/29)*.09 : 0;
+        const shake=item.haloBush&&(effect==='bush-rustle'||state.quest==='tipped' && now%1450<460) ? Math.sin(now/29)*.09 : 0;
         const art=item.art==='spring'?springAppearance(state,item.flag==='spring'?undefined:item.flag):
           item.art==='chest'&&state.treasures.includes(item.flag==='treasure'?'boar_treasure':item.flag)?'chest-open':item.art;
         stamp(modeD&&art==='crag'&&map.zone===caveZone&&map.corruption>.24&&!cleared?'cave-rock':art,item.x+shake,item.y,item.w,item.h);
@@ -391,7 +397,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
             ctx.fillRect((item.x+x)*tile,(item.y+y-offset*.08)*tile,2,2);
           }
         }
-        if (art==='shrub' && state.quest==='tipped' && state.dialogue?.next!=='escort') {
+        if (item.haloBush && state.quest==='tipped' && state.dialogue?.next!=='escort') {
           const y=(item.y-.22+Math.sin(now/210)*.09)*tile;
           ctx.fillStyle='#42322c';
           ctx.fillRect((item.x+.86)*tile,y,7,10);

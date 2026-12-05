@@ -1,12 +1,12 @@
 // Existing scripted cues share the central effects mixer.
 const themes = {
-  enhancement:[[64,0,.11],[67,.09,.13],[72,.18,.16],[76,.28,.29],[79,.29,.27]],
+  encounter:[[45,0,.16],[48,.11,.18],[57,.19,.30]],
   recruit:[[67,0,.22],[72,.16,.22],[76,.32,.22],[79,.49,.5]],
 };
 export function createOpeningAudio(mixer) {
   let voices=[];
   const stop=()=>{
-    for (const voice of voices) voice.stop();
+    for (const voice of voices) {try{voice.stop();}catch{/* Already ended. */}}
     voices=[];
   };
   return {
@@ -24,7 +24,7 @@ export function createOpeningAudio(mixer) {
           voice.type='triangle';
           voice.frequency.value=440*2**((note-69)/12);
           envelope.gain.setValueAtTime(.0001,time);
-          envelope.gain.exponentialRampToValueAtTime(.032,time+.035);
+          envelope.gain.exponentialRampToValueAtTime(.095,time+.035);
           envelope.gain.exponentialRampToValueAtTime(.0001,time+length);
           voice.connect(envelope).connect(output);
           voice.onended=()=>{

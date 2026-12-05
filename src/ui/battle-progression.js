@@ -20,7 +20,7 @@ export function victoryProgression(start,finish,data) {
       const previous=deriveStats(definition,level-1,balance,hero.bonuses);
       const current=deriveStats(definition,level,balance,hero.bonuses);
       const learned=definition.skills.filter(id=>(data.skills[id].level??1)===level);
-      return {name:hero.name,previous,current,learned};
+      return {id:hero.id,name:hero.name,previous,current,learned};
     })});
   }
   stage(final.level,final.xp);

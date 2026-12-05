@@ -59,3 +59,7 @@ The version 1 format now includes opening and title completion, dinner index, He
 ### December 4 exploration and saving refinements
 
 The [usability pass](playtest-refinements.md) defines the movement pace settings, well inspection, local boundary feedback and repeat conversation cancellation. Slot management separates active, manual and automatic saves. Timestamp metadata is optional within the version 1 envelope and old exports still load. Exporting a slot triggers no saved-state changes. Field Abilities continue to autosave quietly.
+
+## December 5 exploration controls and save compatibility
+
+Standard gamepad Y opens the exploration menu, with Start available as an alternative. Hold RB/R1 to run and release to walk. Keyboard and touch retain their movement preference. The Journal separates current and completed quests and stores the latest battle log in the current session. Upper Woodland main-trail movement contributes partial encounter credit. Version 1 saves may carry this fractional credit and older saves continue at zero fractional credit. See [playtest defaults and checkpoints](december-5-playtest.md).

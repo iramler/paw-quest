@@ -45,7 +45,7 @@ export function departedParty(seed,difficulty) {
   return state;
 }
 
-export function travel(seed,difficulty,exploratory,{policyName='coordinated',caveRoute}={}) {
+export function travel(seed,difficulty,exploratory,{policyName='coordinated',caveRoute,woodlandDetour='both'}={}) {
   let state=departedParty(seed,difficulty);
   const result={finished:false,battles:0,defeats:0,springs:0,guardWins:0,defeatRegions:{},peakHpLoss:0,peakMpLoss:0,regions:{},regularByRegion:{},specials:0,actions:0};
   const restored=()=>state.party.reduce((a,h)=>[a[0]+h.hp,a[1]+h.mp,a[2]+h.stats.hp,a[3]+h.stats.mp],[0,0,0,0]);
@@ -126,9 +126,18 @@ export function travel(seed,difficulty,exploratory,{policyName='coordinated',cav
       state=recoverAtSpring(state,caveSpring);
       if(state!==before)result.springs++;
     }
+    if(state.mapId==='lower'&&exploratory&&woodlandDetour!=='south'&&!visited.has('pond')){
+      if(!follow([17,26])||!follow([25,26])||!follow([34,7]))continue;
+      visited.add('pond');
+    }
+    if(state.mapId==='middle'&&exploratory&&woodlandDetour!=='pond'&&!visited.has('south loop')){
+      if(!follow([11,20])||!follow([20,25])||!follow([30,24])||!follow([27,10]))continue;
+      visited.add('south loop');
+    }
     if(state.mapId==='middle'&&exploratory&&!visited.has('guard')){
       if(!follow([21,5]))continue;
       visited.add('guard');
+      result.guardApproach=resources();
       const outcome=battle(data.encounters.guard_boar,'guard_boar');
       if(outcome==='defeat')continue;
       state=collectGuardedTreasure(state,data);

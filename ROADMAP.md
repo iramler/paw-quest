@@ -17,6 +17,10 @@ The release goal is a complete, playable Chapter 1, **The First Ember**, for the
 
 Automated tests establish specific regressions and mechanics. Record acceptance separately for gameplay feel, artwork, audio and actual device use. Working defaults may be approved for implementation while playtesting remains open.
 
+## December 5 physical playtest pass
+
+The [implementation and feedback matrix](design/december-5-playtest.md) covers #63–70. Focus the next physical run on Y and RB, cancelable tutorial reminders, woodland pacing and recovery, audible battle cues, and the whole-route acceptance pass in [#47](https://github.com/iramler/paw-quest/issues/47). Final NPC and monster art remains under #41.
+
 ## Current Chapter 1 baseline
 
 | Component | Status | Evidence or remaining check |
@@ -48,7 +52,7 @@ P0 items are release-critical for a complete, playable chapter. P1 covers core i
 | [Device and Willowbrook regression checks](https://github.com/iramler/paw-quest/issues/48) | Implemented | P1. Start now for Willowbrook and repeat on the release build. |
 | [Whole-route acceptance and balance](https://github.com/iramler/paw-quest/issues/47) | Approved | P0. Begin once the map and ending connect. Verify Normal progression, resource arrival, checkpoint, Easy/Hard behavior, release save and Pages deployment. |
 
-The primary Normal reference remains about 30 regular battles across woodland and cave combined, level 4 entering the cave, and level 5 as the target for Gaunt with only the mandatory Heartstone. See [Chapter 1](design/chapter-1.md) for simulation assumptions and remaining checks.
+The Normal boss target remains level 5 with only the mandatory Heartstone. The December 5 working profile averages about 26 direct regular battles across woodland and cave, with optional exploration adding training opportunities. Direct cave entry most often occurs at level 3 in the current simulations. See [Chapter 1](design/chapter-1.md) for simulation assumptions and remaining checks.
 
 ## Post-Chapter 1 development
 

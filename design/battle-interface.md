@@ -121,3 +121,7 @@ Essential information must also have a non-color, non-audio and non-motion prese
 ### December 4 target and playback refinements
 
 Production presents all eligible recipients with ground indicators and one Confirm button for all-enemy and all-ally abilities. The subsequent round review is unchanged. Single-target selection retains its individual hit areas. Acting combatants have a solid ground ring and playback label. Recipients use a dashed marker and narration. Affordances and larger text settings are described in [Playtest refinements](playtest-refinements.md).
+
+## December 5 production presentation
+
+Production uses the existing on-screen speed choices. The 1× action clock is slower, with approved choreography and sound assets retained. On-field party HP bars supplement status panels. Knockout and status information follow snapshots. Results use a shared XP screen with explicit continuation and portrait-bearing level-up details. Journal retains the latest log for the session. See [physical playtest and verification](december-5-playtest.md).

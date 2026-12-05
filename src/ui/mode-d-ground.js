@@ -129,6 +129,13 @@ export function drawModeDZone(ctx,map,tile,{cavern=false,cleansed=false}={}) {
   const {tiles}=map,width=tiles[0].length*tile,height=tiles.length*tile;
   const palette=cavern?(map.corruption>.45&&!cleansed?corrupted:cave):map.rocky?foothills:forest;
   const {fill,rim}=floorMask(tiles,tile);
+  for(const door of map.doors){
+    if(door.x===0||door.x===tiles[0].length-1){
+      fill.rect((door.x===0?0:door.x)*tile,(door.y-.52)*tile,tile,2.04*tile);
+    }else if(door.y===0||door.y===tiles.length-1){
+      fill.rect((door.x-.52)*tile,door.y*tile,2.04*tile,tile);
+    }
+  }
   ctx.fillStyle=palette.edge;
   ctx.fillRect(0,0,width,height);
   if (cavern) {
@@ -171,6 +178,19 @@ export function drawModeDZone(ctx,map,tile,{cavern=false,cleansed=false}={}) {
     stroke(ctx,rim,palette.shade+'54',2);
   }
   ctx.restore();
+  if(map.pond){
+    const {x,y,rx,ry}=map.pond;
+    ellipse(ctx,x*tile,y*tile,(rx+.22)*tile,(ry+.16)*tile,'#847b59');
+    ellipse(ctx,x*tile,y*tile,rx*tile,ry*tile,'#659b94');
+    ellipse(ctx,x*tile,(y-.13)*tile,rx*.83*tile,ry*.73*tile,'#8bb9a6');
+    for(const [dx,dy] of [[-1.5,.4],[.2,-.53],[1.48,.59]]){
+      ctx.beginPath();
+      ctx.moveTo((x+dx)*tile,(y+dy)*tile);
+      ctx.quadraticCurveTo((x+dx+.3)*tile,(y+dy+.14)*tile,(x+dx+.62)*tile,(y+dy)*tile);
+      ctx.strokeStyle='#d3e7c2';ctx.lineWidth=1.2;ctx.stroke();
+    }
+  }
+
 }
 
 export function drawModeDVillage(ctx,map,tile) {
@@ -221,7 +241,7 @@ export function drawModeDVillage(ctx,map,tile) {
   ellipse(ctx,29.05*tile,14.97*tile,3.69*tile,2.99*tile,'#d8c5a1');
   ctx.save();
   ctx.beginPath();ctx.ellipse(29.05*tile,14.97*tile,3.69*tile,2.99*tile,0,0,Math.PI*2);ctx.clip();
-  for(let row=12;row<19;row++) for(let col=24;col<34;col++) {
+  for(let row=11;row<19;row++) for(let col=24;col<34;col++) {
     const x=(col+(row%2)*.45)*tile,y=(row+.19)*tile;
     ctx.fillStyle=['#e2d0ad','#cbb995','#d9c6a4'][Math.floor(noise(col,row)*3)];
     ctx.beginPath();ctx.roundRect(x+1,y, tile-2,tile-3,3);ctx.fill();

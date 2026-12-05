@@ -48,7 +48,14 @@ export function recordTravel(previous,next,data) {
   if (!region||(zone===caveZone&&next.radiantUnlocked===true)||previous.mapId!==next.mapId||previous.steps===next.steps) return {state:next,encounter:null};
   const table=data.encounters[region];
   let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table) : next.encounter;
-  counter={...counter,steps:counter.steps+1};
+  // Keep the saved whole-step unit, including existing checkpoints and
+  // thresholds. Regions can lower main-trail credit; side paths add one.
+  const map=maps[next.mapId];
+  const main=map.mainTrail?.[next.y]?.[next.x];
+  const ticks=(counter.trailQuarter??0)+(main?map.mainTrailCredit:4);
+  const trailQuarter=ticks%4;
+  counter={...counter,steps:counter.steps+Math.floor(ticks/4),
+    ...(trailQuarter||counter.trailQuarter!==undefined?{trailQuarter}:{})};
   if (counter.steps<counter.threshold) return {state:{...next,encounter:counter},encounter:null};
   const [random,rolled]=nextRoll(counter);
   return {

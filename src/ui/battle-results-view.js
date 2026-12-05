@@ -1,3 +1,4 @@
+import {characterAsset} from './sprite-sheet.js';
 import {titleCase,specialDescription} from './battle-session.js';
 import {victoryProgression} from './battle-progression.js';
 import {node} from './battle-interface-view.js';
@@ -19,7 +20,6 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
       const gain=progress.levelPages[i];
       return [{stage},...(gain?[{level:gain.level},...gain.heroes.map(hero=>({hero,level:gain.level}))]:[])];
     });
-    screens.push({summary:true});
   } else screens=[{summary:true}];
 
   function next() {
@@ -44,8 +44,13 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
       bar.max=1;
       bar.value=reduced()?stage.to:stage.from;
       box.append(bar,node('p','',stage.level===stage.cap?'Chapter level cap reached':stage.xp+' / '+stage.required+' XP'));
-      timer=stage.from===stage.to||reduced()?600:1150;
     } else if(hero) {
+      if(['lyra','halo'].includes(hero.id)){
+        const portrait=node('img','level-portrait');
+        portrait.src=characterAsset(hero.id,'overworld/portrait.png');
+        portrait.alt='';
+        box.append(portrait);
+      }
       const table=node('dl','stat-gains');
       for (const [stat,value] of Object.entries(hero.current)) {
         const before=hero.previous[stat], increase=value-before;
@@ -58,11 +63,10 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
       audio.celebrateLevel();
       box.append(node('p','','Lyra and her party grow stronger.'));
       if(!manualDetails())timer=1800;
-    } else if (victory) {
-      box.append(node('p','',(progress.gained?'+'+progress.gained+' XP · ':'')+'Party level '+progress.to+(progress.to>progress.from?' (from '+progress.from+')':'')));
     }
-    focus=advancingButton(summary?'Continue':'Next',next);
-    if(!summary)advancingButton('Skip to summary',()=>{index=screens.length-1;render(true);});
+    const final=index===screens.length-1;
+    focus=advancingButton(final?'Continue':'Next',next);
+    if(!final)advancingButton('Skip to summary',()=>{index=screens.length-1;render(true);});
     if(moveFocus)focus.focus({preventScroll:true});
   }
   render(true);
@@ -71,7 +75,7 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
     update(ms) {
       elapsed+=ms;
       const {stage}=screens[index];
-      if(bar&&stage&&!reduced())bar.value=stage.from+(stage.to-stage.from)*Math.min(1,elapsed/800);
+      if(bar&&stage&&!reduced())bar.value=stage.from+(stage.to-stage.from)*Math.min(1,elapsed/1800);
       if(elapsed>=timer)next();
     },
   };

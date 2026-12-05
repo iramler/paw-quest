@@ -42,3 +42,7 @@ Dedicated regular battle music, boss battle music, title-screen music, character
 The four approved gameplay MP3s and the three reserved MP3s matched the mounted source recordings by SHA-256. This confirms file integrity. Device behavior and audible transitions still require listening. Willowbrook and Woodland are connected in the playable route. The cave route connects ordinary and corrupted exploration playback. Restoration following the live boss purification remains future integration work.
 
 The audio workshop identified Heroic Adventure, Nimble Courage and Against the Shadows as battle music candidates. The candidate recordings were outside the mounted project assets, and approval evidence for a final recording was unavailable. Keep them Proposed. Dedicated battle and boss music remain open. The approved battle audio package superseded the earlier results jingles and resolved battle sound selection. Existing synthesized scene cues remain implementation-specific.
+
+## December 5 audio playback
+
+The title uses Willowbrook’s approved theme after a qualifying input. Dedicated introduction and battle track assignments remain empty pending approval. The original synthesized transition and short celebration cues are provisional; reviewers can audition them in Playtest tools. Approved victory, level-up and defeat audio keep their production assignments. See [audio controls and auditions](december-5-playtest.md#audio-and-developer-tools).

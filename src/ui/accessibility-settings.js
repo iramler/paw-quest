@@ -9,7 +9,7 @@ export function accessibilityPreferences(saved={}) {
 }
 
 export const movementDelay=movement=>movement==='run'?140:215;
-export const textScale=size=>size==='extra-large'?1.45:size==='large'?1.22:1;
+export const textScale=size=>size==='extra-large'?1.55:size==='large'?1.33:1;
 
 export function applyAccessibility(root,settings) {
   root.dataset.textSize=settings.textSize;
@@ -30,7 +30,10 @@ export function accessibilityControls(settings,change,{includeMovement=false}={}
     label.append(title,select);
     for(const [value,text] of choices)select.add(new Option(text,value));
     select.value=settings[key];
-    select.onchange=()=>change({[key]:select.value});
+    select.onchange=()=>{
+      change({[key]:select.value});
+      if(key==='palette')paintPalette(select.value);
+    };
     group.append(label);
   }
   options('textSize','Text size',textSizes);
@@ -44,7 +47,26 @@ export function accessibilityControls(settings,change,{includeMovement=false}={}
     label.append(input,title);
     group.append(label);
   }
-  if(includeMovement)options('movement','Exploration movement',[['walk','Walk'],['run','Run']]);
+  if(includeMovement)options('movement','Keyboard and touch movement',[['walk','Walk'],['run','Run']]);
+  const preview=document.createElement('div');
+  preview.className='battle-palette-preview';
+  preview.dataset.theme=settings.battleTheme;
+  preview.setAttribute('aria-label','Battle palette preview');
+  const paintPalette=palette=>{
+    preview.dataset.samplePalette=palette;
+    preview.replaceChildren();
+    for(const [className,label] of [['healthy','Healthy'],['wounded','Wounded'],['critical','Critical'],['magic','MP']]){
+      const chip=document.createElement('span');
+      chip.className=className;
+      chip.textContent=label;
+      preview.append(chip);
+    }
+  };
+  paintPalette(settings.palette);
+  group.append(preview);
+  const note=document.createElement('p');
+  note.textContent='Battle themes affect the battle interface. High Contrast overrides both themes.';
+  group.append(note);
   const sample=document.createElement('p');
   sample.className='text-sample';
   sample.textContent='Lyra follows the path. A little further and she’ll be home.';

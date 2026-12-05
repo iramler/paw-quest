@@ -104,7 +104,7 @@ The [production Mode D pass](mode-d-production.md) replaces older environment pr
 
 The expand icon stays in the header in exploration and combat. Supported browsers can hide browser chrome with element fullscreen. When denied or unavailable, the game fills the browser viewport and can still toggle back. A landscape lock is requested on supported touch browsers when entering native fullscreen. The rotate prompt remains available on portrait phones. Canvas scaling maintains the 16:9 frame. The Mode D environment is smoothed, and character sheets are sampled with nearest-neighbor rendering. The layout reacts to the available viewport and safe-area insets.
 
-The Willowbrook NPC art mapping is separate from the dialogue and quest identifiers. Whiskerpaw and Pebble retain their earlier sprites. Thimble, Finn and Poppy, Moss, Dock, Eugene and Buck have provisional pixel sprites. Lyra and Halo use their approved sheets and portraits. The mirror, four garden blooms, bush indicator and ember overlay use the established environment palette.
+The Willowbrook NPC art mapping is separate from the dialogue and quest identifiers. Whiskerpaw and Velma retain their earlier sprites. Thimble, Dagur and Heather, Moss, Dock, Eugene and Buck have provisional pixel sprites. Lyra and Halo use their approved sheets and portraits. The mirror, four garden blooms, bush indicator and ember overlay use the established environment palette.
 
 ## Experimental direction and assets
 

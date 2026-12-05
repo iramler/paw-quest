@@ -83,6 +83,10 @@ The earlier Willowbrook preview was provisionally accepted following the playtes
 
 The east exit connects three winding woodland maps to a safe Rocky Foothills map. Middle Woodland has a reconnecting optional clearing with the deliberate, non-fleeable boar challenge and separately opened Halo +2 MP chest. Lower Woodland has both tutorials. The Chapter 2 spur is blocked physically and narratively by the beavers’ fallen trees. The Upper Woodland spring is just before the Foothills. Gaunt’s Cave entrance ends the playable route for this milestone.
 
+### December 5 pacing and route playtest
+
+See the [December 5 route evaluation](december-5-playtest.md#reproducible-balance-evaluation) for the current spring maps, encounter-credit defaults and direct versus optional route distributions. Level 5 remains the Normal Gaunt target.
+
 ### Gaunt level-5 reference and encounter budget — 2026-11-30
 
 Gaunt’s working profile is **380 HP, 20 MP, 52 ATK, 44 DEF, 30 SPD** (previously 500/30/60/50/35). At level 5 this keeps the order Halo → Gaunt → Lyra. The forced heal remains 17.5% of max HP, now 67 HP per use, paid from Angel’s MP. Wing Buffet keeps its cost and the reduced MP pool permits up to five uses. Angel’s captive checks, Wibble, boss AI rules and purification unlock retain their existing behavior.

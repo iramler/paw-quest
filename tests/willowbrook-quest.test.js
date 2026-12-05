@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {maps,villageMap} from '../src/data/willowbrook.js';
 import {scripts,dinners} from '../src/data/willowbrook-dialogue.js';
 import {directions,walkable} from '../src/engine/exploration.js';
-import {newGame,findTarget,interactVillage,dialogueChoices,walkVillage,changeDifficulty,serializeSave,parseSave,objectives} from '../src/engine/willowbrook.js';
+import {newGame,findTarget,interactVillage,dialogueChoices,walkVillage,changeDifficulty,serializeSave,parseSave,objectives,canCancelDialogue,cancelVillageDialogue} from '../src/engine/willowbrook.js';
 
 const load = name => JSON.parse(readFileSync(new URL('../src/data/'+name+'.json',import.meta.url))).records;
 const data = {characters:load('characters'),balance:load('balance')};
@@ -12,8 +12,8 @@ const at = (s,mapId,x,y,facing) => ({...s,mapId,x,y,facing});
 const act = (s,selection) => interactVillage(s,data,maps,selection);
 const roundtrip = s=>parseSave(serializeSave(s),data);
 const elder = s=>at(s,'elder',6,3,'up');
-const hazel = s=>at(s,'village',41,14,'up');
-const bush = s=>at(s,'village',44,14,'up');
+const hazel = s=>at(s,'village',24,23,'up');
+const bush = s=>at(s,'village',24,25,'up');
 const exit = s=>at(s,'village',45,14,'right');
 const bed = s=>at(s,'home',2,3,'up');
 
@@ -128,11 +128,17 @@ test('Heartstone is applied before either tutorial choice and departure waits fo
     assert.deepEqual(s.party.map(p=>[p.id,p.level,p.xp]),[['lyra',1,0],['halo',1,0]]);
     assert.equal(findTarget(exit(s)).id,'buck');
     const menu=advance(act(elder(s)));
-    assert.equal(menu.dialogue.lines[0][1],'');
+    assert.match(menu.dialogue.lines[0][1],/reminder/);
     assert.deepEqual(dialogueChoices(menu.dialogue),['Remind me about adventuring.','Just saying hello!']);
-    assert.equal(act(menu,0).dialogue.lines,scripts.tutorial);
+    const confirmation=advance(act(menu,0));
+    assert.equal(act(confirmation,1).dialogue,null);
+    const reminder=act(confirmation,0);
+    assert.equal(reminder.dialogue.lines,scripts.tutorial);
+    assert.equal(canCancelDialogue(reminder),true);
+    assert.equal(cancelVillageDialogue(reminder).dialogue,null);
+    assert.equal(canCancelDialogue(act(prompt,0)),false);
     assert.equal(act(menu,1).dialogue.lines,scripts.mentorHello);
-    assert.deepEqual(advance(act(menu,0)).party,s.party);
+    assert.deepEqual(advance(act(advance(act(menu,0)),0)).party,s.party);
     assert.equal(s.opening.buckCleared,false);
     for (const [x,y,facing] of [[45,14,'right'],[46,13,'down'],[46,15,'up']]) {
       const blocked=at(s,'village',x,y,facing);
@@ -140,14 +146,14 @@ test('Heartstone is applied before either tutorial choice and departure waits fo
     }
     let farewell=act(exit(s));
     assert.equal(farewell.dialogue.lines,scripts.buckReady);
-    farewell=act(act(farewell));
+    farewell=act(act(act(farewell)));
     assert.equal(farewell.dialogue.lines[farewell.dialogue.page][2],'buck-step');
     assert.equal(farewell.opening.buckCleared,false);
     assert.equal(walkVillage(farewell,'right'),farewell);
     const cleared=roundtrip(act(farewell));
     assert.equal(cleared.opening.buckCleared,true);
     assert.equal(findTarget(exit(cleared)).id,'exit');
-    assert.equal(act(at(cleared,'village',45,14,'up')).dialogue.lines.length,2);
+    assert.equal(act(at(cleared,'village',45,14,'up')).dialogue.lines.length,3);
     assert.equal(walkVillage(exit(cleared),'right').mapId,'lower');
   }
 });
@@ -163,7 +169,7 @@ test('bed refusal leaves resources alone, and bed acceptance fully restores the 
 
 test('Thimble branches without reward and the foxes repeat No until Yes',()=>{
   const state=playStart();
-  const thimble=s=>at(s,'village',20,9,'right');
+  const thimble=s=>at(s,'village',21,9,'right');
   assert.equal(act(thimble(state)).dialogue.lines,scripts.thimbleBefore);
   const asked=advance(act(thimble({...state,quest:'looking'})));
   for (const [choice,script] of [[0,'thimbleYes'],[1,'thimbleNo']]) {
@@ -171,7 +177,7 @@ test('Thimble branches without reward and the foxes repeat No until Yes',()=>{
     assert.deepEqual(choiceResult.dialogue.lines,[...scripts[script],...scripts.thimbleThanks]);
     assert.deepEqual(advance(choiceResult).party,state.party);
   }
-  let dragon=advance(act(at(state,'village',25,12,'up')));
+  let dragon=advance(act(at({...state,quest:'looking'},'village',25,12,'up')));
   assert.equal(dragon.dialogue.lines,scripts.foxes);
   for (let i=0;i<3;i++) {
     const repeat=act(dragon,1);
@@ -212,7 +218,7 @@ test('opening saves migrate without repeated scenes or reward, and malformed pro
   assert.equal(roundtrip(at(legacy,'lower',1,13,'right')).opening.buckCleared,true);
   assert.equal(!!leaveHome(restored).chapterTitle,false);
   assert.deepEqual(restored.party,state.party);
-  assert.notEqual(roundtrip(at(legacy,'village',21,9,'down')).y,9);
+  assert.notEqual(roundtrip(at(legacy,'village',22,9,'down')).y,9);
   assert.throws(()=>roundtrip({...state,x:-1}),/Invalid Willowbrook/);
   assert.throws(()=>roundtrip({...state,opening:{...state.opening,heartstone:false}}),/progress data/);
   assert.throws(()=>parseSave('{"format":"paw-quest","version":999}',data),/Unsupported/);
@@ -257,7 +263,7 @@ test('the approved urgent Wibble has a nonverbal beat before Whiskerpaw responds
 test('Heartstone changes stats only on the reward page',()=>{
   let state=act(elder(escort()));
   const hp=state.party[0].stats.hp;
-  while(state.dialogue.lines[state.dialogue.page][2]!=='upgrade:heartstone:celebrate') {
+  while(state.dialogue.lines[state.dialogue.page+1]?.[2]!=='upgrade:heartstone:award') {
     assert.equal(state.party[0].stats.hp,hp);
     state=act(state);
   }
