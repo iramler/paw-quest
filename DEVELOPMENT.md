@@ -119,3 +119,7 @@ The [environment guide](design/mode-d-production.md) records the new props, reso
 ## December 5 physical playtest refinements
 
 The [feedback matrix and playtest procedure](design/december-5-playtest.md) describe the current Chapter 1 build. Serve locally with `npm run dev`. Use `/willowbrook/?dev=1` for isolated travel, level setup and cue audition. The normal game uses its production save keys, while the tools use a separate namespace. Run `npm test`, `node tools/simulate-december-playtest.mjs`, `python tools/check-production-battles.py` and `python tools/check-playtest-refinements.py`. Set `CHROMIUM` if using a system Chromium executable. With the production browser test, `PAW_QUEST_STAGED=1` selects landscape and captive-failure checks instead of the continuous route.
+
+## Dynamic encounter introduction prototype
+
+See the [prototype walkthrough](design/encounter-introduction.md) for the developer-only Classic and Dynamic comparison, terrain fixtures, artwork requirements and reproduction commands.

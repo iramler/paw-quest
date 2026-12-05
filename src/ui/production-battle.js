@@ -34,7 +34,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   dialogHeader.append(dialogTitle,close);
   dialog.append(dialogHeader,body);
   root.append(dialog);
-  let session, initial, layout, marked, title, endBattle, results, lastTick, returnFocus, paused, intro;
+  let session, initial, layout, marked, title, endBattle, results, lastTick, returnFocus, paused, intro, previewExit;
 
   const actorName=id=>[...session.state.foes,...session.state.party].find(actor=>actor.id===id)?.name??'';
   const options=()=>[...(dialog.open?dialog:root).querySelectorAll('button,input,select,[tabindex]')].filter(canFocus);
@@ -219,21 +219,26 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       ? [...fighterBox.querySelectorAll('[data-target]')] : options();
     moveFocus(direction,{fromPad,choices,entries:get('entries'),sounds});
   }
-  function finish() {
-    const result={...session.state, observations:Object.fromEntries(session.state.foes
-      .filter(foe=>foe.definition!=='angel').map(foe=>[foe.definition,session.observedSkills(foe)]))};
-    const complete=endBattle;
+  function closeBattle() {
+    previewExit?.remove();
+    previewExit=undefined;
     session=null;
     results=null;
     resultsBox.hidden=true;
     root.hidden=true;
     sounds.stop();
+  }
+  function finish() {
+    const result={...session.state, observations:Object.fromEntries(session.state.foes
+      .filter(foe=>foe.definition!=='angel').map(foe=>[foe.definition,session.observedSkills(foe)]))};
+    const complete=endBattle;
+    closeBattle();
     // Recovery or the destination map chooses the new exploration track.
     complete(result);
     resultsAudio.stop();
   }
   return {
-    start({battle,rng,region,name,remembered,remember,finish}) {
+    start({battle,rng,region,name,remembered,remember,finish,exitPreview}) {
       session=createBattleSession({data,battle,rng,remembered,remember});
       initial=battle;
       title=name;
@@ -245,6 +250,17 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       paused=false;
       root.dataset.region=region;
       root.hidden=false;
+      if(exitPreview){
+        previewExit=node('button','panel','End preview');
+        previewExit.type='button';
+        previewExit.onclick=()=>{
+          closeBattle();
+          if(dialog.open)dialog.close();
+          resultsAudio.stop();
+          exitPreview();
+        };
+        toolbar.querySelector('.tools').prepend(previewExit);
+      }
       labelButtons();
       updateLayout();
       render(true);

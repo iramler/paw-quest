@@ -3,7 +3,9 @@ import {cumulativeXp} from '../engine/calculations.js';
 import {renderHistory} from './battle-interface-view.js';
 import {levelPlaytestParty,placePlaytestParty,playtestDestinations,playtestParty} from './playtest-tools.js';
 import {accessibilityControls,accessibilityPreferences,applyAccessibility,movementDelay} from './accessibility-settings.js';
-import {observeCanvasResolution} from './canvas-resolution.js';
+import {encounterIntros} from '../data/encounter-intros.js';
+import {encounterPose,planEncounterIntro} from './encounter-intro.js';
+import {decodeImage,observeCanvasResolution} from './canvas-resolution.js';
 import {chapterObjective,finishStoryBattle} from '../engine/chapter-finale.js';
 import {finaleSpriteUrl,stageFinale} from './chapter-finale-art.js';
 import {caveTreasure,caveZone} from '../data/gaunt-cave.js';
@@ -27,7 +29,7 @@ import {createOpeningAudio} from './willowbrook-audio.js';
 import {setupFullscreen} from './fullscreen.js';
 import {npcSprites} from '../data/npc-sprites.js';
 import {styleNpcPortrait} from './npc-sprite-art.js';
-import {createPainter,spriteUrl} from './willowbrook-art.js';
+import {createPainter,explorationView,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterAsset} from './sprite-sheet.js';
 import {recordTravel,beginEncounter,springCheckpoints} from '../engine/woodland.js';
@@ -61,6 +63,8 @@ function pressDirection(input, direction) {
 let delay=movementDelay('walk');
 const comparisonPage=document.querySelector('[data-visual-comparison]');
 const devMode=!comparisonPage&&new URLSearchParams(location.search).get('dev')==='1';
+let dynamicEncounters=false, previewTerrain='lower', pendingApproach;
+const approachImages={};
 const settingsKey=devMode?'paw-quest.dev.settings':comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
 const saveKey=slot=>(devMode?'paw-quest.dev.':comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
@@ -160,7 +164,7 @@ function show(mode) {
   panel.replaceChildren();
   clearMovement();
   touch.hidden=true;
-  byId('menu').hidden=!state || mode==='title' || mode==='new' || mode==='title-load' || mode==='battle';
+  byId('menu').hidden=!state || mode==='title' || mode==='new' || mode==='title-load' || mode==='battle' || mode==='approach';
   byId('dialogue').hidden=true;
   byId('prompt').hidden=true;
   // Let the caller add controls and set an explicit default before choosing a fallback.
@@ -261,7 +265,7 @@ function requestNewGame() {
   button('Start New Game',start);
 }
 function menu() {
-  if (!state || state.dialogue || state.chapterTitle || scene==='battle') return;
+  if (!state || state.dialogue || state.chapterTitle || ['battle','approach'].includes(scene)) return;
   if (scene!=='play') {enterGame(state);return;}
   show('menu');
   heading('Menu',()=>enterGame(state));
@@ -440,6 +444,7 @@ function playtestMenu(){
     if(next===original){inform('Enter a whole level within the displayed range.');return;}
     enterGame(fromTitle?placePlaytestParty(next,'village'):next);
   },form);
+  encounterPreviewControls();
   if(!comparisonPage){
     button('Preview encounter cue',()=>openingAudio.play('encounter'));
     button('Preview celebration cue',()=>openingAudio.play('recruit'));
@@ -449,6 +454,38 @@ function playtestMenu(){
     const next=levelPlaytestParty(party,level.valueAsNumber,data);
     enterGame(placePlaytestParty(next,map));
   });
+}
+function encounterPreviewControls(){
+  const controls=row();
+  const toggle=button(dynamicEncounters?'Encounter introductions: Dynamic':'Encounter introductions: Classic',()=>{
+    dynamicEncounters=!dynamicEncounters;
+    toggle.textContent=dynamicEncounters?'Encounter introductions: Dynamic':'Encounter introductions: Classic';
+    toggle.setAttribute('aria-pressed',String(dynamicEncounters));
+  },controls);
+  toggle.setAttribute('aria-pressed',String(dynamicEncounters));
+  const label=document.createElement('label'), area=document.createElement('select');
+  label.textContent='Preview terrain ';
+  area.add(new Option('Open woodland','lower'));
+  area.add(new Option('Confined cave entrance','cave_outer'));
+  area.value=previewTerrain;
+  area.onchange=()=>{previewTerrain=area.value;};
+  label.append(area);
+  controls.append(label);
+
+  for(const id of ['green_slime','shadow_touched_songbird','shadow_touched_boar']){
+    button('Preview '+data.enemies[id].name,()=>{
+      const resume=state;
+      const fixture=placePlaytestParty(levelPlaytestParty(playtestParty(data),5,data),area.value);
+      if(area.value==='lower')Object.assign(fixture,{x:15,y:16,facing:'right',followers:[{id:'halo',x:14,y:16}]});
+      else Object.assign(fixture,{facing:'right',followers:[{id:'halo',x:1,y:11}]});
+      enterGame(fixture);
+      beginRegularEncounter({enemies:[id],scripted:false},()=>{
+        if(resume)enterGame(resume);
+        else title();
+        playtestMenu();
+      });
+    });
+  }
 }
 function preferencesPanel(fromTitle=false) {
   show(fromTitle?'title-settings':'submenu');
@@ -618,6 +655,7 @@ function finishTitle() {
   renderDialogue();
 }
 function cancel() {
+  if (scene==='approach') return;
   if (scene==='battle') {productionBattle.back();return;}
   if (scene==='title') return;
   if (!state) {title();return;}
@@ -679,6 +717,7 @@ function pollGamepad(now) {
   comparisonButtonHeld=!!comparisonButton;
   if ((pad.confirm&&(!same||!previous.confirm)) || (pad.menu&&(!same||!previous.menu)) || (pad.log&&(!same||!previous.log)) ||
       (pad.cancel&&(!same||!previous.cancel)) || (pad.direction&&(!same||pad.direction!==previous.direction))) audio.unlock();
+  if(scene==='approach')return;
   if (comparison?.open) {
     held.delete('gamepad');
     if (pad.cancel&&(!same||!previous.cancel) || pad.menu&&(!same||!previous.menu)) comparison.setOpen(false);
@@ -728,6 +767,14 @@ function pollGamepad(now) {
 }
 
 function handleKey(event) {
+  if(scene==='approach'){
+    const key=event.key.length===1?event.key.toLowerCase():event.key;
+    if(event.target!==byId('fullscreen')&&(controls[key]||['Enter',' ','z','Escape','x','r','l','i'].includes(key))){
+      battleEntryKeys.add(key);
+      event.preventDefault();
+    }
+    return;
+  }
   if(scene==='battle'&&event.target!==byId('fullscreen')){
     const key=event.key.length===1?event.key.toLowerCase():event.key;
     if(battleEntryKeys.has(key)){event.preventDefault();return;}
@@ -782,7 +829,7 @@ function frame(now) {
       queuedDirection=undefined;
       const travel=recordTravel(previous,walkVillage(state,direction,activeMaps),data);
       state=travel.state;
-      if (travel.encounter) startBattle(travel.encounter);
+      if (travel.encounter) beginRegularEncounter(travel.encounter);
       started=now;
       delay=movementDelay(held.has('gamepad')?(previousPad?.run?'run':'walk'):settings.movement);
       if (state.mapId!==previous.mapId) {
@@ -811,6 +858,18 @@ function frame(now) {
     productionBattle.update(now);
     lastFrame=requestAnimationFrame(frame);
     return;
+  }
+  if(pendingApproach&&!document.hidden){
+    const pending=pendingApproach;
+    pending.elapsed+=now-(pending.lastFrame??now);
+    pending.lastFrame=now;
+    if(reducedMotion.matches||pending.elapsed>=pending.plan.duration){
+      pendingApproach=undefined;
+      delete byId('world').dataset.encounterIntro;
+      startBattle(pending.encounter,undefined,undefined,pending.restore);
+      lastFrame=requestAnimationFrame(frame);
+      return;
+    }
   }
   const current=state??{mapId:'village',quest:'opening'};
   const map=current.mapId==='village' ? villageMap(current,activeMaps.village) : activeMaps[current.mapId];
@@ -869,6 +928,11 @@ function frame(now) {
     cast.push({id:'lyra',x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
       crouching:effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }
+  if(pendingApproach){
+    const {plan,elapsed}=pendingApproach;
+    const pose=encounterPose(plan,elapsed);
+    cast.push({x:pose.x,y:pose.y,approach:pose,image:approachImages[plan.enemy]});
+  }
   stageFinale(map,current,cast,effect,beat);
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
@@ -881,23 +945,45 @@ function frame(now) {
   }
   lastFrame=requestAnimationFrame(frame);
 }
-function startBattle(encounter,guardId,options) {
-  const begun=beginEncounter(state,encounter,data,options);
-  battlePadArmed=false;
+function rememberMovementKeys(){
   battleEntryKeys.clear();
   for(const input of held.keys())if(controls[input])battleEntryKeys.add(input);
+}
+function beginRegularEncounter(encounter,restore){
+  if(!devMode||!dynamicEncounters||reducedMotion.matches)
+    return startBattle(encounter,undefined,undefined,restore);
+  const map=activeMaps[state.mapId];
+  const plan=planEncounterIntro(encounter,map,state,explorationView(map,state.mapId,state.x,state.y),id=>!!approachImages[id]);
+  if(!plan)return startBattle(encounter,undefined,undefined,restore);
+  rememberMovementKeys();
+  show('approach');
+  panel.hidden=true;
+  pendingApproach={plan,encounter,restore,elapsed:0};
+  byId('world').dataset.encounterIntro=plan.enemy;
+}
+function startBattle(encounter,guardId,options,restore) {
+  const begun=beginEncounter(state,encounter,data,options);
+  battlePadArmed=false;
+  if(scene!=='approach')rememberMovementKeys();
   openingAudio.play('encounter');
   const track=options?.bossStory?chapterSceneTracks.boss:chapterSceneTracks.battle;
   const releaseBattle=track?audio.override(track):undefined;
   state=begun.state;
   show('battle');
   panel.hidden=true;
+  const exitPreview=restore&&(()=>{
+    releaseBattle?.();
+    openingAudio.stop();
+    restore();
+  });
   productionBattle.start({...begun,region:maps[state.mapId].zone===caveZone?'cave':'woodland',
     name:options?.bossStory?'Gaunt’s chamber':guardId?'Guarded clearing':maps[state.mapId].name,
     remembered:state.lastSpecials,remember:(actor,skill)=>{
       state={...state,lastSpecials:{...state.lastSpecials,[actor]:skill}};
     },
+    exitPreview,
     finish:battle=>{
+      if(exitPreview){exitPreview();return;}
       releaseBattle?.();
       recentBattle=battle.log;
       const next=finishStoryBattle(state,battle,guardId);
@@ -920,6 +1006,12 @@ try {
       .then(response=>{if(!response.ok)throw new Error('Couldn’t load '+name);return response.json();})),
   ]);
   painter=art;
+  if(devMode){
+    await Promise.all(Object.keys(encounterIntros).map(async id=>{
+      try {approachImages[id]=await decodeImage(enemySprite(id));}
+      catch { /* Encounter art is optional. The battle can start immediately. */ }
+    }));
+  }
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
   try {
     const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
@@ -959,7 +1051,10 @@ try {
   });
   addEventListener('blur',()=>{clearMovement();battleEntryKeys.clear();});
   function setAudioHidden(hidden) {
-    if (hidden) {openingAudio.stop();productionBattle.suspend();synth.stop('field');}
+    if (hidden) {
+      if(pendingApproach)pendingApproach.lastFrame=undefined;
+      openingAudio.stop();productionBattle.suspend();synth.stop('field');
+    }
     audio.setHidden(hidden);
   }
   document.addEventListener('visibilitychange',()=>setAudioHidden(document.hidden));
