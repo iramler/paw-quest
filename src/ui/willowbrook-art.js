@@ -5,6 +5,7 @@ import {paintCaveGround} from './cave-art.js';
 import {decodeImage,logicalWidth} from './canvas-resolution.js';
 import {drawEnhancement} from './stat-enhancement-art.js';
 import {camera} from '../engine/exploration.js';
+import {paintEncounterApproach} from './encounter-intro.js';
 import {walkCell} from './lyra-art.js';
 import {loadCharacterSheet} from './sprite-sheet.js';
 import {npcSprites} from '../data/npc-sprites.js';
@@ -13,6 +14,11 @@ import {springAppearance} from '../engine/woodland.js';
 
 const tile = 24;
 const view = {width:16,height:9};
+export function explorationView(map,mapId,x,y) {
+  const zoom=mapId==='village' ? .72 : map.zone?.length ? .84 : 1;
+  const width=view.width/zoom,height=view.height/zoom;
+  return {...camera(map,x,y,width,height),width,height,zoom};
+}
 const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait mirror garden-flower rug sofa crates plant floor wall threshold blue-rug';
 const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
 const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry cave-mouth guard-boar chipmunk beaver goat fern scree rock-floor'.split(' ');
@@ -344,9 +350,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     if (!map.zone&&mapId!=='village') stamp('threshold',map.doors[0].x,map.tiles.length-.55,1,.47);
   }
   return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0) {
-    const zoom=state.mapId==='village' ? .72 : map.zone?.length ? .84 : 1;
-    const w=view.width/zoom,h=view.height/zoom;
-    const c=camera(map,x,y,w,h);
+    const c=explorationView(map,state.mapId,x,y);
+    const {zoom,width:w,height:h}=c;
     ctx.setTransform(1,0,0,1,0,0);
     ctx.imageSmoothingEnabled=smooth;
     if (smooth) ctx.imageSmoothingQuality='high';
@@ -380,7 +385,9 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     depth.sort((a,b)=>a.depth-b.depth);
     for (const item of depth) {
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
-      if (item.id) {
+      if (item.approach) {
+        paintEncounterApproach(ctx,item.approach,item.image,tile);
+      } else if (item.id) {
         ctx.imageSmoothingEnabled=smooth&&!modeD;
         actor(item,now);
         ctx.imageSmoothingEnabled=smooth;

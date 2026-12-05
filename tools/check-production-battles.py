@@ -10,7 +10,8 @@ BASE = os.environ.get("PAW_QUEST_URL", "http://127.0.0.1:8080")
 CAPTURE = os.environ.get("PAW_QUEST_CAPTURE")
 SEED = 42000
 DIRECTIONS = dict(up="ArrowUp", down="ArrowDown", left="ArrowLeft", right="ArrowRight")
-KEY = "paw-quest.save.auto"
+DYNAMIC = bool(os.environ.get("PAW_QUEST_DYNAMIC"))
+KEY = "paw-quest.dev.save.auto" if DYNAMIC else "paw-quest.save.auto"
 
 
 def capture(page, name):
@@ -68,7 +69,11 @@ def begin(page, seed, speed=3, accelerated=True, fixture=None):
         "list.getEntries().filter(e=>e.name.includes('.mp3')).map(e=>e.name)))"
         ".observe({type:'resource',buffered:true});"
     )
-    page.goto(BASE + "/willowbrook/")
+    page.goto(BASE + "/willowbrook/" + ("?dev=1" if DYNAMIC else ""))
+    if DYNAMIC:
+        page.get_by_role("button", name="Playtest tools", exact=True).click()
+        page.get_by_role("button", name="Encounter introductions: Classic", exact=True).click()
+        page.get_by_role("button", name="Back", exact=True).click()
     page.get_by_role("button", name="Continue" if fixture else "New Game", exact=True).click()
 
 
