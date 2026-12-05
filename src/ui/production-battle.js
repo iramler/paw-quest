@@ -44,10 +44,11 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       button.setAttribute('aria-pressed',String(Number(button.dataset.speed)===preferences().battleSpeed));
     }
   };
+  const playbackRate=speed=>speed===1?.72:speed;
   function setSpeed(speed) {
     if(!battleSpeeds.includes(speed)||preferences().battleSpeed===speed)return;
     sounds.cancelAction();
-    if(!paused)sounds.resumeBed(session.frame,speed);
+    if(!paused)sounds.resumeBed(session.frame,playbackRate(speed));
     changePreferences({battleSpeed:speed});
     labelButtons();
   }
@@ -60,6 +61,8 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     else if(session.phase==='target')text=titleCase(session.choice)+' · Select target';
     else if(session.phase==='playback')text=actionNarration(session.frame,actorName,session.state.round);
     else if(session.phase!=='result')text+=' · Round '+(session.state.round+1);
+    const actor=session.frame?.action;
+    root.toggleAttribute('data-enemy-ability',session.phase==='playback'&&actor?.actor?.startsWith('enemy_')&&actor.skill!=='attack');
     if(narration.textContent!==text)narration.textContent=text;
   }
   function fighters() {
@@ -67,7 +70,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     const fighter=focus.dataset.fighter;
     const party=partyBox.contains(focus) && (focus.dataset.target??focus.dataset.actor);
     renderFighters({session,visible:session.visible,interactive:intro<=0&&session.phase!=='result',
-      layout,marked,fighterBox,partyBox,chooseTarget:id=>commit(()=>session.target(id)),
+      layout,marked,sceneHealth:true,fighterBox,partyBox,chooseTarget:id=>commit(()=>session.target(id)),
       chooseActor:id=>commit(()=>session.choose(id)),inspect});
     if(fighter||party){
       const box=fighter?fighterBox:partyBox;
@@ -169,7 +172,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     select.add(new Option('Navy and gold','d'));
     select.add(new Option('Parchment','c'));
     select.value=root.dataset.style;
-    select.onchange=()=>{changePreferences({battleTheme:select.value});labelButtons();};
+    select.onchange=()=>{changePreferences({battleTheme:select.value});labelButtons();body.querySelector('.battle-palette-preview').dataset.theme=select.value;};
     theme.append(select);
     body.append(theme,accessibilityControls(preferences(),patch=>{
       changePreferences(patch);
@@ -245,7 +248,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       labelButtons();
       updateLayout();
       render(true);
-      if(intro>0)get('log').focus({preventScroll:true});
+      if(intro>0){root.tabIndex=-1;root.focus({preventScroll:true});}
     },
     update(now) {
       if(!session)return;
@@ -256,14 +259,14 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       if(paused!==wait) {
         paused=wait;
         sounds.cancelAction();
-        if(!paused)sounds.resumeBed(session.frame,speed);
+        if(!paused)sounds.resumeBed(session.frame,playbackRate(speed));
       }
       root.toggleAttribute('data-reduced',reduced());
       if(!wait&&intro>0){
         intro-=dt*speed;
         if(intro<=0)render(true);
       } else if(!wait&&session.phase==='playback'){
-        if(session.advance(dt,speed,sounds.cue)){
+        if(session.advance(dt,playbackRate(speed),sounds.cue)){
           if(session.phase==='result'){
             // Keep the last action on-screen until the animation clock settles.
             sounds.cancelAction();

@@ -164,4 +164,4 @@ Before the level-5 boss revision, the following two woodland pacing builds used 
 
 ### Progressive disclosure preview
 
-The production Bestiary retains the approved first-defeat disclosure. An optional [playtest preview](playtest-refinements.md) reads the same counts and adds actions actually played during later encounters. Description after one sighting and HP, MP and XP after three defeats are configurable preview values only. Capture species and field feedback before adopting thresholds. Battle inspection and scripted captive information use their existing rules.
+The production Bestiary shows seen and defeated counts, description after a sighting, and observed abilities. Twenty individual defeats of an ordinary enemy species reveal all of its ordinary base combat statistics and XP. This supersedes the first-defeat entry scheme and the optional three-defeat preview. Legacy counts are retained. Gaunt and the captive remain special cases pending design review. Battle inspection disclosure is unchanged. See the [December 5 pass](december-5-playtest.md).

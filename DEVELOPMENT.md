@@ -115,3 +115,7 @@ Use the [finale guide](design/chapter-1-finale.md) for local play, the seeded ev
 ### Chapter 1 Mode D art integration
 
 The [environment guide](design/mode-d-production.md) records the new props, resolution budget and map coverage. The production page uses Mode D. The visual comparison remains available for A/B/C. Use the branch preview to retest the visible mirror, the solid island and the original movement, saves and encounters.
+
+## December 5 physical playtest refinements
+
+The [feedback matrix and playtest procedure](design/december-5-playtest.md) describe the current Chapter 1 build. Serve locally with `npm run dev`. Use `/willowbrook/?dev=1` for isolated travel, level setup and cue audition. The normal game uses its production save keys, while the tools use a separate namespace. Run `npm test`, `node tools/simulate-december-playtest.mjs`, `python tools/check-production-battles.py` and `python tools/check-playtest-refinements.py`. Set `CHROMIUM` if using a system Chromium executable. With the production browser test, `PAW_QUEST_STAGED=1` selects landscape and captive-failure checks instead of the continuous route.

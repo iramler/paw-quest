@@ -136,7 +136,8 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    cue?.({type:'action',actor:'lyra',skill:'radiant_blade',targets:[target.id],narration});
    state.log.push(narration);
    let total=0,crits=0;participants.forEach((p,i)=>{const hit=damage(effectiveStat(p,'atk'),effectiveStat(target,'def'),def.multipliers[i],balance,rng,target.criticalImmune);total+=hit.amount;crits+=Number(hit.critical);});
-   target.hp=Math.max(0,target.hp-total);if(!target.hp)clearEffects(target);state.log.push(target.name+' takes '+total+' damage'+(crits?' ('+crits+' critical hit'+(crits===1?'':'s')+'!)':'.'));
+   target.hp=Math.max(0,target.hp-total);state.log.push(target.name+' takes '+total+' damage'+(crits?' ('+crits+' critical hit'+(crits===1?'':'s')+'!)':'.'));
+   if(!target.hp){clearEffects(target);state.log.push(target.name+' is knocked out!');}
    for(const p of alive(state.party)){const before=p.hp;p.hp=heal(p.hp,p.stats.hp,def.heal);state.log.push(p.name+' recovers '+(p.hp-before)+' HP.');}
    cue?.({type:'impact',damage:[{type:'damage',actor:target.id,amount:total,critical:crits>0}]});
    continue;
@@ -181,7 +182,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   const hits=cue ? [] : null;
   state.log.push(a.name+' uses '+c.skill.replace(/^(lyra|halo)_/,'').replaceAll('_',' ')+'.');
   for(const t of targets){
-   if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);if(!t.hp)clearEffects(t);hits?.push({type:'damage',actor:t.id,amount:hit.amount,critical:hit.critical});state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));}
+   if(s.multiplier!==undefined){const hit=damage(effectiveStat(a,'atk'),effectiveStat(t,'def'),s.multiplier,balance,rng,t.criticalImmune);t.hp=Math.max(0,t.hp-hit.amount);hits?.push({type:'damage',actor:t.id,amount:hit.amount,critical:hit.critical});state.log.push(t.name+' takes '+hit.amount+' damage'+(hit.critical?' (critical!)':'.'));if(!t.hp){clearEffects(t);state.log.push(t.name+' is knocked out!');}}
    if(s.status==='entangled'&&t.hp>0){t.entangled=true;state.log.push(t.name+' becomes tangled in vines!');}
    if(s.heal!==undefined||s.revive!==undefined){const before=t.hp;t.hp=restoreHealth(t,s);state.log.push(t.name+(before?' recovers ':' revives with ')+(t.hp-before)+' HP.');}
   }

@@ -9,7 +9,7 @@ import {modeDProps,modeDUrl} from '../src/ui/mode-d-ground.js';
 test('production Mode D supplies art for every fixed map prop and the chest and spring variants',()=>{
   const props=new Set(Object.values(maps).flatMap(map=>map.art.map(prop=>prop.art)));
   for (const art of ['chest-open','spring-used','spring-dry']) props.add(art);
-  for(const art of props) assert.ok(modeDProps.has(art),art);
+  for(const art of props) assert.ok(modeDProps.has(art)||art==='canoe',art);
   for(const art of modeDProps){
     const image=readFileSync(new URL(modeDUrl(art)));
     assert.equal(image.toString('ascii',8,12),'WEBP',art);

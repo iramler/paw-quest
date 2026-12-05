@@ -44,13 +44,14 @@ const wait={kind:'wait',impact:325,duration:545,poses:[]};
 const enemyStrike=move('enemy-strike',980,440,420,540,950,[],{depart:150});
 const enemyCharge=move('enemy-charge',1190,560,540,650,1150,[],{depart:215});
 const enemyBuffet={kind:'enemy-buffet',duration:1160,impact:530,poses:[]};
+const enemyWhip={kind:'enemy-whip',duration:1160,impact:570,poses:[]};
 const enemyVines={kind:'enemy-vines',duration:1030,impact:510,poses:[]};
 export function animationFor(action) {
   if(action.skill==='attack')return action.actor==='lyra'?lyraAttack:action.actor==='halo'?haloAttack:
     action.actor.startsWith('enemy_')?enemyStrike:ordinary;
   if(action.skill==='wing_buffet')return enemyBuffet;
   if(action.skill==='reckless_charge')return enemyCharge;
-  if(action.skill==='thorn_whip')return enemyStrike;
+  if(action.skill==='thorn_whip')return enemyWhip;
   if(action.skill==='tangled_vines')return enemyVines;
   if(action.skill==='defend')return stance;
   if(action.skill==='wait')return wait;

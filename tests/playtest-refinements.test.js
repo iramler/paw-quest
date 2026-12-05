@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {maps} from '../src/data/willowbrook.js';
 import {inspections} from '../src/data/environment-inspection.js';
-import {previewDisclosure} from '../src/data/bestiary-preview.js';
+import {bestiaryDisclosure} from '../src/data/bestiary.js';
 import {walkable} from '../src/engine/exploration.js';
 import {
   newGame,walkVillage,interactVillage,dialogueChoices,canCancelDialogue,cancelVillageDialogue,
@@ -46,6 +46,9 @@ test('an edge attempt stages a dismissible thought, unlike obstacles or an autho
   const guarded=walkVillage({...state,x:45,y:14,opening:{...state.opening,buckCleared:false}},'right');
   assert.equal(guarded.mapId,'village');
   assert.equal(guarded.dialogue,null);
+  const approach=walkVillage({...state,x:43,y:14,opening:{...state.opening,buckCleared:false}},'right');
+  assert.ok(approach.dialogue);
+  assert.equal(approach.opening.buckCleared,false);
 });
 
 test('flavor data has reachable inspection points and functional targets retain priority',()=>{
@@ -68,8 +71,9 @@ test('only completed repeat conversations can be canceled, and journaled convers
   assert.equal(canCancelDialogue(first),false);
   assert.equal(cancelVillageDialogue(first),first);
   const heard=clear(first);
-  assert.deepEqual(heard.conversations,['foxes:ordinary']);
-  const loaded=parseSave(serializeSave(heard),data);
+  assert.deepEqual(heard.conversations,['foxes:helped']);
+  const thanked=clear(interactVillage(heard,data));
+  const loaded=parseSave(serializeSave(thanked),data);
   const repeat=interactVillage(loaded,data);
   assert.equal(canCancelDialogue(repeat),true);
   assert.deepEqual(cancelVillageDialogue(repeat),loaded);
@@ -113,16 +117,18 @@ test('enemy attacks stage movement before contact and keep group/duo acting iden
   assert.deepEqual(actingCombatants({action:{actor:'lyra',skill:'radiant_blade'}}),['lyra','halo']);
 });
 
-test('preferences and a review-only bestiary threshold preserve defaults and legacy saves',()=>{
+test('preferences and a approved 20-defeat bestiary milestone preserve defaults and legacy saves',()=>{
   assert.deepEqual(accessibilityPreferences({textSize:'giant',movement:'dash'}),accessibilityPreferences());
   assert.ok(movementDelay('walk')>movementDelay('run'));
-  assert.equal(textScale('extra-large'),1.45);
+  assert.equal(textScale('extra-large'),1.55);
   const state=departedParty(42000,'normal');
   const begun=beginEncounter(state,{enemies:['green_slime']},data);
   const done=finishEncounter(begun.state,{...begun.battle,outcome:'fled',observations:{green_slime:['attack']}});
   const saved=parseSave(serializeSave(done),data);
   const [entry]=saved.bestiary;
   assert.deepEqual(entry.observed,['attack']);
-  assert.equal(previewDisclosure(entry,data.enemies.green_slime).remaining,3);
-  assert.ok(previewDisclosure({...entry,defeated:1},data.enemies.green_slime,{descriptionSeen:1,combatDetailsDefeated:1}).combatDetails);
+  assert.equal(bestiaryDisclosure(entry,data.enemies.green_slime).remaining,20);
+  assert.equal(bestiaryDisclosure({...entry,defeated:19},data.enemies.green_slime).stats,null);
+  assert.deepEqual(bestiaryDisclosure({...entry,defeated:20},data.enemies.green_slime).stats,data.enemies.green_slime.stats);
+  assert.equal(bestiaryDisclosure({id:'gaunt',seen:20,defeated:20},data.enemies.gaunt).stats,null);
 });

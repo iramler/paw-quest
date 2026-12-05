@@ -123,6 +123,19 @@ export function drawAnimationEffects(ctx,spots,frame,scene,reduced) {
     ring(ctx,end,size*(finish?2.35:sweep?1.25:.66)*(1+u*.38),size*(finish?.61:sweep?.36:.71),
       steel,.94*(1-u),finish?6:4,sweep?.10:1.35,sweep?6.1:4.9,sweep?0:direction*.3);
   }
+  if(kind==='enemy-whip'&&t>=205&&t<impact+290){
+    const reach=portion(t,205,impact);
+    for(const point of scene.aim){
+      const end={x:scene.origin.x+(point.x-scene.origin.x)*reach,y:scene.origin.y+(point.y-scene.origin.y)*reach};
+      ctx.beginPath();ctx.moveTo(scene.origin.x,scene.origin.y);
+      ctx.bezierCurveTo(scene.origin.x+size*.9,scene.origin.y-size*1.2,end.x-size*.35,end.y+size*.45,end.x,end.y);
+      ctx.strokeStyle=color('183,223,120',1-portion(t,impact,impact+290));ctx.lineWidth=3;ctx.stroke();
+    }
+  }
+  if(kind==='enemy-charge'&&t>=220&&t<impact){
+    const p=scene.position(t);
+    for(let i=1;i<=4;i++)oval(ctx,p.x-i*size*.17,p.y+2,size*.09,size*.03,'230,190,131',.64-i*.10);
+  }
   if(kind==='enemy-vines'&&t<impact&&scene.aim.length) {
     const progress=portion(t,155,impact);
     for(const target of scene.aim){

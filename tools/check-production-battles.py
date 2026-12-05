@@ -178,7 +178,7 @@ def fixture(kind):
       }else{
         save=departedParty(42000,'easy');
         Object.assign(save,{mapId:'lower',x:2,y:13,facing:'right',followers:[],
-          encounter:{zone:'woodland',steps:0,threshold:1,seed:42000}});
+          encounter:{zone:'woodland',steps:0,threshold:1,seed:42000,trailQuarter:2}});
         save.party[0].xp=95; save.party[1].xp=95;
       }
       console.log(serializeSave(save));

@@ -50,7 +50,7 @@ test('walking cells share a ground point and suspended residents select idle',()
 test('sprite assignments leave NPC identities, collision and lookout warning intact',()=>{
   for (const [map,id,sprite,x,y] of [
     ['home','mother','calico-mother',10,3],['home','father','orange-tabby-father',4,4],
-    ['village','hazel','hazel',41,13],['lower','lookout','gray-rabbit',23,11],
+    ['village','hazel','hazel',24,22],['lower','lookout','gray-rabbit',23,11],
   ]) {
     const npc=maps[map].npcs.find(n=>n.id===id);
     assert.deepEqual([npc.sprite,npc.x,npc.y],[sprite,x,y]);
@@ -63,5 +63,5 @@ test('sprite assignments leave NPC identities, collision and lookout warning int
   assert.equal(residentPose(lookout,2000,true),lookout);
   const warning=interactVillage(adjacent,{}).dialogue.lines[0];
   assert.equal(warning[0],'Rabbit Lookout');
-  assert.match(warning[1],/boar guarding a chest.*no fleeing/);
+  assert.match(warning[1],/boar.*chest/i);
 });

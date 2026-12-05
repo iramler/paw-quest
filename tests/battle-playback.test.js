@@ -19,7 +19,7 @@ function playback(battle,commands,rng=()=>.5,rules=data){
   const events=[];
   const final=resolvePartyRound(battle,commands,rules,rng,events);
   const timeline=createBattlePlayback(battle,events);
-  return {final,at:ms=>timeline.frame(ms),duration:timeline.duration};
+  return {final,at:ms=>timeline.frame(ms),duration:timeline.duration,events};
 }
 const hp=frame=>frame.state.foes.map(foe=>foe.hp);
 const partyHp=frame=>frame.state.party.map(hero=>hero.hp);
@@ -27,7 +27,7 @@ const partyHp=frame=>frame.state.party.map(hero=>hero.hp);
 test('each enemy changes from alive to defeated only on its hit, including retargeting',()=>{
   const battle=encounter();
   battle.foes[0].hp=battle.foes[1].hp=1;
-  const {at,final}=playback(battle,[target('lyra'),target('halo')]);
+  const {at,final,events}=playback(battle,[target('lyra'),target('halo')]);
   assert.equal(final.outcome,'victory');
   assert.deepEqual(hp(at(0)),[1,1]);
   assert.deepEqual(hp(at(329)),[1,1]);
@@ -37,6 +37,8 @@ test('each enemy changes from alive to defeated only on its hit, including retar
   assert.deepEqual(at(660).action.targets,['enemy_1']);
   assert.deepEqual(hp(at(989)),[0,1]);
   assert.deepEqual(hp(at(990)),[0,0]);
+  const knockouts=({logLength})=>final.log.slice(0,logLength).filter(line=>line.includes('knocked out')).length;
+  assert.deepEqual(events.filter(event=>['action','impact'].includes(event.type)).map(knockouts),[0,1,1,2]);
   assert.deepEqual(at(990).damage.map(hit=>hit.actor),['enemy_1']);
   assert.equal(at(990).state.outcome,'active');
 });

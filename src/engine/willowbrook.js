@@ -19,7 +19,7 @@ export const difficulties = {
 export const objectives = {
   opening:'Visit Elder Whiskerpaw in his cottage northeast of the square.',
   looking:'Find someone in Willowbrook who needs help.',
-  tipped:'Investigate the rustling bush near the eastern trail.',
+  tipped:'Investigate the rustling bush by Hazel’s house in southwest Willowbrook.',
   escort:'Bring the winged slime back to Elder Whiskerpaw.',
   ready:'Investigate the woods with Halo.',
 };
@@ -74,6 +74,7 @@ const options = {
   hat:yesNo, dragons:yesNo, rest:yesNo,
   tutorial:["Yes, please!","I think I'm ready!"],
   mentor:['Remind me about adventuring.','Just saying hello!'],
+  tutorialReminder:yesNo,
   mirror:['Easy','Normal','Hard'],
   gaunt:['Step forward','Not yet'],
 };
@@ -105,7 +106,12 @@ function choose(state, index) {
       const lesson=index===0 ? [...scripts.tutorialYes,...scripts.tutorial] : scripts.tutorialNo;
       return cue({...closed,opening},[...lesson,...scripts.farewell],'ready');
     }
-    case 'mentor': return play(closed,index===0?'tutorial':'mentorHello');
+    case 'mentor': return index===0?say(closed,'elder','Are you sure you’d like to hear the adventuring lesson again?',null,'tutorialReminder'):play(closed,'mentorHello');
+    case 'tutorialReminder': {
+      if(index!==0)return closed;
+      const reminder=play(closed,'tutorial');
+      return {...reminder,dialogue:{...reminder.dialogue,dismissible:true}};
+    }
     case 'gaunt': return index===0?{...closed,gauntAttempted:true,startGaunt:true}:closed;
     case 'mirror': return changeDifficulty(closed,Object.keys(difficulties)[index]);
   }
@@ -135,7 +141,7 @@ function ordinaryDialogue(before,after,target) {
   if(!dialogue||dialogue.next||['tutorial','mentor','gaunt','rest','mirror'].includes(dialogue.choice))return after;
   const actor=['finn','poppy'].includes(target?.id)?'foxes':target?.id;
   if(!ordinaryConversations.has(actor))return {...after,dialogue:{...dialogue,dismissible:true}};
-  const context=['hazel','buck','elder','thimble'].includes(actor)?before.quest:actor==='chipmunk'?before.difficulty:'ordinary';
+  const context=['foxes','moss'].includes(actor)&&before.quest==='opening'?'opening':['hazel','buck','elder','thimble'].includes(actor)?before.quest:actor==='chipmunk'?before.difficulty:'ordinary';
   return {...after,dialogue:{...dialogue,memory:actor+':'+context}};
 }
 
@@ -160,8 +166,9 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     }
     if (dialogueChoices(state.dialogue)) {
       const selected=choose(state,selection);
-      return selected!==state&&selected.dialogue&&state.dialogue.memory
-        ? {...selected,dialogue:{...selected.dialogue,memory:state.dialogue.memory}} : selected;
+      if(selected===state||!selected.dialogue||!state.dialogue.memory)return selected;
+      const memory=state.dialogue.choice==='dragons'&&selection===0?'foxes:helped':state.dialogue.memory;
+      return {...selected,dialogue:{...selected.dialogue,memory}};
     }
     const closed = rememberConversation({...state,dialogue:null},state.dialogue);
     if (next === 'purification') return commitPurification(closed);
@@ -171,7 +178,13 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     if (next === 'escort') return {...recruit(closed,'halo'),quest:next};
     if (next === 'ready') return {...closed,quest:next};
     if (next === 'buck-cleared') return {...closed,opening:{...state.opening,buckCleared:true}};
-    if (Object.hasOwn(springCheckpoints,next)) return recoverAtSpring(closed,next);
+    if (Object.hasOwn(springCheckpoints,next)) {
+      const restored=recoverAtSpring(closed,next);
+      if(restored===closed)return closed;
+      return cue(restored,restored.party.map((hero,i)=>['',hero.name+' restored '+(hero.hp-closed.party[i].hp)+' HP and '+(hero.mp-closed.party[i].mp)+' MP.']),
+        'spring-report');
+    }
+    if(next==='spring-report')return closed;
     if (next === caveTreasure) return closed;
     if (next === 'treasure') return collectGuardedTreasure(closed,data);
     return next ? {...closed,quest:next} : closed;
@@ -187,7 +200,7 @@ function beginInteraction(state,data,activeMaps,target) {
     if (state.finale==='complete') return finaleDialogue(state,'elderAfter');
     if (state.quest==='opening') return play(state,'assignment','looking');
     if (state.quest==='escort') return cue(state,[...scripts.rescue,...scripts.heartstone,...scripts.tutorialPrompt],null,'tutorial');
-    if (state.quest==='ready') return say(state,'elder','',null,'mentor');
+    if (state.quest==='ready') return say(state,'elder','Would you like an adventuring reminder?',null,'mentor');
     return cue(state,scripts.assignment.filter(([speaker])=>speaker==='elder').slice(-1));
   }
   if (id==='hazel') {
@@ -206,7 +219,11 @@ function beginInteraction(state,data,activeMaps,target) {
   }
   if (id==='exit'||id==='cave_entrance') return walkVillage(state,state.facing,activeMaps);
   if (id==='thimble') return state.quest==='opening' ? play(state,'thimbleBefore') : play(state,'thimble',null,'hat');
-  if (id==='finn'||id==='poppy') return play(state,'foxes',null,'dragons');
+  if (id==='finn'||id==='poppy') {
+    if(state.quest==='opening')return cue(state,[narrate('The siblings race past the well, roaring like dragons.')]);
+    if(state.conversations?.includes('foxes:helped'))return say(state,id,'Thanks for playing with us, Lyra! Still practicing our roars.');
+    return play(state,'foxes',null,'dragons');
+  }
   if (id==='mother') return play(state,'mom');
   if (id==='father') {
     const dinner=state.opening.dinner;
@@ -218,16 +235,26 @@ function beginInteraction(state,data,activeMaps,target) {
   if (target.inspection) return cue(state,[narrate(target.text)]);
   if (id==='bed') return state.quest==='ready'
     ? say(state,'','Rest here?',null,'rest') : say(state,'lyra','I just woke up!');
-  if (['pebble','moss','dock','eugene'].includes(id)) return play(state,id);
-  if (id === 'trail-keeper') return say(state,target.name,'If your whole party falls, you’ll wake at your last resting place fully recovered. You keep your experience and treasures. A little practice goes a long way out here.');
-  if (id === 'lookout') return say(state,target.name,'There’s a boar guarding a chest in the next clearing. I’d try it around level 3. Walk up and interact when you’re ready. Once you challenge a foe you can see, there’s no fleeing!');
+  if(id==='moss'&&state.quest==='opening')return cue(state,[narrate('Moss is tending a small flower bed with exactly four flowers and waves to Lyra.')]);
+  if(id==='eugene'&&state.conversations?.includes('eugene:ordinary'))return cue(state,[narrate('Eugene continues to watch the siblings play, quietly muttering something about webs.')]);
+  if(id==='pebble'&&state.conversations?.includes('pebble:ordinary'))return cue(state,[
+    ['pebble','Where did I leave my glasses this time? Oh! They’re on my head. Thanks again, Lyra!'],
+    narrate('Velma touches the frames perched on her head.','glasses-on'),
+  ]);
+  if(['pebble','moss','dock','eugene'].includes(id))return play(state,id);
+  if (id === 'trail-keeper') return say(state,target.name,'Slimes and squirrels live around this trail. Some have been acting strangely, so watch your step. If you run low on healing power, head home and rest.');
+  if (id === 'lookout') return say(state,target.name,'There’s a boar guarding a chest north of the next trail. I wouldn’t try taking on that boar until both of you can heal each other. Once you challenge it, there’s no fleeing!');
   if (id === 'chipmunk') return say(state,target.name,{
-    easy:'The spring up ahead restores all your HP and MP. You can use it whenever you need it, and it becomes your resting place.',
-    normal:'The spring up ahead restores half your maximum HP and MP and becomes your resting place. It only works once per visit to the woods, even if you’re already full.',
+    easy:'The spring in the Upper Woodland restores all your HP and MP. You can use it whenever you need it, and it becomes your resting place.',
+    normal:'The spring in the Upper Woodland restores half your maximum HP and MP and becomes your resting place. It only works once per visit to the woods, even if you’re already full.',
     hard:"Normally it is Easy to find recovery springs, but most of them seem to have dried up. Make sure you're prepared!",
   }[state.difficulty]);
-  if (id === 'beaver-a') return say(state,target.name,'Whiskerpaw sent us to clear the fallen trees. My partner insists on measuring every branch twice. We’ll have the east spur open eventually.');
-  if (id === 'beaver-b') return say(state,target.name,'I measured the branch twice because somebody ate the first measuring stick.');
+  if (id === 'beaver-a') return say(state,target.name,'Whiskerpaw sent us to clear the fallen trees. My partner insists on measuring every branch twice. We’ll have the north spur open eventually.');
+  if (id==='beaver-b')return cue(state,[
+    [target.name,'I measured it twice because somebody ate the first measuring stick.'],
+    ['Beaver','That was a snack. The measuring stick had lines on it.'],
+    [target.name,'So did the snack. I put them there.'],
+  ]);
   if (id === 'blocked_path') return say(state,'','Fallen trees block this spur while the beavers work. The path to the foothills continues east.');
   if (id === 'goat') return say(state,target.name,'There’s a ruckus in that cave. I heard wings flapping, and something that sounded like a very worried bubble.');
   if (id==='gaunt_confrontation') return beginGauntConfrontation(state);
@@ -236,7 +263,7 @@ function beginInteraction(state,data,activeMaps,target) {
     const appearance=springAppearance(state,id);
     if (appearance==='spring-dry') return say(state,'','The spring has dried up.');
     if (appearance==='spring-used') return say(state,'',id===caveSpring?'The spring will recover when you leave the cave and return.':'The spring will recover when you leave the woods and return.');
-    return say(state,'','You rest at the spring. It becomes your new resting place.',id);
+    return say(state,'','Cool water slips between the stones. As you rest beside it, your strength returns. This is your new resting place.',id);
   }
   if (id === caveTreasure) {
     if (state.treasures.includes(id)) return say(state,'','The chest is empty.');
@@ -250,7 +277,11 @@ function beginInteraction(state,data,activeMaps,target) {
   if (id === 'boar_treasure') {
     if (state.treasures.includes(id)) return say(state,'','The chest is empty.');
     if (!state.scriptedDefeats.includes('guard_boar')) return say(state,'','The shadow-touched boar is guarding this chest.');
-    return say(state,'','Halo receives a permanent +2 maximum MP boost!','treasure');
+    return cue(state,[
+      narrate('Lyra lifts the lid. A small stone glows in the bottom of the chest.','upgrade:boar_treasure:receive'),
+      narrate('The stone floats toward Halo and dissolves into tiny points of light.','upgrade:boar_treasure:dissolve'),
+      ['notification','Halo’s maximum MP increased permanently by 2.','upgrade:boar_treasure:award'],
+    ],'treasure');
   }
   return flavor[id] ? say(state,people[id] ? id : target.name,flavor[id]) : state;
 }
@@ -265,7 +296,15 @@ export function walkVillage(state, direction, activeMaps = maps) {
     ? {...activeMaps,village:villageMap(state,activeMaps.village)} : activeMaps;
   const moved=welcomeAngel(state,step(state,direction,currentMaps));
   if(state.mapId==='home'&&moved.mapId==='village'&&!state.opening.titleSeen)return {...moved,chapterTitle:true};
-  return boundaryFeedback(state,moved,activeMaps[state.mapId],state.x+dx,state.y+dy);
+  const map=activeMaps[state.mapId], gate=map.guardApproach;
+  if(gate&&!woodlandOpen(state)&&moved.steps!==state.steps&&moved.mapId===state.mapId){
+    const near=(x,y)=>x>=gate.x&&y>=gate.rows[0]&&y<=gate.rows[1];
+    if(near(moved.x,moved.y)&&!near(state.x,state.y)){
+      const buck=map.npcs.find(npc=>npc.id==='buck');
+      return ordinaryDialogue(moved,beginInteraction(moved,null,activeMaps,buck),buck);
+    }
+  }
+  return boundaryFeedback(state,moved,map,state.x+dx,state.y+dy);
 }
 
 function boundaryFeedback(before,moved,map,x,y) {
@@ -314,6 +353,12 @@ export function parseSave(text, data) {
   // The original kitchen counter let players save on its front row.
   if (s?.mapId === 'home' && s.y === 2 && [8,9,10,11].includes(s.x)) {
     s = {...s,x:s.x===10 ? 11 : s.x,y:3};
+  }
+  if(s?.mapId==='village'&&[[22,9],[24,22],[24,24],[34,21]].some(([x,y])=>s.x===x&&s.y===y)){
+    const map=villageMap(s);
+    const available=Object.values(directions).map(([dx,dy])=>[s.x+dx,s.y+dy])
+      .find(([x,y])=>walkable(map,x,y));
+    if(available)s={...s,x:available[0],y:available[1]};
   }
   if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(s.mapId==='village'?villageMap(s):maps[s.mapId],s.x,s.y,s.scriptedDefeats) ||
       !Object.hasOwn(directions,s.facing) || !Object.hasOwn(difficulties,s.difficulty) ||
@@ -370,6 +415,7 @@ export function parseSave(text, data) {
   const zone=maps[s.mapId].zone??null;
   const counter=s.encounter;
   if (!Number.isSafeInteger(counter.steps)||counter.steps<0||
+      (counter.trailQuarter!==undefined&&(!Number.isInteger(counter.trailQuarter)||counter.trailQuarter<0||counter.trailQuarter>3))||
       (counter.threshold!==null&&(!Number.isSafeInteger(counter.threshold)||counter.threshold<1||counter.steps>=counter.threshold))||
       (counter.seed!==undefined&&(!Number.isInteger(counter.seed)||counter.seed<0||counter.seed>0xffffffff))||
       !s.bestiary.every(entry=>entry&&typeof entry.id==='string'&&Number.isSafeInteger(entry.seen)&&

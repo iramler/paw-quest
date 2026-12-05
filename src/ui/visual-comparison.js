@@ -25,7 +25,7 @@ export function buildComparisonVisit(data) {
   visit={...visit,opening:{...visit.opening,titleSeen:true}};
   // Stage the same existing interactions at their map anchors for the short visit.
   for (const [mapId,x,y,facing] of [
-    ['elder',6,3,'up'],['village',41,14,'up'],['village',44,14,'up'],['elder',6,3,'up'],
+    ['elder',6,3,'up'],['village',24,23,'up'],['village',24,25,'up'],['elder',6,3,'up'],
   ]) {
     visit=interactVillage({...visit,mapId,x,y,facing},data);
     advance();

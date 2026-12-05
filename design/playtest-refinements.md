@@ -1,5 +1,7 @@
 # Chapter 1 playtest refinements
 
+Historical December 4 implementation record. See the [December 5 pass](december-5-playtest.md) for the current Bestiary, Journal, controller, text-scale and pacing behavior.
+
 December 4 feedback on the playable alpha after [PR #59](https://github.com/iramler/paw-quest/pull/59).
 
 ## Design and working values

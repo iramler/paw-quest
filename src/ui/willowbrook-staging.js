@@ -1,3 +1,4 @@
+import {haloBush} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 
 // Short strolls within each resident's reserved tile. The interaction and
@@ -38,21 +39,21 @@ export function residentPose(npc, elapsed, active) {
     facing,moving:active&&(outbound||inbound),walkElapsed:inbound?phase-returnAt:phase};
 }
 
-const west = {x:42.63,y:13.28};
+const west = {x:haloBush.x-1.37,y:haloBush.y+.28};
 export function discoveryPose(player, effect, approaching, beat) {
   if (!approaching) {
     const emerging=effect==='emerge';
     return {...west,
-      x:emerging?lerp(42.84,west.x,beat):west.x,
+      x:emerging?lerp(haloBush.x-1.16,west.x,beat):west.x,
       y:west.y-(effect==='flutter'?Math.sin(beat*Math.PI)*.35:0),
       facing:emerging&&beat<1?'left':'down'};
   }
-  const beside=player.x===43 || player.y===14 ? {x:player.x-.48,y:player.y}
+  const beside=player.x===haloBush.x-1 || player.y===haloBush.y+1 ? {x:player.x-.48,y:player.y}
     : {x:player.x,y:player.y+.55};
   const route=[west];
   // If Lyra approached from the east, circle the bush along the path.
-  if (player.y===14 || player.x>44) route.push({x:west.x,y:14});
-  if (player.x>44 && player.y!==14) route.push({x:player.x,y:14});
+  if (player.y===haloBush.y+1 || player.x>haloBush.x) route.push({x:west.x,y:haloBush.y+1});
+  if (player.x>haloBush.x && player.y!==haloBush.y+1) route.push({x:player.x,y:haloBush.y+1});
   route.push(beside);
   const progress=effect==='approach'?beat:1;
   const index=Math.min(Math.floor(progress*(route.length-1)),route.length-2);

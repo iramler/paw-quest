@@ -142,35 +142,35 @@ Both:
 
 No reward or penalty.
 
-### B — Pebble the Turtle
+### B — Velma the Turtle
 Female (she/her).
 Glasses perched on head.
 
-*Pebble slowly searches the ground, occasionally peering behind nearby objects. Her glasses are perched on top of her head.*
+*Velma slowly searches the ground, occasionally peering behind nearby objects. Her glasses are perched on top of her head.*
 
-**Pebble:** Oh, Lyra! I'm glad you're here. I seem to have lost something.
+**Velma:** Oh, Lyra! I'm glad you're here. I seem to have lost something.
 
 **Lyra:** What did you lose?
 
-**Pebble:** My glasses. I've been looking everywhere for them.
+**Velma:** My glasses. I've been looking everywhere for them.
 
 *Lyra tilts her head, looking at the glasses.*
 
 **Lyra:** Aren't those your glasses on top of your head?
 
-*Pebble reaches up and feels her glasses. She pauses for a moment.*
+*Velma reaches up and feels her glasses. She pauses for a moment.*
 
-**Pebble:** Oh! So that's where they went!
+**Velma:** Oh! So that's where they went!
 
-*Pebble puts her glasses on.*
+*Velma puts her glasses on.*
 
 **Lyra:** Happy to help!
 
-*Pebble looks around, then raises a finger as though she's about to remember something.*
+*Velma looks around, then raises a finger as though she's about to remember something.*
 
-**Pebble:** Now, if only I could remember what I needed them for...
+**Velma:** Now, if only I could remember what I needed them for...
 
-*Pebble stands thoughtfully.*
+*Velma stands thoughtfully.*
 
 ### C — Hazel the Rabbit
 
@@ -218,42 +218,42 @@ Player control resumes. The bush interaction indicator remains inactive; this co
 
 Repeat before discovery: **Hazel:** There it goes again! Did you hear it?
 
-### D/E — Finn and Poppy, fox siblings
+### D/E — Dagur and Heather, fox siblings
 Playing near well.
 
-*Finn and Poppy chase each other around the well, spreading their arms like dragon wings.*
+*Dagur and Heather chase each other around the well, spreading their arms like dragon wings.*
 
-**Finn:** I'm a mighty dragon!
+**Dagur:** I'm a mighty dragon!
 
-**Poppy:** And I'm a mighty dragon too!
+**Heather:** And I'm a mighty dragon too!
 
-*Finn stops abruptly.*
+*Dagur stops abruptly.*
 
-**Finn:** You can't be a dragon! Someone has to be the knight!
+**Dagur:** You can't be a dragon! Someone has to be the knight!
 
-*Poppy puts her hands on her hips.*
+*Heather puts her hands on her hips.*
 
-**Poppy:** You be the knight!
+**Heather:** You be the knight!
 
 *The two notice Lyra approaching and rush over to her.*
 
-**Finn:** Lyra! Can there be two dragons?
+**Dagur:** Lyra! Can there be two dragons?
 
 Yes:
-*Finn and Poppy leap excitedly into the air.*
+*Dagur and Heather leap excitedly into the air.*
 
-**Finn:** TWO DRAGONS!
+**Dagur:** TWO DRAGONS!
 
-**Poppy:** ROOOAAAR!
+**Heather:** ROOOAAAR!
 
 *The siblings resume chasing each other around the well, flapping their imaginary wings.*
 
 No:
-*Poppy tilts her head and looks at Lyra with pleading eyes.*
+*Heather tilts her head and looks at Lyra with pleading eyes.*
 
-**Poppy:** Are you sure?
+**Heather:** Are you sure?
 
-Offer Yes/No again. On No, *Poppy briefly straightens her head, then repeats the head tilt, pleading expression and question.* Loop until Yes without frustration. Subtle Dragon Quest reference; do not use “But thou must.”
+Offer Yes/No again. On No, *Heather briefly straightens her head, then repeats the head tilt, pleading expression and question.* Loop until Yes without frustration. Subtle Dragon Quest reference; do not use “But thou must.”
 
 ### F — Moss the Badger
 Gardener with exactly four visible flowers; Star Trek reference.
@@ -304,7 +304,7 @@ Fishing beside brook; Avatar references.
 ### H — Eugene the Raccoon
 Teenager watching children near well; Dragons references.
 
-*Eugene stands near the well, watching Finn and Poppy chase each other.*
+*Eugene stands near the well, watching Dagur and Heather chase each other.*
 
 **Eugene:** I used to play dragons with those two.
 
@@ -363,7 +363,9 @@ After authorization:
 
 *Buck notices Lyra and Halo approaching and smiles proudly.*
 
-**Buck:** Off on an adventure, Lyra? Have fun, and be careful!
+**Lyra:** I met Halo while helping out in Willowbrook! We’re going to look for someone who needs our help.
+
+**Buck:** An adventure already? Well, have fun, you two, and be careful!
 
 *Buck steps aside, clearing the path into the woodland. He gives the two adventurers an encouraging nod.*
 
@@ -523,8 +525,6 @@ Player control resumes; Halo follows; bush stops rustling; objective return to W
 
 **Halo:** Wibble!
 
-*A short celebratory musical cue plays.*
-
 **Notification:** Heartstone received! Lyra's maximum HP increased by 5.
 
 *Whiskerpaw gives Lyra a moment to admire her newfound strength before continuing.*
@@ -554,7 +554,7 @@ No:
 Both lead to farewell.
 
 #### A — Experience
-**Whiskerpaw:** As you defeat monsters, you'll gain experience. Once you've gained enough experience, you'll reach a new level.
+**Whiskerpaw:** You can train by battling monsters in the woods. Knocking them out earns experience. Once you've gained enough experience, you'll reach a new level.
 
 **Lyra:** And I'll get stronger?
 
@@ -602,6 +602,8 @@ Both lead to farewell.
 
 **Whiskerpaw:** Some deal powerful blows, while others can restore health. Each adventurer has their own unique Abilities.
 
+**Whiskerpaw:** I was quite the wizard in my younger days. These days I mostly like reading, writing, and sitting by my fire.
+
 *Halo flutters her wings.*
 
 **Whiskerpaw:** Angel slimes are particularly gifted at healing.
@@ -626,6 +628,10 @@ Both lead to farewell.
 **Lyra:** I wonder what Dad's making for dinner...
 
 **Whiskerpaw:** I heard he makes waffles with quinoa in them. Sounds delicious!
+
+**Whiskerpaw:** If a spring restores you, it becomes your resting place. If you both fall in battle, you’ll wake at your resting place fully recovered. You keep your experience and treasures.
+
+**Whiskerpaw:** If the springs are dry, you can still make it back to your bed.
 
 #### E — Saving
 **Whiskerpaw:** One last thing. Remember to save your adventure from time to time.
@@ -674,7 +680,7 @@ Permanent stat enhancement animation: present item to recipient; increase glow; 
 
 ## Willowbrook implementation notes
 
-Scenes 01–05 display spoken lines in regular text and narrative-only pages in italics. Technical directions are represented by the appropriate game behavior without appearing in the dialogue box. Hazel’s optional opening exchange leaves the bush inactive. Finn and Poppy share the dragon exchange, and repeated No choices include Poppy straightening before she tilts and asks again. The existing sprites supply simple gestures, while narration carries expressions and detailed actions.
+Scenes 01–05 display spoken lines in regular text and narrative-only pages in italics. Technical directions are represented by the appropriate game behavior without appearing in the dialogue box. Hazel’s optional opening exchange leaves the bush inactive. Dagur and Heather share the dragon exchange, and repeated No choices include Heather straightening before she tilts and asks again. The existing sprites supply simple gestures, while narration carries expressions and detailed actions.
 
 Whiskerpaw’s farewell completes mentor authorization. Buck keeps the entrance blocked until the player completes his own farewell, and his cleared position persists. The Heartstone uses the reusable permanent stat enhancement presentation with a small Canvas stone, fading light particles and a synthesized cue. Existing artwork and sprite sheets supply the scene. Bespoke NPC portraits, expression frames, and final enhancement-item artwork remain artwork tasks.
 

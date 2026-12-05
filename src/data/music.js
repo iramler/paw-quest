@@ -36,3 +36,6 @@ export const battleMusicTracks = {
   level:result('rising_paws',{loop:false}),
   defeat:result('a_moment_to_rest',{loop:false}),
 };
+
+// Assign approved track IDs here when dedicated recordings are available.
+export const chapterSceneTracks={introduction:null,battle:null,boss:null};

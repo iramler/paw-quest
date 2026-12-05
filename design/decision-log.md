@@ -314,3 +314,11 @@ Physical playtesting identified the old terrain and interior treatment and a par
 **Approved:** Install a town well in Willowbrook in place of the fountain. Town wells provide recognizable arrival landmarks for future travel design. Remove redundant single-recipient selection for all-target battle abilities while retaining confirmation and target eligibility.
 
 **Implemented for playtesting:** Edge feedback, short prop descriptions, repeat conversation cancellation, movement modes, acting and recipient markers, enemy action readability, save presentation and accessibility controls. **Provisional:** Abilities naming, numeric movement pace, palette treatment, new flavor lines and the optional Bestiary threshold preview. See the [refinements and physical acceptance notes](playtest-refinements.md).
+
+## December 5 physical playtest pass
+
+- **Approved** Spring supersedes summer. Dagur, Heather and Velma replace the earlier displayed names while preserving identity, story and save keys. Hazel’s southwest placement and Buck’s gate revisions come from #65–67.
+- **Implemented** The Bestiary reveals ordinary stats after 20 individual defeats of a species. This supersedes first-defeat full entries and the optional preview threshold. Scripted boss and captive cases retain their disclosure boundaries.
+- **Implemented working defaults** Apply the largest main-trail encounter reduction in Upper Woodland. Preserve early training, XP, enemy weights, ordinary Upper boars and the current scripted solo boar. See the [seeded results](december-5-playtest.md#reproducible-balance-evaluation) before further tuning.
+- **Implemented** Party resource bars, Journal and session battle history, held-input handoff, Y and hold-RB, longer 1× playback, explicit XP advancement, adjusted portrait and text sizes and audio cue auditions await physical verification.
+- **Deferred or pending review** Buck practice battle, dedicated title/introduction/battle recordings, extra prop animation, revised guard composition and Halo offense rebalance. Physical/magical stats, equipment, consumables, visible regular enemies, voice acting and conversation archives remain future ideas. See the [feedback matrix](december-5-playtest.md#feedback-traceability).

@@ -56,7 +56,20 @@ test('encounter counter persists across woodland doors and is frozen in the foot
   assert.equal(village.encounter.threshold,null);
   assert.equal(move({...state,x:1,y:13},'up').state.steps,state.steps+1);
   assert.equal(move({...state,x:1,y:13},'down').encounter,null);
-  assert.equal(move({...state,x:1,y:13,encounter:{...counter,steps:counter.threshold-1}},'right').encounter.scripted,false);
+  assert.equal(move({...state,x:1,y:13,encounter:{...counter,steps:counter.threshold-1,trailQuarter:2}},'right').encounter.scripted,false);
+});
+
+test('Upper main trail adds one quarter credit while taking side paths earns full steps',()=>{
+  const state={...depart(),mapId:'upper',x:2,y:15,encounter:{zone:'woodland',steps:1,threshold:5,seed:123}};
+  const onTrail=move(state,'right').state;
+  assert.equal(onTrail.encounter.trailQuarter,1);
+  assert.equal(onTrail.encounter.steps,1);
+  const restored=parseSave(serializeSave(onTrail),data);
+  assert.deepEqual(restored.encounter,onTrail.encounter);
+  const side={...restored,x:19,y:5};
+  const offTrail=move(side,'up').state;
+  assert.equal(offTrail.encounter.steps,2);
+  assert.equal(offTrail.encounter.trailQuarter,1);
 });
 
 test('regional group sizes, monster marginal frequencies and expected XP match the design',()=>{
