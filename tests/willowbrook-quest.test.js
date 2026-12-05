@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {maps,villageMap} from '../src/data/willowbrook.js';
 import {scripts,dinners} from '../src/data/willowbrook-dialogue.js';
 import {directions,walkable} from '../src/engine/exploration.js';
-import {newGame,findTarget,interactVillage,dialogueChoices,walkVillage,changeDifficulty,serializeSave,parseSave,objectives} from '../src/engine/willowbrook.js';
+import {newGame,findTarget,interactVillage,dialogueChoices,walkVillage,changeDifficulty,serializeSave,parseSave,objectives,canCancelDialogue,cancelVillageDialogue} from '../src/engine/willowbrook.js';
 
 const load = name => JSON.parse(readFileSync(new URL('../src/data/'+name+'.json',import.meta.url))).records;
 const data = {characters:load('characters'),balance:load('balance')};
@@ -130,7 +130,13 @@ test('Heartstone is applied before either tutorial choice and departure waits fo
     const menu=advance(act(elder(s)));
     assert.match(menu.dialogue.lines[0][1],/reminder/);
     assert.deepEqual(dialogueChoices(menu.dialogue),['Remind me about adventuring.','Just saying hello!']);
-    assert.equal(act(advance(act(menu,0)),0).dialogue.lines,scripts.tutorial);
+    const confirmation=advance(act(menu,0));
+    assert.equal(act(confirmation,1).dialogue,null);
+    const reminder=act(confirmation,0);
+    assert.equal(reminder.dialogue.lines,scripts.tutorial);
+    assert.equal(canCancelDialogue(reminder),true);
+    assert.equal(cancelVillageDialogue(reminder).dialogue,null);
+    assert.equal(canCancelDialogue(act(prompt,0)),false);
     assert.equal(act(menu,1).dialogue.lines,scripts.mentorHello);
     assert.deepEqual(advance(act(advance(act(menu,0)),0)).party,s.party);
     assert.equal(s.opening.buckCleared,false);

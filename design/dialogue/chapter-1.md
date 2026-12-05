@@ -51,7 +51,7 @@ No Lyra response. Rotate on each interaction, persist index in save, loop: Waffl
 - Mirror: recurring sparkle; prompt **Change Difficulty**. Lyra: “What kind of adventure am I ready for?” Easy (“A more forgiving adventure.”), Normal (“A balanced adventuring experience.”), Hard (“A more challenging adventure.”). Normal default; optional; available throughout game by returning home; save selection; no story reset.
 
 ### Chapter title
-First exit from house: camera briefly centers on Willowbrook; village music begins. Overlay **CHAPTER I — The First Ember**, subtle ember motif, approximately three seconds, fade out, skippable with interaction button, once per save, no dialogue.
+First exit from house: camera briefly centers on Willowbrook; village music begins. Overlay **CHAPTER I — The First Ember**, subtle ember motif, once per save. Wait for Continue or the normal confirm input, then dismiss the overlay. This supersedes the automatic three-second timer.
 
 ## Scene 02 — Whiskerpaw's Request
 

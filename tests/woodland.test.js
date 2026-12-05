@@ -130,6 +130,11 @@ test('spring restores rounded resources, consumes full-resource visits, and sets
       continue;
     }
     assert.deepEqual(recovered.checkpoint,{mapId:'upper',x:40,y:8});
+    const read=interactVillage({...spent,facing:'up'},data);
+    const report=interactVillage(read,data);
+    assert.deepEqual(report.dialogue.lines.map(line=>line[1]),recovered.party.map(hero=>
+      hero.name+' restored '+(hero.hp-1)+' HP and '+hero.mp+' MP.'));
+    assert.deepEqual(report.party,recovered.party);
     assert.equal(recovered.party[0].mp,Math.ceil(base.party[0].stats.mp*(difficulty==='easy'?1:.5)));
     assert.equal(springAppearance(recovered),difficulty==='easy'?'spring':'spring-used');
     if(difficulty==='normal'){
