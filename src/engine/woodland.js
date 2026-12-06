@@ -1,4 +1,4 @@
-import {caveSpring,caveSpringCheckpoint,caveZone} from '../data/gaunt-cave.js';
+import {caveSpring,caveSpringCheckpoint} from '../data/gaunt-cave.js';
 import {maps} from '../data/willowbrook.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
@@ -6,6 +6,8 @@ import {applyUpgrade, heal} from './calculations.js';
 
 export const springId='trail_spring';
 const home={mapId:'home',x:3,y:3};
+// Integer windows drawn at 0.84 produce a 15% measured direct-route reduction.
+const encounterPace={beforeGaunt:.84,afterGaunt:.5};
 export const springCheckpoints={
   [springId]:{mapId:'upper',x:40,y:8},
   [caveSpring]:caveSpringCheckpoint,
@@ -24,7 +26,7 @@ export function sampleGroup(groups,random) {
   let ticket=random*groups.reduce((sum,group)=>sum+group.weight,0);
   return groups.find(group=>(ticket-=group.weight)<0).enemies;
 }
-function setThreshold(counter,table) {
+function setThreshold(counter,table,pace) {
   const [random,next]=nextRoll(counter);
   const [minimum,maximum]=table.steps;
   const weights=table.stepWeights;
@@ -35,7 +37,7 @@ function setThreshold(counter,table) {
   } else {
     offset=Math.floor(random*(maximum-minimum+1));
   }
-  return {...next,threshold:minimum+offset};
+  return {...next,threshold:Math.round((minimum+offset)/pace)};
 }
 
 export function recordTravel(previous,next,data) {
@@ -45,9 +47,9 @@ export function recordTravel(previous,next,data) {
     return {state:{...next,springs:{},encounter:emptyCounter(zone,previous.encounter.seed)},encounter:null};
   }
   const region=maps[next.mapId].region;
-  if (!region||(zone===caveZone&&next.radiantUnlocked===true)||previous.mapId!==next.mapId||previous.steps===next.steps) return {state:next,encounter:null};
+  if (!region||previous.mapId!==next.mapId||previous.steps===next.steps) return {state:next,encounter:null};
   const table=data.encounters[region];
-  let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table) : next.encounter;
+  let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table,next.radiantUnlocked?encounterPace.afterGaunt:encounterPace.beforeGaunt) : next.encounter;
   // Keep the saved whole-step unit, including existing checkpoints and
   // thresholds. Regions can lower main-trail credit; side paths add one.
   const map=maps[next.mapId];

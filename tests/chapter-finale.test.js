@@ -6,13 +6,15 @@ import {maps,villageMap} from '../src/data/willowbrook.js';
 import {finaleScenes,angelResident} from '../src/data/chapter-finale.js';
 import {caveSpringCheckpoint,caveZone} from '../src/data/gaunt-cave.js';
 import {deriveStats,cumulativeXp} from '../src/engine/calculations.js';
-import {attemptFlee,resolvePartyRound,canRadiant} from '../src/engine/party-battle.js';
+import {awakenRadiantBlade,attemptFlee,resolvePartyRound,canRadiant} from '../src/engine/party-battle.js';
 import {gauntAction} from '../src/engine/gaunt.js';
 import {beginEncounter,recordTravel} from '../src/engine/woodland.js';
 import {finishStoryBattle} from '../src/engine/chapter-finale.js';
 import {dialogueChoices,interactVillage,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
 import {createBattlePlayback} from '../src/ui/battle-playback.js';
 import {createBattleSession} from '../src/ui/battle-session.js';
+import {enemyHealthVisible} from '../src/ui/battle-interface-view.js';
+import {castFieldSpecial,fieldSkills} from '../src/engine/restoration.js';
 import {explorationMusic} from '../src/data/music.js';
 
 const legacy=(difficulty='normal')=>{
@@ -37,14 +39,16 @@ function start(s=legacy()) {
   assert.equal(startGaunt,true);
   return beginEncounter(save(ready),data.encounters.gaunt,data,{bossStory:true});
 }
-function win(begun) {
+function physicalVictory(begun) {
   begun.battle.foes[0].hp=1;
   const commands=[{actor:'lyra',skill:'attack',target:'enemy_0'},{actor:'halo',skill:'holy_light',target:'enemy_0'}];
-  return resolvePartyRound(begun.battle,commands,data,()=>.5);
+  const frenzy=resolvePartyRound(begun.battle,commands,data,()=>.5);
+  assert.equal(frenzy.frantic,true);
+  return frenzy.outcome==='awakening'?frenzy:resolvePartyRound(frenzy,commands,data,()=>.5);
 }
 const purified=()=>{
   const begun=start();
-  return drain(finishStoryBattle(begun.state,win(begun)));
+  return drain(finishStoryBattle(begun.state,awakenRadiantBlade(physicalVictory(begun),data)));
 };
 
 test('old version 1 arrival accepts a deliberate confrontation and declining permits retreat',()=>{
@@ -134,9 +138,9 @@ test('ordinary defeat uses shared Hard recovery and preserves resources earned b
 
 test('production victory remains corrupted until the purification sequence is committed',()=>{
   const begun=start();
-  const result=win(begun);
+  const result=awakenRadiantBlade(physicalVictory(begun),data);
   assert.equal(result.outcome,'victory');
-  assert.equal(result.radiantUnlocked,false);
+  assert.equal(result.radiantUnlocked,true);
   const pending=finishStoryBattle(begun.state,result);
   assert.equal(pending.finale,undefined);
   assert.equal(pending.party[0].xp,1600);
@@ -147,14 +151,14 @@ test('production victory remains corrupted until the purification sequence is co
   assert.equal(rescued.radiantUnlocked,true);
   assert.equal(rescued.finale,'escort');
   assert.deepEqual(rescued.followers.map(a=>a.id),['halo','angel']);
-  assert.deepEqual(rescued.party.map(a=>a.id),['lyra','halo']);
+  assert.deepEqual(rescued.party.map(a=>a.id),['lyra','halo','angel']);
   assert.equal(explorationMusic(rescued,maps.gaunt_room),'cave');
   assert.equal(act({...rescued,x:14,y:7,facing:'right'}).dialogue.lines,finaleScenes.cleansed);
   assert.equal(drain(act(rescued)).party[0].xp,1600);
   assert.equal(rescued.bestiary.some(a=>a.id==='angel'),false);
 });
 
-test('Angel follows on foot and through woodland battles and defeat without becoming a combatant',()=>{
+test('Angel follows on foot and through woodland battles and defeat as a temporary playable combatant',()=>{
   let state=purified();
   for(const [door,next] of [
     [[0,8],'cave_recovery'],[[0,8],'cave_deep'],[[0,9],'cave_central'],
@@ -163,12 +167,11 @@ test('Angel follows on foot and through woodland battles and defeat without beco
   ]){
     for (const dir of route(state,door)) {
       const travel=step(state,dir);
-      if(state.mapId.startsWith('cave_')||state.mapId==='gaunt_room') assert.equal(travel.encounter,null);
       state=travel.state;
       // Simulate escaping on this routing test, and reset the finished encounter.
       if(travel.encounter) {
         const begun=beginEncounter(state,travel.encounter,data);
-        assert.equal(begun.battle.party.length,2);
+        assert.equal(begun.battle.party.length,3);
         assert.equal(begun.battle.radiantUnlocked,true);
         state=finishStoryBattle(begun.state,{...begun.battle,outcome:'fled'});
       }
@@ -177,11 +180,9 @@ test('Angel follows on foot and through woodland battles and defeat without beco
     state=save(state);
     if(next!=='village')assert.deepEqual(state.followers.map(a=>a.id),['halo','angel']);
   }
-  assert.equal(state.finale,'resident');
-  assert.deepEqual(state.followers.map(a=>a.id),['halo']);
-  assert.equal(villageMap(state).npcs.filter(a=>a.id==='angel').length,1);
-  const resident=act({...state,x:angelResident.x,y:angelResident.y+1,facing:'up'});
-  assert.equal(resident.dialogue.lines,finaleScenes.resident);
+  assert.equal(state.finale,'report');
+  assert.deepEqual(state.followers.map(a=>a.id),['halo','angel']);
+  assert.equal(villageMap(state).npcs.filter(a=>a.id==='angel').length,0);
   const defeated=finishStoryBattle({...purified(),mapId:'upper'},{outcome:'defeat',party:state.party,foes:[]});
   assert.deepEqual(save(defeated).followers.map(a=>a.id),['halo','angel']);
 });
@@ -196,6 +197,9 @@ test('elder concludes once and completed saves retain location and content gates
   assert.deepEqual([complete.mapId,complete.x,complete.y],['elder',6,3]);
   assert.equal(act(complete).dialogue.lines,finaleScenes.elderAfter);
   assert.equal(complete.chapter,1);
+  assert.deepEqual(complete.party.map(actor=>actor.id),['lyra','halo']);
+  const resident=act({...complete,mapId:'village',x:angelResident.x,y:angelResident.y+1,facing:'up'});
+  assert.equal(resident.dialogue.lines,finaleScenes.resident);
   const blocked=step({...complete,mapId:'upper',x:22,y:4},'up').state;
   assert.equal(blocked.mapId,'upper');
   assert.equal(villageMap(complete).npcs.filter(a=>a.id==='angel').length,1);
@@ -217,11 +221,13 @@ test('production combo menu can cancel a replacement without losing the prior co
   session.select('radiant_blade','special');
   session.confirm();
   session.target('enemy_0');
+  assert.equal(session.active,'angel');
+  session.select('defend');
   assert.equal(session.phase,'review');
   session.confirm();
   while(session.phase==='playback')session.advance(60,3);
   assert.ok(session.history.some(line=>line.includes('unleash Radiant Blade')));
-  assert.deepEqual(session.state.party.map(a=>a.mp),begun.battle.party.map(a=>a.mp-3));
+  assert.deepEqual(session.state.party.map(a=>a.mp),begun.battle.party.map(a=>a.mp-(a.id==='angel'?0:3)));
 });
 
 test('reference completion save from the production browser round-trips in place',()=>{
@@ -233,4 +239,128 @@ test('reference completion save from the production browser round-trips in place
   assert.equal(villageMap(state).npcs.filter(actor=>actor.id==='angel').length,1);
   const closing=act(state);
   assert.equal(closing.dialogue.lines,finaleScenes.elderAfter);
+});
+
+test('frantic cue precedes a guaranteed same-turn Wing Buffet, including an otherwise lethal round',()=>{
+  const {battle}=start();
+  Object.assign(battle.foes[0],{hp:1,mp:0});
+  const events=[];
+  const resolved=resolvePartyRound(battle,[
+    {actor:'lyra',skill:'attack',target:'enemy_0'},{actor:'halo',skill:'holy_light',target:'enemy_0'},
+  ],data,()=>.5,events);
+  const notice=events.findIndex(e=>e.scene==='frantic');
+  assert.ok(notice>=0);
+  const wing=events[notice+1];
+  assert.equal(wing.skill,'wing_buffet');
+  assert.deepEqual(wing.targets,['lyra','halo']);
+  assert.deepEqual(wing.state.foes.map(foe=>foe.mp),[0,12]);
+  assert.equal(events[notice].state.foes[0].hp,1);
+  assert.ok(['active','awakening'].includes(resolved.outcome));
+});
+
+test('mandatory cinematic queues one manual unlock, spends no MP, and only awards XP once',()=>{
+  const begun=start(), fallen=physicalVictory(begun), events=[];
+  assert.equal(fallen.outcome,'awakening');
+  assert.equal(fallen.party[0].xp,begun.battle.party[0].xp);
+  assert.equal(fallen.foes[0].collapsed,true);
+  assert.equal(canRadiant(fallen,data),false);
+  const awakened=awakenRadiantBlade(fallen,data,events);
+  assert.deepEqual(events[0].state.party.map(hero=>hero.mp),fallen.party.map(hero=>hero.mp));
+  assert.equal(events[0].cinematic,true);
+  assert.equal(events[1].state.foes[0].purified,true);
+  assert.equal(events[2].scene,'learned');
+  assert.equal(awakened.radiantUnlocked,true);
+  assert.equal(awakenRadiantBlade(awakened,data),awakened);
+  assert.equal(awakened.party[0].xp,fallen.party[0].xp+600);
+});
+
+test('legacy village-resident checkpoint migrates to travel with Angel until the Elder report',()=>{
+  const old={...legacy(),mapId:'village',x:31,y:16,radiantUnlocked:true,finale:'resident'};
+  const state=save(old);
+  assert.equal(state.finale,'report');
+  assert.deepEqual(save(state),state);
+  assert.equal(villageMap(state).npcs.some(npc=>npc.id==='angel'),false);
+  const angel=state.party.at(-1), halo=state.party[1];
+  assert.deepEqual([angel.level,angel.xp],[halo.level,halo.xp]);
+  const noBoost=deriveStats(data.characters.halo,halo.level,data.balance);
+  for(const [stat,value] of Object.entries(angel.stats))assert.equal(value,Math.round(noBoost[stat]/2));
+  assert.deepEqual(fieldSkills(angel,data),['halo_heal']);
+  const wounded=state.party.map(member=>member.id==='lyra'?{...member,hp:1}:member);
+  const healed=castFieldSpecial(wounded,'angel','halo_heal','lyra',data);
+  assert.equal(healed.changes[0].id,'lyra');
+  assert.equal(healed.party.at(-1).mp,angel.mp-3);
+});
+
+test('Auto Attack retargets in initiative order, does not spend MP, and stops after one round',()=>{
+  const state=purified(), begun=beginEncounter(state,{enemies:['green_slime','shadow_touched_boar'],scripted:false},data);
+  begun.battle.foes[0].hp=1;
+  const session=createBattleSession({...begun,data});
+  assert.equal(session.autoAvailable,true);
+  session.autoAttack();
+  assert.equal(session.phase,'playback');
+  session.autoAttack();
+  while(session.phase==='playback')session.advance(80,3);
+  assert.equal(session.state.round,1);
+  assert.equal(session.state.foes[0].hp,0);
+  assert.ok(session.state.foes[1].hp<session.state.foes[1].stats.hp);
+  assert.deepEqual(session.state.party.map(a=>a.mp),begun.battle.party.map(a=>a.mp));
+  assert.equal(session.phase,'command');
+  const boss=createBattleSession({...start(),data});
+  assert.equal(boss.autoAvailable,false);
+  boss.autoAttack();
+  assert.equal(boss.phase,'command');
+});
+
+test('enemy health visibility follows difficulty and boss status',()=>{
+  assert.deepEqual(['easy','normal','hard'].map(mode=>[enemyHealthVisible(mode,false),enemyHealthVisible(mode,true)]),
+    [[true,true],[true,false],[false,false]]);
+});
+
+test('scripted battle dialogue holds every playback speed until acknowledged',()=>{
+  const begun=start();
+  Object.assign(begun.battle.foes[0],{hp:1,mp:0});
+  const session=createBattleSession({...begun,data,announce:false});
+  for(let round=0;round<3&&session.phase==='command';round++){
+    session.select('attack');
+    session.target('enemy_0');
+    session.select('attack');
+    session.target('enemy_0');
+    session.confirm();
+    for(let frame=0;frame<400&&session.phase==='playback';frame++){
+      session.advance(80,3);
+      if(!session.dialogue)continue;
+      const held=session.visible, scene=session.dialogue;
+      session.advance(5000,3);
+      assert.equal(session.dialogue,scene);
+      assert.equal(session.visible,held);
+      session.acknowledge();
+    }
+  }
+  assert.equal(session.phase,'awakening');
+  session.confirm();
+  assert.equal(session.phase,'awakening');
+  session.openAwakening();
+  session.confirm();
+  assert.equal(session.phase,'playback');
+  for(let i=0;i<350&&!session.dialogue;i++)session.advance(80,1);
+  assert.equal(session.dialogue,'learned');
+  session.acknowledge();
+  session.advance(80,1);
+  assert.equal(session.phase,'result');
+});
+
+test('regular battles keep granting shared XP after Chapter 1 completion',()=>{
+  let state=parseSave(readFileSync(new URL('./fixtures/chapter-1-complete.json',import.meta.url),'utf8'),data);
+  const startLevel=state.party[0].level;
+  for(let round=0;round<30&&state.party[0].level===startLevel;round++){
+    const {state:begun,battle}=beginEncounter(state,{enemies:Array(6).fill('iron_beetle'),scripted:false},data);
+    for(const foe of battle.foes)foe.hp=1;
+    const result=resolvePartyRound(battle,[{actor:'lyra',skill:'sweeping_slash'},{actor:'halo',skill:'attack',target:'enemy_0'}],data,()=>.5);
+    state=save(finishStoryBattle(begun,result));
+  }
+  assert.ok(state.party[0].level>startLevel);
+  assert.equal(state.party[0].xp,state.party[1].xp);
+  assert.deepEqual(state.party.map(actor=>actor.id),['lyra','halo']);
+  assert.equal(state.finale,'complete');
+  assert.ok(state.party.every(actor=>data.characters[actor.id].skills.every(skill=>actor.level>=data.skills[skill].level)));
 });

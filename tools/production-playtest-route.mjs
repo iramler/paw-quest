@@ -7,7 +7,7 @@ import {maps} from '../src/data/willowbrook.js';
 import {interactVillage,mapForState,newGame,dialogueChoices,walkVillage,findTarget} from '../src/engine/willowbrook.js';
 import {recordTravel,beginEncounter} from '../src/engine/woodland.js';
 import {finishStoryBattle} from '../src/engine/chapter-finale.js';
-import {canRadiant,resolvePartyRound} from '../src/engine/party-battle.js';
+import {awakenRadiantBlade,canRadiant,resolvePartyRound} from '../src/engine/party-battle.js';
 import {castFieldSpecial} from '../src/engine/restoration.js';
 
 const seed=Number(process.argv[2]??42000);
@@ -35,7 +35,8 @@ function fight(encounter,guardId,bossStory=false) {
   while(battle.outcome==='active'&&rounds.length<80){
     const actions=bossStory?bossCommands(battle,'tactical'):policy(battle,'coordinated');
     const combo=!radiantTested&&canRadiant(battle,data);
-    const selected=combo?[{actor:'halo',skill:'radiant_blade',target:battle.foes.find(foe=>foe.hp).id}]:
+    const selected=combo?[{actor:'halo',skill:'radiant_blade',target:battle.foes.find(foe=>foe.hp).id},
+      ...actions.filter(action=>!['lyra','halo'].includes(action.actor))]:
       actions.map(action=>battle.party.find(hero=>hero.id===action.actor)?.entangled&&data.skills[action.skill].physical
         ? {actor:action.actor,skill:'wait'} : action);
     if(combo)radiantTested=true;
@@ -43,7 +44,8 @@ function fight(encounter,guardId,bossStory=false) {
     battle=resolvePartyRound(battle,selected,data,begun.rng);
   }
   if(battle.outcome==='active')throw new Error('Battle exceeded route limit');
-  add('battle',{bossStory,guardId,rounds,outcome:battle.outcome});
+  if(battle.outcome==='awakening')battle=awakenRadiantBlade(battle,data);
+  add('battle',{bossStory,guardId,rounds,outcome:battle.outcome,companions:battle.party.map(hero=>hero.id)});
   state=finishStoryBattle(begun.state,battle,guardId);
   pages();
   if(!bossStory&&!fieldTested&&battle.outcome==='victory'){

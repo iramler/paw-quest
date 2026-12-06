@@ -1,7 +1,18 @@
 import {heal} from './calculations.js';
 export function gauntAction(actor,state,data,rng,cue){
  const angel=state.foes.find(a=>a.definition==='angel'),b=data.balance.gaunt;
- if(actor.hp<=actor.stats.hp*b.threshold&&angel.hp>0&&angel.mp>=b.angelMpCost){
+ const weakened=actor.hp<=actor.stats.hp*b.threshold;
+ if(state.bossStory&&!state.frantic&&(state.franticPending||weakened&&angel.mp<b.angelMpCost)){
+  state.frantic=true;
+  delete state.franticPending;
+  cue?.({type:'dialogue',scene:'frantic'});
+  return {skill:'wing_buffet',free:actor.mp<data.skills.wing_buffet.mp};
+ }
+ if(weakened&&angel.hp>0&&angel.mp>=b.angelMpCost&&!state.frantic){
+  if(state.bossStory&&!state.healingShown){
+   state.healingShown=true;
+   cue?.({type:'dialogue',scene:'forcedHealing'});
+  }
   angel.mp-=b.angelMpCost;
   const action='Gaunt squeezes '+(state.bossStory?'the captive slime':angel.name)+'!';
   cue?.({type:'action',actor:actor.id,skill:'heal',targets:[actor.id],narration:action});

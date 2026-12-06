@@ -357,7 +357,7 @@ After Halo, before return:
 
 **Buck:** Well, aren't you adorable! Have you introduced your new friend to Elder Whiskerpaw?
 
-*Halo happily flutters her wings.*
+*Halo flutters with delight.*
 
 After authorization:
 
@@ -425,15 +425,15 @@ Player control resumes; Halo follows; bush stops rustling; objective return to W
 
 **Whiskerpaw:** An angel slime! My goodness. I haven't seen one of your kind in many years.
 
-**Lyra:** Her name is Halo! I found her hiding in a bush.
+**Lyra:** This is Halo! I found Halo hiding in a bush.
 
 *Whiskerpaw strokes his chin.*
 
 **Whiskerpaw:** How curious. Angel slimes rarely venture this close to our village.
 
-**Lyra:** I think she's lost.
+**Lyra:** I think Halo is lost.
 
-*Halo flutters her wings anxiously.*
+*Halo flutters anxiously.*
 
 **Whiskerpaw:** Is something troubling you, little one?
 
@@ -453,13 +453,13 @@ Player control resumes; Halo follows; bush stops rustling; objective return to W
 
 **Halo:** Wibble!
 
-*Halo flutters her wings urgently. Whiskerpaw watches the exchange thoughtfully.*
+*Halo flutters urgently. Whiskerpaw watches the exchange thoughtfully.*
 
 **Whiskerpaw:** Hmm. Perhaps Halo came to Willowbrook looking for help.
 
 *Lyra stands up with a determined expression.*
 
-**Lyra:** Then we have to help her!
+**Lyra:** Then we have to help!
 
 *Whiskerpaw smiles at Lyra's determination.*
 
@@ -604,7 +604,7 @@ Both lead to farewell.
 
 **Whiskerpaw:** I was quite the wizard in my younger days. These days I mostly like reading, writing, and sitting by my fire.
 
-*Halo flutters her wings.*
+*Halo gives a flutter.*
 
 **Whiskerpaw:** Angel slimes are particularly gifted at healing.
 
@@ -692,7 +692,7 @@ Trigger: confrontation before the boss battle.
 
 *Halo trembles at the sight of the captive angel slime.*
 
-**Lyra:** Another one? Halo, do you know her?
+**Lyra:** Another one? Halo, do you know this little one?
 
 **Halo:** Wibble! Wibble!
 
@@ -712,15 +712,17 @@ Draft presentation: identify the captive as Angel in the battle interface from t
 
 *After Gaunt is cleansed and releases Angel:*
 
-**Lyra:** You're safe now, Angel.
+**Lyra:** You're safe now. Look! You have a halo, just like your friend. How about I call you Angel?
 
-*Angel and Halo bounce happily around one another.*
+*Angel gives a little wibble and nestles beside Halo.*
 
-Angel follows as a noncombat escort and becomes a Willowbrook resident as specified in the chapter design.
+*Halo spins in the air, wings fluttering. A burst of delighted wibbles fills the cavern.*
+
+Angel joins as a temporary playable companion. Whiskerpaw offers a place in Willowbrook during the report, and Angel leaves the playable party to become a permanent resident.
 
 ## Future dialogue work
 
-Woodland tutorial, beaver and foothills lines exist in the playable route. Confirm any final script refinements separately. Gaunt’s battle cues, purification, the return to Willowbrook and the chapter ending still need final scripted wording and staging. Angel naming timing and wording remain draft.
+Woodland tutorial, beaver and foothills lines exist in the playable route. Confirm any final script refinements separately. The rescue and optional Gaunt conversation are approved in [#75](https://github.com/iramler/paw-quest/issues/75). [#76](https://github.com/iramler/paw-quest/issues/76) governs gender-neutral wording and Angel’s playable return. Exact staging of the battle dialogue and the wider ending remain subject to playtest.
 
 ## Finale playtest script and approval boundaries
 
@@ -728,10 +730,10 @@ The story order, characters’ motivations, nonverbal communication, purificatio
 
 | Beat | Current proposal |
 |---|---|
-| Confrontation | A faint wibble draws Halo toward the captive. Gaunt says, “Stay back! The pain only stops when she’s near. Please, don’t take her away.” Lyra promises to free the captive. The player can step forward or wait. |
+| Confrontation | A faint wibble draws Halo toward the captive. Gaunt says, “Stay back! The pain only stops when the little one is near. Please, don’t take it away.” Lyra promises to free the captive. The player can step forward or wait. |
 | Retry | After a committed attempt, Halo answers the captive’s wibble and Lyra says, “We’re here to help.” The player can back away again. |
 | Defeat | A brief italicized action, distinct when Gaunt’s enraged wind takes over, followed by waking fully recovered at the existing checkpoint. The Guiding Light concept remains open in [#39](https://github.com/iramler/paw-quest/issues/39). |
-| Purification | Gaunt falls still shrouded in darkness. Halo’s light enters Lyra’s sword and Lyra strikes the shadow. Gaunt apologizes and releases the captive. Lyra asks, “You’re safe now. Is it all right if I call you Angel?” Angel answers with a wibble. |
-| Return and closing | Angel settles near Willowbrook’s well on arrival. Lyra reports to Whiskerpaw. He recalls something he once saw and says, “You’ve both done more than enough for one day. Get some rest, Lyra, and come see me in the morning.” A dismissible chapter title card follows. |
+| Purification and rescue | Gaunt’s first forced heal and frantic attack each pause for dialogue. After he falls, Lyra and Halo combine powers. The player selects Radiant Blade in battle, learns the ability after purification, and then names Angel in the exploration rescue scene. See the exact rescue exchange above. |
+| Return and closing | Lyra and Angel reach Willowbrook together. Lyra reports to Whiskerpaw, who offers Angel a place to stay. Angel leaves the party and settles near the well. He recalls something he once saw and says, “You’ve both done more than enough for one day. Get some rest, Lyra, and come see me in the morning.” A dismissible chapter title card follows. |
 
 The final cottage placement, parents’ exchange, overnight staging and permanent ending presentation remain open for approval. This playable pass leaves the party at Whiskerpaw’s cottage and allows continued exploration immediately. No next-chapter quest begins.

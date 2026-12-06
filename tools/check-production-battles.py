@@ -30,7 +30,7 @@ def commands(page):
 
 
 def action(page, label):
-    quick_click(commands(page).get_by_role("button", name=label))
+    quick_click(commands(page).get_by_role("button", name=label, exact=label=="Attack"))
 
 
 def round_actions(page, choices):
@@ -117,6 +117,9 @@ def continuous(browser, route):
             if response.status >= 400 and "favicon.ico" not in response.url else None)
     begin(page, route["seed"])
     fought = 0
+    captured_story = False
+    captured_angel = False
+    tested_party = False
     for step in route["script"]:
         kind = step["type"]
         if kind == "move":
@@ -129,6 +132,9 @@ def continuous(browser, route):
                 expect(page.locator("#next")).to_be_enabled()
                 quick_click(page.locator("#next"))
         elif kind == "act":
+            if not tested_party and page.evaluate("(key)=>JSON.parse(localStorage.getItem(key))?.game.party.length===3",KEY):
+                check_party(page)
+                tested_party=True
             if step.get("id")=="cave_treasure":
                 capture(page,"quartz-hollow")
             page.keyboard.press("Enter")
@@ -141,9 +147,27 @@ def continuous(browser, route):
             if step["bossStory"]:
                 expect(commands(page).get_by_role("button", name=re.compile("^Flee"))).to_have_attribute("aria-disabled", "true")
                 capture(page, "gaunt-battle")
+            if "angel" in step["companions"] and not captured_angel:
+                expect(page.locator("#party")).to_have_attribute("data-count", "3")
+                expect(commands(page).get_by_role("button", name="Attack", exact=True)).to_be_visible()
+                capture(page, "angel-in-combat")
+                captured_angel=True
             for number,choices in enumerate(step["rounds"],1):
                 try:
                     round_actions(page, choices)
+                    if step["bossStory"]:
+                        while True:
+                            page.wait_for_function("""document.querySelector('#commands h2') ||
+                                !document.querySelector('.scripted-battle-dialogue').hidden""")
+                            scene=page.locator(".scripted-battle-dialogue")
+                            if not scene.is_visible():
+                                break
+                            if not captured_story:
+                                capture(page, "gaunt-scripted-dialogue")
+                                captured_story=True
+                            expect(page.locator("#battle-settings")).to_be_disabled()
+                            expect(page.locator("#log")).to_be_disabled()
+                            page.keyboard.press("Enter")
                 except Exception:
                     print("Battle divergence",fought+1,number,choices,
                           page.locator("#location").text_content(),page.locator("#commands").text_content(),
@@ -152,7 +176,19 @@ def continuous(browser, route):
                     raise
             result = page.get_by_role("region", name="Battle results")
             if step["bossStory"]:
-                expect(result).to_be_visible()
+                expect(result).to_be_hidden()
+                action(page, "Combo")
+                action(page, "Radiant Blade")
+                page.wait_for_function("""document.querySelector('.production-battle').dataset.phase==='playback' &&
+                    document.querySelector('#narration').textContent.includes('Radiant Blade')""")
+                page.wait_for_timeout(460)
+                capture(page, "radiant-blade-awakening")
+                scene=page.locator(".scripted-battle-dialogue")
+                while not result.is_visible():
+                    page.wait_for_function("""!document.querySelector('.scripted-battle-dialogue').hidden ||
+                        !document.querySelector('.battle-results').hidden""")
+                    if scene.is_visible():
+                        quick_click(scene.get_by_role("button", name="Continue"))
                 capture(page, "gaunt-results")
             # Any XP gain might add individual pages. Their detailed checks
             # run on a separate real-time scenario.
@@ -167,15 +203,34 @@ def continuous(browser, route):
         elif kind == "field":
             check_field(page, step["mp"])
         elif kind == "complete":
-            quick_click(page.get_by_role("button", name="Continue exploring"))
+            finish=page.get_by_role("button", name="Continue exploring")
+            expect(finish).to_be_visible()
+            capture(page, "chapter-complete")
+            quick_click(finish)
             state = page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", KEY)
             assert state["finale"] == "complete" and state["radiantUnlocked"]
             assert [{key:actor[key] for key in ("id","hp","mp","level","xp")} for actor in state["party"]] == step["party"]
             expect(page.locator("#location")).to_have_text("Whiskerpaw’s cottage")
-            capture(page, "chapter-complete")
     assert not errors, errors
+    assert tested_party and captured_story and captured_angel
     print(f"Continuous production run: {fought} encounters, field healing, Gaunt, escort, Radiant Blade, and Chapter 1 completion")
     page.close()
+
+
+def check_party(page):
+    page.keyboard.press("Tab")
+    quick_click(page.get_by_role("button", name="Party", exact=True))
+    cards=page.locator(".party-cards")
+    expect(cards).to_contain_text("Angel")
+    expect(cards.locator("button")).to_have_count(3)
+    capture(page, "party-overview")
+    quick_click(cards.get_by_role("button",name=re.compile("^Angel")))
+    expect(page.locator("#panel")).to_contain_text("Heal · 3 MP")
+    expect(page.locator("#panel")).to_contain_text("Permanent upgrades")
+    capture(page, "angel-party-details")
+    page.keyboard.press("Escape")
+    page.keyboard.press("Escape")
+    page.keyboard.press("Escape")
 
 
 def fixture(kind):
@@ -188,6 +243,10 @@ def fixture(kind):
       if(kind==='captivity'){
         save=[...arrivalFixtures()].find(x=>x.name==='gaunt-l6-heartstone-full').save;
         Object.assign(save,{x:11,y:8,facing:'right'});
+      }else if(kind==='temporary'){
+        save=departedParty(42000,'normal');
+        Object.assign(save,{mapId:'village',x:31,y:16,radiantUnlocked:true,finale:'resident'});
+        save.party[0].hp=25;
       }else{
         save=departedParty(42000,'easy');
         Object.assign(save,{mapId:'lower',x:2,y:13,facing:'right',followers:[],
@@ -237,27 +296,19 @@ def landscape(browser):
     foe=page.locator('#fighters [data-fighter="enemy_0"]')
     expect(foe).to_be_visible()
     pad(page, 3)
-    expect(page.get_by_role("dialog", name="Battle log")).to_be_visible()
-    before=page.locator("#stage canvas").evaluate("(c)=>c.toDataURL()")
-    page.wait_for_timeout(650)
-    assert before == page.locator("#stage canvas").evaluate("(c)=>c.toDataURL()")
-    expect(page.locator("#entries")).to_contain_text("Round 1")
-    expect(page.locator("#entries")).not_to_contain_text("Victory")
-    pad(page, 1)
-    expect(page.get_by_role("dialog", name="Battle log")).not_to_be_visible()
-    for speed in ("1.5", "2", "3", "1"):
-        button=page.locator(f'#speed [data-speed="{speed}"]')
-        button.tap()
-        expect(button).to_have_attribute("aria-pressed","true")
+    expect(page.get_by_role("dialog", name="Battle log")).to_be_hidden()
+    expect(page.locator("#battle-settings")).to_be_disabled()
     for _ in range(8):
         page.wait_for_function("document.querySelector('#commands h2') || !document.querySelector('.battle-results').hidden")
         if page.locator(".battle-results").is_visible():
             break
-        quick_click(page.locator('#speed [data-speed="3"]'))
-        for _ in range(2):
-            quick_click(attack)
-            quick_click(page.locator('#fighters [data-target]').first)
-        quick_click(commands(page).get_by_role("button",name="Resolve round"))
+        quick_click(page.locator("#battle-settings"))
+        select=page.get_by_role("dialog",name="Battle settings").get_by_label("Battle speed",exact=True)
+        for speed in ("1.5","2","1","3"):
+            select.select_option(speed)
+            expect(select).to_have_value(speed)
+        quick_click(page.get_by_role("button",name="Done",exact=True))
+        action(page,"Auto Attack")
     result=page.get_by_role("region",name="Battle results")
     expect(result).to_be_visible()
     capture(page, "shared-experience")
@@ -283,7 +334,51 @@ def landscape(browser):
     page.locator("#fullscreen").tap()
     page.wait_for_function("!document.fullscreenElement && !document.querySelector('main').classList.contains('viewport-fill')")
     assert not errors, errors
-    print("Landscape touch and gamepad: focus, targeting, revision, log pause/resume, four speeds, XP and fullscreen")
+    print("Landscape touch and gamepad: focus, targeting, revision, round lock, Settings speed, Auto Attack, XP and fullscreen")
+    page.close()
+
+
+def landscape_party(browser):
+    page=browser.new_page(viewport=dict(width=568,height=320),is_mobile=True,has_touch=True,device_scale_factor=2)
+    page.add_init_script("""
+      window.padButtons=[];
+      navigator.getGamepads=()=>[{index:0,connected:true,mapping:'standard',axes:[0,0],
+        buttons:Array.from({length:16},(_,i)=>({pressed:!!window.padButtons[i]}))}];
+    """)
+    errors=[]
+    page.on("pageerror",lambda error:errors.append(str(error)))
+    begin(page, SEED, fixture=fixture("temporary"))
+    page.evaluate("""() => {
+      const key='paw-quest.settings';
+      localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),textSize:'extra-large'}));
+      dispatchEvent(new StorageEvent('storage',{key}));
+    }""")
+    cards=page.locator(".party-cards")
+    pad(page, 3)
+    quick_click(page.get_by_role("button",name="Party",exact=True))
+    expect(cards.get_by_role("button")).to_have_count(3)
+    for card in cards.get_by_role("button").all():
+        expect(card).to_be_in_viewport()
+    capture(page,"phone-party-overview")
+    quick_click(cards.get_by_role("button",name=re.compile("^Lyra")))
+    pad(page,5)
+    expect(page.get_by_role("heading",name="Halo",exact=True)).to_be_visible()
+    pad(page,5)
+    expect(page.get_by_role("heading",name="Angel",exact=True)).to_be_visible()
+    pad(page,4)
+    expect(page.get_by_role("heading",name="Halo",exact=True)).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(cards).to_be_visible()
+    page.keyboard.press("Escape")
+    quick_click(page.get_by_role("button",name="Abilities",exact=True))
+    quick_click(page.get_by_role("button",name=re.compile("^Angel · HP")))
+    quick_click(page.get_by_role("button",name=re.compile("^Heal · 3 MP")))
+    quick_click(page.get_by_role("button",name=re.compile("^Lyra · HP")))
+    expect(page.get_by_role("status").filter(has_text="3 MP spent")).to_be_visible()
+    saved=page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game",KEY)
+    assert saved["temporaryCompanions"]==["angel"] and saved["party"][-1]["mp"]==saved["party"][-1]["stats"]["mp"]-3
+    assert not errors,errors
+    print("Small landscape: Extra Large Party cards, controller shoulder switching, legacy save and Angel field Heal")
     page.close()
 
 
@@ -345,6 +440,7 @@ def main():
         if os.environ.get("PAW_QUEST_STAGED"):
             landscape(browser)
             captive_failure(browser)
+            landscape_party(browser)
         else:
             continuous(browser, route)
         browser.close()

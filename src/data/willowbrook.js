@@ -147,6 +147,6 @@ export const woodlandOpen = state => state.quest==='ready' && state.opening?.buc
 export function villageMap(state, village = maps.village) {
   if (!woodlandOpen(state)) return village;
   const npcs=village.npcs.map(npc=>npc.id==='buck' ? {...npc,...buckAside} : npc);
-  if (state.finale==='resident'||state.finale==='complete') npcs.push(angelResident);
+  if (state.finale==='complete') npcs.push(angelResident);
   return {...village,npcs};
 }

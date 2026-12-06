@@ -1,4 +1,4 @@
-import {canWait, attemptFlee, fleeChance, radiantRestrictions, resolvePartyRound} from '../engine/party-battle.js';
+import {awakenRadiantBlade,canWait, attemptFlee, fleeChance, radiantRestrictions, resolvePartyRound} from '../engine/party-battle.js';
 import {restorationReason} from '../engine/restoration.js';
 import {createChoreographedPlayback, animationClock} from './battle-animation.js';
 
@@ -88,10 +88,11 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     if (phase!=='target'||!targets().some(actor=>actor.id===id)) return;
     replace({actor:active,skill:choice,target:id});
   }
-  function perform(commands,flee) {
+  function perform(commands,flee,awakening=false) {
     const before=state, events=[];
     try {
-      const resolved=flee?attemptFlee(before,data,rng,events):resolvePartyRound(before,commands,data,rng,events);
+      const resolved=awakening?awakenRadiantBlade(before,data,events):
+        flee?attemptFlee(before,data,rng,events):resolvePartyRound(before,commands,data,rng,events);
       const playback=createChoreographedPlayback(before,events);
       clock=animationClock(playback,announce);
       if(resolved.log[before.log.length]==='Round '+resolved.round)logLength=before.log.length+1;
@@ -102,6 +103,12 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     } catch (cause) {
       error='Round could not resolve. '+cause.message+'. Revise a command.';
     }
+  }
+  function autoAttack(){
+    if(phase!=='command'||queue.size||state.bossStory)return;
+    const target=state.foes.find(foe=>foe.hp>0)?.id;
+    if(!target)return;
+    perform(living().map(actor=>canWait(actor)?{actor:actor.id,skill:'wait'}:{actor:actor.id,skill:'attack',target}),false);
   }
   function observe(action) {
     const enemy=action&&state.foes.find(foe=>foe.id===action.actor);
@@ -121,6 +128,10 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     get defenseCommand(){return canWait(current())?'wait':'defend';},
     get phase(){return phase;},
     get announcement(){return clock?.announcement;},
+    get dialogue(){return clock?.dialogue;},
+    get autoAvailable(){return phase==='command'&&!queue.size&&!state.bossStory;},
+    autoAttack,
+    openAwakening(){if(phase==='awakening')phase='awakeningChoice';},
     acknowledge(){clock?.acknowledge();},
     get choice(){return choice;},
     get multiTarget(){return groupTarget(choice);},
@@ -141,7 +152,8 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     },
     back() {
       error='';
-      if (phase==='decision') phase='command';
+      if (phase==='awakeningChoice')phase='awakening';
+      else if (phase==='decision') phase='command';
       else if (phase==='warning'||phase==='target'||phase==='group') phase=origin;
       else if (phase==='special') phase='command';
       else if (phase==='command' && (revising || queue.has(active))) next();
@@ -151,7 +163,8 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
       }
     },
     confirm() {
-      if (phase==='warning') phase='target';
+      if (phase==='awakeningChoice')perform([],false,true);
+      else if (phase==='warning') phase='target';
       else if(phase==='group'&&targets().length)replace({actor:active,skill:choice});
       else if (phase==='decision') perform([pending],true);
       else if (phase==='review') perform(actions(),false);
@@ -168,6 +181,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
         logLength=state.log.length;
         queue.clear();
         if (state.outcome==='active') next();
+        else if(state.outcome==='awakening'){phase='awakening';active='lyra';}
         else {phase='result';active=null;}
         return true;
       }

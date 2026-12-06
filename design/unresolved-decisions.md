@@ -51,3 +51,10 @@ Confirm actual 8BitDo Y/RB layout, narrow-landscape readability, 1× feedback ti
 ### December 6 follow-up
 
 The exact Level 6 physical chamber stall requires the original save and interaction sequence if it recurs. Confirm narrower paths, cue and music audibility, the Manual default, repeated Dynamic introductions and Hard route depletion on hardware. Review deeper combat tuning after physical evidence. Buck's practice fight, an additional woodland guardian, Chapter 2, voice acting, separate ATK and MAG, equipment, consumables, avoidable or roaming enemies, New Abilities Only, and new battle or introduction music remain outside this pass. See [Session 8](december-6-playtest.md).
+
+## Sessions 9–10 follow-up
+
+- **Implemented:** Retest the optional remorse conversation, the scripted Radiant Blade sequence on physical audio and accessibility settings, playable Angel’s return and the resident handoff. Exact awakening staging and existing provisional Gaunt and Angel art need review.
+- **Proposed:** Decide which future minibosses should follow boss HP rules and whether inspection can ever show approximate current health when a bar is hidden. Production hides both on the same difficulty settings pending approval.
+- **Implemented:** Physical Chapter 1 pacing and Hard arrivals remain open in [#47](https://github.com/iramler/paw-quest/issues/47). Matched-seed Hard direct-route boss wins fell even though the party lost fewer regular fights. See the [balance report](december-6-finale.md).
+- **Deferred:** Dedicated battle background music awaits track selection. Illustrated dialogue portraits remain separate in [#77](https://github.com/iramler/paw-quest/issues/77).

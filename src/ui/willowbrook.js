@@ -8,7 +8,7 @@ import {encounterIntros} from '../data/encounter-intros.js';
 import {encounterPose,planEncounterIntro} from './encounter-intro.js';
 import {decodeImage,observeCanvasResolution} from './canvas-resolution.js';
 import {chapterObjective,finishStoryBattle} from '../engine/chapter-finale.js';
-import {finaleSpriteUrl,stageFinale} from './chapter-finale-art.js';
+import {stageFinale} from './chapter-finale-art.js';
 import {caveTreasure,caveZone} from '../data/gaunt-cave.js';
 import {advanceAmbient,discoveryPose,residentPose} from './willowbrook-staging.js';
 import {scripts} from '../data/willowbrook-dialogue.js';
@@ -32,10 +32,10 @@ import {npcSprites} from '../data/npc-sprites.js';
 import {styleNpcPortrait} from './npc-sprite-art.js';
 import {createPainter,explorationView,spriteUrl} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
-import {characterAsset} from './sprite-sheet.js';
+import {characterPortrait} from './character-portrait.js';
 import {recordTravel,beginEncounter,springCheckpoints} from '../engine/woodland.js';
 import {enemySprite} from './enemy-art.js';
-import {titleCase} from './battle-session.js';
+import {specialDescription,titleCase} from './battle-session.js';
 import {battleSpeed,battleSpeeds} from './battle-interface-view.js';
 import {createProductionBattle} from './production-battle.js';
 import {openFieldSpecials} from './field-specials.js';
@@ -49,7 +49,7 @@ const controls={
   ArrowUp:'up', w:'up', ArrowDown:'down', s:'down',
   ArrowLeft:'left', a:'left', ArrowRight:'right', d:'right',
 };
-const entries=['Party','Abilities','Upgrades','Journal','Bestiary','Save','Load','Settings','Title Screen'];
+const entries=['Party','Abilities','Journal','Bestiary','Save','Load','Settings','Title Screen'];
 const held=new Map();
 let queuedDirection, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
 const battleEntryKeys=new Set();
@@ -70,7 +70,7 @@ const settingsKey=devMode?'paw-quest.dev.settings':comparisonPage?'paw-quest.vis
 let comparison,buildComparisonVisit,comparisonVisit=false;
 const saveKey=slot=>(devMode?'paw-quest.dev.':comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
 const activeMaps={...maps};
-let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
+let partyDetail, state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
 let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences(),...encounterPreferences()};
 function changePreferences(patch) {
   settings={...settings,...patch};
@@ -157,6 +157,7 @@ function firstMenuChoice(choices) {
 }
 function show(mode) {
   scene=mode;
+  if(mode!=='party-detail')partyDetail=undefined;
   if (mode==='battle') comparison?.setOpen(false);
   panel.dataset.mode=mode;
   byId('movement').hidden=true;
@@ -362,35 +363,20 @@ function submenu(entry) {
       }});
     return;
   }
+  if(entry==='Party'){showParty();return;}
   show('submenu');
   heading(entry,backToMenu);
   if (entry==='Title Screen') {
     line('Return to the title screen? Use Save to keep progress since your last autosave.');
     button('Return to Title',title);
   }
-  if(entry==='Party') {
-    const hero=state.party[0], cap=Math.min(data.balance.chapterCap,data.balance.globalCap);
-    const prior=cumulativeXp(hero.level,data.balance);
-    const end=cumulativeXp(Math.min(hero.level+1,cap),data.balance);
-    line('Party level '+hero.level);
-    partyMeter('Shared XP',hero.xp-prior,end-prior);
-    for(const member of state.party){
-      line(member.name+' · ATK '+member.stats.atk+' · DEF '+member.stats.def+' · SPD '+member.stats.spd);
-      partyMeter(member.name+' HP',member.hp,member.stats.hp);
-      partyMeter(member.name+' MP',member.mp,member.stats.mp);
-    }
-  }
-  if (entry==='Upgrades') for (const hero of state.party) {
-    const upgrades=Object.entries(hero.bonuses).map(([stat,value])=>'+'+value+' '+stat.toUpperCase());
-    line(hero.name+' · '+(upgrades.join(', ')||'No permanent upgrades yet'));
-  }
   if(entry==='Journal') {
     line('Current quest');
     line(chapterObjective(state)??objectives[state.quest]);
     line('Completed quests');
-    if(state.quest==='ready')line('Helped Halo and brought her to Whiskerpaw.');
+    if(state.quest==='ready')line('Helped Halo and returned to Whiskerpaw together.');
     if(state.radiantUnlocked)line('Purified Gaunt and rescued Angel.');
-    if(state.finale==='resident'||state.finale==='complete')line('Escorted Angel to Willowbrook.');
+    if(state.finale==='report'||state.finale==='complete')line('Escorted Angel to Willowbrook.');
     if(state.finale==='complete')line('The First Ember.');
     if(state.quest!=='ready')line('No completed quests yet.');
     if(recentBattle)button('Recent battle log',showRecentBattle);
@@ -413,13 +399,85 @@ function submenu(entry) {
   }
 }
 
-function partyMeter(label,value,max){
-  const group=document.createElement('label'), bar=document.createElement('progress');
+function partyMeter(label,value,max,parent=panel){
+  const group=document.createElement('span'), bar=document.createElement('progress');
   group.className='party-meter';
+  bar.setAttribute('aria-label',label);
   bar.max=max||1;
   bar.value=max?value:1;
   group.append(label+' · '+(max?value+'/'+max:'Level cap reached'),bar);
-  panel.append(group);
+  parent.append(group);
+}
+
+function showParty(focusId){
+  show('submenu');
+  heading('Party',backToMenu);
+  const hero=state.party[0], cap=Math.min(data.balance.chapterCap,data.balance.globalCap);
+  const prior=cumulativeXp(hero.level,data.balance), end=cumulativeXp(Math.min(hero.level+1,cap),data.balance);
+  line('Party level '+hero.level);
+  partyMeter('Shared XP',hero.xp-prior,end-prior);
+  const cards=document.createElement('div');
+  cards.className='party-cards';
+  panel.append(cards);
+  for(const member of state.party){
+    const card=button('',()=>showPartyDetail(member.id),cards);
+    card.type='button';
+    const image=characterPortrait(member.id), name=document.createElement('strong');
+    name.textContent=member.name;
+    if(image){
+      const portrait=document.createElement('img');
+      portrait.alt='';
+      portrait.src=image;
+      card.append(portrait);
+    }
+    card.append(name);
+    partyMeter('HP',member.hp,member.stats.hp,card);
+    partyMeter('MP',member.mp,member.stats.mp,card);
+    if(focusId===member.id)card.focus({preventScroll:true});
+  }
+}
+
+function showPartyDetail(id){
+  show('party-detail');
+  partyDetail=id;
+  const member=state.party.find(hero=>hero.id===id);
+  heading(member.name,()=>showParty(id));
+  const summary=row();
+  summary.classList.add('party-detail-summary');
+  const portrait=characterPortrait(id);
+  if(portrait){
+    const image=document.createElement('img');
+    image.alt='';
+    image.src=portrait;
+    summary.append(image);
+  }
+  const stats=document.createElement('div');
+  partyMeter('HP',member.hp,member.stats.hp,stats);
+  partyMeter('MP',member.mp,member.stats.mp,stats);
+  line('ATK '+member.stats.atk+' · DEF '+member.stats.def+' · SPD '+member.stats.spd,stats);
+  summary.append(stats);
+  if(state.party.length>1){
+    const navigation=row();
+    button('Previous character',()=>switchPartyDetail(-1),navigation);
+    button('Next character',()=>switchPartyDetail(1),navigation);
+  }
+  line('Learned abilities').className='party-section-label';
+  const abilities=(data.characters[id]?.skills??[]).filter(skill=>data.skills[skill].level<=member.level);
+  for(const ability of abilities){
+    const skill=data.skills[ability];
+    line(titleCase(ability)+' · '+skill.mp+' MP · '+specialDescription(ability,skill));
+  }
+  if(!abilities.length)line('No learned abilities yet.');
+  if(state.radiantUnlocked&&['lyra','halo'].includes(id))line('Radiant Blade · 3 MP each · A combined strike that heals the party.');
+  line('Permanent upgrades').className='party-section-label';
+  const upgrades=Object.entries(member.bonuses).map(([stat,value])=>'+'+value+' '+stat.toUpperCase());
+  line(upgrades.join(', ')||'No permanent upgrades yet.');
+}
+
+function switchPartyDetail(offset){
+  const index=state.party.findIndex(member=>member.id===partyDetail);
+  if(index<0)return;
+  showPartyDetail(state.party[(index+offset+state.party.length)%state.party.length].id);
 }
 
 function showRecentBattle(){
@@ -572,8 +630,7 @@ function renderDialogue() {
   npcPortrait.hidden=!actor?.sprite;
   if (actor?.sprite) styleNpcPortrait(npcPortrait,actor.sprite,npcSprites[actor.sprite]);
   portrait.hidden=!!actor?.sprite||!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);
-  if (!portrait.hidden) portrait.src=['lyra','halo'].includes(speaker)
-    ? characterAsset(speaker,'overworld/portrait.png') : ['gaunt','angel'].includes(speaker)?finaleSpriteUrl(speaker):spriteUrl(actor?.art??speaker);
+  if (!portrait.hidden) portrait.src=characterPortrait(speaker)??spriteUrl(actor?.art??speaker);
   const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);
   byId('next').hidden=!!choices;
   byId('dialogue-dismiss').hidden=!canCancelDialogue(state);
@@ -693,6 +750,10 @@ function padMenu(direction) {
     current.dispatchEvent(new Event('change',{bubbles:true}));
     return;
   }
+  if(scene==='party-detail'&&['up','down'].includes(direction)&&panel.scrollHeight>panel.clientHeight){
+    panel.scrollBy(0,direction==='up'?-46:46);
+    return;
+  }
   if (direction==='confirm') {
     if (!current.matches('select,input[type=range]')) (options[index]??firstMenuChoice(options)).click();
     return;
@@ -708,7 +769,7 @@ function pollGamepad(now) {
   const pads=document.hasFocus()?navigator.getGamepads?.():null;
   const standard=readGamepad(pads);
   const buttons=standard&&Array.from(pads).find(pad=>pad?.index===standard.index)?.buttons;
-  const pad=standard&&{...standard,run:!!buttons?.[5]?.pressed,log:!!buttons?.[3]?.pressed,inspect:!!buttons?.[2]?.pressed};
+  const pad=standard&&{...standard,leftShoulder:!!buttons?.[4]?.pressed,run:!!buttons?.[5]?.pressed,log:!!buttons?.[3]?.pressed,inspect:!!buttons?.[2]?.pressed};
   previousPad=pad;
   if (!pad) {held.delete('gamepad');comparisonButtonHeld=false;return;}
   const same=previous?.index===pad.index;
@@ -745,7 +806,9 @@ function pollGamepad(now) {
     }
     return;
   }
-  if (pad.log&&(!same||!previous.log) || pad.menu&&(!same||!previous.menu)) {
+  if(scene==='party-detail'&&pad.leftShoulder&&(!same||!previous.leftShoulder))switchPartyDetail(-1);
+  else if(scene==='party-detail'&&pad.run&&(!same||!previous.run))switchPartyDetail(1);
+  else if (pad.log&&(!same||!previous.log) || pad.menu&&(!same||!previous.menu)) {
     menu();
   } else if (pad.cancel && (!same || !previous.cancel)) {
     cancel();

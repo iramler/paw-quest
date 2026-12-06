@@ -3,7 +3,7 @@ import {data,travel} from './simulate-trail.mjs';
 import {policy} from './simulate.mjs';
 import {arrivalFixtures} from './cave-arrival-fixtures.mjs';
 import {createRng} from '../src/engine/rng.js';
-import {availableSkills,resolvePartyRound,startPartyBattle} from '../src/engine/party-battle.js';
+import {awakenRadiantBlade,availableSkills,resolvePartyRound,startPartyBattle} from '../src/engine/party-battle.js';
 
 export function bossCommands(battle,style) {
   if (style==='coordinated') return policy(battle,style);
@@ -39,7 +39,7 @@ export function fight(party,difficulty,seed,style) {
   while (battle.outcome==='active'&&battle.round<120) {
     battle=resolvePartyRound(battle,bossCommands(battle,style),data,rng);
   }
-  return battle;
+  return battle.outcome==='awakening'?awakenRadiantBlade(battle,data):battle;
 }
 
 const mean=values=>values.length?Math.round(100*values.reduce((a,b)=>a+b,0)/values.length)/100:null;

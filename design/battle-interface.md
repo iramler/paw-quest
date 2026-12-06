@@ -8,7 +8,7 @@
 |---|---|---|
 | Combat resolution | Implemented | The seeded party engine provides action and impact snapshots to the shared production and sandbox choreography. The renderer and command view support five heroes and six enemies through sandbox fixtures. |
 | Command flow | Implemented | Production includes contextual Wait, direct targeting, confirmation, independent revisions and Radiant Blade reservations. The fixed Special list restores the most recent confirmed choice per hero when available in the save. |
-| Battle log and speed | Implemented | The log retains exposed timeline information by round and pauses the current battle frame when opened. Live speed choices persist at 1×, 1.5×, 2× and 3×. |
+| Battle log and speed | Implemented | The round-grouped log is accessible between rounds and after battle through the Journal. Battle speed persists at 1×, 1.5×, 2× and 3× and is selected in Settings. |
 | Progression | Implemented | The shared XP display, level announcements, individual stat and ability details, and summary use authoritative battle rewards. |
 | Scripted encounters | Implemented | [Production Gaunt](chapter-1-finale.md) runs through the new interface and retains the captive reveal, failure priority, recovery and post-victory unlock through exploration scripting. |
 
@@ -24,6 +24,8 @@ Center a floating contextual command menu in the battlefield. Display the active
 
 Require explicit confirmation before resolving each round. Show every participating character’s queued action and intended targets. Individual revisions preserve other selections. Reject invalid confirmation with an actionable explanation and keep the queue available for correction. A repeated activation cannot resolve the same round twice. Support backward navigation and direct character selection. Skip characters who cannot act when appropriate and show combinations as linked actions. Keep upcoming action order uncertain. A turn-order timeline is out of scope.
 
+Auto Attack is an explicit shortcut at the start of a round. Eligible heroes use basic attacks against the first living enemy, with standard retargeting and initiative. Entangled heroes wait. It returns control after one round and is unavailable during Gaunt’s scripted encounter.
+
 ## Target selection
 
 Select targets directly on the battlefield. Show a golden bobbing downward arrow and illuminated ring, with multiple indicators for multi-target abilities. Start on a valid target. Allow ally selection through the party panels. Support keyboard, controller, pointer and touch. Cancel returns the player to the appropriate command menu.
@@ -32,7 +34,7 @@ Select targets directly on the battlefield. Show a golden bobbing downward arrow
 
 Keep persistent party panels along the bottom, scaling from one to five members. Five panels use the safe available width. Smaller parties stay centered and panel widths stay bounded. Show portraits, names, exact current and maximum HP and MP, proportional bars, active status icons and the queued action name. Show detailed target information in round confirmation.
 
-Always show enemy names, proportional HP bars and active status icons. Exact enemy HP and MP remain hidden. Bars are green above 50%, amber above 25% through 50%, and red at or below 25%. Bosses can use larger bars. Inspection is free and shows a general description, approximate health, active effects and previously observed abilities. Hidden stats, unobserved abilities and remaining status durations stay hidden. More detailed permanent records belong to a future [bestiary](monsters-and-bestiary.md#bestiary-and-rewards--approved).
+Always show enemy names and active status icons. Show enemy HP bars on Easy, regular enemy bars on Normal, and no enemy bars on Hard. Party bars remain visible in all modes. Exact enemy HP and MP remain hidden. Bars are green above 50%, amber above 25% through 50%, and red at or below 25%. Bosses can use larger bars. Inspection is free and shows a general description, active effects and previously observed abilities. Pending a decision on inspection and minibosses, production shows approximate health only when that enemy’s bar is available. The guarded boar uses the regular rule; both Gaunt and the captive use the boss rule. Hidden stats, unobserved abilities and remaining status durations stay hidden. More detailed permanent records belong to a future [bestiary](monsters-and-bestiary.md#bestiary-and-rewards--approved).
 
 ## Special menu
 
@@ -48,7 +50,7 @@ Ordinary combinations execute at the speed of the slowest participant, using eff
 
 ## Narration and encounter log
 
-Show contextual action narration near the top center. An upper-right book icon opens the full encounter history grouped by round. It starts closed. Opening it pauses action resolution and preserves the current presentation and battle state. Closing it resumes at the same point. Make scrolling and navigation work with keyboard, mouse, controller and touch. Check proposed bindings for conflicts before standardizing them.
+Show contextual action narration near the top center. An upper-right book icon opens the full encounter history grouped by round. It starts closed. Production allows opening it between rounds and on the results screen. The sandbox still supports pausing its current playback frame for development review. Make scrolling and navigation work with keyboard, mouse, controller and touch. Check proposed bindings for conflicts before standardizing them.
 
 ## Action feedback and pacing
 
@@ -66,9 +68,9 @@ Synchronize sprite reactions, resource bars, floating text, status changes and d
 
 Use gently rising and fading text. Keep flashing and shaking restrained.
 
-Place the battle speed control in the upper-left. Provide **1×, 1.5×, 2× and 3×** across keyboard, mouse, controller and touch, during both command selection and action resolution. Persist the setting across encounters and saved games. Speed scales combat animation and action delays. Narrative dialogue, music, sound-effect playback and idle animation retain their own timing.
+Provide **1×, 1.5×, 2× and 3×** in exploration Settings and between-round battle Settings across keyboard, mouse, controller and touch. The default is 1×. Persist the setting across encounters and saved games. Speed scales combat animation and action delays. Narrative dialogue, music, sound-effect playback and idle animation retain their own timing.
 
-**Open playtest concern:** the current 1× is too fast. At 1×, show complete movement, casting, impacts, reactions and feedback. Faster modes let players move through routine battles more quickly. Support ability-specific choreography and repeated visual cycles when useful. For instance, Lyra may swing twice during one basic attack with one mechanical damage calculation. Use motion and readable impact timing in place of long static waits. Exact timings remain subject to playtesting.
+**Historical playtest concern:** the original 1× was too fast. The slower 1× received positive physical feedback on December 6 and is retained. At 1×, show complete movement, casting, impacts, reactions and feedback. Faster modes let players move through routine battles more quickly. Support ability-specific choreography and repeated visual cycles when useful. For instance, Lyra may swing twice during one basic attack with one mechanical damage calculation. Use motion and readable impact timing in place of long static waits. Exact timings remain subject to playtesting.
 
 ## Introductions
 
@@ -78,7 +80,7 @@ Transition from exploration, let the combatants enter or settle into formation, 
 
 Play party victory animations and a victory fanfare. The party shares one level and one XP total. Animate earned XP into one shared bar and carry excess XP into the next level, subject to the existing cap. Celebrate level-up with golden particles, an announced new level and one distinctive major fanfare per party level.
 
-Show previous stats, new stats and increases per character. Announce new abilities by name and description. Allow immediate advancement and skipping to a summary. Advance ordinary character screens after a readable interval, holding on newly learned abilities. Evaluate repetition with a full party. Use the [approved difficulty-specific recovery rules](combat-and-progression.md). Fanfare production and approval are tracked in [Audio](audio.md).
+Show previous stats, new stats and increases side by side, with the portrait next to the stat list. Announce new abilities by name and description. Allow immediate advancement and skipping to a summary. Advance ordinary character screens after a readable interval, holding on newly learned abilities. Evaluate repetition with a full party. Use the [approved difficulty-specific recovery rules](combat-and-progression.md). Fanfare production and approval are tracked in [Audio](audio.md).
 
 After victory and progression, return to the previous exploration location for ordinary victories. Resume its music from the previous playback position when a music override was in use. Allow any scripted follow-up before restoring player control.
 
@@ -88,7 +90,7 @@ A total party knockout invokes a reusable scripted defeat hook and returns the p
 
 Support conditional dialogue, scripted behavior, hidden victory and defeat conditions, mid-battle unlocks and mechanical changes. Communicate objectives through storytelling. Persistent objective banners and early disclosure of hidden conditions are out of scope. In Gaunt’s encounter the story objective is **free Angel**.
 
-During mid-battle dialogue, keep the battlefield and party panels visible. Dialogue temporarily replaces commands and action narration, uses the established portrait and italicized narrative system, and pauses combat until the same battle state can resume.
+During mid-battle dialogue, keep the battlefield and party panels visible. Manual dialogue and enemy announcements accept deliberate fresh input. Ordinary menu, log, Settings and inspection inputs are locked throughout round playback. Dialogue temporarily replaces commands and action narration, uses the established portrait and italicized narrative system, and pauses combat until the same battle state can resume.
 
 ## Status effects, idle motion and telegraphing
 
@@ -124,7 +126,7 @@ Production presents all eligible recipients with ground indicators and one Confi
 
 ## December 5 production presentation
 
-Production uses the existing on-screen speed choices. The 1× action clock is slower, with approved choreography and sound assets retained. On-field party HP bars supplement status panels. Knockout and status information follow snapshots. Results use a shared XP screen with explicit continuation and portrait-bearing level-up details. Journal retains the latest log for the session. See [physical playtest and verification](december-5-playtest.md).
+The December 5 implementation initially used on-screen speed choices. [Sessions 9–10](december-6-finale.md) supersede their placement and timing of access. The 1× action clock is slower, with approved choreography and sound assets retained. On-field party HP bars supplement status panels. Knockout and status information follow snapshots. Results use a shared XP screen with explicit continuation and portrait-bearing level-up details. Journal retains the latest log for the session. See [physical playtest and verification](december-5-playtest.md).
 
 ## Enemy ability announcements
 

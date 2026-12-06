@@ -48,7 +48,7 @@ const enemyBuffet={kind:'enemy-buffet',duration:1160,impact:530,poses:[]};
 const enemyWhip={kind:'enemy-whip',duration:1160,impact:570,poses:[]};
 const enemyVines={kind:'enemy-vines',duration:1030,impact:510,poses:[]};
 export function animationFor(action) {
-  if(action.skill==='attack')return action.actor==='lyra'?lyraAttack:action.actor==='halo'?haloAttack:
+  if(action.skill==='attack')return action.actor==='lyra'?lyraAttack:['halo','angel'].includes(action.actor)?haloAttack:
     action.actor.startsWith('enemy_')?enemyStrike:ordinary;
   if(action.skill==='wing_buffet')return enemyBuffet;
   if(action.skill==='reckless_charge')return enemyCharge;
@@ -74,10 +74,14 @@ const changes=(before,after,key,predicate,type)=>{
 };
 
 export function createChoreographedPlayback(before,events) {
-  const actions=[], audioCues=[];
+  const actions=[], audioCues=[], dialogues=[];
   let elapsed=0,state=before,logLength=before.log?.length??0;
   for(let i=0;i<events.length;i++){
     const action=events[i];
+    if(action.type==='dialogue'){
+      dialogues.push({at:elapsed,scene:action.scene,frame:{state:action.state,feedback:[],logLength:action.logLength}});
+      continue;
+    }
     if(action.type==='state'){
       for(const event of battleEvents(state,action.state))audioCues.push({
         event,time:elapsed,end:elapsed+300,
@@ -119,6 +123,7 @@ export function createChoreographedPlayback(before,events) {
   }
   return {
     duration:Math.max(350,elapsed),
+    dialogues,
     announcements:actions.filter(entry=>enemyAbilityAnnouncement(entry.action)).map(entry=>({
       at:entry.start,action:entry.action,frame:{state:entry.before,feedback:[],logLength:entry.priorLog},
     })),
@@ -144,12 +149,14 @@ export function createChoreographedPlayback(before,events) {
 }
 
 export function animationClock(timeline, announce=false) {
+  const boundaries=[...(timeline.dialogues??[]),...(announce?timeline.announcements??[]:[])]
+    .sort((a,b)=>a.at-b.at);
   let elapsed=0,cursor=0,noticeIndex=0,pending;
   return {
     advance(ms,speed,paused=false,onCue){
       if(!paused&&!pending){
         const target=Math.min(timeline.duration,elapsed+Math.max(0,ms)*speed);
-        const notice=announce&&timeline.announcements?.[noticeIndex];
+        const notice=boundaries[noticeIndex];
         if(notice&&notice.at<=target){
           pending=notice;
           noticeIndex++;
@@ -164,8 +171,9 @@ export function animationClock(timeline, announce=false) {
       return pending?.frame??timeline.frame(elapsed);
     },
     get announcement(){return pending?.action;},
+    get dialogue(){return pending?.scene;},
     acknowledge(){pending=undefined;},
-    get done(){return elapsed>=timeline.duration;},
+    get done(){return !pending&&elapsed>=timeline.duration;},
     get elapsed(){return elapsed;},
   };
 }

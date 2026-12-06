@@ -4,7 +4,7 @@
 
 - Paw Quest 1 is a family-oriented JRPG, drawing inspiration from Dragon Quest and Final Fantasy rather than cloning either.
 - Lyra is the central character. Halo is a companion. Tibbons is a treasure hunter introduced in Chapter 2. Silkena and Tibbons acquire a combo during Chapter 3. Spruce joins after being defeated as a corrupted forest guardian in Chapter 4.
-- Angel is rescued in Chapter 1; Halo artwork may serve as a palette-swap basis for Angel (art approach discussed, not final asset).
+- Halo, Angel and all other angel slimes are genderless and nonverbal. Use names or gender-neutral pronouns in dialogue, narration and descriptive text. Angel joins temporarily after being rescued and becomes a permanent Willowbrook resident after the Elder report.
 - Silkena is introduced in Chapter 3, initially its sole playable character, daughter of at least one former adventuring companion of Whiskerpaw. Her innocent preteen Aang–Katara-inspired chemistry with Tibbons motivates Silken Ambush. Whether both parents were companions remains open.
 - Leah is a dog, slightly older than Lyra, and a cameo in Chapter 3 foreshadowing her hero role in Paw Quest 2.
 - Gargle is the current name of the antagonist formerly called Bargle.

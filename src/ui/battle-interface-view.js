@@ -1,3 +1,4 @@
+import {characterPortrait} from './character-portrait.js';
 import {characterAsset} from './sprite-sheet.js';
 import {actingCombatants} from './battle-animation.js';
 import {specialDescription,titleCase} from './battle-session.js';
@@ -78,7 +79,11 @@ export function actionNarration(frame,actorName,round) {
   const targets=(action.targets??[]).filter(id=>id!==action.actor).map(actorName);
   return name+' · '+titleCase(action.skill)+(targets.length?' → '+targets.join(', '):'');
 }
-export function renderFighters({session,visible,interactive,layout,marked,fighterBox,partyBox,chooseTarget,chooseActor,inspect,frame=session.frame,sceneHealth=false}) {
+export function enemyHealthVisible(difficulty,boss){
+  return difficulty==='easy'||difficulty==='normal'&&!boss;
+}
+
+export function renderFighters({session,visible,interactive,layout,marked,fighterBox,partyBox,chooseTarget,chooseActor,inspect,frame=session.frame,sceneHealth=false,healthVisible=()=>true}) {
   const {phase}=session;
   const actors=new Map([...visible.foes,...visible.party].map(actor=>[actor.id,actor]));
   const targets=interactive&&['target','group'].includes(phase)?session.targets():[];
@@ -101,14 +106,15 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
     item.style.setProperty('--hit-top',spot.hitTop-spot.y+'px');
     item.style.setProperty('--hit-height',spot.hitHeight+'px');
     item.style.setProperty('--label-width',spot.labelWidth+'px');
-    item.hidden=!actor.hp&&enemy;
+    item.hidden=!actor.hp&&enemy&&!actor.collapsed;
     if(enemy) {
       const tags=effects(actor);
       const info=node('span','enemy-info');
       if(tags.childElementCount)info.append(tags);
-      const label=approximateHealth(actor);
-      item.setAttribute('aria-label',actor.name+', '+label);
-      info.append(node('span','enemy-name',actor.name),meter(actor.hp,actor.stats.hp,'enemy'));
+      const label=healthVisible(actor)?approximateHealth(actor):'';
+      item.setAttribute('aria-label',[actor.name,label].filter(Boolean).join(', '));
+      info.append(node('span','enemy-name',actor.name));
+      if(healthVisible(actor))info.append(meter(actor.hp,actor.stats.hp,'enemy'));
       item.append(info);
     }
     if(!enemy&&sceneHealth) {
@@ -138,7 +144,7 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
     if(valid||commandable)item.type='button';
     const portrait=node('img');
     portrait.alt='';
-    portrait.src=effectsArt[actor.id]?new URL(effectsArt[actor.id],import.meta.url):characterAsset(actor.id,'overworld/portrait.png');
+    portrait.src=effectsArt[actor.id]?new URL(effectsArt[actor.id],import.meta.url):(characterPortrait(actor.id)??characterAsset(actor.id,'overworld/portrait.png'));
     const details=node('span');
     const label=node('span','hero-name',actor.name);
     const status=effects(actor);
@@ -165,7 +171,7 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
   }));
 }
 
-export function renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,result,abilityLabel='Special'}) {
+export function renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,result,abilityLabel='Special',autoAttack=false}) {
   function actionButton(label, activate, {disabled=false, detail, cls, ariaLabel}={}) {
     const button=node('button',cls,label);
     button.type='button';
@@ -195,7 +201,15 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
       const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
       add(label,activate,{disabled:reason,detail:reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')});
     }
+    if(autoAttack&&session.autoAvailable)add('Auto Attack',()=>commit(()=>session.autoAttack()));
     if(session.actions().length)add('Back',back);
+  } else if(phase==='awakening'||phase==='awakeningChoice'){
+    heading('Lyra + Halo');
+    if(phase==='awakening')add('Combo',()=>commit(()=>session.openAwakening()));
+    else {
+      add('Radiant Blade',()=>commit(()=>session.confirm()),{detail:'Awaken together · 0 MP',cls:'confirm-button'});
+      add('Back',back);
+    }
   } else if(phase==='special') {
     heading(actorName(active)+' · '+abilityLabel);
     const list=node('div','choices');

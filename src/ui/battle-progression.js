@@ -17,8 +17,8 @@ export function victoryProgression(start,finish,data) {
     stage(level-1,cumulativeXp(level,balance));
     levelPages.push({level,heroes:finish.party.map(hero=>{
       const definition=data.characters[hero.definition];
-      const previous=deriveStats(definition,level-1,balance,hero.bonuses);
-      const current=deriveStats(definition,level,balance,hero.bonuses);
+      const previous=deriveStats(definition,level-1,balance,hero.bonuses,data.characters);
+      const current=deriveStats(definition,level,balance,hero.bonuses,data.characters);
       const learned=definition.skills.filter(id=>(data.skills[id].level??1)===level);
       return {id:hero.id,name:hero.name,previous,current,learned};
     })});

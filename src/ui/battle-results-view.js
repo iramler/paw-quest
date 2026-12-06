@@ -1,4 +1,4 @@
-import {characterAsset} from './sprite-sheet.js';
+import {characterPortrait} from './character-portrait.js';
 import {titleCase,specialDescription} from './battle-session.js';
 import {victoryProgression} from './battle-progression.js';
 import {node} from './battle-interface-view.js';
@@ -46,9 +46,10 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
       box.append(bar,node('p','',stage.level===stage.cap?'Chapter level cap reached':stage.xp+' / '+stage.required+' XP'));
     } else if(hero) {
       const details=node('div','level-up-details');
-      if(['lyra','halo'].includes(hero.id)){
+      const image=characterPortrait(hero.id);
+      if(image){
         const portrait=node('img','level-portrait');
-        portrait.src=characterAsset(hero.id,'overworld/portrait.png');
+        portrait.src=image;
         portrait.alt='';
         details.append(portrait);
       }
@@ -63,7 +64,7 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
       if(!hero.learned.length&&!manualDetails())timer=3800;
     } else if(level) {
       audio.celebrateLevel();
-      box.append(node('p','','Lyra and her party grow stronger.'));
+      box.append(node('p','','The party grows stronger.'));
       if(!manualDetails())timer=1800;
     }
     const final=index===screens.length-1;
