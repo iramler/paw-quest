@@ -326,3 +326,11 @@ Physical playtesting identified the old terrain and interior treatment and a par
 ### December 6 physical playtest — Session 8
 
 Approved outdoor and cavern paths to map edges, reciprocal directional connections, recognizable wider main routes and discoverable narrower branches. Buildings keep doors and justified special transports remain valid. Gaunt guards Angel, and either can start the confrontation. Approved Dynamic as the default with a persistent Classic option, Manual / Extended / Quick enemy announcements, portrait-left level results and Miracle’s spring impact sound. Numerical pacing and Iron Beetle values are provisional. See the [Session 8 matrix and evidence](december-6-playtest.md).
+
+## 2026-12-06 · Sessions 9–10 finale and return
+
+Approved: manual battle dialogue, the guaranteed frantic Wing Buffet at Gaunt’s established 50% forced-heal threshold, and a required free, extended Radiant Blade awakening in battle. The captive’s KO consequences remain. Angel becomes a temporary playable companion through the Elder report, sharing party XP and level with half Halo’s core stats, Heal and no combo. The report establishes permanent residence. This supersedes the noncombat escort and arrival-based residency. All angel slimes are genderless.
+
+Approved: roughly 15% fewer regular encounters before Gaunt and 50% fewer after, including post-completion, in both cave and woodland. This supersedes a permanently encounter-free cave. The matched-seed playtest implementation uses 10/20/31/41/51 regular XP because density alone made level 4 the typical direct Normal arrival. Gaunt XP and the progression curve are preserved. Exact cadence and calibrated XP require physical verification.
+
+Approved: Party cards and character details replace the standalone Upgrades menu. Auto Attack lasts one round. Ordinary menus lock during action playback. Battle speed moves to Settings. Enemy HP visibility is difficulty-dependent. Inspection disclosure and miniboss classification remain unresolved. See [Session 9–10 details and evidence](december-6-finale.md).

@@ -80,8 +80,8 @@ test('full route is reversible with follower and save support (both audio varian
 
 test('regular encounters use the established group sizes, species and exact target marginals',()=>{
   const cases=[
-    ['cave_outer',[0,60,40,0],{amber_slime:.45,cave_beetle:.55},64.8],
-    ['cave_deep',[0,30,60,10],{amber_slime:.2,cave_beetle:.5,iron_beetle:.3},90.72],
+    ['cave_outer',[0,60,40,0],{amber_slime:.45,cave_beetle:.55},74.4],
+    ['cave_deep',[0,30,60,10],{amber_slime:.2,cave_beetle:.5,iron_beetle:.3},103.6],
   ];
   for(const [region,sizes,targets,xp] of cases){
     const {groups}=data.encounters[region];
@@ -95,7 +95,7 @@ test('regular encounters use the established group sizes, species and exact targ
   let state=travel(legacy(),'right').state;
   state={...state,encounter:{...state.encounter,steps:0,threshold:1}};
   assert.ok(travel(state,'right').encounter);
-  assert.equal(travel({...state,radiantUnlocked:true},'right').encounter,null);
+  assert.ok(travel({...state,radiantUnlocked:true},'right').encounter);
   assert.equal(travel({...state,x:1,y:1},'left').encounter,null,'blocked movement');
   for(const [mapId,x,y] of [['cave_recovery',2,8],['gaunt_room',2,8]]){
     const next=travel({...state,mapId,x,y},'right');

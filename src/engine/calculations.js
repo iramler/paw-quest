@@ -1,6 +1,11 @@
 // Pure calculations; callers supply validated definitions and injected RNG.
-export function deriveStats(character, level, balance, bonuses = {}) {
+export function deriveStats(character, level, balance, bonuses = {}, roster) {
  if (!Number.isInteger(level) || level < 1) throw new RangeError('Invalid level');
+ if(character.statSource){
+  const core=deriveStats(roster[character.statSource],level,balance,{},roster);
+  return Object.fromEntries(Object.entries(core).map(([stat,value])=>
+    [stat,Math.max(1,Math.round(value*character.statScale))+(bonuses[stat]??0)]));
+ }
  return Object.fromEntries(Object.entries(balance.growth).map(([stat,[base,start,growth]])=>{
   const r=character.ratings[stat];
   return [stat,Math.round(base+start*r+(level-1)*growth*r)+(bonuses[stat]??0)];
@@ -44,14 +49,14 @@ export function applyUpgrade(actor,character,stat,tier,balance){
 }
 
 // Normal applies MP recovery at every intermediate maximum before the final level.
-export function levelUpResources(actor,character,level,balance,difficulty){
- const stats=deriveStats(character,level,balance,actor.bonuses);
+export function levelUpResources(actor,character,level,balance,difficulty,roster){
+ const stats=deriveStats(character,level,balance,actor.bonuses,roster);
  switch(difficulty){
   case 'easy': return {stats,hp:stats.hp,mp:stats.mp};
   case 'normal': {
    let mp=actor.mp;
    for(let reached=actor.level+1;reached<level;reached++){
-    mp=heal(mp,deriveStats(character,reached,balance,actor.bonuses).mp,.5);
+    mp=heal(mp,deriveStats(character,reached,balance,actor.bonuses,roster).mp,.5);
    }
    return {stats,hp:stats.hp,mp:heal(mp,stats.mp,.5)};
   }

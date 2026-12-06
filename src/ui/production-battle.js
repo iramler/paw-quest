@@ -1,3 +1,5 @@
+import {finaleScenes} from '../data/chapter-finale.js';
+import {createScriptedBattleDialogue} from './scripted-battle-dialogue.js';
 import {announcementDuration,encounterSetting,enemyAbilityName} from './encounter-settings.js';
 import {accessibilityControls,textScale} from './accessibility-settings.js';
 import {enemyLabelSize} from './battle-formation.js';
@@ -7,7 +9,7 @@ import {createBattleResultsAudio} from './battle-results-audio.js';
 import {showBattleResults} from './battle-results-view.js';
 import {mountBattleInterface} from './battle-interface-shell.js';
 import {
-  actionNarration,approximateHealth,battleLayout,battleSpeeds,canFocus,moveFocus,node,renderCommands,renderFighters,renderHistory,statusDetails,
+  actionNarration,approximateHealth,battleLayout,battleSpeeds,canFocus,enemyHealthVisible,moveFocus,node,renderCommands,renderFighters,renderHistory,statusDetails,
 } from './battle-interface-view.js';
 
 const directions={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
@@ -20,6 +22,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   `});
   const get=id=>root.querySelector('#'+id);
   const toolbar=get('toolbar'), commandBox=get('commands'), partyBox=get('party'), fighterBox=get('fighters'), narration=get('narration');
+  get('speed').remove();
   const renderer=await createBattleRenderer(get('stage').querySelector('canvas'),{production:true});
   const resultsAudio=createBattleResultsAudio(audio);
   const field=get('battlefield'), resultsBox=node('section','panel battle-results');
@@ -34,7 +37,12 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   announcement.append(announcementText,acknowledge);
   announcement.hidden=true;
   field.append(announcement);
-  let announced, announcementElapsed=0, announcementMode;
+  let announced, shownScene, announcementElapsed=0, announcementMode;
+  const script=createScriptedBattleDialogue(field,()=>{
+    session.acknowledge();
+    shownScene=undefined;
+    root.focus({preventScroll:true});
+  });
   const dialog=node('dialog','panel battle-dialog'), body=node('div','battle-dialog-content');
   const dialogHeader=node('div','dialog-heading'), dialogTitle=node('h1');
   dialogTitle.id='battle-dialog-title';
@@ -48,19 +56,13 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
 
   const actorName=id=>[...session.state.foes,...session.state.party].find(actor=>actor.id===id)?.name??'';
   const options=()=>[...(dialog.open?dialog:root).querySelectorAll('button,input,select,[tabindex]')].filter(canFocus);
-  const labelButtons=()=>{
-    root.dataset.style=preferences().battleTheme==='c'?'c':'d';
-    for(const button of get('speed').querySelectorAll('button')){
-      button.setAttribute('aria-pressed',String(Number(button.dataset.speed)===preferences().battleSpeed));
-    }
-  };
-  const playbackRate=speed=>speed===1?.72:speed;
-  function setSpeed(speed) {
-    if(!battleSpeeds.includes(speed)||preferences().battleSpeed===speed)return;
-    sounds.cancelAction();
-    if(!paused)sounds.resumeBed(session.frame,playbackRate(speed));
-    changePreferences({battleSpeed:speed});
-    labelButtons();
+  const labelButtons=()=>{root.dataset.style=preferences().battleTheme==='c'?'c':'d';};
+  const playbackRate=speed=>session?.state.bossStory&&session.state.radiantUnlocked&&session.phase==='playback'
+    ? (reduced()?2:.5) : speed===1?.72:speed;
+  const showHealth=actor=>enemyHealthVisible(session.state.difficulty,session.state.boss&&['gaunt','angel'].includes(actor.definition));
+  function syncTools(){
+    const locked=session.phase==='playback';
+    for(const id of ['log','inspect','battle-settings'])get(id).disabled=locked;
   }
   function syncNarration() {
     root.dataset.phase=intro>0?'intro':session.phase;
@@ -80,7 +82,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     const fighter=focus.dataset.fighter;
     const party=partyBox.contains(focus) && (focus.dataset.target??focus.dataset.actor);
     renderFighters({session,visible:session.visible,interactive:intro<=0&&session.phase!=='result',
-      layout,marked,sceneHealth:true,fighterBox,partyBox,chooseTarget:id=>commit(()=>session.target(id)),
+      layout,marked,sceneHealth:true,healthVisible:showHealth,fighterBox,partyBox,chooseTarget:id=>commit(()=>session.target(id)),
       chooseActor:id=>commit(()=>session.choose(id)),inspect});
     if(fighter||party){
       const box=fighter?fighterBox:partyBox;
@@ -91,13 +93,14 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   function render(focus=false){
     fighters();
     syncNarration();
+    syncTools();
     if(intro>0||results){commandBox.replaceChildren();return;}
     renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,
-      result:()=>{},abilityLabel:'Abilities'});
+      result:()=>{},abilityLabel:'Abilities',autoAttack:true});
     if(!focus||dialog.open)return;
     const target=[...fighterBox.querySelectorAll('[data-target]')].find(el=>el.dataset.target===marked);
     const remembered=[...commandBox.querySelectorAll('[data-special]')].find(el=>el.dataset.special===session.lastSpecial);
-    const first=target??remembered??commandBox.querySelector('.confirm-button, button:not([aria-disabled=true])')??get('log');
+    const first=target??remembered??commandBox.querySelector('.confirm-button, button:not([aria-disabled=true])')??(session.phase==='playback'?root:get('log'));
     first.focus({preventScroll:!remembered});
   }
   function commit(change,feedback='confirm') {
@@ -133,6 +136,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     close.focus({preventScroll:true});
   }
   function log() {
+    if(session.phase==='playback')return;
     if(dialog.open&&dialogTitle.textContent==='Battle log'){dialog.close();return;}
     modal('Battle log');
     const entries=node('div');
@@ -144,6 +148,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     entries.focus({preventScroll:true});
   }
   function inspect(id) {
+    if(session.phase==='playback')return;
     modal('Inspect combatants');
     const {foes,party}=session.visible;
     const selection=node('div','inspection-options'), detail=node('div','inspection-detail');
@@ -154,7 +159,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       if(enemy){
         const description=actor.definition==='angel'?'A small winged slime held captive.':data.enemies[actor.definition].description;
         if(description)detail.append(node('p','',description));
-        detail.append(node('p','',approximateHealth(actor)));
+        if(showHealth(actor))detail.append(node('p','',approximateHealth(actor)));
         const observed=session.observedSkills(actor);
         detail.append(node('p','','Observed abilities · '+(observed.map(titleCase).join(', ')||'None yet')));
       }
@@ -174,6 +179,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     show(actors.find(actor=>actor.id===id)??actors[0]);
   }
   function settings() {
+    if(session.phase==='playback')return;
     if(dialog.open&&dialogTitle.textContent==='Battle settings'){dialog.close();return;}
     modal('Battle settings');
     const theme=node('label','','Interface theme');
@@ -184,7 +190,13 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     select.value=root.dataset.style;
     select.onchange=()=>{changePreferences({battleTheme:select.value});labelButtons();body.querySelector('.battle-palette-preview').dataset.theme=select.value;};
     theme.append(select);
-    body.append(theme,encounterSetting('enemyAnnouncements',preferences(),changePreferences),accessibilityControls(preferences(),patch=>{
+    const speedLabel=node('label','','Battle speed'), speedSelect=node('select');
+    speedSelect.setAttribute('aria-label','Battle speed');
+    for(const speed of battleSpeeds)speedSelect.add(new Option(speed+'×',speed));
+    speedSelect.value=preferences().battleSpeed;
+    speedSelect.onchange=()=>changePreferences({battleSpeed:Number(speedSelect.value)});
+    speedLabel.append(speedSelect);
+    body.append(theme,speedLabel,encounterSetting('enemyAnnouncements',preferences(),changePreferences),accessibilityControls(preferences(),patch=>{
       changePreferences(patch);
       updateLayout();
     }));
@@ -210,7 +222,6 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     else if(results)results.focus();
     else if(intro<=0&&session.phase!=='playback')render(true);
   });
-  toolbar.onclick=event=>{if(event.target.dataset.speed)setSpeed(Number(event.target.dataset.speed));};
   get('log').onclick=log;
   get('inspect').onclick=()=>inspect();
   get('battle-settings').onclick=settings;
@@ -253,6 +264,8 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   function closeBattle() {
     announced=undefined;
     announcement.hidden=true;
+    script.hide();
+    shownScene=undefined;
     previewExit?.remove();
     previewExit=undefined;
     session=null;
@@ -315,6 +328,11 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       if(!wait&&intro>0){
         intro-=dt*speed;
         if(intro<=0)render(true);
+      } else if(!wait&&session.dialogue){
+        if(shownScene!==session.dialogue){
+          shownScene=session.dialogue;
+          script.show(finaleScenes[shownScene],{lyra:'Lyra',halo:'Halo',gaunt:'Gaunt',angel:'Angel',notification:''});
+        }
       } else if(!wait&&session.announcement){
         showAnnouncement(dt,speed);
       } else if(!wait&&session.phase==='playback'){
@@ -326,6 +344,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
             if(['victory','defeat'].includes(state.outcome))resultsAudio.play(state.outcome);
             commandBox.replaceChildren();
             syncNarration();
+            syncTools();
             fighters();
             results=showBattleResults(resultsBox,{start:initial,state,data,finish,audio:resultsAudio,reduced,
               manualDetails:()=>reduced()||preferences().textSize!=='standard'});
@@ -335,16 +354,20 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       } else if(!wait&&results)results.update(dt);
       const prefs=preferences();
       if(session)renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
-        {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize)});
+        {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue});
       audio.update();
     },
     key(event) {
       if(event.ctrlKey||event.metaKey||event.altKey)return;
       const key=event.key.toLowerCase();
       if(event.repeat&&['enter','z',' '].includes(key)){event.preventDefault();return;}
-      if(session?.announcement&&preferences().enemyAnnouncements==='manual'&&!dialog.open&&
-          !event.target.closest('#toolbar')&&['enter','z',' '].includes(key)){
-        event.preventDefault();acknowledge.click();return;
+      if(session?.phase==='playback'){
+        if(['enter','z',' '].includes(key)&&!event.target.closest('#toolbar')){
+          event.preventDefault();
+          if(script.active)script.advance();
+          else if(session.announcement&&preferences().enemyAnnouncements==='manual')acknowledge.click();
+        }
+        return;
       }
       if(key==='escape'||key==='x'){event.preventDefault();back();return;}
       if(event.target.matches('input,select')&&!['z'].includes(key))return;
@@ -354,10 +377,15 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       else if(key==='i'&&!event.repeat){event.preventDefault();inspect();}
     },
     input(action) {
+      if(session?.phase==='playback'){
+        if(action==='confirm'){
+          if(script.active)script.advance();
+          else if(session.announcement&&preferences().enemyAnnouncements==='manual')acknowledge.click();
+        } else if(script.active&&['up','down'].includes(action))script.scroll(action);
+        return;
+      }
       if(action==='cancel')back();
       else if(action==='confirm'){
-        if(session?.announcement&&preferences().enemyAnnouncements==='manual'&&!dialog.open&&
-            !document.activeElement.closest('#toolbar')){acknowledge.click();return;}
         const current=document.activeElement;
         if(!current.matches('select,input[type=range]'))(options().includes(current)?current:options()[0])?.click();
       } else if(action==='menu')settings();

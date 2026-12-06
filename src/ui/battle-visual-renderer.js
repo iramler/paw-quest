@@ -78,7 +78,7 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
     }
     ctx.restore();
   }
-  function draw(state,layout,frame,now,reduced,debug,{shake=true,brightEffects=true,textScale=1}={}) {
+  function draw(state,layout,frame,now,reduced,debug,{shake=true,brightEffects=true,textScale=1,sceneCue}={}) {
     if(!width||!height)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,width,height);
@@ -97,10 +97,13 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
       const hurt=contact&&hitIds.has(spot.id);
       const emphatic=['power','storm','radiant'].includes(phase?.kind);
       const recoil=hurt&&!reduced?Math.sin(since/300*Math.PI)*Math.min(emphatic?22:12,spot.size*.22):0;
+      const react=!reduced&&(actor.definition==='angel'&&sceneCue==='captive-wibble' ||
+        actor.definition==='gaunt'&&sceneCue==='gaunt-stirs' || actor.id==='halo'&&sceneCue==='purify-charge');
+      const bob=react?Math.sin(now/95)*Math.min(4,spot.size*.06):0;
       const hop=phase?.kind==='ordinary'&&frame.action.actor===spot.id&&!reduced
         ?Math.sin(Math.min(1,t/660)*Math.PI)*Math.min(13,spot.size*.19):0;
-      return {spot,actor,view:{...view,x:view.x+(spot.side==='party'?1:-1)*(recoil-hop)},
-        hurt,fade:!actor.hp&&spot.side==='enemy'?Math.max(0,1-since/440):1};
+      return {spot,actor,view:{...view,y:view.y+bob,x:view.x+(spot.side==='party'?1:-1)*(recoil-hop)},
+        hurt,fade:!actor.hp&&!actor.collapsed&&spot.side==='enemy'?Math.max(0,1-since/440):1};
     }).sort((a,b)=>a.view.y-b.view.y);
     if(staged.ghosts?.length){
       const lyraEntry=entries.find(e=>e.actor.id==='lyra');
@@ -112,7 +115,7 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
     }
     for(const {spot,actor,view,hurt,fade} of entries){
       const scriptedResponse=actor.definition==='gaunt'&&frame?.action?.actor===actor.id&&frame.action.narration?.includes('enraged');
-      if(!actor.hp&&spot.side==='enemy'&&!scriptedResponse&&(!frame?.fallen?.includes(actor.id)||fade<=0))continue;
+      if(!actor.hp&&spot.side==='enemy'&&!actor.collapsed&&!scriptedResponse&&(!frame?.fallen?.includes(actor.id)||fade<=0))continue;
       ctx.save();
       ctx.globalAlpha=scriptedResponse?1:fade;
       ctx.fillStyle='#161c2477';
@@ -124,13 +127,14 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
         ctx.strokeStyle='#fff2c4';ctx.lineWidth=2;ctx.stroke();
       }
       if(actor.id==='lyra'||actor.id==='halo'){
-        drawHero(actor,spot,view,hurt?'hurt':null,t,reduced?0:now,state.outcome==='victory'&&!frame);
+        drawHero(frame?.action?.cinematic&&!actor.hp?{...actor,hp:1}:actor,spot,view,hurt?'hurt':null,t,reduced?0:now,state.outcome==='victory'&&!frame);
       } else {
         const image=art[actor.definition], flip=sprites[actor.definition][2];
-        ctx.globalAlpha*=actor.hp?1:.54;
+        ctx.globalAlpha*=actor.hp||actor.collapsed?1:.54;
         ctx.translate(view.x,view.y-spot.offset);
         if(flip)ctx.scale(-1,1);
-        if(!actor.hp&&spot.side==='party')ctx.rotate(-.30);
+        if(!actor.hp&&(spot.side==='party'||actor.collapsed))ctx.rotate(-.30);
+        if(actor.purified)ctx.filter='saturate(.65) brightness(1.18)';
         if(production&&actor.definition==='iron_beetle')ctx.filter='saturate(.5) brightness(.8)';
         ctx.drawImage(image,-spot.w/2,-spot.h,spot.w,spot.h);
       }
@@ -141,6 +145,14 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
     }
     if(!brightEffects)ctx.globalAlpha=.44;
     drawAnimationEffects(ctx,spots,frame,staged,reduced);
+    if(frame?.action?.cinematic&&brightEffects&&!reduced){
+      const pulse=Math.max(0,1-Math.abs(t-1730)/220,1-Math.abs(t-2710)/280);
+      if(pulse){
+        ctx.globalAlpha=pulse*.34;
+        ctx.fillStyle='#ffecc4';
+        ctx.fillRect(0,0,width,height);
+      }
+    }
     ctx.restore();
     if(debug) {
       ctx.fillStyle='#80fbd027';

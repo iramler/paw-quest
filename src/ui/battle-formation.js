@@ -52,7 +52,9 @@ export function battleFormation(state, art, field) {
       right=Math.min(right,left+visualUnit*(actors.length===1?1.48:1.78));
     }
     const boss = actors.find(actor=>art[actor.definition].boss);
-    const ordered = boss?[boss,...actors.filter(actor=>actor!==boss)]:actors;
+    const captive=state.bossStory&&actors.find(actor=>actor.definition==='angel');
+    const ordered = captive&&boss?[captive,boss,...actors.filter(actor=>actor!==captive&&actor!==boss)]:
+      boss?[boss,...actors.filter(actor=>actor!==boss)]:actors;
     const lanes = ordered.length===1?[ordered]:[
       ordered.filter((_,index)=>index%2===0), ordered.filter((_,index)=>index%2===1),
     ];

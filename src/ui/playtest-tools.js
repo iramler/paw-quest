@@ -32,7 +32,7 @@ export function levelPlaytestParty(state,level,data){
   const cap=Math.min(data.balance.globalCap,data.balance.chapterCap);
   if(!Number.isInteger(level)||level<1||level>cap)return state;
   return {...state,party:state.party.map(hero=>{
-    const stats=deriveStats(data.characters[hero.id],level,data.balance,hero.bonuses);
+    const stats=deriveStats(data.characters[hero.id],level,data.balance,hero.bonuses,data.characters);
     return {...hero,level,stats,xp:cumulativeXp(level,data.balance),hp:stats.hp,mp:stats.mp};
   })};
 }

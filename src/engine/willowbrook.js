@@ -1,4 +1,5 @@
-import {beginGauntConfrontation,commitPurification,finaleDialogue,welcomeAngel} from './chapter-finale.js';
+import {temporaryActor} from './temporary-party.js';
+import {beginGauntConfrontation,commitPurification,finaleDialogue,welcomeAngel,finishChapter} from './chapter-finale.js';
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
 import {maps,mirrorPosition,villageMap,woodlandOpen} from '../data/willowbrook.js';
@@ -29,7 +30,7 @@ export const people = Object.fromEntries([
 ]);
 function hero(id, data, xp = 0, level = 1) {
   const character = data.characters[id];
-  const stats = deriveStats(character, level, data.balance);
+  const stats = deriveStats(character, level, data.balance,{},data.characters);
   return {id,definition:id,name:character.name,level,xp,bonuses:{},stats,hp:stats.hp,mp:stats.mp};
 }
 const home = {mapId:'home',x:3,y:3};
@@ -176,8 +177,8 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
       return {...selected,dialogue:{...selected.dialogue,memory}};
     }
     const closed = rememberConversation({...state,dialogue:null},state.dialogue);
-    if (next === 'purification') return commitPurification(closed);
-    if (next === 'chapter-finish') return {...closed,finale:'complete'};
+    if (next === 'purification') return commitPurification(closed,data);
+    if (next === 'chapter-finish') return finishChapter(closed);
     if (next === 'gaunt-recovered') return closed;
     if (next === 'wake') return {...closed,opening:{...state.opening,wakeSeen:true}};
     if (next === 'escort') return {...recruit(closed,'halo'),quest:next};
@@ -201,7 +202,7 @@ function beginInteraction(state,data,activeMaps,target) {
   const id=target?.id;
   if (!id) return state;
   if (id === 'elder') {
-    if (state.finale==='resident') return finaleDialogue(state,'elder','chapter-finish');
+    if (state.finale==='report') return finaleDialogue(state,'elder','chapter-finish');
     if (state.finale==='complete') return finaleDialogue(state,'elderAfter');
     if (state.quest==='opening') return play(state,'assignment','looking');
     if (state.quest==='escort') return cue(state,[...scripts.rescue,...scripts.heartstone,...scripts.tutorialPrompt],null,'tutorial');
@@ -247,13 +248,38 @@ function beginInteraction(state,data,activeMaps,target) {
     narrate('Velma touches the frames perched on her head.','glasses-on'),
   ]);
   if(['pebble','moss','dock','eugene'].includes(id))return play(state,id);
+  if(id==='trail-keeper'&&state.radiantUnlocked)return cue(state,[
+    [target.name,'Back already? How was your adventure?'],
+    ['lyra',"Something strange is happening to the animals. We met a bat named Gaunt who wasn't acting like himself."],
+    ['lyra',"Halo and I managed to help him, but I don't think he's the only one."],
+    [target.name,"Troubling news indeed. You should tell Elder Whiskerpaw what you've discovered."],
+  ]);
+  if(['beaver-a','beaver-b'].includes(id)&&state.temporaryCompanions?.includes('angel'))return cue(state,[
+    ['Beaver',"Didn't you have just one of those little flying creatures earlier?"],
+    ['Other Beaver',"Perhaps they're multiplying."],
+    ['Beaver',"Don't be ridiculous. There are only two."],
+    ['Other Beaver',"That's multiplying by two."],
+    narrate('The beavers stare at each other.'),
+    ['Beaver','Get back to work.'],
+  ]);
+  if(id==='goat'&&state.temporaryCompanions?.includes('angel'))return cue(state,[
+    [target.name,"Well, would you look at that! I suppose that worried little wibble isn't so worried anymore."],
+    narrate('The goat smiles at Angel.'),
+    [target.name,"I'm glad you found your friend."],
+  ]);
   if (id === 'trail-keeper') return say(state,target.name,'Slimes and squirrels live around this trail. Some have been acting strangely, so watch your step. If you run low on healing power, head home and rest.');
   if (id === 'lookout') return say(state,target.name,'There’s a boar guarding a chest north of the next trail. I wouldn’t try taking on that boar until both of you can heal each other. Once you challenge it, there’s no fleeing!');
-  if (id === 'chipmunk') return say(state,target.name,{
-    easy:'The spring in the Upper Woodland restores all your HP and MP. You can use it whenever you need it, and it becomes your resting place.',
-    normal:'The spring in the Upper Woodland restores half your maximum HP and MP and becomes your resting place. It only works once per visit to the woods, even if you’re already full.',
-    hard:"Normally it is Easy to find recovery springs, but most of them seem to have dried up. Make sure you're prepared!",
-  }[state.difficulty]);
+  if(id==='chipmunk'){
+    const treatment={
+      easy:['Its waters can fully restore your health and magical strength.',
+        "It'll also become your new resting place. Come back and use it whenever you need it!"],
+      normal:['Its waters can restore some of your health and magical strength.',
+        "It'll also become your new resting place. But its magic only works once each time you visit the woods, so don't waste it when you're already feeling your best!"],
+      hard:['Its waters once restored health and magical strength, but the spring has dried up.',
+        "You'll need to find somewhere else to rest."],
+    }[state.difficulty];
+    return cue(state,[[target.name,"There's a lovely spring farther up the trail. "+treatment[0]],[target.name,treatment[1]]]);
+  }
   if (id === 'beaver-a') return say(state,target.name,'Whiskerpaw sent us to clear the fallen trees. My partner insists on measuring every branch twice. We’ll have the north spur open eventually.');
   if (id==='beaver-b')return cue(state,[
     [target.name,'I measured it twice because somebody ate the first measuring stick.'],
@@ -383,7 +409,16 @@ export function parseSave(text, data) {
   // The cave preview already reserved the unlock flag. A legacy purified
   // development save has earned the reward and can resume at the escort.
   if (s.finale===undefined&&s.radiantUnlocked===true&&woodlandOpen(s)) s={...s,finale:'escort'};
-  if ((s.finale!==undefined&&(!['escort','resident','complete'].includes(s.finale)||s.radiantUnlocked!==true||!woodlandOpen(s)))||
+  if(s.finale==='resident')s={...s,finale:'report'};
+  const travelingWithAngel=['escort','report'].includes(s.finale);
+  if(travelingWithAngel&&s.temporaryCompanions===undefined&&s.party?.[0]&&s.party.length===2){
+    s={...s,temporaryCompanions:['angel'],party:[...s.party,temporaryActor('angel',s.party[0],data)]};
+  }
+  const temporary=s.temporaryCompanions??[];
+  if(!Array.isArray(temporary)||new Set(temporary).size!==temporary.length||temporary.length>3||
+    temporary.some(id=>!data.characters[id]?.temporary)||temporary.includes('angel')!==travelingWithAngel||
+    (temporary.length&&s.quest!=='ready'))throw new Error('Invalid temporary companions.');
+  if ((s.finale!==undefined&&(!['escort','report','complete'].includes(s.finale)||s.radiantUnlocked!==true||!woodlandOpen(s)))||
       (s.gauntAttempted!==undefined&&typeof s.gauntAttempted!=='boolean')||s.startGaunt) {
     throw new Error('Invalid Chapter 1 finale progress.');
   }
@@ -394,7 +429,7 @@ export function parseSave(text, data) {
       !Number.isInteger(opening.dinner) || opening.dinner<0 || opening.dinner>=dinners.length ||
       (s.quest==='ready' ? opening.heartstone!==true||!['completed','declined','legacy'].includes(opening.tutorial)
         : !!opening.heartstone||opening.tutorial!==null)) throw new Error('Save is missing progress data.');
-  const expected = s.quest === 'ready' ? ['lyra','halo'] : ['lyra'];
+  const expected = s.quest === 'ready' ? ['lyra','halo',...temporary] : ['lyra'];
   if (!Array.isArray(s.party) || s.party.length !== expected.length ||
       !s.checkpoint || !Object.hasOwn(maps,s.checkpoint.mapId) ||
       !walkable(maps[s.checkpoint.mapId],s.checkpoint.x,s.checkpoint.y) ||
@@ -409,18 +444,19 @@ export function parseSave(text, data) {
         (member.level < max && member.xp >= cumulativeXp(member.level+1,data.balance)) ||
         !member.bonuses || !Object.entries(member.bonuses).every(([key,value]) =>
           ['hp','mp','atk','def','spd'].includes(key) && Number.isSafeInteger(value) && value >= 0) ||
+        (temporary.includes(id)&&(Object.keys(member.bonuses).length||member.level!==s.party[0].level||member.xp!==s.party[0].xp)) ||
         (id === 'lyra' && s.quest === 'ready' && !(member.bonuses.hp >= 5))) {
       throw new Error('Invalid party progression in save.');
     }
     const base = hero(id,data,member.xp,member.level);
-    const stats = deriveStats(data.characters[id],member.level,data.balance,member.bonuses);
+    const stats = deriveStats(data.characters[id],member.level,data.balance,member.bonuses,data.characters);
     if (!['hp','mp'].every(key=>Number.isInteger(member[key]) && member[key] >= 0 && member[key] <= stats[key])) {
       throw new Error('Invalid party resources in save.');
     }
     return {...base,stats,bonuses:member.bonuses,hp:member.hp,mp:member.mp};
   });
   const followerIds=s.quest==='escort'||s.quest==='ready' ? ['halo'] : [];
-  if (s.finale==='escort') followerIds.push('angel');
+  followerIds.push(...temporary);
   const map=mapForState(s);
   const followers=followerIds.map(id=>{
     const saved=s.followers?.find?.(f=>f?.id===id);

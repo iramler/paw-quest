@@ -15,11 +15,15 @@ export function stageFinale(map,state,cast,effect,beat) {
     cast.push(point('angel',joining?[angel[0]+(lyra[0]+1-angel[0])*mix,angel[1]]:angel,
       {captive:!joining,wince:effect==='captive-wibble'}));
   }
+  if(effect==='halo-celebrates'){
+    const happy=cast.find(actor=>actor.id==='halo');
+    if(happy)Object.assign(happy,{y:happy.y-Math.sin(beat*Math.PI)*.8,moving:true});
+  }
   const staged=state.dialogue?.next==='gaunt-intro'||state.dialogue?.next==='purification';
   if (!staged) return;
   const hero=cast.find(a=>a.id==='lyra'), helper=cast.find(a=>a.id==='halo');
   if (hero) Object.assign(hero,point('lyra',lyra,{facing:'right'}));
-  if (helper) Object.assign(helper,point('halo',seen('halo-approach')?[halo[0]+4*(effect==='halo-approach'?beat:1),halo[1]]:halo,{facing:'right'}));
+  if (helper) Object.assign(helper,point('halo',seen('halo-approach')?[halo[0]+1.65*(effect==='halo-approach'?beat:1),halo[1]]:halo,{facing:'right'}));
 }
 
 export function paintPurification(ctx,cast,effect,beat,tile) {

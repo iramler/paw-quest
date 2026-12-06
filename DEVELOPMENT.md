@@ -127,3 +127,7 @@ See the [prototype walkthrough](design/encounter-introduction.md) for the develo
 ## December 6 refinements
 
 See the [Session 8 investigation and verification guide](design/december-6-playtest.md) for re-running the browser routes, checking migrated saves and reproducing the matched-seed comparison.
+
+## Sessions 9–10 finale regressions
+
+See the [finale refinement report](design/december-6-finale.md) for the review build, seeded balance comparisons, legacy migration and the physical checklist. With `npm run dev` running and Playwright Chromium installed, run `PAW_QUEST_SEED=42002 python tools/check-production-battles.py` for a continuous direct run. Use `PAW_QUEST_SEED=42001 PAW_QUEST_TREASURE=1` for Quartz Hollow or `PAW_QUEST_STAGED=1` for separate mobile, controller, save and defeat cases. Set `PAW_QUEST_CAPTURE` to a local directory for screenshots.

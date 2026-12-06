@@ -37,7 +37,7 @@ for(const difficulty of ['easy','normal','hard']){
       const actor=result.party[i],original=battle.party[i];
       const intermediate=deriveStats(data.characters[actor.id],2,data.balance,actor.bonuses);
       assert.equal(actor.level,3);
-      assert.equal(actor.xp,368);
+      assert.equal(actor.xp,98+6*data.enemies.iron_beetle.xp);
       assert.equal(actor.hp,difficulty==='hard'?original.hp+actor.stats.hp-original.stats.hp:actor.stats.hp);
       assert.equal(actor.mp,{
         easy:actor.stats.mp,

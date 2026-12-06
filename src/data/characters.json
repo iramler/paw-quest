@@ -32,6 +32,13 @@
         "holy_light",
         "healing_wave"
       ]
+    },
+    "angel": {
+      "name": "Angel",
+      "temporary": true,
+      "statSource": "halo",
+      "statScale": 0.5,
+      "skills": ["halo_heal"]
     }
   }
 }

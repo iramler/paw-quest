@@ -21,6 +21,10 @@ Automated tests establish specific regressions and mechanics. Record acceptance 
 
 The [implementation and feedback matrix](design/december-5-playtest.md) covers #63–70. Focus the next physical run on Y and RB, cancelable tutorial reminders, woodland pacing and recovery, audible battle cues, and the whole-route acceptance pass in [#47](https://github.com/iramler/paw-quest/issues/47). Final NPC and monster art remains under #41.
 
+## December 6 finale refinement
+
+The [Sessions 9–10 review](design/december-6-finale.md) covers Gaunt’s scripted battle and Radiant Blade awakening, Angel’s temporary playable role, the Party and battle control changes, and reduced encounter rates. Physical verification remains open, including Hard arrivals and the Willowbrook homecoming.
+
 ## Current Chapter 1 baseline
 
 | Component | Status | Evidence or remaining check |

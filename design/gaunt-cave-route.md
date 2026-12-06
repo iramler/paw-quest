@@ -14,7 +14,7 @@ flowchart TD
 
 ## Maps and encounters
 
-Coordinates are zero-based tile indices. Each connector works both ways. Room entry puts Lyra and Halo one tile inside the room. The outer, central and Quartz Hollow maps use the outer encounter table. The deep map has its own table. No wall, corruption effect, or safe-map step can trigger a fight. The two dungeon regions share one `gaunts_cave` visit. Transitions and safe maps preserve the current interval, and exiting to the woodland zone resets it. Once an interval is rolled it persists until it resolves, with encounters sampled from the region occupied when it triggers. Purification sets the existing saved `radiantUnlocked` flag to suppress cave encounters and restore the standard theme. The finale commits that flag after the purification sequence.
+Coordinates are zero-based tile indices. Each connector works both ways. Room entry puts Lyra and Halo one tile inside the room. The outer, central and Quartz Hollow maps use the outer encounter table. The deep map has its own table. No wall, corruption effect, or safe-map step can trigger a fight. The two dungeon regions share one `gaunts_cave` visit. Transitions and safe maps preserve the current interval, and exiting to the woodland zone resets it. Once an interval is rolled it persists until it resolves, with encounters sampled from the region occupied when it triggers. The finale commits `radiantUnlocked` at the end of the rescue. It restores the ordinary chamber theme and switches the cave and woodland to a reduced encounter rate. The chamber and recovery rooms still have no random battles.
 
 | From | Forward door | Entry on next map | Reverse door |
 |---|---|---|---|

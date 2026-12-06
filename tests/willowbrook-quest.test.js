@@ -255,7 +255,7 @@ test('the approved urgent Wibble has a nonverbal beat before Whiskerpaw responds
   assert.deepEqual(rescue.slice(appeal,appeal+4),[
     ['lyra','Someone who needs help?'],
     ['halo','Wibble!'],
-    [null,'Halo flutters her wings urgently. Whiskerpaw watches the exchange thoughtfully.','urgent-wibble'],
+    [null,'Halo flutters urgently. Whiskerpaw watches the exchange thoughtfully.','urgent-wibble'],
     ['elder','Hmm. Perhaps Halo came to Willowbrook looking for help.'],
   ]);
 });

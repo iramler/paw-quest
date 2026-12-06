@@ -9,7 +9,7 @@ const round=(s,rng=()=>.5,e=enemy)=>attackRound(s,{hero,enemy:e,balance,rng});
 test('initiative, immutable input, victory, XP once',()=>{
  const initial=startBattle(hero,enemy,balance);
  const a=round(initial);assert.equal(initial.hero.hp,45);assert.equal(a.enemy.hp,15);assert.equal(a.hero.hp,41);
- const b=round(a);assert.equal(b.outcome,'victory');assert.equal(b.hero.hp,41);assert.equal(b.hero.xp,9);assert.equal(round(b),b);
+ const b=round(a);assert.equal(b.outcome,'victory');assert.equal(b.hero.hp,41);assert.equal(b.hero.xp,enemy.xp);assert.equal(round(b),b);
 });
 test('faster enemy defeats hero before retaliation',()=>{
  const e={...enemy,stats:{...enemy.stats,spd:99,atk:999}};

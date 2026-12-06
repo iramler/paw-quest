@@ -165,3 +165,7 @@ Before the level-5 boss revision, the following two woodland pacing builds used 
 ### Progressive disclosure preview
 
 The production Bestiary shows seen and defeated counts, description after a sighting, and observed abilities. Twenty individual defeats of an ordinary enemy species reveal all of its ordinary base combat statistics and XP. This supersedes the first-defeat entry scheme and the optional three-defeat preview. Legacy counts are retained. Gaunt and the captive remain special cases pending design review. Battle inspection disclosure is unchanged. See the [December 5 pass](december-5-playtest.md).
+
+## Sessions 9–10 playtest XP and pacing
+
+The previous 9/18/27/36/45 XP values are superseded for this playtest by 10/20/31/41/51. The guarded boar also awards 41. Gaunt still awards 600 XP, and previously earned XP is unchanged. See the [matched-seed calibration](december-6-finale.md#matched-seed-balance).
