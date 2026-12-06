@@ -12,9 +12,12 @@ KEY = "paw-quest.dev.save.auto"
 ORDINARY = "paw-quest.save.auto"
 INTRO = "#world[data-encounter-intro]"
 TYPES = [
-    ("Green Slime", "green_slime"),
+    ("Green Slime", "green_slime"), ("Amber Slime", "amber_slime"),
+    ("Green Bramble", "green_bramble"), ("Autumn Bramble", "autumn_bramble"),
+    ("Shadow-Touched Squirrel", "shadow_touched_squirrel"),
     ("Shadow-Touched Songbird", "shadow_touched_songbird"),
-    ("Shadow-Touched Boar", "shadow_touched_boar"),
+    ("Cave Beetle", "cave_beetle"), ("Shadow-Touched Boar", "shadow_touched_boar"),
+    ("Iron Beetle", "iron_beetle"),
 ]
 
 
@@ -36,7 +39,7 @@ def choose(page, text):
 
 def enable(page):
     choose(page, "Playtest tools").click()
-    choose(page, "Encounter introductions: Classic").click()
+    page.get_by_label("Encounter Introduction",exact=True).select_option("dynamic")
 
 
 def previews(browser):
@@ -45,11 +48,12 @@ def previews(browser):
     page.on("pageerror", lambda error: errors.append(str(error)))
     start(page)
     choose(page, "Playtest tools").click()
+    page.get_by_label("Encounter Introduction",exact=True).select_option("classic")
     choose(page, "Preview Green Slime").click()
     expect(page.get_by_role("region", name="Battle", exact=True)).to_be_visible()
     expect(page.locator(INTRO)).to_have_count(0)
     choose(page, "End preview").click()
-    choose(page, "Encounter introductions: Classic").click()
+    page.get_by_label("Encounter Introduction",exact=True).select_option("dynamic")
     for name, species in TYPES:
         choose(page, "Preview " + name).click()
         expect(page.locator(f'#world[data-encounter-intro="{species}"]')).to_be_visible()
@@ -59,7 +63,7 @@ def previews(browser):
         screen(page, species + "-approach")
         expect(page.locator("#fighters .enemy-name")).to_have_text([name])
         choose(page, "End preview").click()
-        expect(choose(page, "Encounter introductions: Dynamic")).to_be_visible()
+        expect(page.get_by_label("Encounter Introduction",exact=True)).to_have_value("dynamic")
     page.get_by_label("Preview terrain").select_option("cave_outer")
     choose(page, "Preview Shadow-Touched Songbird").click()
     expect(page.locator(INTRO)).to_be_visible()
@@ -147,7 +151,8 @@ def fallback(browser, fixture):
     start(page)
     seed_save(page, KEY, fixture)
     start(page)
-    enable(page)
+    choose(page, "Playtest tools").click()
+    page.get_by_label("Encounter Introduction",exact=True).select_option("classic")
     choose(page, "Back").click()
     choose(page, "Continue").click()
     page.locator('.pad [data-dir="right"]').tap()
@@ -174,4 +179,4 @@ if __name__ == "__main__":
         touch_and_controller(browser,samples)
         fallback(browser,samples[1])
         browser.close()
-    print("Classic and all three dynamic previews, confined terrain, mixed group, held inputs, fullscreen, fallbacks and save isolation passed")
+    print("Classic and all nine dynamic previews, confined terrain, mixed group, held inputs, fullscreen, fallbacks and save isolation passed")

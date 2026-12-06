@@ -337,6 +337,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         drawModeDZone(ground,map,tile,{cavern,cleansed:cleared});
         for(let y=1;y<map.tiles.length-2;y++) for(let x=2;x<map.tiles[y].length-2;x++){
           if(map.tiles[y][x]!=='#'||map.tiles[y+1][x]==='#'||(x*19+y*7)%13>1)continue;
+          if(map.rocky&&x>=24)continue;
           if(map.art.some(prop=>Math.abs(prop.x+prop.w/2-x)<.9&&Math.abs(prop.depth-y)<1.2)) continue;
           const crystal=cavern&&map.corruption>.24&&!cleared&&(x+y)%3!==0;
           const art=cavern?(crystal?'crystals':(x+y)%3===0?'cave-mushrooms':'crag'):map.rocky?'scree':'shrub';

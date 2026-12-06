@@ -47,3 +47,7 @@ Review Walk and Run pace, Abilities terminology, new prop dialogue, enemy timing
 ## December 5 decisions pending
 
 Confirm actual 8BitDo Y/RB layout, narrow-landscape readability, 1× feedback timing, title autoplay and cue mix. Evaluate progression in Upper Woodland, cave entry and Hard boss readiness. A Songbird supporting the guarded boar and a weaker Halo basic attack remain counterfactuals for review. A Buck practice encounter needs ending, repeatability and recovery rules. Dedicated introduction, battle and boss tracks are open. Later seasonal scenery, a water source for the spring and remaining NPC artwork are tracked separately. The [December 5 traceability table](december-5-playtest.md#feedback-traceability) distinguishes observations, decisions and deferred work.
+
+### December 6 follow-up
+
+The exact Level 6 physical chamber stall requires the original save and interaction sequence if it recurs. Confirm narrower paths, cue and music audibility, the Manual default, repeated Dynamic introductions and Hard route depletion on hardware. Review deeper combat tuning after physical evidence. Buck's practice fight, an additional woodland guardian, Chapter 2, voice acting, separate ATK and MAG, equipment, consumables, avoidable or roaming enemies, New Abilities Only, and new battle or introduction music remain outside this pass. See [Session 8](december-6-playtest.md).

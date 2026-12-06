@@ -8,7 +8,7 @@ export function stageFinale(map,state,cast,effect,beat) {
   const cues=state.dialogue?.lines.slice(0,state.dialogue.page+1).map(line=>line[2])??[];
   const seen=cue=>cues.includes(cue);
   const cleared=state.radiantUnlocked||seen('gaunt-cleansed');
-  cast.push(point('gaunt',gaunt,{cleared,wince:effect==='gaunt-stirs'||effect==='gaunt-fallen'}));
+  cast.push(point('gaunt',state.radiantUnlocked?map.staging.cleansedGaunt:gaunt,{cleared,wince:effect==='gaunt-stirs'||effect==='gaunt-fallen'}));
   if (!state.radiantUnlocked) {
     const joining=seen('angel-joins');
     const mix=effect==='angel-joins'?beat:1;

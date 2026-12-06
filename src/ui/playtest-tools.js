@@ -4,7 +4,7 @@ import {deriveStats,cumulativeXp} from '../engine/calculations.js';
 
 export const playtestDestinations={
   village:[29,16], home:[3,3], elder:[6,5], lower:[1,13], middle:[1,10], upper:[1,15],
-  foothills:[1,8], cave_outer:[1,10], cave_central:[1,11], cave_deep:[1,9], gaunt_room:[1,8],
+  foothills:[1,8], cave_outer:[1,10], cave_central:[1,11], cave_treasure_room:[7,14], cave_deep:[1,9], gaunt_room:[1,8],
 };
 
 export function playtestParty(data){

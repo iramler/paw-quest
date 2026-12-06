@@ -52,6 +52,20 @@ export function encounterPose(plan,elapsed) {
     lift=(1-t)*.86+Math.sin(t*Math.PI)*.45;
     stretch=1+Math.sin(t*9*Math.PI)*.075;
     pitch=Math.sin(t*Math.PI)*.22;
+  } else if(plan.motion==='creep'){
+    travel=t*t*(3-2*t);
+    stretch=.96+Math.sin(t*5*Math.PI)*.12;
+    pitch=Math.sin(t*5*Math.PI)*.07;
+    dust=Math.sin(t*Math.PI)*.42;
+  } else if(plan.motion==='dart'){
+    travel=1-(1-t)**1.5;
+    lift=Math.abs(Math.sin(t*3*Math.PI))*.24;
+    stretch=1-Math.sin(t*6*Math.PI)*.095;
+  } else if(plan.motion==='scuttle'){
+    travel=t;
+    lift=Math.abs(Math.sin(t*9*Math.PI))*.065;
+    stretch=1+Math.sin(t*12*Math.PI)*.075;
+    pitch=Math.sin(t*9*Math.PI)*.065;
   } else {
     const rush=clamp((t-.24)/.76);
     travel=rush**1.34;

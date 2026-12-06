@@ -14,7 +14,7 @@ function distribution(values) {
 }
 const levels=samples=>Object.fromEntries([...new Set(samples)].toSorted((a,b)=>a-b)
   .map(level=>[level,samples.filter(sample=>sample===level).length]));
-const caveBattles=t=>['cave_outer','cave_central','cave_deep'].reduce((n,id)=>n+(t.regularByRegion[id]??0),0);
+const caveBattles=t=>['cave_outer','cave_central','cave_deep','cave_treasure_room'].reduce((n,id)=>n+(t.regularByRegion[id]??0),0);
 const profiles=[
   ['normal','direct',false],['normal','treasure',false],['normal','explore',false],
   ['normal','treasure',true],['normal','challenge',false],['easy','direct',false],['hard','direct',false],

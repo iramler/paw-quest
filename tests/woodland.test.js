@@ -165,7 +165,7 @@ test('party resources persist between battles and successful escape grants no XP
   assert.equal(returned.bestiary[0].defeated,0);
 });
 
-test('approved XP table, fifty-percent threshold increase and existing save progress',()=>{
+test('approved XP table, revised threshold windows and existing save progress',()=>{
   const rewards=['green_slime','shadow_touched_squirrel','green_bramble','amber_slime','shadow_touched_songbird',
     'cave_beetle','autumn_bramble','shadow_touched_boar','iron_beetle','gaunt'];
   assert.deepEqual(rewards.map(id=>data.enemies[id].xp),[9,18,18,27,27,27,36,36,45,600]);
@@ -174,7 +174,7 @@ test('approved XP table, fifty-percent threshold increase and existing save prog
     const weights=stepWeights??Array(max-min+1).fill(1);
     const total=weights.reduce((sum,w)=>sum+w,0);
     assert.equal(weights.length,max-min+1);
-    assert.equal(weights.reduce((sum,w,i)=>sum+(min+i)*w,0)/total,1.5*oldMean);
+    assert.equal(weights.reduce((sum,w,i)=>sum+(min+i)*w,0)/total,1.5*oldMean+Number(id==='upper'));
   }
   const old=depart();
   old.party.forEach(hero=>{hero.xp=73;});

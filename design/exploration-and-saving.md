@@ -63,3 +63,7 @@ The [usability pass](playtest-refinements.md) defines the movement pace settings
 ## December 5 exploration controls and save compatibility
 
 Standard gamepad Y opens the exploration menu, with Start available as an alternative. Hold RB/R1 to run and release to walk. Keyboard and touch retain their movement preference. The Journal separates current and completed quests and stores the latest battle log in the current session. Upper Woodland main-trail movement contributes partial encounter credit. Version 1 saves may carry this fractional credit and older saves continue at zero fractional credit. See [playtest defaults and checkpoints](december-5-playtest.md).
+
+## Environmental connectivity standard
+
+Outdoor trails and cavern passages continue to map edges. Each connection has a geographically consistent return passage and deposits travelers inside its partner route. Buildings use conventional doors. Stairs, ladders and portals are appropriate with environmental or narrative justification. Give main routes generous visual width. Make optional branches narrower and discoverable through the layout itself. Version 1 cave saves on changed geometry land on the nearest legal floor inside the same map.

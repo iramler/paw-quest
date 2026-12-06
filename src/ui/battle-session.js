@@ -16,7 +16,7 @@ export function specialDescription(id,skill) {
     skill?.target==='enemies' ? 'Strike all enemies' : 'Strike one enemy');
 }
 
-export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0}) {
+export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0,announce=false}) {
   let state=battle, clock, frame, active, phase, choice, origin, pending, revising=false;
   let error='', logLength=state.log.length;
   const observed=new Map();
@@ -93,8 +93,9 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     try {
       const resolved=flee?attemptFlee(before,data,rng,events):resolvePartyRound(before,commands,data,rng,events);
       const playback=createChoreographedPlayback(before,events);
-      frame=playback.frame(0);
-      clock=animationClock(playback);
+      clock=animationClock(playback,announce);
+      if(resolved.log[before.log.length]==='Round '+resolved.round)logLength=before.log.length+1;
+      frame=announce?{state:before,feedback:[],logLength}:clock.advance(0,1,true);
       state=resolved;
       error='';
       phase='playback';
@@ -119,6 +120,8 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     get error(){return error;},
     get defenseCommand(){return canWait(current())?'wait':'defend';},
     get phase(){return phase;},
+    get announcement(){return clock?.announcement;},
+    acknowledge(){clock?.acknowledge();},
     get choice(){return choice;},
     get multiTarget(){return groupTarget(choice);},
     get pending(){return pending;},

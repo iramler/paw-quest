@@ -2,7 +2,7 @@ import {beginGauntConfrontation,commitPurification,finaleDialogue,welcomeAngel} 
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
 import {maps,mirrorPosition,villageMap,woodlandOpen} from '../data/willowbrook.js';
-import {caveSpring,caveTreasure} from '../data/gaunt-cave.js';
+import {caveSpring,caveTreasure,caveZone,gauntRoomMap} from '../data/gaunt-cave.js';
 import {collectGuardedTreasure,recoverAtSpring,springAppearance,springCheckpoints} from './woodland.js';
 
 import {inspections} from '../data/environment-inspection.js';
@@ -48,9 +48,14 @@ export function changeDifficulty(state, difficulty) {
   if (state.mapId !== 'home' || !Object.hasOwn(difficulties,difficulty)) return state;
   return {...state,difficulty,checkpoint:{...home}};
 }
+export function mapForState(state, activeMaps=maps) {
+  if(state.mapId==='village')return villageMap(state,activeMaps.village);
+  if(state.mapId==='gaunt_room')return gauntRoomMap(state);
+  return activeMaps[state.mapId];
+}
 export function findTarget(state, activeMaps = maps) {
   const [dx,dy] = directions[state.facing];
-  const map = state.mapId==='village' ? villageMap(state,activeMaps.village) : activeMaps[state.mapId];
+  const map=mapForState(state,activeMaps);
   // Furniture can span several collision tiles around a single anchor.
   const furniture = state.mapId === 'home' && state.y + dy <= 2 && state.x + dx <= 2 &&
     state.x + dx >= 1 && state.y + dy >= 1;
@@ -256,8 +261,8 @@ function beginInteraction(state,data,activeMaps,target) {
     [target.name,'So did the snack. I put them there.'],
   ]);
   if (id === 'blocked_path') return say(state,'','Fallen trees block this spur while the beavers work. The path to the foothills continues east.');
-  if (id === 'goat') return say(state,target.name,'There’s a ruckus in that cave. I heard wings flapping, and something that sounded like a very worried bubble.');
-  if (id==='gaunt_confrontation') return beginGauntConfrontation(state);
+  if (id === 'goat') return say(state,target.name,'There’s a ruckus in that cave. I heard wings flapping, and something that sounded like a very worried wibble.');
+  if (id==='gaunt_confrontation'||id==='captive_angel') return beginGauntConfrontation(state);
   if (id==='angel') return finaleDialogue(state,'resident');
   if (Object.hasOwn(springCheckpoints,id)) {
     const appearance=springAppearance(state,id);
@@ -292,8 +297,8 @@ export function walkVillage(state, direction, activeMaps = maps) {
     return {...state,mapId:'lower',x:1,y:13,facing:direction,steps:state.steps+1,
       followers:state.followers.map(follower=>({...follower,x:1,y:13}))};
   }
-  const currentMaps=state.mapId==='village'&&woodlandOpen(state)
-    ? {...activeMaps,village:villageMap(state,activeMaps.village)} : activeMaps;
+  const current=mapForState(state,activeMaps);
+  const currentMaps=current===activeMaps[state.mapId]?activeMaps:{...activeMaps,[state.mapId]:current};
   const moved=welcomeAngel(state,step(state,direction,currentMaps));
   if(state.mapId==='home'&&moved.mapId==='village'&&!state.opening.titleSeen)return {...moved,chapterTitle:true};
   const map=activeMaps[state.mapId], gate=map.guardApproach;
@@ -360,7 +365,17 @@ export function parseSave(text, data) {
       .find(([x,y])=>walkable(map,x,y));
     if(available)s={...s,x:available[0],y:available[1]};
   }
-  if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(s.mapId==='village'?villageMap(s):maps[s.mapId],s.x,s.y,s.scriptedDefeats) ||
+  if(s&&(maps[s.mapId]?.zone===caveZone||s.mapId==='foothills')){
+    const map=mapForState(s);
+    if(Number.isInteger(s.x)&&Number.isInteger(s.y)&&s.x>=0&&s.y>=0&&s.x<map.tiles[0].length&&s.y<map.tiles.length&&
+        (map.tiles[s.y][s.x]==='d'||!validPosition(map,s.x,s.y,s.scriptedDefeats))){
+      const candidates=map.tiles.flatMap((row,y)=>Array.from(row,(_,x)=>({x,y})))
+        .filter(({x,y})=>map.tiles[y][x]!== 'd'&&validPosition(map,x,y,s.scriptedDefeats));
+      candidates.sort((a,b)=>Math.abs(a.x-s.x)+Math.abs(a.y-s.y)-Math.abs(b.x-s.x)-Math.abs(b.y-s.y));
+      s={...s,...candidates[0]};
+    }
+  }
+  if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(mapForState(s),s.x,s.y,s.scriptedDefeats) ||
       !Object.hasOwn(directions,s.facing) || !Object.hasOwn(difficulties,s.difficulty) ||
       !Object.hasOwn(objectives,s.quest) || (maps[s.mapId].zone&&!woodlandOpen(s)) || s.chapter !== 1 || !Number.isSafeInteger(s.steps) || s.steps < 0) {
     throw new Error('Invalid Willowbrook save.');
@@ -406,7 +421,7 @@ export function parseSave(text, data) {
   });
   const followerIds=s.quest==='escort'||s.quest==='ready' ? ['halo'] : [];
   if (s.finale==='escort') followerIds.push('angel');
-  const map=s.mapId==='village'?villageMap(s):maps[s.mapId];
+  const map=mapForState(s);
   const followers=followerIds.map(id=>{
     const saved=s.followers?.find?.(f=>f?.id===id);
     return saved&&validPosition(map,saved.x,saved.y,s.scriptedDefeats)

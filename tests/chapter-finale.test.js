@@ -17,9 +17,9 @@ import {explorationMusic} from '../src/data/music.js';
 
 const legacy=(difficulty='normal')=>{
   const state=departedParty(42000,difficulty);
-  return {...state,mapId:'gaunt_room',x:13,y:8,facing:'up',checkpoint:caveSpringCheckpoint,
+  return {...state,mapId:'gaunt_room',x:11,y:8,facing:'right',checkpoint:caveSpringCheckpoint,
     encounter:{zone:caveZone,seed:42000,steps:2,threshold:7},
-    followers:[{id:'halo',x:12,y:8}],party:state.party.map(actor=>{
+    followers:[{id:'halo',x:10,y:8}],party:state.party.map(actor=>{
       const stats=deriveStats(data.characters[actor.id],5,data.balance,actor.bonuses);
       return {...actor,stats,level:5,xp:cumulativeXp(5,data.balance),hp:stats.hp,mp:stats.mp};
     })};
@@ -64,7 +64,7 @@ test('old version 1 arrival accepts a deliberate confrontation and declining per
 test('an older purified development save can resume the escort without replaying Gaunt',()=>{
   const state=save({...legacy(),radiantUnlocked:true});
   assert.equal(state.finale,'escort');
-  assert.equal(act(state).dialogue.lines,finaleScenes.cleansed);
+  assert.equal(act({...state,x:14,y:7,facing:'right'}).dialogue.lines,finaleScenes.cleansed);
   assert.deepEqual(state.followers.map(a=>a.id),['halo','angel']);
 });
 
@@ -114,7 +114,7 @@ test('captive failure overrides a simultaneous KO and ambush effects play before
   assert.ok(saved.party.every(a=>a.hp===a.stats.hp&&a.mp===a.stats.mp));
   assert.equal(saved.party[0].xp,begun.state.party[0].xp);
   assert.equal(saved.radiantUnlocked,undefined);
-  assert.equal(start({...saved,mapId:'gaunt_room',x:13,y:8,facing:'up'}).battle.foes[0].hp,380);
+  assert.equal(start({...saved,mapId:'gaunt_room',x:11,y:8,facing:'right'}).battle.foes[0].hp,380);
 });
 
 test('ordinary defeat uses shared Hard recovery and preserves resources earned before the fight',()=>{
@@ -149,7 +149,7 @@ test('production victory remains corrupted until the purification sequence is co
   assert.deepEqual(rescued.followers.map(a=>a.id),['halo','angel']);
   assert.deepEqual(rescued.party.map(a=>a.id),['lyra','halo']);
   assert.equal(explorationMusic(rescued,maps.gaunt_room),'cave');
-  assert.equal(act(rescued).dialogue.lines,finaleScenes.cleansed);
+  assert.equal(act({...rescued,x:14,y:7,facing:'right'}).dialogue.lines,finaleScenes.cleansed);
   assert.equal(drain(act(rescued)).party[0].xp,1600);
   assert.equal(rescued.bestiary.some(a=>a.id==='angel'),false);
 });

@@ -3,6 +3,7 @@ import {cumulativeXp} from '../engine/calculations.js';
 import {renderHistory} from './battle-interface-view.js';
 import {levelPlaytestParty,placePlaytestParty,playtestDestinations,playtestParty} from './playtest-tools.js';
 import {accessibilityControls,accessibilityPreferences,applyAccessibility,movementDelay} from './accessibility-settings.js';
+import {encounterPreferences,encounterSetting} from './encounter-settings.js';
 import {encounterIntros} from '../data/encounter-intros.js';
 import {encounterPose,planEncounterIntro} from './encounter-intro.js';
 import {decodeImage,observeCanvasResolution} from './canvas-resolution.js';
@@ -15,11 +16,11 @@ import {currentDialoguePage} from '../data/dialogue.js';
 import {enhancementCue} from '../data/stat-enhancements.js';
 import {enhancementDuration,enhancementFrame} from './stat-enhancement-art.js';
 import {renderDialogueText} from './dialogue.js';
-import {maps,buckAside,villageMap} from '../data/willowbrook.js';
+import {maps,buckAside} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 import {
   difficulties, objectives, people, newGame, dialogueChoices, findTarget,
-  interactVillage, walkVillage, serializeSave, parseSave, canCancelDialogue, cancelVillageDialogue,
+  interactVillage, walkVillage, mapForState, serializeSave, parseSave, canCancelDialogue, cancelVillageDialogue,
 } from '../engine/willowbrook.js';
 import {musicTracks,battleMusicTracks,chapterSceneTracks,explorationMusic} from '../data/music.js';
 import {audioDefaults,audioPreferences,createAudioManager} from './audio-manager.js';
@@ -38,7 +39,7 @@ import {titleCase} from './battle-session.js';
 import {battleSpeed,battleSpeeds} from './battle-interface-view.js';
 import {createProductionBattle} from './production-battle.js';
 import {openFieldSpecials} from './field-specials.js';
-import {createBattleSound} from './battle-audio-cues.js';
+import {createBattleSound,miracleImpact} from './battle-audio-cues.js';
 import {createBattleSynth} from './battle-synth.js';
 
 const byId = id => document.getElementById(id);
@@ -63,14 +64,14 @@ function pressDirection(input, direction) {
 let delay=movementDelay('walk');
 const comparisonPage=document.querySelector('[data-visual-comparison]');
 const devMode=!comparisonPage&&new URLSearchParams(location.search).get('dev')==='1';
-let dynamicEncounters=false, previewTerrain='lower', pendingApproach;
+let previewTerrain='lower', pendingApproach;
 const approachImages={};
 const settingsKey=devMode?'paw-quest.dev.settings':comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
 const saveKey=slot=>(devMode?'paw-quest.dev.':comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
 const activeMaps={...maps};
 let state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
-let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences()};
+let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences(),...encounterPreferences()};
 function changePreferences(patch) {
   settings={...settings,...patch};
   audio.setPreferences(settings);
@@ -457,12 +458,7 @@ function playtestMenu(){
 }
 function encounterPreviewControls(){
   const controls=row();
-  const toggle=button(dynamicEncounters?'Encounter introductions: Dynamic':'Encounter introductions: Classic',()=>{
-    dynamicEncounters=!dynamicEncounters;
-    toggle.textContent=dynamicEncounters?'Encounter introductions: Dynamic':'Encounter introductions: Classic';
-    toggle.setAttribute('aria-pressed',String(dynamicEncounters));
-  },controls);
-  toggle.setAttribute('aria-pressed',String(dynamicEncounters));
+  controls.append(encounterSetting('encounterIntroduction',settings,changePreferences));
   const label=document.createElement('label'), area=document.createElement('select');
   label.textContent='Preview terrain ';
   area.add(new Option('Open woodland','lower'));
@@ -472,7 +468,7 @@ function encounterPreviewControls(){
   label.append(area);
   controls.append(label);
 
-  for(const id of ['green_slime','shadow_touched_songbird','shadow_touched_boar']){
+  for(const id of Object.keys(encounterIntros)){
     button('Preview '+data.enemies[id].name,()=>{
       const resume=state;
       const fixture=placePlaytestParty(levelPlaytestParty(playtestParty(data),5,data),area.value);
@@ -490,7 +486,8 @@ function encounterPreviewControls(){
 function preferencesPanel(fromTitle=false) {
   show(fromTitle?'title-settings':'submenu');
   heading(fromTitle?'Accessibility':'Settings',fromTitle?title:backToMenu);
-  panel.append(accessibilityControls(settings,changePreferences,{includeMovement:true}));
+  panel.append(accessibilityControls(settings,changePreferences,{includeMovement:true}),
+    encounterSetting('enemyAnnouncements',settings,changePreferences),encounterSetting('encounterIntroduction',settings,changePreferences));
   if(!fromTitle) {
     const speed=document.createElement('fieldset');
     speed.className='row';
@@ -636,7 +633,13 @@ function act(selection) {
       return;
     }
   }
-  if(state.dialogue?.next==='spring-report'&&before.dialogue?.next!=='spring-report')save('auto',{...state,dialogue:null});
+  if(state.dialogue?.next==='spring-report'&&before.dialogue?.next!=='spring-report'){
+    if(state.party.some((hero,i)=>hero.hp>before.party[i].hp||hero.mp>before.party[i].mp)){
+      synth.stop('field');
+      for(const cue of miracleImpact)synth.play(cue,{channel:'field'});
+    }
+    save('auto',{...state,dialogue:null});
+  }
   if (state.dialogue) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
       before.difficulty!==state.difficulty || before.conversations!==state.conversations || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
@@ -872,7 +875,7 @@ function frame(now) {
     }
   }
   const current=state??{mapId:'village',quest:'opening'};
-  const map=current.mapId==='village' ? villageMap(current,activeMaps.village) : activeMaps[current.mapId];
+  const map=mapForState(current,activeMaps);
   const progress=Math.min(1,Math.max(0,(now-started)/delay));
   const mix=(from,to,t=progress)=>from+(to-from)*t;
   const x=state?mix(previous.x,state.x):28.6, y=state?mix(previous.y,state.y):14.2;
@@ -950,7 +953,7 @@ function rememberMovementKeys(){
   for(const input of held.keys())if(controls[input])battleEntryKeys.add(input);
 }
 function beginRegularEncounter(encounter,restore){
-  if(!devMode||!dynamicEncounters||reducedMotion.matches)
+  if(comparisonPage||settings.encounterIntroduction==='classic'||reducedMotion.matches)
     return startBattle(encounter,undefined,undefined,restore);
   const map=activeMaps[state.mapId];
   const plan=planEncounterIntro(encounter,map,state,explorationView(map,state.mapId,state.x,state.y),id=>!!approachImages[id]);
@@ -1006,16 +1009,15 @@ try {
       .then(response=>{if(!response.ok)throw new Error('Couldn’t load '+name);return response.json();})),
   ]);
   painter=art;
-  if(devMode){
-    await Promise.all(Object.keys(encounterIntros).map(async id=>{
-      try {approachImages[id]=await decodeImage(enemySprite(id));}
-      catch { /* Encounter art is optional. The battle can start immediately. */ }
-    }));
+  if(!comparisonPage){
+    for(const id of Object.keys(encounterIntros))decodeImage(enemySprite(id)).then(image=>{
+      approachImages[id]=image;
+    }).catch(()=>{ /* Optional art. The battle can start immediately. */ });
   }
   data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
   try {
     const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
-    settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved)};
+    settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
   updateAccessibility();
   productionBattle=await createProductionBattle(battleRoot,{data,audio,sounds:battleSounds,
@@ -1038,7 +1040,7 @@ try {
   window.addEventListener('storage',event=>{
     if(event.key!==settingsKey)return;
     const saved=readSettings(localStorage,settingsKey);
-    Object.assign(settings,audioPreferences(saved),accessibilityPreferences(saved));
+    Object.assign(settings,audioPreferences(saved),accessibilityPreferences(saved),encounterPreferences(saved));
     audio.setPreferences(settings);
     updateAccessibility();
   });

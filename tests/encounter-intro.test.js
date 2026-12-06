@@ -16,11 +16,11 @@ const planner=(id,party,encounter,available=present)=>planEncounterIntro(encount
 
 test('chooses the first supported member of the actual group and skips unavailable art and scripted battles',()=>{
   const party=at(15,16);
-  const group=configuration('green_bramble','shadow_touched_songbird','shadow_touched_boar');
+  const group=configuration('gaunt','shadow_touched_songbird','shadow_touched_boar');
   assert.equal(planner('lower',party,group).enemy,'shadow_touched_songbird');
   assert.equal(planner('lower',party,group,id=>id!=='shadow_touched_songbird').enemy,'shadow_touched_boar');
   assert.equal(planner('lower',party,configuration('amber_slime')).enemy,'amber_slime');
-  assert.equal(planner('lower',party,configuration('cave_beetle')),null);
+  assert.equal(planner('lower',party,configuration('gaunt')),null);
   assert.equal(planner('lower',party,group,()=>false),null);
   assert.equal(planner('lower',party,{...group,scripted:true}),null);
 });

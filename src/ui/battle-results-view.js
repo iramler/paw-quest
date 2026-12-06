@@ -45,18 +45,20 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
       bar.value=reduced()?stage.to:stage.from;
       box.append(bar,node('p','',stage.level===stage.cap?'Chapter level cap reached':stage.xp+' / '+stage.required+' XP'));
     } else if(hero) {
+      const details=node('div','level-up-details');
       if(['lyra','halo'].includes(hero.id)){
         const portrait=node('img','level-portrait');
         portrait.src=characterAsset(hero.id,'overworld/portrait.png');
         portrait.alt='';
-        box.append(portrait);
+        details.append(portrait);
       }
       const table=node('dl','stat-gains');
       for (const [stat,value] of Object.entries(hero.current)) {
         const before=hero.previous[stat], increase=value-before;
         table.append(node('dt','',stat.toUpperCase()),node('dd','',before+' → '+value+' (+'+increase+')'));
       }
-      box.append(table);
+      details.append(table);
+      box.append(details);
       for (const id of hero.learned) box.append(node('p','new-special','Ability learned · '+titleCase(id)+' · '+specialDescription(id,data.skills[id])));
       if(!hero.learned.length&&!manualDetails())timer=3800;
     } else if(level) {
