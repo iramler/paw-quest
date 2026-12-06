@@ -6,7 +6,7 @@
 flowchart TD
   F["Rocky Foothills · safe"] <--> O["Cave entrance and outer passages"]
   O <--> C["Splitstone Cavern"]
-  C <--> T["Optional chest · Lyra +2 ATK"]
+  C <--> T["Quartz Hollow · Lyra +2 ATK"]
   C <--> D["Deep Cavern"]
   D <--> S["Quiet Spring · safe"]
   S <--> G["Gaunt’s chamber · scripted encounter"]
@@ -14,40 +14,41 @@ flowchart TD
 
 ## Maps and encounters
 
-Coordinates are zero-based tile indices. Each connector works both ways. Room entry puts Lyra and Halo one tile inside the room. The outer and central maps use the outer encounter table. The deep map has its own table. No wall, corruption effect, or safe-map step can trigger a fight. The two dungeon regions share one `gaunts_cave` visit. Transitions and safe maps preserve the current interval, and exiting to the woodland zone resets it. Once an interval is rolled it persists until it resolves, with encounters sampled from the region occupied when it triggers. Future purification can set the existing saved `radiantUnlocked` flag to suppress cave encounters and restore the standard theme. The finale commits that flag after the purification sequence.
+Coordinates are zero-based tile indices. Each connector works both ways. Room entry puts Lyra and Halo one tile inside the room. The outer, central and Quartz Hollow maps use the outer encounter table. The deep map has its own table. No wall, corruption effect, or safe-map step can trigger a fight. The two dungeon regions share one `gaunts_cave` visit. Transitions and safe maps preserve the current interval, and exiting to the woodland zone resets it. Once an interval is rolled it persists until it resolves, with encounters sampled from the region occupied when it triggers. Purification sets the existing saved `radiantUnlocked` flag to suppress cave encounters and restore the standard theme. The finale commits that flag after the purification sequence.
 
 | From | Forward door | Entry on next map | Reverse door |
 |---|---|---|---|
-| Rocky Foothills | (27,9) | Outer (1,10) | Outer (0,10) |
+| Rocky Foothills | (28,9) | Outer (1,10) | Outer (0,10) |
 | Outer Cave | (28,6) | Splitstone (1,11) | Splitstone (0,11) |
+| Splitstone north branch | (17,0) | Quartz Hollow (7,14) | Quartz Hollow (7,15) |
 | Splitstone Cavern | (30,9) | Deep (1,9) | Deep (0,9) |
 | Deep Cavern | (33,16) | Quiet Spring (1,8) | Quiet Spring (0,8) |
 | Quiet Spring | (15,6) | Chamber (1,8) | Chamber (0,8) |
 
-Splitstone’s treasure is on the north branch at (21,4), reachable from the west at (20,4). The deep passage bends south toward the spring. The spring occupies (7,7) and activation checks in at (7,8). The chamber reserves open ground for Gaunt (12,6), Angel (15,8), Lyra (9,8) and Halo (8,8). The interaction at (13,7) opens the deliberate confrontation. Backtracking remains free.
+The main cave mouths are three traversable edge tiles wide. Each deposits the party inside the matching return passage. Quartz Hollow is 14 × 16 tiles, 34% of the Splitstone footprint. Its single-tile edge connectors and narrower approach lead back through the same passage. The chest at (8,4) uses the existing reward. The spring and checkpoint remain at (7,7) and (7,8). Gaunt blocks the one-tile throat at (12,8) while Angel waits behind him at (16,8). Face either from an adjacent tile and choose **Step forward**.
 
-The initial 6–8 outer and 7–9 deep intervals produced about 13.7 cave fights and roughly 34 total fights on a direct Normal run. Most parties arrived at Level 6. **Working default:** uniform 9/10/11 successful steps in both regions. Each table preserves the approved marginal distributions. A is Amber Slime, B Cave Beetle, I Iron Beetle. Percentages are group weights.
+The current cave thresholds are uniformly 10–12 successful steps. The earlier 9–11 windows and group weights are described in the historical runs below. The two regions retain their existing groups and XP. A is Amber Slime, B Cave Beetle, I Iron Beetle. See the [December 6 verification and balance results](december-6-playtest.md).
 
 | Region | Group combinations and probabilities | Expected XP per fight |
 |---|---|---:|
-| Outer and Splitstone | AA 10%, AB 40%, BB 10%, ABB 32%, AAB 8% | 64.80 |
+| Outer, Splitstone and Quartz Hollow | AA 10%, AB 40%, BB 10%, ABB 32%, AAB 8% | 64.80 |
 | Deep | AB 12%, BB 12%, BI 6%, ABI 30%, BBI 6%, BII 16%, ABB 7%, BBB 1%, ABBI 7%, BBBI 3% | 90.72 |
 
 ## Saving, rewards and presentation
 
 - The optional **Strength Stone** name is provisional. The existing enhancement animation and permanent stat calculation give Lyra +2 ATK. Reward ownership is recorded as `cave_treasure` on the existing treasure list. It is applied on the award page, saved when the sequence finishes, and persists on defeat. The chest has no guard or progression requirement.
 - The separate `cave_spring` uses the same recovery path as the woodland spring. Easy restores all resources with unlimited uses. Normal adds half the maximum per resource, rounded up and capped, and records one use per visit even when the party is full. Hard cannot use the spring or set a checkpoint there. A successful use sets the checkpoint; a defeat resets the visit and interval and restores the party under the existing rules.
-- The version 1 format retains position, resources, party progression, treasure flags, recovery checkpoint, spring use and encounter state. Existing Willowbrook and Woodland saves remain valid. A Foothills save at the old approach tile (26,9) can step into the cave or interact while facing the mouth. The cave is open to all levels after the existing woodland story gate.
-- *Secrets of the Deep* carries across ordinary cave maps and regular battles. The chamber selects its existing medium-corruption mix. Its return passage restores standard cave music, and exiting the cave restores the forest track. Purification and its live transition remain future integration work.
+- The version 1 format retains position, resources, party progression, treasure flags, recovery checkpoint, spring use and encounter state. Existing Willowbrook and Woodland saves remain valid. A Foothills save at the old approach tile (26,9) can walk to the new east edge or interact from (27,9). In-bounds saves on changed solid or doorway tiles shift to the closest legal floor tile. The cave is open to all levels after the existing woodland story gate.
+- *Secrets of the Deep* carries across ordinary cave maps and regular battles. The chamber selects its existing medium-corruption mix. Its return passage restores standard cave music, and exiting the cave restores the forest track. Purification restores the standard mix through the shared cave music transition.
 - Cave exploration uses the existing rock floor, crag, moss, chest and spring art on a generated collision mask, with progressively darker purple shading and wisps. The existing provisional Mode D cave battle backdrop and beetle sprite are reused, with a muted treatment for Iron Beetle. Final cave tiles, walls and landmarks, the final battle backdrop, distinctive beetle art, and boss and captive artwork remain [#41](https://github.com/iramler/paw-quest/issues/41) work. Corruption is visual only.
 
 ## Reproducible routes and boss arrival fixtures
 
-Run `node tools/simulate-cave.mjs 300 42000` from the repository root. The default coordinated policy uses the production combat engine and spends MP on Power Slash, selected area attacks and reactive healing. It uses the woodland and cave springs when available and retries from the checkpoint after defeat. No route uses the boss, manual saves, or voluntary home recovery. The direct run follows the shortest routes between doorways and springs. The cave treasure route detours to (20,4) and opens the chest. The exploration route walks from the deep entrance to (22,8), back to (5,9), then continues to the spring. The combined route also challenges the optional woodland boar. The Level 4 challenge route successfully flees or retries fleeing from ordinary cave encounters once the party reaches Level 4. Encounter counts include defeats, escapes and retraced paths, and exclude the scripted boar. Quantiles below are empirical and include only runs that reached the indicated endpoint.
+Run `node tools/simulate-cave.mjs 300 42000` from the repository root. The default coordinated policy uses the production combat engine and spends MP on Power Slash, selected area attacks and reactive healing. It uses the woodland and cave springs when available and retries from the checkpoint after defeat. No route uses the boss, manual saves, or voluntary home recovery. The direct run follows the shortest routes between doorways and springs. The cave treasure route detours north into Quartz Hollow and opens the chest from (7,4). The exploration route walks from the deep entrance to (22,8), back to (5,9), then continues to the spring. The combined route also challenges the optional woodland boar. The Level 4 challenge route successfully flees or retries fleeing from ordinary cave encounters once the party reaches Level 4. Encounter counts include defeats, escapes and retraced paths, and exclude the scripted boar. Quantiles below are empirical and include only runs that reached the indicated endpoint.
 
 For boss development, run `node tools/cave-arrival-fixtures.mjs /tmp/paw-quest-arrivals`. It generates and validates 24 version 1 save files at `gaunt_room` (4,8). These combine levels 4, 5 and 6, the Heartstone plus each optional reward combination, and full or partial resources (75% HP and 50% MP, rounded up). All fixtures reflect a used Normal spring, retain a cave counter and include the matching optional treasure flags. Import through the usual Load menu. The files are developer fixtures, and the game exposes no shortcuts. Compare these controlled starts with the route-generated distribution rather than treating each controlled combination as a typical arrival.
 
-## Seeded results
+## Historical initial route results
 
 All seven profiles reached the chamber in all 300 runs using seeds 42000–42299. Ranges below are p10 / median / p90. Counts in parentheses beside encounter distributions are means. XP is cumulative per party member.
 
@@ -79,4 +80,4 @@ The direct Normal route averaged 30.05 regular fights. Most parties reached the 
 
 The regression suite checks reversible cave transitions, reachable staging and interactions, successful-step encounters, suspended counters, the approved groups, the optional one-time reward, recovery and defeat, version 1 saves and music selection. Chromium tested desktop and emulated landscape touch with valid staged saves and real game controls. Keyboard, pointer, touch and a simulated standard controller exercised the cave route. Checks included a real cave battle, chest acquisition, Normal recovery preserved on reload, Hard spring behavior and chamber crossfade selection. No browser errors or failed asset requests were observed. Physical input and audible mixing remain for acceptance.
 
-Ready for [#45](https://github.com/iramler/paw-quest/issues/45) to wire the confrontation and reserved actors into the chamber, align defeat staging with [#39](https://github.com/iramler/paw-quest/issues/39), commit purification only after the approved sequence and verify the return to Willowbrook. [#43](https://github.com/iramler/paw-quest/issues/43) owns physical listening, including the live purification transition.
+See [#47](https://github.com/iramler/paw-quest/issues/47) for route acceptance and [#43](https://github.com/iramler/paw-quest/issues/43) for physical listening.

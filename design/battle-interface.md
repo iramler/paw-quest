@@ -125,3 +125,7 @@ Production presents all eligible recipients with ground indicators and one Confi
 ## December 5 production presentation
 
 Production uses the existing on-screen speed choices. The 1× action clock is slower, with approved choreography and sound assets retained. On-field party HP bars supplement status panels. Knockout and status information follow snapshots. Results use a shared XP screen with explicit continuation and portrait-bearing level-up details. Journal retains the latest log for the session. See [physical playtest and verification](december-5-playtest.md).
+
+## Enemy ability announcements
+
+The acting enemy and named ability appear before the action’s launch, MP change or impact. Manual waits for fresh confirmation. Extended uses a provisional two-second reading window at any battle speed. Quick scales a 650 ms base window by speed. Settings persist independently of speed. Enemy offensive, healing, support, status and boss abilities share this presentation. Basic attacks, routine status ticks and Wibble go directly into playback.

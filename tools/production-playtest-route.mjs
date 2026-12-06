@@ -3,8 +3,8 @@
 import {data,route} from './simulate-trail.mjs';
 import {policy} from './simulate.mjs';
 import {bossCommands} from './simulate-gaunt-route.mjs';
-import {maps,villageMap} from '../src/data/willowbrook.js';
-import {interactVillage,newGame,dialogueChoices,walkVillage,findTarget} from '../src/engine/willowbrook.js';
+import {maps} from '../src/data/willowbrook.js';
+import {interactVillage,mapForState,newGame,dialogueChoices,walkVillage,findTarget} from '../src/engine/willowbrook.js';
 import {recordTravel,beginEncounter} from '../src/engine/woodland.js';
 import {finishStoryBattle} from '../src/engine/chapter-finale.js';
 import {canRadiant,resolvePartyRound} from '../src/engine/party-battle.js';
@@ -70,7 +70,7 @@ function walk(direction) {
 }
 function go(x,y,nextMap=state.mapId){
   const from=state.mapId;
-  for(const direction of route(state,[x,y],state.mapId==='village'?villageMap(state):undefined)){
+  for(const direction of route(state,[x,y],mapForState(state))){
     walk(direction);
     if(state.mapId!==from)break;
   }
@@ -102,11 +102,16 @@ go(40,8);facing('up');interactAt('trail_spring');
 door('foothills');
 door('cave_outer');
 door('cave_central');
+if(process.argv.includes('--treasure')){
+  door('cave_treasure_room');
+  go(7,4);facing('right');interactAt('cave_treasure');
+  door('cave_central');
+}
 door('cave_deep');
 door('cave_recovery');
 go(7,8);facing('up');interactAt('cave_spring');
 door('gaunt_room');
-go(13,8);facing('up');interactAt('gaunt_confrontation');
+go(11,8);facing('right');interactAt('gaunt_confrontation');
 if(!state.startGaunt)throw new Error('Missing confrontation');
 delete state.startGaunt;
 fight(data.encounters.gaunt,undefined,true);

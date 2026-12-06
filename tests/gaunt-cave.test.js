@@ -8,7 +8,7 @@ import {findTarget,interactVillage,walkVillage,parseSave,serializeSave,changeDif
 import {recordTravel,recoverAtSpring,springAppearance,finishEncounter} from '../src/engine/woodland.js';
 import {explorationMusic} from '../src/data/music.js';
 
-const legacy=()=>({...departedParty(42000,'normal'),mapId:'foothills',x:26,y:9,
+const legacy=()=>({...departedParty(42000,'normal'),mapId:'foothills',x:27,y:9,
   facing:'right',followers:[{id:'halo',x:25,y:9}],encounter:{zone:'woodland',steps:4,threshold:8}});
 const travel=(state,dir)=>recordTravel(state,walkVillage(state,dir),data);
 const save=state=>parseSave(serializeSave(state),data);
@@ -20,7 +20,9 @@ const finish=state=>{
 const recover=(state,id)=>recoverAtSpring(state,id);
 
 test('a version 1 foothills save can use the cave entrance by step or interaction',()=>{
-  const prior=save(legacy());
+  const oldLanding=save({...legacy(),x:26});
+  assert.equal(oldLanding.x,26);
+  const prior=save(travel(oldLanding,'right').state);
   assert.equal(findTarget(prior).id,'cave_entrance');
   const entered=travel(prior,'right').state;
   assert.deepEqual(act(prior),walkVillage(prior,'right'));
@@ -33,24 +35,21 @@ test('a version 1 foothills save can use the cave entrance by step or interactio
   assert.equal(explorationMusic(entered,maps.cave_outer),'cave');
 });
 
-test('every cave exit, object and boss staging position is reachable within its map',()=>{
+test('all cave boundary passages and local objects are reachable outside the guarded dais',()=>{
   for (const [id,map] of Object.entries(caveMaps)){
     assert.equal(map.zone,caveZone);
     assert.equal(new Set(map.tiles.map(row=>row.length)).size,1);
     const incoming=Object.values(maps).flatMap(m=>m.doors).find(d=>d.map===id);
     const spawn={mapId:id,x:incoming.toX,y:incoming.toY};
     for (const door of map.doors) assert.ok(route(spawn,[door.x,door.y]).length);
-    for (const npc of map.npcs){
+    for (const npc of map.npcs.filter(npc=>npc.id!=='captive_angel')){
       assert.equal(walkable(map,npc.x,npc.y),false);
       assert.ok(Object.values(directions).some(([dx,dy])=>{
         const target=[npc.x+dx,npc.y+dy];
         return walkable(map,...target)&&route(spawn,target).length>0;
       }),npc.id);
     }
-    for (const location of Object.values(map.staging??{})) {
-      assert.ok(walkable(map,...location));
-      assert.ok(route(spawn,location).length);
-    }
+
   }
 });
 
@@ -63,6 +62,7 @@ test('full route is reversible with follower and save support (both audio varian
   assert.deepEqual(moved.encounter,counter);
   assert.deepEqual(moved.followers,[{id:'halo',x:1,y:11}]);
   for(const [mapId,x,y,dir,next] of [
+    ['cave_central',17,1,'up','cave_treasure_room'],['cave_treasure_room',7,14,'down','cave_central'],
     ['cave_central',29,9,'right','cave_deep'],['cave_deep',32,16,'right','cave_recovery'],
     ['cave_recovery',14,6,'right','gaunt_room'],['gaunt_room',1,8,'left','cave_recovery'],
     ['cave_recovery',1,8,'left','cave_deep'],['cave_deep',1,9,'left','cave_central'],
@@ -105,7 +105,7 @@ test('regular encounters use the established group sizes, species and exact targ
 });
 
 test('optional Strength Stone raises Lyra ATK once and survives a save and defeat',()=>{
-  const base={...travel(legacy(),'right').state,mapId:'cave_central',x:20,y:4};
+  const base={...travel(legacy(),'right').state,mapId:'cave_treasure_room',x:7,y:4};
   const adjacent={...base,facing:'right'};
   const rewarded=finish(act(adjacent));
   assert.equal(rewarded.party[0].stats.atk,base.party[0].stats.atk+2);
@@ -154,10 +154,19 @@ test('pre-boss spring obeys difficulty, per-zone uses, checkpoint and defeat res
   }
 });
 
-test('Gaunt’s chamber remains freely explorable before confronting Gaunt',()=>{
-  const state={...travel(legacy(),'right').state,mapId:'gaunt_room',x:13,y:8,facing:'up'};
+test('Gaunt guards the dais and a legacy arrival behind him can still reach his encounter',()=>{
+  const state={...travel(legacy(),'right').state,mapId:'gaunt_room',x:11,y:8,facing:'right'};
   assert.equal(findTarget(state).id,'gaunt_confrontation');
   assert.equal(act(state).dialogue.next,'gaunt-intro');
+  assert.deepEqual([walkVillage(state,'right').x,walkVillage(state,'right').y],[11,8]);
+  const captiveSide=save({...state,x:15});
+  assert.equal(findTarget(captiveSide).id,'captive_angel');
+  assert.deepEqual(act(captiveSide).dialogue,act(state).dialogue);
+  const migrated=save({...state,mapId:'cave_central',x:20,y:4});
+  assert.ok(walkable(maps.cave_central,migrated.x,migrated.y));
+  assert.deepEqual(migrated.party,state.party);
+  const crossed=walkVillage({...state,radiantUnlocked:true},'right');
+  assert.equal(crossed.x,12);
   assert.equal(state.radiantUnlocked,undefined);
   assert.equal(travel({...state,x:1},'left').state.mapId,'cave_recovery');
 });

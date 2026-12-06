@@ -123,3 +123,7 @@ The [feedback matrix and playtest procedure](design/december-5-playtest.md) desc
 ## Dynamic encounter introduction prototype
 
 See the [prototype walkthrough](design/encounter-introduction.md) for the developer-only Classic and Dynamic comparison, terrain fixtures, artwork requirements and reproduction commands.
+
+## December 6 refinements
+
+See the [Session 8 investigation and verification guide](design/december-6-playtest.md) for re-running the browser routes, checking migrated saves and reproducing the matched-seed comparison.

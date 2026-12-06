@@ -13,7 +13,7 @@ const destinations={
   home:[7,8],village:[46,14],lower:[45,10],middle:[45,15],upper:[45,8],foothills:[26,9],
 };
 const caveDestinations={
-  foothills:[27,9],cave_outer:[28,6],cave_central:[30,9],cave_deep:[33,16],cave_recovery:[15,6],
+  foothills:maps.foothills.doors.filter(d=>d.map==='cave_outer').map(d=>[d.x,d.y])[0],cave_outer:[28,6],cave_central:[30,9],cave_deep:[33,16],cave_recovery:[15,6],cave_treasure_room:[7,15],
 };
 const regions=['lower','middle','upper','foothills','cave_outer','cave_central','cave_deep'];
 export function route(state,target,map=maps[state.mapId]) {
@@ -47,7 +47,7 @@ export function departedParty(seed,difficulty) {
 
 export function travel(seed,difficulty,exploratory,{policyName='coordinated',caveRoute,woodlandDetour='both'}={}) {
   let state=departedParty(seed,difficulty);
-  const result={finished:false,battles:0,defeats:0,springs:0,guardWins:0,defeatRegions:{},peakHpLoss:0,peakMpLoss:0,regions:{},regularByRegion:{},specials:0,actions:0};
+  const result={finished:false,battles:0,defeats:0,springs:0,guardWins:0,defeatRegions:{},peakHpLoss:0,peakMpLoss:0,regions:{},regularByRegion:{},specials:0,actions:0,caveHits:0,caveMinimum:0,caveDamage:0,caveMpSpent:0,caveSpecials:0,caveActions:0};
   const restored=()=>state.party.reduce((a,h)=>[a[0]+h.hp,a[1]+h.mp,a[2]+h.stats.hp,a[3]+h.stats.mp],[0,0,0,0]);
   function battle(configuration,guard){
     const begun=beginEncounter(state,configuration,data);
@@ -58,8 +58,22 @@ export function travel(seed,difficulty,exploratory,{policyName='coordinated',cav
     while(current.outcome==='active'&&current.round<40){
       const events=[];
       current=resolvePartyRound(current,policy(current,policyName),data,begun.rng,events);
+      const inCave=state.encounter.zone==='gaunts_cave';
       for(const event of events){
+        if(inCave&&event.type==='impact'){
+          for(const hit of (event.damage??[]).filter(hit=>['lyra','halo'].includes(hit.actor)&&hit.amount>0)){
+            result.caveHits++;
+            result.caveMinimum+=Number(hit.amount===1);
+            result.caveDamage+=hit.amount;
+          }
+        }
         if(event.type!=='action'||!['lyra','halo'].includes(event.actor))continue;
+        if(inCave){
+          const mp=data.skills[event.skill]?.mp??0;
+          result.caveActions++;
+          result.caveSpecials+=Number(mp>0);
+          result.caveMpSpent+=mp;
+        }
         result.actions++;
         if(data.skills[event.skill]?.mp>0)result.specials++;
       }
@@ -110,10 +124,16 @@ export function travel(seed,difficulty,exploratory,{policyName='coordinated',cav
       result.finished=true;
       break;
     }
-    if(caveRoute==='treasure'&&state.mapId==='cave_central'&&!state.treasures.includes(caveTreasure)){
-      if(!follow([20,4]))continue;
-      state=interactVillage({...state,facing:'right'},data);
-      while(state.dialogue)state=interactVillage(state,data);
+    if(caveRoute==='treasure'&&!state.treasures.includes(caveTreasure)){
+      if(state.mapId==='cave_central'&&maps.cave_treasure_room){
+        follow([17,0]);
+        continue;
+      }
+      if(state.mapId==='cave_treasure_room'||state.mapId==='cave_central'){
+        if(!follow(state.mapId==='cave_treasure_room'?[7,4]:[20,4]))continue;
+        state=interactVillage({...state,facing:'right'},data);
+        while(state.dialogue)state=interactVillage(state,data);
+      }
     }
     if(caveRoute==='explore'&&state.mapId==='cave_deep'&&!visited.has('cave detour')){
       if(!follow([22,8])||!follow([5,9]))continue;

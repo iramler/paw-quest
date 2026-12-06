@@ -4,7 +4,7 @@ The production route runs from Willowbrook and the Woodland Trail, through [Gaun
 
 ## Playtest and progression
 
-Run `npm test` and `npm run dev` on the finale branch, then open `http://127.0.0.1:8080/willowbrook/`. A version 1 save from PR #56 can continue into the confrontation. The encounter trigger occupies the preview sign’s old blocked tile at (13,7), so earlier chamber saves and staging geometry remain valid. Face the trigger near Gaunt and choose **Step forward**. **Not yet** returns movement control so the party can retreat. The battle is scripted and cannot be fled.
+Run `npm test` and `npm run dev` on the finale branch, then open `http://127.0.0.1:8080/willowbrook/`. A version 1 save from PR #56 can continue into the confrontation. Gaunt guards the narrow passage at (12,8). Face him from the approach and choose **Step forward**. A save already beyond Gaunt can use the same encounter by facing the captive at (16,8). **Not yet** returns movement control so the party can retreat. The battle is scripted and cannot be fled.
 
 Gaunt and the captive share the existing combat engine, action snapshots, autosave and checkpoint rules with the rest of the game. The production battle calls her **Captive slime** and sets **Free the captive slime** as the objective. Vital mechanical clues appear as actions, including cracks in her Wibble when MP runs low. No new dedicated boss recording is used. The existing corrupted exploration theme continues through battle. The original theme returns after the committed purification, with the existing synced crossfade.
 

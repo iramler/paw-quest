@@ -1,16 +1,16 @@
 # Dynamic encounter introduction prototype
 
-**Status** Implemented for developer-mode review. Classic immediate encounters remain the default in ordinary Chapter 1 and on each new developer session.
+**Status** Available in Chapter 1. Dynamic is the default and **Settings → Encounter Introduction** can switch to Classic. The preference persists in its existing settings namespace.
 
 ## Try it
 
 1. Check out the review branch and run `npm run dev`.
 2. Open `http://127.0.0.1:8080/willowbrook/?dev=1`. Select **Playtest tools** from the title or the exploration menu.
-3. Switch **Encounter introductions: Classic** to **Dynamic**.
+3. Choose **Dynamic** under **Encounter Introduction**.
 4. Pick **Open woodland** or **Confined cave entrance** under **Preview terrain**. Select **Preview Green Slime**, **Preview Shadow-Touched Songbird**, or **Preview Shadow-Touched Boar**. Each preview starts a real encounter with the chosen enemy. Select **End preview** from the battle toolbar to return to the tools without resolving the fight. The preview returns to the prior activity and discards any fixture rewards or losses.
 5. To test actual encounter rolls, use the normal **Go to** controls or load a development save, then walk in the woods or cave. Try a mixed group, a map edge, fullscreen, and Reduced Motion. Turn the toggle back to Classic to compare.
 
-The settings toggle lasts for the current page session. Preview battles restore the previous developer game state in memory. Regular exploration in developer mode still uses isolated `paw-quest.dev.*` save slots. The prototype does not add fields to player saves.
+The setting persists across page reloads. Preview battles restore the previous developer game state in memory. Regular exploration in developer mode still uses isolated `paw-quest.dev.*` save slots. The prototype does not add fields to player saves.
 
 [Runtime frames for the three introductions and the cave placement](screenshots/encounter-intros/approaches.webp)
 
@@ -30,9 +30,9 @@ The approach locks exploration until contact without allowing additional rolls, 
 
 The prototype reuses the existing small battle art in `assets/trail/`. Those single-view sprites are temporary as overworld art. A production pass needs Clean Illustrated RPG exploration poses with consistent feet, scale and lighting. Useful frames include slime compression and extension, actual songbird wingbeats, and boar anticipation and planted strides.
 
-Five ordinary enemy species remain. Assigning existing poses to shared motions and testing placements for those species is roughly a half day of engineering. Squirrel bounds and beetle scuttles could reuse the planner with new motion profiles. Brambles need a decision about whether to grow from the trail or scuttle toward the party. Dedicated Mode D sprite sheets and iteration are separate artwork work. Physical review should decide whether the delay stays welcome on repeated encounters, whether the current species shapes are readable, and which introductions deserve bespoke motion before enabling the feature for ordinary saves.
+All nine regular Chapter 1 species now have profiles. Brambles creep with foliage sway, squirrels dart in short bounds, and beetles scuttle. Timing ranges from 610 to 890 ms. The cave and iron beetles use the existing shared provisional image. Review the motions and species silhouettes before creating dedicated frames. The original screenshots and prototype verification below are historical. See [December 6](december-6-playtest.md) for production integration and updated regressions.
 
-## Reproduce verification
+## December 5 prototype verification
 
 - `npm test`
 - `npm run --silent simulate -- 1000 42 starting-resources`

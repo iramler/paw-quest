@@ -125,11 +125,41 @@ function caveLedges(ctx,tiles,tile,palette) {
   }
 }
 
+function drawEasternCliff(ctx,map,tile) {
+  const {tiles}=map,width=tiles[0].length;
+  const face=24;
+  for(let y=0;y<tiles.length;y++)for(let x=face;x<width;x++){
+    if(tiles[y][x]!=='#')continue;
+    const px=x*tile,py=y*tile;
+    ctx.fillStyle=['#686270','#77707a','#807784'][Math.floor(noise(x,y)*3)];
+    ctx.fillRect(px,py,tile,tile);
+    ctx.fillStyle='#9c9295';
+    ctx.beginPath();
+    ctx.moveTo(px,py+tile*.22);ctx.lineTo(px+tile*.67,py);
+    ctx.lineTo(px+tile,py+tile*.25);ctx.lineTo(px+tile*.32,py+tile*.43);
+    ctx.fill();
+    ctx.fillStyle='#554e60';
+    ctx.beginPath();
+    ctx.moveTo(px,py+tile*.82);ctx.lineTo(px+tile*.43,py+tile*.52);
+    ctx.lineTo(px+tile,py+tile*.69);ctx.lineTo(px+tile,py+tile);
+    ctx.lineTo(px,py+tile);ctx.fill();
+  }
+  // A recessed, walkable aperture. The dark floor continues off-map to
+  // the tunnel, with solid cliff cells visible on both sides.
+  const shade=ctx.createLinearGradient(face*tile,0,width*tile,0);
+  shade.addColorStop(0,'#33293900');
+  shade.addColorStop(.35,'#33293983');
+  shade.addColorStop(1,'#241d2ee8');
+  ctx.fillStyle=shade;
+  ctx.fillRect(face*tile,tile*8,(width-face)*tile,3*tile);
+}
+
 export function drawModeDZone(ctx,map,tile,{cavern=false,cleansed=false}={}) {
   const {tiles}=map,width=tiles[0].length*tile,height=tiles.length*tile;
   const palette=cavern?(map.corruption>.45&&!cleansed?corrupted:cave):map.rocky?foothills:forest;
   const {fill,rim}=floorMask(tiles,tile);
   for(const door of map.doors){
+    if(cavern)continue; // Cavern openings are already built out of real doorway tiles.
     if(door.x===0||door.x===tiles[0].length-1){
       fill.rect((door.x===0?0:door.x)*tile,(door.y-.52)*tile,tile,2.04*tile);
     }else if(door.y===0||door.y===tiles.length-1){
@@ -178,6 +208,7 @@ export function drawModeDZone(ctx,map,tile,{cavern=false,cleansed=false}={}) {
     stroke(ctx,rim,palette.shade+'54',2);
   }
   ctx.restore();
+  if(map.rocky)drawEasternCliff(ctx,map,tile);
   if(map.pond){
     const {x,y,rx,ry}=map.pond;
     ellipse(ctx,x*tile,y*tile,(rx+.22)*tile,(ry+.16)*tile,'#847b59');

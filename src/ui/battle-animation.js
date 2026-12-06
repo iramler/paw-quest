@@ -1,3 +1,4 @@
+import {enemyAbilityAnnouncement} from './encounter-settings.js';
 import {abilityAudio,battleEvents} from './battle-audio-cues.js';
 
 // Presentation timing in milliseconds. Impact times are the only points at
@@ -110,7 +111,7 @@ export function createChoreographedPlayback(before,events) {
       ...contactEvents.map(event=>({at:plan.impact,event})),
     ];
     for(const c of cuesForAudio)audioCues.push({...c,time:elapsed+c.at,end:elapsed+plan.duration});
-    actions.push({start:elapsed,action,plan,launch,result,strike,damage,heals,revived,fallen,mp,cues,
+    actions.push({start:elapsed,action,before:state,priorLog:logLength,plan,launch,result,strike,damage,heals,revived,fallen,mp,cues,
       launchLog:action.logLength??logLength,impactLog:impact?.logLength??action.logLength??logLength});
     logLength=impact?.logLength??action.logLength??logLength;
     elapsed+=plan.duration;
@@ -118,6 +119,9 @@ export function createChoreographedPlayback(before,events) {
   }
   return {
     duration:Math.max(350,elapsed),
+    announcements:actions.filter(entry=>enemyAbilityAnnouncement(entry.action)).map(entry=>({
+      at:entry.start,action:entry.action,frame:{state:entry.before,feedback:[],logLength:entry.priorLog},
+    })),
     audioCues:audioCues.sort((a,b)=>a.time-b.time || Number(b.kind==='action')-Number(a.kind==='action')),
     // Relative timestamps also give future audio code an ordered cue stream.
     cues:actions.flatMap(a=>a.cues.map(cue=>({...cue,time:a.start+cue.at,action:a.action}))),
@@ -139,20 +143,28 @@ export function createChoreographedPlayback(before,events) {
   };
 }
 
-export function animationClock(timeline) {
-  let elapsed=0,cursor=0;
+export function animationClock(timeline, announce=false) {
+  let elapsed=0,cursor=0,noticeIndex=0,pending;
   return {
     advance(ms,speed,paused=false,onCue){
-      if(!paused){
-        elapsed=Math.min(timeline.duration,elapsed+Math.max(0,ms)*speed);
+      if(!paused&&!pending){
+        const target=Math.min(timeline.duration,elapsed+Math.max(0,ms)*speed);
+        const notice=announce&&timeline.announcements?.[noticeIndex];
+        if(notice&&notice.at<=target){
+          pending=notice;
+          noticeIndex++;
+        }
+        elapsed=pending?.at??target;
         const cues=timeline.audioCues??[];
-        while(cursor<cues.length&&cues[cursor].time<=elapsed){
+        while(cursor<cues.length&&(pending?cues[cursor].time<elapsed:cues[cursor].time<=elapsed)){
           const next=cues[cursor++];
           onCue?.(next,speed);
         }
       }
-      return timeline.frame(elapsed);
+      return pending?.frame??timeline.frame(elapsed);
     },
+    get announcement(){return pending?.action;},
+    acknowledge(){pending=undefined;},
     get done(){return elapsed>=timeline.duration;},
     get elapsed(){return elapsed;},
   };

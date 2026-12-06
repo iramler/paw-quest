@@ -254,3 +254,19 @@ body.battle-sandbox { margin:0; }
   outline:3px double #fff1ae;outline-offset:-4px;background:var(--selection);font-weight:800;
 }
 .production-battle .level-portrait{height:clamp(35px,12vh,78px);width:auto;object-fit:contain}
+
+.production-battle .enemy-announcement {
+  position:absolute; z-index:5; inset:max(39px,24%) auto auto 50%; transform:translateX(-50%);
+  width:min(84%,28rem); padding:.44em .85em; text-align:center;
+  border:2px solid var(--accent); box-shadow:0 5px 18px #161424a6;
+  font-size:clamp(1em,3vw,1.36em); overflow-wrap:anywhere;
+}
+.production-battle .enemy-announcement button {display:block; margin:.36em auto 0; padding:.35em .85em}
+.production-battle .enemy-announcement button[hidden]{display:none}
+.production-battle .level-up-details {
+  display:flex; gap:.75em; align-items:center; justify-content:center; max-width:100%;
+}
+.production-battle .level-up-details .level-portrait {
+  width:clamp(38px,17%,80px); height:auto; flex:none; margin:0;
+}
+.production-battle .level-up-details .stat-gains {margin:.1em 0; min-width:0}

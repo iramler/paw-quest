@@ -45,6 +45,9 @@ function restorativeCues(plan) {
     ...(miracle?[contact('waters',w*.65,d)]:[])];
 }
 
+// The same choir and water layer used at Miracle's impact, without combat charge-up.
+export const miracleImpact=restorativeCues({kind:'miracle',strength:2}).filter(cue=>cue.at==='impact');
+
 export function abilityAudio(plan,impact) {
   const list=abilitySounds[plan.kind]??(['restore','wave','revive','miracle'].includes(plan.kind)?restorativeCues(plan):[]);
   return list.filter(c=>impact||c.at!=='impact'&&c.at!=='restore')

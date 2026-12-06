@@ -53,7 +53,7 @@ def round_actions(page, choices):
 
 
 def begin(page, seed, speed=3, accelerated=True, fixture=None):
-    settings = json.dumps(dict(battleSpeed=speed))
+    settings = json.dumps(dict(battleSpeed=speed,enemyAnnouncements="quick",encounterIntroduction="classic" if os.environ.get("PAW_QUEST_CLASSIC") else "dynamic"))
     pace = """
       const now=performance.now.bind(performance), raf=requestAnimationFrame.bind(window);
       const origin=now();
@@ -70,10 +70,6 @@ def begin(page, seed, speed=3, accelerated=True, fixture=None):
         ".observe({type:'resource',buffered:true});"
     )
     page.goto(BASE + "/willowbrook/" + ("?dev=1" if DYNAMIC else ""))
-    if DYNAMIC:
-        page.get_by_role("button", name="Playtest tools", exact=True).click()
-        page.get_by_role("button", name="Encounter introductions: Classic", exact=True).click()
-        page.get_by_role("button", name="Back", exact=True).click()
     page.get_by_role("button", name="Continue" if fixture else "New Game", exact=True).click()
 
 
@@ -105,7 +101,10 @@ def walk(page, directions):
       for(const key of keys){
         document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
         document.body.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}));
-        await new Promise(resolve=>setTimeout(resolve,32));
+        await Promise.all([
+          new Promise(resolve=>setTimeout(resolve,34)),
+          new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),
+        ]);
       }
     }""", [DIRECTIONS[direction] for direction in directions])
 
@@ -130,6 +129,8 @@ def continuous(browser, route):
                 expect(page.locator("#next")).to_be_enabled()
                 quick_click(page.locator("#next"))
         elif kind == "act":
+            if step.get("id")=="cave_treasure":
+                capture(page,"quartz-hollow")
             page.keyboard.press("Enter")
         elif kind == "chapter-title":
             quick_click(page.locator("#skip-chapter"))
@@ -140,8 +141,15 @@ def continuous(browser, route):
             if step["bossStory"]:
                 expect(commands(page).get_by_role("button", name=re.compile("^Flee"))).to_have_attribute("aria-disabled", "true")
                 capture(page, "gaunt-battle")
-            for choices in step["rounds"]:
-                round_actions(page, choices)
+            for number,choices in enumerate(step["rounds"],1):
+                try:
+                    round_actions(page, choices)
+                except Exception:
+                    print("Battle divergence",fought+1,number,choices,
+                          page.locator("#location").text_content(),page.locator("#commands").text_content(),
+                          page.locator("#fighters .enemy-name").all_text_contents(),flush=True)
+                    capture(page,"battle-divergence")
+                    raise
             result = page.get_by_role("region", name="Battle results")
             if step["bossStory"]:
                 expect(result).to_be_visible()
@@ -179,7 +187,7 @@ def fixture(kind):
       let save;
       if(kind==='captivity'){
         save=[...arrivalFixtures()].find(x=>x.name==='gaunt-l6-heartstone-full').save;
-        Object.assign(save,{x:13,y:8,facing:'up'});
+        Object.assign(save,{x:11,y:8,facing:'right'});
       }else{
         save=departedParty(42000,'easy');
         Object.assign(save,{mapId:'lower',x:2,y:13,facing:'right',followers:[],
@@ -253,6 +261,16 @@ def landscape(browser):
     result=page.get_by_role("region",name="Battle results")
     expect(result).to_be_visible()
     capture(page, "shared-experience")
+    next_step=result.get_by_role("button",name="Next",exact=True)
+    if next_step.is_visible():
+        quick_click(next_step)
+        quick_click(next_step)
+        details=result.locator(".level-up-details")
+        expect(details).to_be_visible()
+        portrait=details.locator(".level-portrait").bounding_box()
+        stats=details.locator(".stat-gains").bounding_box()
+        assert portrait["x"]<stats["x"]
+        capture(page,"level-up-portrait")
     skip=result.get_by_role("button",name="Skip to summary")
     if skip.is_visible():
         quick_click(skip)
@@ -315,7 +333,10 @@ def captive_failure(browser):
 
 
 def main():
-    route = json.loads(subprocess.check_output(["node", "tools/production-playtest-route.mjs"], text=True))
+    command=["node","tools/production-playtest-route.mjs",os.environ.get("PAW_QUEST_SEED","42002")]
+    if os.environ.get("PAW_QUEST_TREASURE"):
+        command.append("--treasure")
+    route=None if os.environ.get("PAW_QUEST_STAGED") else json.loads(subprocess.check_output(command,text=True))
     options = {"args":["--no-sandbox"]}
     if "CHROMIUM" in os.environ:
         options["executable_path"] = os.environ["CHROMIUM"]

@@ -7,6 +7,7 @@ export const finaleDialogue=(state,scene,next=null,choice=null)=>({
 });
 
 export function beginGauntConfrontation(state) {
+  if(state.startGaunt)return state;
   return state.radiantUnlocked ? finaleDialogue(state,'cleansed')
     : finaleDialogue(state,state.gauntAttempted?'retry':'confrontation','gaunt-intro','gaunt');
 }

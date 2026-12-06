@@ -6,7 +6,7 @@ const middleLoop=[[9,10],[11,20],[20,25],[30,24],[39,15]];
 const treasure = [[14,15],[14,8],[20,5],[27,5],[30,7],[30,10]];
 const upper = [[0,15],[7,15],[12,9],[19,9],[24,14],[31,14],[36,8],[45,8]];
 const blocked = [[19,9],[19,4],[23,2]];
-const rocks = [[0,8],[6,8],[10,13],[16,13],[20,9],[27,9]];
+const rocks = [[0,8],[6,8],[10,13],[16,13],[20,9],[28,9]];
 
 const width=46;
 // Units are quarter-steps. Keep early training on the main paths, then
@@ -27,6 +27,7 @@ function createMap(name, roads, props, npcs, doors, rocky=false) {
   const pond=name==='Lower Woodland'?{x:21,y:22,rx:3.8,ry:2.1}:null;
   const tiles=Array.from({length:height},(_,y)=>Array.from({length:w},(_,x)=>{
     if (doors.some(d=>d.x===x&&d.y===y)) return 'd';
+    if (rocky&&x>=24&&Math.abs(y-9)>1) return '#';
     if (name==='Upper Woodland'&&(y<4&&x>=18&&x<=24||y===7&&x>=39&&x<=41)) return '#';
     if (x===0||y===0||x===w-1||y===height-1) return '#';
     if (roads.some(road=>nearLane(x,y,road,1.35+.28*Math.sin(x/3+y)))) return '.';
@@ -72,9 +73,7 @@ export const woodlandMaps={
     object('blocked_path','Fallen trees',22,3),
     object('trail_spring','Recovery spring',40,7),
   ],[door(0,15,'middle',44,15),door(45,8,'foothills',1,8)]),'upper'),
-  foothills:createMap('Rocky Foothills',[rocks],[
-    {...prop('cave-mouth',24.5,5.8,4.5,4.6),depth:9.25},
-  ],[
+  foothills:createMap('Rocky Foothills',[rocks],[],[
     npc('goat','Goat',15,12,'goat'),
-  ],[door(0,8,'upper',44,8),door(27,9,'cave_outer',1,10)],true),
+  ],[door(0,8,'upper',44,8),door(28,9,'cave_outer',1,10),door(28,8,'cave_outer',1,9),door(28,10,'cave_outer',1,11)],true),
 };
