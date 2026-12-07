@@ -61,7 +61,8 @@ def begin(page, seed, speed=3, accelerated=True, fixture=None):
       performance.now=time;
       window.requestAnimationFrame=callback=>raf(()=>callback(time()));
     """ if accelerated else ""
-    save = f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(fixture))});" if fixture else ""
+    key = json.dumps(KEY)
+    save = f"if(!localStorage.getItem({key})) localStorage.setItem({key}, {json.dumps(json.dumps(fixture))});" if fixture else ""
     page.add_init_script(
         f"crypto.getRandomValues = a => {{a.fill({seed}); return a;}};"
         f"{pace} localStorage.setItem('paw-quest.settings',{json.dumps(settings)}); {save}"
@@ -125,6 +126,14 @@ def continuous(browser, route):
         if kind == "move":
             walk(page, step["directions"])
         elif kind == "dialogue":
+            if step.get("beat") in ("gaunt-cleansed","bed-settle","ending-fade"):
+                expect(page.locator("#line")).to_have_text(step["text"])
+                if step["narration"]:
+                    expect(page.locator("#line em")).to_have_text(step["text"])
+                capture(page,step["beat"])
+            if step.get("text","").startswith("Mom") and "pulls Lyra into a hug" in step["text"]:
+                expect(page.locator("#line em")).to_have_text(step["text"])
+                capture(page,"homecoming")
             if "choice" in step:
                 quick_click(page.locator("#dialogue-choices button").nth(step["choice"]))
             else:
@@ -210,7 +219,8 @@ def continuous(browser, route):
             state = page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", KEY)
             assert state["finale"] == "complete" and state["radiantUnlocked"]
             assert [{key:actor[key] for key in ("id","hp","mp","level","xp")} for actor in state["party"]] == step["party"]
-            expect(page.locator("#location")).to_have_text("Whiskerpaw’s cottage")
+            expect(page.locator("#location")).to_have_text("Lyra’s home")
+            assert [hero["id"] for hero in state["party"]]==["lyra","halo","angel"]
     assert not errors, errors
     assert tested_party and captured_story and captured_angel
     print(f"Continuous production run: {fought} encounters, field healing, Gaunt, escort, Radiant Blade, and Chapter 1 completion")
@@ -247,6 +257,13 @@ def fixture(kind):
         save=departedParty(42000,'normal');
         Object.assign(save,{mapId:'village',x:31,y:16,radiantUnlocked:true,finale:'resident'});
         save.party[0].hp=25;
+      }else if(['bedtime','wibbles','canoe'].includes(kind)){
+        save=departedParty(42000,'normal');
+        const [mapId,x,y,facing]={
+          bedtime:['home',2,3,'up'],wibbles:['village',25,10,'down'],canoe:['village',12,27,'right'],
+        }[kind];
+        Object.assign(save,{mapId,x,y,facing,finale:'bedtime',radiantUnlocked:true});
+        save.party[0].hp=3;
       }else{
         save=departedParty(42000,'easy');
         Object.assign(save,{mapId:'lower',x:2,y:13,facing:'right',followers:[],
@@ -382,6 +399,122 @@ def landscape_party(browser):
     page.close()
 
 
+def bedtime_controls(browser):
+    page=browser.new_page(viewport=dict(width=568,height=320),is_mobile=True,has_touch=True,device_scale_factor=2,
+                          reduced_motion="reduce")
+    page.add_init_script("""
+      window.padButtons=[];
+      navigator.getGamepads=()=>[{index:0,connected:true,mapping:'standard',axes:[0,0],
+        buttons:Array.from({length:16},(_,i)=>({pressed:!!window.padButtons[i]}))}];
+    """)
+    errors=[]
+    page.on("pageerror",lambda error:errors.append(str(error)))
+    begin(page, SEED, accelerated=False, fixture=fixture("bedtime"))
+    page.evaluate("""() => {
+      const key='paw-quest.settings';
+      localStorage.setItem(key, JSON.stringify({...JSON.parse(localStorage.getItem(key)),textSize:'extra-large',brightEffects:false}));
+      dispatchEvent(new StorageEvent('storage',{key}));
+    }""")
+    by_choice=lambda label:page.locator("#dialogue-choices").get_by_role("button",name=label,exact=True)
+    page.locator("#confirm").tap()
+    expect(by_choice("Rest and recover")).to_be_focused()
+    by_choice("Rest and recover").tap()
+    rested=page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game",KEY)
+    assert rested["finale"]=="bedtime" and rested["party"][0]["hp"]==rested["party"][0]["stats"]["hp"]
+    pad(page,0)
+    expect(by_choice("Rest and recover")).to_be_focused()
+    by_choice("Go to sleep — End Chapter 1").tap()
+    expect(by_choice("Yes")).to_be_focused()
+    capture(page,"bedtime-confirmation-mobile")
+    by_choice("No").tap()
+    expect(page.locator("#dialogue")).to_be_hidden()
+    pad(page,0)
+    pad(page,13)
+    expect(by_choice("Go to sleep — End Chapter 1")).to_be_focused()
+    pad(page,0)
+    pad(page,1)
+    expect(page.locator("#dialogue")).to_be_hidden()
+    page.locator("#confirm").tap()
+    by_choice("Go to sleep — End Chapter 1").tap()
+    by_choice("Yes").tap()
+    expect(page.locator("#line em")).to_contain_text("Lyra climbs into bed")
+    page.keyboard.down("Enter")
+    expect(page.locator("#line")).to_contain_text("That was quite an adventure")
+    page.keyboard.down("Enter")
+    expect(page.locator("#line")).to_contain_text("That was quite an adventure")
+    page.keyboard.up("Enter")
+    while page.locator("#dialogue").is_visible():
+        page.locator("#next").tap()
+    expect(page.get_by_role("heading",name="Chapter 1 Complete")).to_be_visible()
+    page.get_by_role("button",name="Continue exploring").tap()
+    page.reload()
+    page.get_by_role("button",name="Continue",exact=True).click()
+    expect(page.locator("#dialogue")).to_be_hidden()
+    saved=page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game",KEY)
+    assert saved["finale"]=="complete" and len(saved["party"])==3
+    page.locator("#confirm").tap()
+    expect(by_choice("Go to sleep — End Chapter 1")).to_have_count(0)
+    assert not errors,errors
+    print("Small landscape: ordinary rest, ending confirmation, No/Back, held Enter, bedtime completion and reload")
+    page.close()
+
+
+def wibble_loop_and_canoe(browser):
+    page=browser.new_page(viewport=dict(width=1050,height=630))
+    begin(page,SEED,fixture=fixture("wibbles"))
+    page.keyboard.press("Enter")
+    drain_visible_dialogue(page)
+    for _ in range(4):
+        expect(page.locator("#dialogue-choices")).to_be_visible()
+        page.locator("#dialogue-choices").get_by_role("button",name="No",exact=True).click()
+        expect(page.locator("#line em")).to_have_text("Heather looks determined.")
+        drain_visible_dialogue(page)
+    capture(page,"wibble-choice")
+    page.locator("#dialogue-choices").get_by_role("button",name="Yes",exact=True).click()
+    drain_visible_dialogue(page)
+    expect(page.locator("#dialogue")).to_be_hidden()
+    page.close()
+    page=browser.new_page(viewport=dict(width=1050,height=630))
+    begin(page,SEED,fixture=fixture("canoe"),accelerated=False)
+    expect(page.locator("#prompt")).to_have_text("Canoe")
+    page.keyboard.press("Enter")
+    expect(page.locator("#line em")).to_have_text("Someday I want to go on a canoeing trip.")
+    capture(page,"canoe-inspection")
+    drain_visible_dialogue(page)
+    def water():
+        return page.locator("#world").evaluate("""canvas=>{
+          const sw=Math.round(canvas.width*2.65/22.22), sh=Math.round(canvas.height*9/12.5);
+          const rgba=canvas.getContext('2d').getImageData(Math.round(canvas.width*8.2/22.22),
+            Math.round(canvas.height*2/12.5),sw,sh).data;
+          return Array.from(rgba).reduce((hash,value)=>Math.imul(hash^value,16777619),2166136261);
+        }""")
+    before=water()
+    page.wait_for_timeout(650)
+    assert before!=water()
+    page.emulate_media(reduced_motion="reduce")
+    expect(page.locator("#world")).to_be_visible()
+    page.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    samples=page.evaluate("""async()=>{
+      const [{createPainter},{maps}] = await Promise.all([
+        import('../src/ui/willowbrook-art.js'),import('../src/data/willowbrook.js'),
+      ]);
+      const canvas=document.createElement('canvas');
+      canvas.width=768;canvas.height=432;
+      const draw=await createPainter(canvas,{modeD:true,smooth:true});
+      const snapshot=(now,reduced)=>{
+        draw(maps.village,{mapId:'village',quest:'ready',treasures:[]},12,27,[],now,null,1,reduced);
+        return canvas.toDataURL();
+      };
+      return {moving:snapshot(1000,false)!==snapshot(1700,false),
+              still:snapshot(1000,true)===snapshot(1700,true)};
+    }""")
+    assert samples=={"moving":True,"still":True}
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("#prompt")).to_have_text("Canoe")
+    print("Desktop: four No loops and Yes, canoe collision and inspection, brook motion stops under Reduced Motion")
+    page.close()
+
+
 def captive_failure(browser):
     page=browser.new_page(viewport=dict(width=1024,height=700),reduced_motion="reduce")
     errors=[]
@@ -394,7 +527,7 @@ def captive_failure(browser):
     page.keyboard.press("i")
     inspection=page.get_by_role("dialog",name="Inspect combatants")
     expect(inspection).to_be_visible()
-    quick_click(inspection.get_by_role("button",name="Captive slime"))
+    quick_click(inspection.get_by_role("button",name="Captive Wibble"))
     expect(inspection).to_contain_text("Observed abilities · None yet")
     expect(inspection).not_to_contain_text("Knocking out")
     page.keyboard.press("Escape")
@@ -416,9 +549,14 @@ def captive_failure(browser):
     expect(page.get_by_role("dialog",name="Battle log")).to_contain_text("enraged Wing Buffet")
     page.keyboard.press("Escape")
     quick_click(result.get_by_role("button",name="Continue",exact=True))
+    expect(page.locator("#line")).to_contain_text("A rush of wings")
+    page.locator("#next").click()
+    expect(page.locator("#line em")).to_contain_text("The last adventurer falls")
+    capture(page,"first-defeat")
     drain_visible_dialogue(page)
     restored=page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", KEY)
     assert restored["mapId"]=="cave_recovery" and not restored.get("radiantUnlocked")
+    assert restored["recoverySeen"]==["halo"]
     assert all(actor["hp"]==actor["stats"]["hp"] and actor["mp"]==actor["stats"]["mp"] for actor in restored["party"])
     settings=page.evaluate("JSON.parse(localStorage.getItem('paw-quest.settings'))")
     assert settings["battleTheme"]=="c" and settings["musicMuted"]
@@ -441,6 +579,8 @@ def main():
             landscape(browser)
             captive_failure(browser)
             landscape_party(browser)
+            bedtime_controls(browser)
+            wibble_loop_and_canoe(browser)
         else:
             continuous(browser, route)
         browser.close()

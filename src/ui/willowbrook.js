@@ -7,8 +7,8 @@ import {encounterPreferences,encounterSetting} from './encounter-settings.js';
 import {encounterIntros} from '../data/encounter-intros.js';
 import {encounterPose,planEncounterIntro} from './encounter-intro.js';
 import {decodeImage,observeCanvasResolution} from './canvas-resolution.js';
-import {chapterObjective,finishStoryBattle} from '../engine/chapter-finale.js';
-import {stageFinale} from './chapter-finale-art.js';
+import {chapterObjective,finishStoryBattle,reportedToElder} from '../engine/chapter-finale.js';
+import {paintStoryFade,stageBedtime,stageFinale} from './chapter-finale-art.js';
 import {caveTreasure,caveZone} from '../data/gaunt-cave.js';
 import {advanceAmbient,discoveryPose,residentPose} from './willowbrook-staging.js';
 import {scripts} from '../data/willowbrook-dialogue.js';
@@ -241,9 +241,9 @@ function title() {
   syncMusic();
   openingAudio.stop();
   show('title');
-  byId('location').textContent='The First Ember';
+  byId('location').textContent='Chapter 1';
   const h=document.createElement('h1');
-  h.textContent='The First Ember';
+  h.textContent='Paw Quest';
   panel.append(h);
   line(comparison?'Willowbrook visual sandbox':'Chapter 1 · Willowbrook');
   const actions=row();
@@ -297,7 +297,7 @@ function slots(writing,fromTitle=false) {
     title.textContent=label;
     const time=typeof savedAt==='string'?new Date(savedAt):null;
     const when=time&&Number.isFinite(time.getTime())?' · '+time.toLocaleString():'';
-    detail.textContent=snapshot?maps[snapshot.mapId].name+' · Lv '+snapshot.party[0].level+' · '+snapshot.difficulty+when:'Empty';
+    detail.textContent=snapshot?(snapshot.finale==='complete'?'Chapter 1 Complete':'Chapter 1')+' · '+maps[snapshot.mapId].name+' · Lv '+snapshot.party[0].level+' · '+snapshot.difficulty+when:'Empty';
     summary.append(title,detail);
     card.append(summary);
     list.append(card);
@@ -376,8 +376,10 @@ function submenu(entry) {
     line('Completed quests');
     if(state.quest==='ready')line('Helped Halo and returned to Whiskerpaw together.');
     if(state.radiantUnlocked)line('Purified Gaunt and rescued Angel.');
-    if(state.finale==='report'||state.finale==='complete')line('Escorted Angel to Willowbrook.');
-    if(state.finale==='complete')line('The First Ember.');
+    if(state.finale==='report'||reportedToElder(state))line('Brought Angel to Willowbrook.');
+    if(reportedToElder(state))line('Reported to Elder Whiskerpaw.');
+    if(['bedtime','complete'].includes(state.finale))line('Spoke with Lyra’s parents.');
+    if(state.finale==='complete')line('Chapter 1 Complete');
     if(state.quest!=='ready')line('No completed quests yet.');
     if(recentBattle)button('Recent battle log',showRecentBattle);
   }
@@ -622,7 +624,7 @@ function renderDialogue() {
   const upgrade=enhancementCue(effect);
   if (upgrade) dialogueHold=enhancementDuration(upgrade.phase,reducedMotion.matches);
   if (['halo-approach','purify-charge','purify-strike','angel-joins'].includes(effect)&&!reducedMotion.matches) dialogueHold=390;
-  if (effect==='buck-step'&&!reducedMotion.matches) dialogueHold=390;
+  if (['buck-step','ending-fade','recovery-dark','recovery-gold','recovery-wake'].includes(effect)&&!reducedMotion.matches)dialogueHold=390;
   if(effect==='recruited'||upgrade?.phase==='award')openingAudio.play('recruit');
   const portrait=byId('portrait');
   const actor=maps[state.mapId].npcs.find(npc=>!npc.object&&(npc.id===speaker||npc.name===speaker));
@@ -664,6 +666,10 @@ function act(selection) {
   }
   const before=state;
   state=interactVillage(state,data,activeMaps,selection);
+  if(before.dialogue?.next==='recovery-checkpoint'&&state.dialogue?.next==='recovery-finished'){
+    enterGame(state);
+    return;
+  }
   if (state.mapId!==before.mapId) {
     enterGame(recordTravel(before,state,data).state);
     save('auto');
@@ -683,9 +689,9 @@ function act(selection) {
     if (state.finale==='complete') {
       show('chapter-complete');
       const title=document.createElement('h1');
-      title.textContent='Chapter 1 — The First Ember';
+      title.textContent='Chapter 1 Complete';
       panel.append(title);
-      line('Chapter complete');
+      openingAudio.play('complete');
       button('Continue exploring',()=>enterGame(state));
       return;
     }
@@ -700,7 +706,7 @@ function act(selection) {
   if (state.dialogue) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
       before.difficulty!==state.difficulty || before.conversations!==state.conversations || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
-      (Object.hasOwn(springCheckpoints,before.dialogue?.next)||['spring-report','treasure',caveTreasure].includes(before.dialogue?.next)) || before.dialogue?.choice==='rest' && selection===0)) save('auto');
+      (Object.hasOwn(springCheckpoints,before.dialogue?.next)||['spring-report','treasure',caveTreasure].includes(before.dialogue?.next)) || ['rest','bedtime'].includes(before.dialogue?.choice)&&selection===0 || before.dialogue?.next==='recovery-finished')) save('auto');
   renderDialogue();
 }
 function finishTitle() {
@@ -854,6 +860,7 @@ function handleKey(event) {
     if (comparison.open&&k==='Escape') {event.preventDefault();comparison.setOpen(false);return;}
     if (comparison.contains(event.target)||event.target===byId('compare')&&['Enter',' '].includes(k)) return;
   }
+  if((scene==='play'&&state.dialogue||scene==='chapter-complete')&&event.repeat&&['Enter',' ','z'].includes(k)){event.preventDefault();return;}
   const focusedButton=event.target.closest('button');
   if (focusedButton?.getClientRects().length&&['Enter',' '].includes(k)) return;
   if(k==='r'&&!event.repeat&&scene==='play'&&!state.dialogue&&!state.chapterTitle){event.preventDefault();toggleMovement();return;}
@@ -968,14 +975,14 @@ function frame(now) {
   if (state) {
     const target=findTarget(state,activeMaps);
     const prompt=byId('prompt');
-    prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!target||target.id==='bush'&&state.quest!=='tipped'||target.id==='hazel'&&!['opening','looking','tipped'].includes(state.quest);
+    prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!target||target.id==='bush'&&state.quest!=='tipped'||target.id==='hazel'&&!state.radiantUnlocked&&!['opening','looking','tipped'].includes(state.quest);
     if (!prompt.hidden && prompt.textContent!==target.name) prompt.textContent=target.name;
     for (const follower of state.followers) {
       const old=previous.followers.find(p=>p.id===follower.id)??follower;
       const dx=follower.x-old.x,dy=follower.y-old.y;
       const facing=Object.keys(directions).find(k=>directions[k][0]===dx&&directions[k][1]===dy)??state.facing;
       const showingDoor=effect==='toward-door';
-      const flutter=['flutter','toward-door'].includes(effect)||openingPage?.[0]==='halo';
+      const flutter=['flutter','wibble-pair','toward-door'].includes(effect)||openingPage?.[0]==='halo';
       const hop=effect==='urgent-wibble' ? Math.abs(Math.sin(beat*2*Math.PI))*.32
         : flutter ? Math.sin(beat*Math.PI)*.28 : 0;
       cast.push({id:follower.id,x:mix(old.x,follower.x),
@@ -1000,9 +1007,11 @@ function frame(now) {
     cast.push({x:pose.x,y:pose.y,approach:pose,image:approachImages[plan.enemy]});
   }
   stageFinale(map,current,cast,effect,beat);
+  stageBedtime(current,cast,beat);
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
-    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat);
+    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches);
+  paintStoryFade(byId('world'),effect,beat,settings.brightEffects);
   if (effect==='wake'&&beat<1) {
     const canvas=byId('world'), ctx=canvas.getContext('2d');
     ctx.resetTransform();
@@ -1054,7 +1063,8 @@ function startBattle(encounter,guardId,options,restore) {
       recentBattle=battle.log;
       const next=finishStoryBattle(state,battle,guardId);
       enterGame(next);
-      if (!next.dialogue||battle.outcome==='defeat') save('auto',{...next,dialogue:null});
+      if(next.dialogue?.checkpoint)save('auto',next.dialogue.checkpoint);
+      else if(!next.dialogue)save('auto',next);
       if (battle.outcome==='defeat'&&!next.dialogue) inform('You wake fully recovered at your resting place. Your progress is safe.');
       if (guardId&&battle.outcome==='victory') inform('The boar shakes off the shadow and trots away.');
     }});

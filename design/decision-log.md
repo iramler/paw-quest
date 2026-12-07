@@ -334,3 +334,13 @@ Approved: manual battle dialogue, the guaranteed frantic Wing Buffet at Gaunt’
 Approved: roughly 15% fewer regular encounters before Gaunt and 50% fewer after, including post-completion, in both cave and woodland. This supersedes a permanently encounter-free cave. The matched-seed playtest implementation uses 10/20/31/41/51 regular XP because density alone made level 4 the typical direct Normal arrival. Gaunt XP and the progression curve are preserved. Exact cadence and calibrated XP require physical verification.
 
 Approved: Party cards and character details replace the standalone Upgrades menu. Auto Attack lasts one round. Ordinary menus lock during action playback. Battle speed moves to Settings. Enemy HP visibility is difficulty-dependent. Inspection disclosure and miniboss classification remain unresolved. See [Session 9–10 details and evidence](december-6-finale.md).
+
+## 2026-12-07 · Chapter 1 narrative completion
+
+The official interface title is **Paw Quest**. Chapters use numbers and the completion card is **Chapter 1 Complete**. The former chapter title remains in historical records only.
+
+[#79](https://github.com/iramler/paw-quest/issues/79) approves the mandatory awakening’s 1 HP revival for downed playable companions. Ordinary Radiant Blade and the captive-KO defeat condition retain their mechanics. [#80](https://github.com/iramler/paw-quest/issues/80) approves Wibbles and Flying Wibbles as terminology, with Halo and Angel as genderless healer-class characters. Elemental variants and replacement art remain proposed.
+
+[#81](https://github.com/iramler/paw-quest/issues/81) and [#82](https://github.com/iramler/paw-quest/issues/82) move Gaunt’s explanation before recruitment and make the Elder report, optional-timing homecoming and confirmed bedtime separate milestones. This supersedes the former post-report conclusion and residency. Angel remains playable during and after Chapter 1. The eventual Chapter 2 residency trigger stays open. The canoe footprint is solid and interactable from adjoining bankside tiles. The brook has subtle Reduced Motion-aware ripples.
+
+[#83](https://github.com/iramler/paw-quest/issues/83) approves extended first and abbreviated repeat Halo-linked defeat presentation. Ordinary Chapter 1 battles require a party containing Halo. Future combat-capable parties should include a healer Wibble except where deliberate story-specific recovery alternatives are established. The other chapter presentations remain proposals. See the [implementation and review notes](december-7-narrative.md).

@@ -105,7 +105,7 @@ def boss_paths(browser, saves):
             expect(page.locator("#prompt")).to_have_text("Confront Gaunt")
             capture(page,"gaunt-gate")
         else:
-            expect(page.locator("#prompt")).to_have_text("Reach the captive slime")
+            expect(page.locator("#prompt")).to_have_text("Reach the captive Wibble")
         page.keyboard.press("Enter")
         messages(page)
         page.get_by_role("button",name="Step forward",exact=True).click()

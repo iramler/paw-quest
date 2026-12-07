@@ -4,7 +4,7 @@ Consolidated 2026-11-28 from project conversations. Public repository explicitly
 
 ## Documents
 
-- [Chapter 1 — The First Ember](chapter-1.md)
+- [Chapter 1](chapter-1.md)
 
 - [Game and characters](game-and-characters.md)
 - [Battle interface functional specification](battle-interface.md)

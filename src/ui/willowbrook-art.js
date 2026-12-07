@@ -350,7 +350,35 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     ctx.drawImage(field,0,0,field.width/2,field.height/2);
     if (!map.zone&&mapId!=='village') stamp('threshold',map.doors[0].x,map.tiles.length-.55,1,.47);
   }
-  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0) {
+  let brookMask;
+  function paintBrookFlow(map,now,view) {
+    if(view.x>13||view.x+view.width<8)return;
+    if(!brookMask){
+      brookMask=new Path2D();
+      for(const [y,row] of map.tiles.entries()){
+        const end=row.indexOf('~',8)===8?row.lastIndexOf('~')+1:8;
+        if(end>8)brookMask.rect(8.14*tile,y*tile,(end-8.30)*tile,tile);
+      }
+    }
+    ctx.save();
+    ctx.clip(brookMask);
+    ctx.strokeStyle='#b9e1d8';
+    ctx.lineCap='round';
+    ctx.lineWidth=.045*tile;
+    for(let i=0;i<35;i++){
+      const y=(i*3.37+now*.00042)%32;
+      if(y<view.y-.25||y>view.y+view.height+.25)continue;
+      const x=8.38+(i*1.271)%3.0+Math.sin(y*.44+i)*.14;
+      const length=.18+(i%5)*.10;
+      ctx.globalAlpha=.09+.12*(.5+.5*Math.sin(now*.00066+i*2.7));
+      ctx.beginPath();
+      ctx.moveTo(x*tile,y*tile);
+      ctx.quadraticCurveTo((x+length*.58)*tile,(y-.055)*tile,(x+length)*tile,y*tile);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false) {
     const c=explorationView(map,state.mapId,x,y);
     const {zoom,width:w,height:h}=c;
     ctx.setTransform(1,0,0,1,0,0);
@@ -381,6 +409,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     } else if (state.mapId==='village') village(map,ctx);
     else if(map.zone)woodland(map,cleared);
     else interior(map);
+    if(state.mapId==='village'&&!reduced)paintBrookFlow(map,now,c);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
     const depth = [...environmentDetails,...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84}))];
     depth.sort((a,b)=>a.depth-b.depth);

@@ -1,5 +1,6 @@
 import {finaleScenes} from '../data/chapter-finale.js';
-import {recruitTemporary,dismissTemporary} from './temporary-party.js';
+import {recoveryPresentation} from '../data/defeat-recovery.js';
+import {recruitTemporary} from './temporary-party.js';
 import {finishEncounter} from './woodland.js';
 
 export const finaleDialogue=(state,scene,next=null,choice=null)=>({
@@ -12,12 +13,27 @@ export function beginGauntConfrontation(state) {
     : finaleDialogue(state,state.gauntAttempted?'retry':'confrontation','gaunt-intro','gaunt');
 }
 
-// All battle outcomes still go through the shared recovery and reward path.
+// Ordinary and scripted defeats share the same mechanical checkpoint recovery.
 export function finishStoryBattle(state,battle,guardId) {
   const next=finishEncounter(state,battle.bossStory?{...battle,radiantUnlocked:false}:battle,guardId);
-  if (!battle.bossStory) return next;
-  if (battle.outcome==='victory') return finaleDialogue(next,'purification','purification');
-  return finaleDialogue(next,battle.failure==='captive'?'captiveFailure':'gauntDefeat','gaunt-recovered');
+  if (battle.bossStory&&battle.outcome==='victory') return finaleDialogue(next,'purification','purification');
+  if (battle.outcome!=='defeat') return next;
+  const recovery=recoveryPresentation(battle.party,state.recoverySeen??[]);
+  if (!recovery) return next;
+  const verdict=battle.bossStory?finaleScenes[battle.failure==='captive'?'captiveFailure':'gauntDefeat']:[];
+  return {...state,party:battle.party,dialogue:{
+    lines:[...verdict,...recovery.before],page:0,next:'recovery-checkpoint',checkpoint:next,recovery,
+  }};
+}
+
+export function showRecoveryCheckpoint(dialogue) {
+  return {...dialogue.checkpoint,dialogue:{
+    lines:dialogue.recovery.after,page:0,next:'recovery-finished',recovery:dialogue.recovery.key,
+  }};
+}
+
+export function markRecoverySeen(state,key) {
+  return {...state,recoverySeen:[...new Set([...(state.recoverySeen??[]),key])]};
 }
 
 export function commitPurification(state,data) {
@@ -30,12 +46,12 @@ export function welcomeAngel(previous,next) {
   return {...next,finale:'report'};
 }
 
-export function finishChapter(state){
-  return {...dismissTemporary(state,'angel'),finale:'complete'};
-}
+export const reportedToElder=state=>['homecoming','bedtime','complete'].includes(state.finale);
 
 export function chapterObjective(state) {
   if(state.finale==='escort') return 'Bring Angel back to Willowbrook.';
   if(state.finale==='report') return 'Tell Elder Whiskerpaw what happened.';
+  if(state.finale==='homecoming') return 'Go home and speak with Lyra’s parents.';
+  if(state.finale==='bedtime') return 'Go to bed when you’re ready to end Chapter 1.';
   if(state.finale==='complete') return 'Chapter 1 complete. Willowbrook and the trail are open to explore.';
 }

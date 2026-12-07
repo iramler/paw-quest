@@ -51,3 +51,39 @@ export function paintPurification(ctx,cast,effect,beat,tile) {
   }
   ctx.restore();
 }
+
+export function stageBedtime(state,cast,beat) {
+  if(state.dialogue?.next!=='chapter-finish')return;
+  const entering=state.dialogue.page===0;
+  const progress=entering?beat:1;
+  for(const [id,x,y] of [['lyra',1.65,2.53],['halo',2.27,2.64],['angel',2.88,2.60]]){
+    const actor=cast.find(member=>member.id===id);
+    if(!actor)continue;
+    actor.x+=(x-actor.x)*progress;
+    actor.y+=(y-actor.y)*progress;
+    actor.facing='down';
+    if(id==='lyra')actor.crouching=progress===1;
+  }
+}
+
+export function paintStoryFade(canvas,effect,beat,brightEffects) {
+  const alpha={
+    'ending-fade':beat,'recovery-dark':.9*beat,'recovery-darkness':.9,
+    'recovery-gold':.9,'recovery-blackout':1,'recovery-wake':1-beat,
+  }[effect];
+  if(!alpha)return;
+  const ctx=canvas.getContext('2d'), {width,height}=canvas;
+  ctx.save();
+  ctx.resetTransform();
+  ctx.fillStyle='rgba(0,0,0,'+alpha+')';
+  ctx.fillRect(0,0,width,height);
+  if(effect==='recovery-gold'&&brightEffects){
+    const x=width*.5,y=height*.43;
+    const light=ctx.createRadialGradient(x,y,0,x,y,height*.41);
+    light.addColorStop(0,'rgba(240,199,106,'+(.52*beat)+')');
+    light.addColorStop(1,'rgba(240,199,106,0)');
+    ctx.fillStyle=light;
+    ctx.fillRect(0,0,width,height);
+  }
+  ctx.restore();
+}

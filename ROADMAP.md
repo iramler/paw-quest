@@ -1,6 +1,6 @@
-# Paw Quest RPG development roadmap
+# Paw Quest development roadmap
 
-The release goal is a complete, playable Chapter 1, **The First Ember**, for the Christmas playtest. The [live game](https://iramler.github.io/paw-quest/willowbrook/) runs from Lyra waking in Willowbrook through the Woodland Trail, Gaunt’s Cave and the [Chapter 1 finale](design/chapter-1-finale.md). The [combat sandbox](https://iramler.github.io/paw-quest/sandbox/) and [visual comparison](https://iramler.github.io/paw-quest/willowbrook-visual/) are separate test surfaces.
+The release goal is a complete, playable Chapter 1 for the Christmas playtest. The [live game](https://iramler.github.io/paw-quest/willowbrook/) runs from Lyra waking in Willowbrook through the Woodland Trail, Gaunt’s Cave and the [Chapter 1 finale](design/chapter-1-finale.md). The [combat sandbox](https://iramler.github.io/paw-quest/sandbox/) and [visual comparison](https://iramler.github.io/paw-quest/willowbrook-visual/) are separate test surfaces.
 
 [Design index](design/README.md) · [Open decisions](design/unresolved-decisions.md) · [Development workflow](DEVELOPMENT.md) · [GitHub Issues](https://github.com/iramler/paw-quest/issues)
 
@@ -24,6 +24,10 @@ The [implementation and feedback matrix](design/december-5-playtest.md) covers #
 ## December 6 finale refinement
 
 The [Sessions 9–10 review](design/december-6-finale.md) covers Gaunt’s scripted battle and Radiant Blade awakening, Angel’s temporary playable role, the Party and battle control changes, and reduced encounter rates. Physical verification remains open, including Hard arrivals and the Willowbrook homecoming.
+
+## December 7 narrative completion
+
+The [latest playtest pass](design/december-7-narrative.md) adds the approved Gaunt report, homecoming and confirmed bedtime. Angel remains playable through completion. Reverify migrated saves, both Halo-linked recovery scenes and the shoreline on physical devices.
 
 ## Current Chapter 1 baseline
 

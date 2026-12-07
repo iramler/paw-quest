@@ -1,0 +1,37 @@
+# December 7 Chapter 1 narrative and playtest pass
+
+**Status · Implemented.** This pass uses the user’s December 7 title decision and the approved issues below. Next acceptance step is a physical-device regression run. The [canonical dialogue](dialogue/chapter-1.md#approved-post-gaunt-scripts) and [save rules](exploration-and-saving.md#chapter-1-completion-and-defeat-presentation) describe the current game.
+
+| Issue | Implementation |
+|---|---|
+| [#79](https://github.com/iramler/paw-quest/issues/79) | When Gaunt reaches physical defeat, any downed playable participants rise at exactly 1 HP before the mandatory Radiant Blade selection. The captive KO still causes defeat first. Awakening stays free, normal combos still check HP and MP, and existing cinematic timing and effects remain in place. |
+| [#80](https://github.com/iramler/paw-quest/issues/80) | Halo and Angel are genderless healer-class Flying Wibbles. Opening narration, Whiskerpaw’s tutorial, the captive objective and its inspection text use current terms. Ordinary enemy slimes, assets and save IDs retain their existing treatment. Future variants are described as proposals. |
+| [#81](https://github.com/iramler/paw-quest/issues/81) | Chapter 1 keeps Angel in the playable party after completion, including on reloading old completed saves. No separate Angel actor appears at the well. The canoe’s four-tile footprint blocks movement and shares that footprint with the existing inspection. The brook has a light, clipped surface animation. Reduced Motion suppresses it. The optional jumping fish is deferred. |
+| [#82](https://github.com/iramler/paw-quest/issues/82) | Gaunt’s approved explanation plays before Angel is named. After the voluntary return, report to Whiskerpaw, then speak to either parent for the once-only homecoming. Repeats remain available. The bed offers ordinary recovery or a separately confirmed ending. Hazel, Buck, Thimble, Velma, Moss, Dagur, Heather and Eugene use the approved post-Gaunt scripts. The siblings’ No response can repeat indefinitely. Dock keeps the existing conversation. |
+| [#83](https://github.com/iramler/paw-quest/issues/83) | The first defeat uses the extended Halo-linked dialogue and subsequent defeats use the abbreviated version. Gaunt’s unique defeat action precedes recovery on both paths. The same version applies when Halo is knocked out. The reusable presentation selector keys on party membership and seen history. Later chapters’ healer Wibble constraint and alternate recovery proposals are recorded without implementing them. |
+| Title decision | Landing page, in-game start screen, intro card, Journal, save labels and the completion screen use **Paw Quest**, **Chapter 1**, or **Chapter 1 Complete**, as appropriate. The historical title is retained in the decision log. |
+
+## Save migration and working choices
+
+- Pre-Halo and pre-boss version 1 saves retain their current progress and party. After the rescue Angel’s current HP, MP, position and shared level are preserved. The older `resident` stage means the report is still pending and migrates to `report` with Angel playable.
+- A previously completed adventure remains complete, at its saved position. If its old two-member party already dismissed Angel, loading restores Angel at the current shared level and XP, with full resources and the existing half-Halo core stats. It grants no XP, treasure or other rewards. The report, homecoming and ending do not replay for that save. New `homecoming` and `bedtime` saves continue at their respective steps.
+- Autosave commits the report, homecoming and confirmed ending independently. The chapter ending itself advances story only. Choose **Rest and recover** for the normal recovery and checkpoint effect. Cancel and No exit to exploration.
+- Legacy adventurers standing on a new canoe collision tile move to an adjacent walkable tile. Movement and inspection use the same footprint. A restored follower on an invalid tile rejoins the leader.
+- The first-defeat flag defaults to unseen in legacy saves. When defeat resolves, an autosave puts the party at its full-resource checkpoint. The presentation swaps to that checkpoint on the blackout page and marks the sequence seen at its final page. Reloading during it resumes the safe checkpoint with the first extended scene still eligible on a later defeat.
+- The ending uses existing character sprites, bed staging and a quiet two-note cue through the existing sound effects mixer. A specific bedtime recording is still open. Post-Gaunt villagers without a separate repeat script repeat the approved interaction. The first encounter of each conversation keeps existing dialogue gating.
+
+## Verification
+
+- `npm test` passed all 182 tests and covers legacy version 1 saves, both awakening participants, preservation of captive failure, the mandatory explanation, all story stages, postcompletion leveling, exact canonical dialogue pages, NPC repeats, the siblings’ choice loop, and canoe collision and inspection.
+- `npm run --silent simulate -- 1000 42 starting-resources` produced identical results in all **60** sandbox configurations. The nine production route comparisons from `node tools/simulate-december-6.mjs 120` also matched merged PR #78, with 120 seeds per difficulty and route. The dedicated tests isolate the intentional pre-selection revival change.
+- Continuous Chromium routes from new games used seeds **42002** and **42001**. They resolved **33** and **37** encounters, respectively, reached the bedtime completion save with all three members, and covered both the direct route and Quartz Hollow. Browser clocks were accelerated. Staged checks include touchscreen and simulated controller on small landscape layouts, Extra Large text, home rest versus ending, No and Back, held keyboard input, legacy save and captive defeat, and the repeatable Wibble dialogue.
+- [Runtime screenshots](screenshots/chapter-1-narrative) show the Gaunt rescue, family homecoming, mobile bedtime confirmation, Chapter 1 Complete, the first defeat, canoe interaction and the siblings’ choice. Physical controller hardware, phone performance and audible mix remain unverified.
+
+## Remaining continuity and physical checks
+
+The approved Elder report says Angel ran out of magic. An unusually fast defeat can force Gaunt’s frenzy before all of the captive’s MP is spent. Gaunt’s opening apology says he remembers the pain, then nothing, before the approved explanation shares fragments of how he changed. The approved dialogue and combat behavior are retained for the upcoming continuity audit. The return Trail Keeper still suggests the Elder report if spoken to after it, consistent with the earlier approved return script. Angel’s Chapter 2 departure trigger and separate resident staging remain open.
+
+1. Finish Gaunt with either Lyra or Halo down and verify the 1 HP revival, explanation and naming in order. Test captive defeat in a separate attempt.
+2. Walk into Willowbrook, talk to Buck and the villagers if desired, and verify that the party can go straight to Whiskerpaw or explore. Try several No answers with Dagur and Heather.
+3. Speak to either parent, use ordinary rest once, and cancel the bedtime confirmation. Then confirm the ending, reload and verify Angel remains playable.
+4. Trigger a first and repeat knockout, including on a three-member run, and verify recovery at the correct checkpoint. Retest the canoe from several sides, the brook with Reduced Motion, and the bedtime cue in the normal audio mix.

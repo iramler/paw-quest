@@ -1,5 +1,7 @@
 # Sessions 9–10 · Gaunt finale and Angel’s return
 
+Historical PR #78 report. The [December 7 narrative revision](december-7-narrative.md) supersedes the post-report ending, Angel’s Chapter 1 residency and the earlier species terminology.
+
 Status **Implemented**. Physical regression and audiovisual acceptance remain open in [#47](https://github.com/iramler/paw-quest/issues/47). The level-6 encounter succeeded during the prior physical test. This branch implements the later approvals in [#75](https://github.com/iramler/paw-quest/issues/75) and [#76](https://github.com/iramler/paw-quest/issues/76). Independent dialogue portraits remain [#77](https://github.com/iramler/paw-quest/issues/77).
 
 | Feedback | Implementation |

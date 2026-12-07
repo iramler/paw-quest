@@ -12,6 +12,6 @@ This directory separates narrative scripts from gameplay specifications and runt
 
 ## Scripts
 
-- [Chapter 1 — The First Ember](chapter-1.md)
+- [Chapter 1](chapter-1.md)
 
 Add later chapter and recurring-dialogue files as material develops.
