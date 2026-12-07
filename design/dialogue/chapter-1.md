@@ -1,4 +1,4 @@
-# Chapter 1 — The First Ember: dialogue workshop
+# Chapter 1 dialogue
 
 Approved Willowbrook script, 2026-11-30. See [chapter specification](../chapter-1.md). Scenes 01–05 supersede earlier draft opening dialogue and recruitment staging. Later scenes remain draft. Halo and Angel communicate nonverbally through wibbles and movement.
 
@@ -51,7 +51,7 @@ No Lyra response. Rotate on each interaction, persist index in save, loop: Waffl
 - Mirror: recurring sparkle; prompt **Change Difficulty**. Lyra: “What kind of adventure am I ready for?” Easy (“A more forgiving adventure.”), Normal (“A balanced adventuring experience.”), Hard (“A more challenging adventure.”). Normal default; optional; available throughout game by returning home; save selection; no story reset.
 
 ### Chapter title
-First exit from house: camera briefly centers on Willowbrook; village music begins. Overlay **CHAPTER I — The First Ember**, subtle ember motif, once per save. Wait for Continue or the normal confirm input, then dismiss the overlay. This supersedes the automatic three-second timer.
+First exit from house: camera briefly centers on Willowbrook; village music begins. Overlay **Chapter 1**, subtle ember motif, once per save. Wait for Continue or the normal confirm input, then dismiss the overlay. This supersedes the automatic three-second timer.
 
 ## Scene 02 — Whiskerpaw's Request
 
@@ -381,7 +381,7 @@ Trigger: interact with rustling bush after Hazel's tip.
 
 **Lyra:** It's okay. You can come out.
 
-*Small winged slime cautiously emerges on the west side of the bush.*
+*A small Flying Wibble cautiously emerges on the west side of the bush.*
 
 **Lyra:** Oh! Aren't you adorable? And look at that little halo!
 
@@ -423,13 +423,13 @@ Player control resumes; Halo follows; bush stops rustling; objective return to W
 
 *Whiskerpaw leans forward to examine Halo. His eyes widen in recognition.*
 
-**Whiskerpaw:** An angel slime! My goodness. I haven't seen one of your kind in many years.
+**Whiskerpaw:** A Flying Wibble! My goodness. I haven't seen one of your kind in many years.
 
 **Lyra:** This is Halo! I found Halo hiding in a bush.
 
 *Whiskerpaw strokes his chin.*
 
-**Whiskerpaw:** How curious. Angel slimes rarely venture this close to our village.
+**Whiskerpaw:** How curious. Flying Wibbles rarely venture this close to our village.
 
 **Lyra:** I think Halo is lost.
 
@@ -477,7 +477,7 @@ Player control resumes; Halo follows; bush stops rustling; objective return to W
 
 **Whiskerpaw:** Come to think of it, I'm not entirely sure what he does like.
 
-**Lyra:** Maybe he likes angel slimes!
+**Lyra:** Maybe he likes Flying Wibbles!
 
 **Halo:** Wibble!
 
@@ -606,7 +606,7 @@ Both lead to farewell.
 
 *Halo gives a flutter.*
 
-**Whiskerpaw:** Angel slimes are particularly gifted at healing.
+**Whiskerpaw:** Flying Wibbles with halos are particularly gifted at healing.
 
 *Lyra turns toward Halo with an excited smile.*
 
@@ -686,11 +686,11 @@ Whiskerpaw’s farewell completes mentor authorization. Buck keeps the entrance 
 
 ## Later scenes — provisional drafts retained
 
-### Angel — Gaunt's cave
+### Historical confrontation draft
 
-Trigger: confrontation before the boss battle.
+Superseded by the [production confrontation](../../src/data/chapter-finale.js). The captive is unnamed before Lyra names Angel during the rescue.
 
-*Halo trembles at the sight of the captive angel slime.*
+*Halo trembles at the sight of the captive Flying Wibble.*
 
 **Lyra:** Another one? Halo, do you know this little one?
 
@@ -708,9 +708,9 @@ Trigger: confrontation before the boss battle.
 
 Draft presentation: identify the captive as Angel in the battle interface from this point onward. Gaunt's lines may need refinement to reflect his established pain, confusion and fear of losing Angel's relief, rather than deliberate cruelty.
 
-### After purification
+### Rescue and naming
 
-*After Gaunt is cleansed and releases Angel:*
+After Gaunt is cleansed, releases the captive and gives the approved explanation below:
 
 **Lyra:** You're safe now. Look! You have a halo, just like your friend. How about I call you Angel?
 
@@ -718,22 +718,428 @@ Draft presentation: identify the captive as Angel in the battle interface from t
 
 *Halo spins in the air, wings fluttering. A burst of delighted wibbles fills the cavern.*
 
-Angel joins as a temporary playable companion. Whiskerpaw offers a place in Willowbrook during the report, and Angel leaves the playable party to become a permanent resident.
+Angel joins the playable party and remains through Chapter 1, including after completion. The report, homecoming and bedtime scripts below govern the ending.
 
-## Future dialogue work
+## Approved post-Gaunt scripts
 
-Woodland tutorial, beaver and foothills lines exist in the playable route. Confirm any final script refinements separately. The rescue and optional Gaunt conversation are approved in [#75](https://github.com/iramler/paw-quest/issues/75). [#76](https://github.com/iramler/paw-quest/issues/76) governs gender-neutral wording and Angel’s playable return. Exact staging of the battle dialogue and the wider ending remain subject to playtest.
+[Issue #82](https://github.com/iramler/paw-quest/issues/82) supplies the following pages. Each paragraph is its own manually advanced page. Gaunt’s explanation occurs after purification and before naming Angel. Once the rescue sequence has completed, the earlier remorse pages can be revisited by speaking to Gaunt. No NPC initiates dialogue by entering Willowbrook.
 
-## Finale playtest script and approval boundaries
+### Gaunt’s explanation
 
-The story order, characters’ motivations, nonverbal communication, purification, escort, eventual village residency and Whiskerpaw’s instructions are approved. Exact wording from the earlier draft remains provisional. The production branch uses the [reviewable sequence](../../src/data/chapter-finale.js). Treat the following as playtest wording and staging pending review.
+**Gaunt:** I'm not as young as I used to be. Hunting has become harder, and my wings tire more quickly.
 
-| Beat | Current proposal |
-|---|---|
-| Confrontation | A faint wibble draws Halo toward the captive. Gaunt says, “Stay back! The pain only stops when the little one is near. Please, don’t take it away.” Lyra promises to free the captive. The player can step forward or wait. |
-| Retry | After a committed attempt, Halo answers the captive’s wibble and Lyra says, “We’re here to help.” The player can back away again. |
-| Defeat | A brief italicized action, distinct when Gaunt’s enraged wind takes over, followed by waking fully recovered at the existing checkpoint. The Guiding Light concept remains open in [#39](https://github.com/iramler/paw-quest/issues/39). |
-| Purification and rescue | Gaunt’s first forced heal and frantic attack each pause for dialogue. After he falls, Lyra and Halo combine powers. The player selects Radiant Blade in battle, learns the ability after purification, and then names Angel in the exploration rescue scene. See the exact rescue exchange above. |
-| Return and closing | Lyra and Angel reach Willowbrook together. Lyra reports to Whiskerpaw, who offers Angel a place to stay. Angel leaves the party and settles near the well. He recalls something he once saw and says, “You’ve both done more than enough for one day. Get some rest, Lyra, and come see me in the morning.” A dismissible chapter title card follows. |
+**Gaunt:** I wished I could be as strong as I was in my younger days.
 
-The final cottage placement, parents’ exchange, overnight staging and permanent ending presentation remain open for approval. This playable pass leaves the party at Whiskerpaw’s cottage and allows continued exploration immediately. No next-chapter quest begins.
+*Gaunt looks down at the ground.*
+
+**Gaunt:** Then something changed. I felt stronger, but I was also angrier... angrier than I'd ever been before.
+
+**Gaunt:** That little creature... I could feel its magic. Somehow, I thought it would make me even stronger.
+
+*Gaunt lowers his head.*
+
+**Gaunt:** What a foolish old bat I've become. I'm truly sorry.
+
+### First report to Elder Whiskerpaw
+
+**Elder Whiskerpaw:** Ah, Lyra! Welcome back! Were you able to find Gaunt?
+
+**Lyra:** We were! But something was terribly wrong with him.
+
+*Whiskerpaw tilts his head.*
+
+**Elder Whiskerpaw:** Oh? What happened?
+
+**Lyra:** He was keeping this little Flying Wibble in his cave. He said its magic was the only thing that made his pain go away.
+
+**Elder Whiskerpaw:** His pain...? Was he injured?
+
+**Lyra:** I don't think so. There was a strange shadow surrounding him. He wouldn't let us near Angel, and when Angel ran out of magic, he became even angrier!
+
+*Whiskerpaw's expression grows serious.*
+
+**Elder Whiskerpaw:** A shadow...?
+
+*Whiskerpaw pauses for a moment.*
+
+**Elder Whiskerpaw:** Tell me, Lyra. How did you manage to rescue the little one?
+
+**Lyra:** We fought Gaunt, but even after we defeated him, the shadow wouldn't let him go.
+
+**Elder Whiskerpaw:** Even after his defeat...
+
+*Whiskerpaw strokes his chin.*
+
+**Elder Whiskerpaw:** What happened next?
+
+**Lyra:** Something amazing! Halo's magic flowed into my sword, and it began to glow!
+
+*Halo gives an enthusiastic wibble.*
+
+**Lyra:** We struck Gaunt with it, and the shadow disappeared!
+
+**Elder Whiskerpaw:** Your sword and Halo's magic... working together?
+
+**Lyra:** Yes! We call it Radiant Blade!
+
+**Elder Whiskerpaw:** Radiant Blade... A fitting name indeed.
+
+*Whiskerpaw looks thoughtfully at Halo.*
+
+**Elder Whiskerpaw:** And how was Gaunt afterward?
+
+**Lyra:** Much better! He told us that he was getting older and wished he could be as strong as he used to be.
+
+**Elder Whiskerpaw:** Ah, a feeling I know rather well.
+
+**Lyra:** Somehow, he became stronger, but it also made him angry. He seemed really sorry about everything he'd done.
+
+*Whiskerpaw grows quiet.*
+
+**Elder Whiskerpaw:** I see...
+
+*For a moment, Whiskerpaw seems lost in thought.*
+
+**Elder Whiskerpaw:** This reminds me of something I encountered many years ago. I had hoped never to see it again.
+
+**Lyra:** What was it?
+
+**Elder Whiskerpaw:** I'm not certain yet, Lyra. I'll need some time to think.
+
+*Angel gives a little wibble. Whiskerpaw smiles and turns toward the two Flying Wibbles.*
+
+**Elder Whiskerpaw:** But where are my manners? I haven't even asked our new friend's name!
+
+**Lyra:** This is Angel!
+
+*Halo and Angel flutter happily around one another.*
+
+**Elder Whiskerpaw:** Well, Angel, welcome to Willowbrook. I suspect you're in very good company.
+
+*Angel nestles beside Halo.*
+
+**Elder Whiskerpaw:** You've all done wonderfully today. I'm very proud of you.
+
+**Lyra:** Thank you!
+
+**Elder Whiskerpaw:** Now, go home and get some rest, Lyra. Come see me in the morning. We have much to discuss.
+
+*Halo gives a sleepy little wibble.*
+
+**Elder Whiskerpaw:** It seems Halo agrees!
+
+*Whiskerpaw chuckles warmly.*
+
+**Lyra:** Goodnight, Elder Whiskerpaw!
+
+### Whiskerpaw after the report
+
+**Elder Whiskerpaw:** You've earned yourself a good night's rest, Lyra. Go on home now. We'll talk more in the morning.
+
+### Homecoming with either parent
+
+**Mom:** Lyra! You're home!
+
+*Mom pulls Lyra into a hug before straightening her cape.*
+
+**Dad:** And welcome home to you too, Hilo!
+
+**Lyra:** Halo, Dad.
+
+**Dad:** That's what I said. Hilo.
+
+*Lyra rolls her eyes.*
+
+**Mom:** So, how was your adventure?
+
+**Lyra:** Halo and I went into the woods. We helped a bat named Gaunt and rescued another little creature just like Halo!
+
+**Dad:** Another one? What did you name that one?
+
+**Lyra:** Angel.
+
+**Dad:** Well, I'm glad you and Hilo were able to help Angle.
+
+**Lyra:** Daaaaad!
+
+*Halo gives a cheerful wibble.*
+
+**Mom:** I'm proud of both of you. Helping others isn't always easy, especially when they're frightened or hurting.
+
+**Dad:** You must have worked up quite an appetite. Waffles?
+
+**Lyra:** I think I just want to go to bed.
+
+**Mom:** Of course, sweetheart. You've had a big day.
+
+**Dad:** Goodnight, Lyra. Goodnight, Hilo.
+
+**Lyra:** HALO!
+
+*Dad grins.*
+
+### Parents after homecoming
+
+**Mom:** You've had quite a day, sweetheart. Why don't you get some rest? Your adventures can wait until tomorrow.
+
+**Dad:** Sleep well, Lyra! You too, Hilo and Angle!
+
+**Lyra:** Dad!
+
+*Dad grins.*
+
+### Bedtime
+
+*Lyra climbs into bed and lets out a long, tired sigh.*
+
+**Lyra:** That was quite an adventure, wasn't it, Halo?
+
+*Halo gives a sleepy little wibble.*
+
+**Lyra:** I'm really glad I found you.
+
+*Halo nestles beside Lyra. Angel flutters over and settles beside Halo.*
+
+**Lyra:** Goodnight, Halo. Goodnight, Angel.
+
+*Two quiet wibbles fill the room.*
+
+*Before long, all three are fast asleep.*
+
+*Fade to black.*
+
+Chapter 1 Complete
+
+Once the report and homecoming are complete, the bed offers **Rest and recover**, **Go to sleep — End Chapter 1**, and **Cancel**. Ordinary rest is the existing recovery interaction. Choosing to sleep asks, “Are you ready to end Chapter 1? You can continue exploring after completing the chapter.” The player chooses **Yes** or **No**. Yes plays the bedtime scene and saves completion. No or Back returns control without advancing the story. The bed then returns to its ordinary recovery interaction.
+
+### Willowbrook after purification
+
+These optional interactions persist after chapter completion. Buck has a separate post-report state. Dock retains the earlier dialogue. Dagur and Heather’s No branch returns to the same choice every time.
+
+#### Hazel
+
+**Hazel:** Oh, hello, Lyra! How's your little friend doing?
+
+*Hazel notices Angel.*
+
+**Hazel:** Goodness! There are two of them now!
+
+**Lyra:** This is Angel! Halo and I found Angel in a cave deep in the woods.
+
+*Halo and Angel give cheerful wibbles.*
+
+**Hazel:** Well, isn't that lovely! To think it all started with a little noise in that bush.
+
+*Hazel glances toward the bush.*
+
+**Hazel:** I suppose I'd better keep an ear out for any more wibbles!
+
+#### Buck — before report
+
+**Buck:** Welcome back, you two!
+
+*Buck notices Angel and lowers his head for a closer look.*
+
+**Buck:** Oh! Make that you three!
+
+**Lyra:** This is Angel! Halo and I rescued Angel from a cave deep in the woods.
+
+**Buck:** Rescued? Sounds like you've had quite an adventure!
+
+**Lyra:** We sure have!
+
+**Buck:** Well, I'm glad you're all back safe and sound. Elder Whiskerpaw will be happy to see you.
+
+*Buck gives the three adventurers an approving nod.*
+
+After report:
+
+**Buck:** Quite the little adventuring party you've got there, Lyra! Remember to look after each other out there.
+
+#### Thimble
+
+*Thimble proudly adjusts her oversized hat.*
+
+**Thimble:** Welcome back, Lyra! Do you notice anything different about me?
+
+*Lyra looks at Thimble.*
+
+**Lyra:** Did you get a new hat?
+
+**Thimble:** No! I've been standing on my tiptoes all afternoon.
+
+**Lyra:** Doesn't that make your feet tired?
+
+*Thimble lowers herself onto her heels.*
+
+**Thimble:** Terribly. Being tall is exhausting.
+
+*Thimble sighs and adjusts her hat.*
+
+#### Velma
+
+*Velma looks around, seemingly searching for something.*
+
+**Lyra:** Have you lost your glasses again?
+
+**Velma:** Oh, no! I've learned my lesson. I haven't taken them off all day.
+
+**Lyra:** What are you looking for, then?
+
+**Velma:** My book. I was reading it just a moment ago. Its disappearance is quite a mystery!
+
+*Lyra points toward the book tucked under Velma's arm.*
+
+**Velma:** Oh! There it is!
+
+**Lyra:** Mystery solved!
+
+**Velma:** You're quite the detective, Lyra!
+
+*Velma happily resumes reading her book.*
+
+#### Moss
+
+*Moss carefully counts the flowers in the flower bed.*
+
+**Moss:** One, two, three, four.
+
+**Lyra:** You've got it!
+
+**Moss:** I've been practicing!
+
+*Moss notices Halo and Angel.*
+
+**Moss:** Oh! You have three little friends now!
+
+**Lyra:** Two, Moss.
+
+*Moss looks at Halo, then Angel.*
+
+**Moss:** Oh, dear. I suppose I need more practice.
+
+*Moss returns to counting the flowers.*
+
+#### Dagur and Heather
+
+*Dagur and Heather are flapping their arms and making wibbling noises.*
+
+**Dagur:** WIBBLE!
+
+**Heather:** WIBBLE WIBBLE!
+
+**Lyra:** What are you two doing?
+
+**Heather:** We're pretending to be Flying Wibbles!
+
+**Dagur:** We're learning their language.
+
+**Heather:** I think I'm getting pretty good at it!
+
+*Heather approaches Halo.*
+
+**Heather:** Wibble wibble wibble?
+
+*Halo tilts slightly to one side.*
+
+**Halo:** Wibble?
+
+**Heather:** See? Halo understood me!
+
+**Dagur:** Lyra, do you think we can speak Wibble?
+
+Choice Yes/No.
+
+No branch:
+
+*Heather looks determined.*
+
+**Heather:** WIBBLE WIBBLE WIBBLE!
+
+**Heather:** How about now?
+
+Return to Yes/No indefinitely; no automatic Yes.
+
+Yes branch:
+
+**Dagur:** I knew it!
+
+**Heather:** We're practically experts!
+
+*The siblings run off, wibbling excitedly at one another.*
+
+*Lyra looks at Halo.*
+
+**Lyra:** Did you understand any of that?
+
+*Halo slowly shakes from side to side.*
+
+*Lyra giggles.*
+
+Preserve existing dialogue input gating and cancellation conventions; test repeated No and eventual Yes.
+
+#### Eugene
+
+*Eugene watches Dagur and Heather running around the well.*
+
+**Eugene:** They've been making those ridiculous noises all afternoon.
+
+**Lyra:** They're pretending to be Flying Wibbles!
+
+**Eugene:** I know. They asked me to join them.
+
+**Lyra:** Why didn't you?
+
+**Eugene:** I'm much too mature for that sort of thing.
+
+*Halo gives a cheerful wibble.*
+
+*Eugene glances around to make sure nobody is watching.*
+
+**Eugene:** Wibble.
+
+*Halo wibbles back.*
+
+**Eugene:** Don't tell those two.
+
+*Lyra giggles.*
+
+#### Dock
+
+Unchanged.
+
+## Defeat recovery
+
+[Issue #83](https://github.com/iramler/paw-quest/issues/83) approves the following first and later sequences. Gaunt’s encounter-specific action prefaces the sequence. See [checkpoint behavior](../exploration-and-saving.md).
+
+### First total party knockout
+
+*The last adventurer falls, and the world slowly fades into darkness.*
+
+*A faint wibble echoes through the darkness.*
+
+*A warm, golden light begins to glow.*
+
+*Fade to black. Return to the designated resting place.*
+
+*Lyra slowly opens her eyes.*
+
+**Lyra:** Huh? How did we get back here?
+
+*Halo floats nearby, looking just as puzzled as Lyra.*
+
+**Lyra:** Was that you, Halo?
+
+*Halo gives a curious little wibble.*
+
+*The party has fully recovered.*
+
+### Subsequent total party knockouts
+
+*A faint wibble echoes through the darkness.*
+
+*A warm, golden light surrounds the fallen adventurers.*
+
+*Fade to black. Return to the designated resting place.*
+
+*The party has fully recovered.*

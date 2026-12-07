@@ -14,7 +14,7 @@ export function gauntAction(actor,state,data,rng,cue){
    cue?.({type:'dialogue',scene:'forcedHealing'});
   }
   angel.mp-=b.angelMpCost;
-  const action='Gaunt squeezes '+(state.bossStory?'the captive slime':angel.name)+'!';
+  const action='Gaunt squeezes '+(state.bossStory?'the captive Wibble':angel.name)+'!';
   cue?.({type:'action',actor:actor.id,skill:'heal',targets:[actor.id],narration:action});
   const before=actor.hp;actor.hp=heal(actor.hp,actor.stats.hp,b.heal);
   state.log.push(action+' Gaunt recovers '+(actor.hp-before)+' HP.');
@@ -27,7 +27,7 @@ export function gauntAction(actor,state,data,rng,cue){
 }
 export function angelWibble(actor,state,cue){
  const fraction=actor.mp/actor.stats.mp;
- const name=state.bossStory?'The captive slime':actor.name;
+ const name=state.bossStory?'The captive Wibble':actor.name;
  const narration=fraction>.5?name+' wibbles nervously.':fraction>0?name+' gives a weary wibble.':name+' barely manages an exhausted wibble.';
  state.log.push(narration);
  if(state.bossStory)cue?.({type:'action',actor:actor.id,skill:'wibble',narration});
@@ -36,7 +36,7 @@ export function gauntOutcome(state,cue){
  const angel=state.foes.find(a=>a.definition==='angel'),gaunt=state.foes.find(a=>a.definition==='gaunt');
  if(!angel.hp){
   state.failure='captive';
-  const narration=(state.bossStory?'The captive slime':'Angel')+' collapses. Gaunt unleashes an enraged Wing Buffet!';
+  const narration=(state.bossStory?'The captive Wibble':'Angel')+' collapses. Gaunt unleashes an enraged Wing Buffet!';
   cue?.({type:'action',actor:gaunt.id,skill:'wing_buffet',targets:state.party.filter(hero=>hero.hp>0).map(hero=>hero.id),narration});
   state.log.push(narration);for(const a of state.party){if(a.hp>0)state.log.push(a.name+' is knocked out!');a.hp=0;}
   cue?.({type:'impact'});

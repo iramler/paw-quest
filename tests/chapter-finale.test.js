@@ -3,14 +3,14 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {data,departedParty,route} from '../tools/simulate-trail.mjs';
 import {maps,villageMap} from '../src/data/willowbrook.js';
-import {finaleScenes,angelResident} from '../src/data/chapter-finale.js';
+import {finaleScenes} from '../src/data/chapter-finale.js';
 import {caveSpringCheckpoint,caveZone} from '../src/data/gaunt-cave.js';
 import {deriveStats,cumulativeXp} from '../src/engine/calculations.js';
 import {awakenRadiantBlade,attemptFlee,resolvePartyRound,canRadiant} from '../src/engine/party-battle.js';
 import {gauntAction} from '../src/engine/gaunt.js';
 import {beginEncounter,recordTravel} from '../src/engine/woodland.js';
 import {finishStoryBattle} from '../src/engine/chapter-finale.js';
-import {dialogueChoices,interactVillage,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
+import {canCancelDialogue,cancelVillageDialogue,dialogueChoices,interactVillage,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
 import {createBattlePlayback} from '../src/ui/battle-playback.js';
 import {createBattleSession} from '../src/ui/battle-session.js';
 import {enemyHealthVisible} from '../src/ui/battle-interface-view.js';
@@ -57,8 +57,8 @@ test('old version 1 arrival accepts a deliberate confrontation and declining per
   assert.equal(act(state).dialogue.lines,finaleScenes.confrontation);
   assert.deepEqual(choose(state,1),state);
   const begun=start(state);
-  assert.equal(begun.battle.foes[1].name,'Captive slime');
-  assert.deepEqual(begun.battle.log,['Free the captive slime.']);
+  assert.equal(begun.battle.foes[1].name,'Captive Wibble');
+  assert.deepEqual(begun.battle.log,['Free the captive Wibble.']);
   assert.equal(begun.state.gauntAttempted,true);
   assert.throws(()=>attemptFlee(begun.battle,data,()=>0),/Cannot flee/);
   assert.equal(explorationMusic(begun.state,maps.gaunt_room),'gaunt');
@@ -112,7 +112,8 @@ test('captive failure overrides a simultaneous KO and ambush effects play before
   const playback=createBattlePlayback(begun.battle,events);
   assert.equal(playback.frame(playback.duration).state.party.every(a=>a.hp===0),true);
   const recovered=finishStoryBattle(begun.state,resolved);
-  assert.equal(recovered.dialogue.lines,finaleScenes.captiveFailure);
+  assert.deepEqual(recovered.dialogue.lines.slice(0,1),finaleScenes.captiveFailure);
+  assert.equal(recovered.mapId,'gaunt_room');
   const saved=save(drain(recovered));
   assert.equal(saved.mapId,'cave_recovery');
   assert.ok(saved.party.every(a=>a.hp===a.stats.hp&&a.mp===a.stats.mp));
@@ -129,8 +130,9 @@ test('ordinary defeat uses shared Hard recovery and preserves resources earned b
   ],data,()=>.99);
   assert.equal(result.outcome,'defeat');
   assert.equal(result.failure,undefined);
-  const healed=finishStoryBattle(begun.state,result);
-  assert.equal(healed.dialogue.lines,finaleScenes.gauntDefeat);
+  const recovery=finishStoryBattle(begun.state,result);
+  assert.deepEqual(recovery.dialogue.lines.slice(0,1),finaleScenes.gauntDefeat);
+  const healed=drain(recovery);
   assert.equal(healed.mapId,'home');
   assert.deepEqual(healed.treasures,['cave_treasure']);
   assert.equal(healed.encounter.steps,0);
@@ -184,25 +186,48 @@ test('Angel follows on foot and through woodland battles and defeat as a tempora
   assert.deepEqual(state.followers.map(a=>a.id),['halo','angel']);
   assert.equal(villageMap(state).npcs.filter(a=>a.id==='angel').length,0);
   const defeated=finishStoryBattle({...purified(),mapId:'upper'},{outcome:'defeat',party:state.party,foes:[]});
-  assert.deepEqual(save(defeated).followers.map(a=>a.id),['halo','angel']);
+  assert.deepEqual(save(drain(defeated)).followers.map(a=>a.id),['halo','angel']);
 });
 
-test('elder concludes once and completed saves retain location and content gates',()=>{
-  const s=purified();
-  const arrived=step({...s,mapId:'lower',x:1,y:13},'left').state;
+test('report and homecoming are separate save stages before the optional bedtime ending',()=>{
+  const rescued=purified();
+  const arrived=save(step({...rescued,mapId:'lower',x:1,y:13},'left').state);
+  assert.equal(arrived.dialogue,null);
   const closing=act({...arrived,mapId:'elder',x:6,y:3,facing:'up'});
   assert.equal(closing.dialogue.lines,finaleScenes.elder);
-  const complete=save(drain(closing));
+  const reported=save(drain(closing));
+  assert.equal(reported.finale,'homecoming');
+  assert.equal(act(reported).dialogue.lines,finaleScenes.elderAfter);
+  const atHome={...reported,mapId:'home',x:4,y:5,facing:'up'};
+  const family=act(atHome);
+  assert.equal(family.dialogue.lines,finaleScenes.homecoming);
+  const bedtime=save(drain(family));
+  assert.equal(bedtime.finale,'bedtime');
+  assert.equal(act(bedtime).dialogue.lines,finaleScenes.dadAfter);
+  assert.equal(act({...bedtime,x:10,y:4,facing:'up'}).dialogue.lines,finaleScenes.momAfter);
+  const bed={...bedtime,x:2,y:3,facing:'up',party:bedtime.party.map(a=>({...a,hp:1,mp:0}))};
+  const options=act(bed);
+  assert.deepEqual(dialogueChoices(options.dialogue),['Rest and recover','Go to sleep — End Chapter 1','Cancel']);
+  assert.deepEqual(act(options,2),bed);
+  assert.deepEqual(cancelVillageDialogue(options),bed);
+  const rest=act(options,0);
+  assert.equal(rest.finale,'bedtime');
+  assert.ok(rest.party.every(a=>a.hp===a.stats.hp&&a.mp===a.stats.mp));
+  const confirm=act(act(bed),1);
+  assert.equal(confirm.dialogue.lines[0][1],'Are you ready to end Chapter 1? You can continue exploring after completing the chapter.');
+  assert.deepEqual(dialogueChoices(confirm.dialogue),['Yes','No']);
+  assert.deepEqual(act(confirm,1),bed);
+  const ending=act(confirm,0);
+  assert.equal(ending.dialogue.lines,finaleScenes.bedtime);
+  assert.throws(()=>serializeSave(ending),/Finish the scene/);
+  const complete=save(drain(ending));
   assert.equal(complete.finale,'complete');
-  assert.deepEqual([complete.mapId,complete.x,complete.y],['elder',6,3]);
-  assert.equal(act(complete).dialogue.lines,finaleScenes.elderAfter);
+  assert.deepEqual([complete.mapId,complete.x,complete.y],['home',2,3]);
   assert.equal(complete.chapter,1);
-  assert.deepEqual(complete.party.map(actor=>actor.id),['lyra','halo']);
-  const resident=act({...complete,mapId:'village',x:angelResident.x,y:angelResident.y+1,facing:'up'});
-  assert.equal(resident.dialogue.lines,finaleScenes.resident);
-  const blocked=step({...complete,mapId:'upper',x:22,y:4},'up').state;
-  assert.equal(blocked.mapId,'upper');
-  assert.equal(villageMap(complete).npcs.filter(a=>a.id==='angel').length,1);
+  assert.deepEqual(complete.party.map(actor=>actor.id),['lyra','halo','angel']);
+  assert.deepEqual(dialogueChoices(act(complete).dialogue),['Yes','No']);
+  assert.equal(step({...complete,mapId:'upper',x:22,y:4},'up').state.mapId,'upper');
+  assert.equal(villageMap(complete).npcs.some(a=>a.id==='angel'),false);
 });
 
 test('production combo menu can cancel a replacement without losing the prior command',()=>{
@@ -236,7 +261,8 @@ test('reference completion save from the production browser round-trips in place
   assert.deepEqual(save(state),state);
   assert.deepEqual([state.finale,state.radiantUnlocked,state.mapId,state.x,state.y],['complete',true,'elder',6,3]);
   assert.ok(state.party.every(hero=>hero.xp===2100&&hero.level===7));
-  assert.equal(villageMap(state).npcs.filter(actor=>actor.id==='angel').length,1);
+  assert.equal(villageMap(state).npcs.filter(actor=>actor.id==='angel').length,0);
+  assert.deepEqual(state.party.map(actor=>actor.id),['lyra','halo','angel']);
   const closing=act(state);
   assert.equal(closing.dialogue.lines,finaleScenes.elderAfter);
 });
@@ -355,12 +381,119 @@ test('regular battles keep granting shared XP after Chapter 1 completion',()=>{
   for(let round=0;round<30&&state.party[0].level===startLevel;round++){
     const {state:begun,battle}=beginEncounter(state,{enemies:Array(6).fill('iron_beetle'),scripted:false},data);
     for(const foe of battle.foes)foe.hp=1;
-    const result=resolvePartyRound(battle,[{actor:'lyra',skill:'sweeping_slash'},{actor:'halo',skill:'attack',target:'enemy_0'}],data,()=>.5);
+    const result=resolvePartyRound(battle,[{actor:'lyra',skill:'sweeping_slash'},
+      ...['halo','angel'].map(actor=>({actor,skill:'attack',target:'enemy_0'}))],data,()=>.5);
     state=save(finishStoryBattle(begun,result));
   }
   assert.ok(state.party[0].level>startLevel);
   assert.equal(state.party[0].xp,state.party[1].xp);
-  assert.deepEqual(state.party.map(actor=>actor.id),['lyra','halo']);
+  assert.deepEqual(state.party.map(actor=>actor.id),['lyra','halo','angel']);
   assert.equal(state.finale,'complete');
   assert.ok(state.party.every(actor=>data.characters[actor.id].skills.every(skill=>actor.level>=data.skills[skill].level)));
+});
+
+
+for(const fallen of ['lyra','halo']){
+  test('scripted awakening revives '+fallen+' to 1 HP before selecting the free combo',()=>{
+    const {battle}=start();
+    battle.frantic=true;
+    battle.foes[0].hp=1;
+    const winner=battle.party.find(actor=>actor.id!==fallen);
+    const down=battle.party.find(actor=>actor.id===fallen);
+    down.hp=0;
+    down.mp=0;
+    winner.stats.spd=100;
+    const events=[];
+    const ready=resolvePartyRound(battle,[{actor:winner.id,skill:'attack',target:'enemy_0'}],data,()=>.5,events);
+    assert.equal(ready.outcome,'awakening');
+    assert.equal(events.find(e=>e.scene==='awakening').state.party.find(a=>a.id===fallen).hp,1);
+    assert.equal(ready.party.find(a=>a.id===fallen).mp,0);
+    assert.equal(down.hp,0);
+    assert.equal(canRadiant({...ready,outcome:'active',radiantUnlocked:true},data),false);
+    assert.equal(awakenRadiantBlade(ready,data).outcome,'victory');
+  });
+}
+
+test('first and repeat Halo recovery preserve the checkpoint and all three heroes across saves',()=>{
+  const started=purified();
+  const battle={outcome:'defeat',party:started.party.map(hero=>({...hero,hp:0,mp:0})),foes:[]};
+  const first=finishStoryBattle(started,battle);
+  assert.match(first.dialogue.lines[0][1],/The last adventurer falls/);
+  assert.equal(first.mapId,started.mapId);
+  assert.equal(canCancelDialogue(first),false);
+  const checkpoint=save(first.dialogue.checkpoint);
+  assert.equal(checkpoint.mapId,'cave_recovery');
+  assert.equal(checkpoint.recoverySeen,undefined);
+  assert.deepEqual(checkpoint.party.map(hero=>hero.id),['lyra','halo','angel']);
+  const fullyRecovered=save(drain(first));
+  assert.deepEqual(fullyRecovered.recoverySeen,['halo']);
+  assert.ok(fullyRecovered.party.every(hero=>hero.hp===hero.stats.hp&&hero.mp===hero.stats.mp));
+  assert.equal(fullyRecovered.party[0].xp,started.party[0].xp);
+  const repeat=finishStoryBattle(fullyRecovered,battle);
+  assert.equal(repeat.dialogue.lines[0][1],'A faint wibble echoes through the darkness.');
+  assert.equal(repeat.dialogue.lines.length,3);
+  assert.deepEqual(drain(repeat).recoverySeen,['halo']);
+});
+
+test('each post-purification villager offers the correct script and the siblings can always answer No',()=>{
+  const s={...purified(),mapId:'village',finale:'report'};
+  const cases=[
+    ['hazel',23,22,'right','hazel'],['buck',44,13,'right','buckBefore'],
+    ['thimble',21,9,'right','thimble'],['pebble',40,13,'right','velma'],
+    ['moss',34,20,'down','moss'],['eugene',23,12,'right','eugene'],
+  ];
+  for(const [id,x,y,facing,script] of cases){
+    for(const finale of ['report','homecoming','bedtime','complete']){
+      assert.equal(act({...s,x,y,facing,finale}).dialogue.lines,finaleScenes[id==='buck'&&finale!=='report'?'buckAfter':script]);
+    }
+  }
+  const oldMemory={...s,x:25,y:10,facing:'down',conversations:['foxes:helped']};
+  let waiting=drain(act(oldMemory));
+  assert.equal(waiting.dialogue.lines,finaleScenes.wibbles);
+  for(let i=0;i<12;i++){
+    assert.deepEqual(dialogueChoices(waiting.dialogue),['Yes','No']);
+    assert.equal(canCancelDialogue(waiting),false);
+    waiting=drain(act(waiting,1));
+    assert.equal(waiting.dialogue.lines,finaleScenes.wibblesNo);
+  }
+  const yes=act(waiting,0);
+  assert.equal(yes.dialogue.lines,finaleScenes.wibblesYes);
+  const repeated=drain(act(save(drain(yes))));
+  assert.deepEqual(dialogueChoices(repeated.dialogue),['Yes','No']);
+  assert.equal(canCancelDialogue(repeated),true);
+});
+
+test('Gaunt explains what happened before Lyra names Angel, and recruitment waits for the scene to end',()=>{
+  const begun=start();
+  let pending=finishStoryBattle(begun.state,awakenRadiantBlade(physicalVictory(begun),data));
+  assert.deepEqual(pending.dialogue.lines.slice(1,1+finaleScenes.cleansed.length),finaleScenes.cleansed);
+  const naming=pending.dialogue.lines.findIndex(([,text])=>text.includes('How about I call you Angel?'));
+  assert.ok(naming>finaleScenes.cleansed.length);
+  const pageCount=pending.dialogue.lines.length;
+  for(let page=0;page<pageCount;page++){
+    assert.deepEqual(pending.party.map(hero=>hero.id),['lyra','halo']);
+    pending=act(pending);
+  }
+  assert.equal(pending.dialogue,null);
+  assert.deepEqual(pending.party.map(hero=>hero.id),['lyra','halo','angel']);
+  assert.equal(pending.party[0].xp,1600);
+});
+
+test('new homecoming scripts match canonical manually advanced pages, including separate pauses',()=>{
+  const document=readFileSync(new URL('../design/dialogue/chapter-1.md',import.meta.url),'utf8');
+  const sections={
+    'Gaunt’s explanation':'cleansed','First report to Elder Whiskerpaw':'elder',
+    'Whiskerpaw after the report':'elderAfter','Homecoming with either parent':'homecoming',
+    'Bedtime':'bedtime','Hazel':'hazel','Thimble':'thimble','Velma':'velma','Moss':'moss','Eugene':'eugene',
+  };
+  for(const [heading,id] of Object.entries(sections)){
+    const match=document.match(new RegExp('^#{3,4} '+heading+'\n([\\s\\S]*?)(?=^#|$(?![\\s\\S]))','m'));
+    assert.ok(match,id);
+    const pages=match[1].split('\n').flatMap(line=>{
+      const spoken=line.match(/^\*\*[^*]+:\*\* (.+)$/);
+      const action=line.match(/^\*([^*]+)\*$/);
+      return spoken?[[false,spoken[1]]]:action?[[true,action[1]]]:[];
+    });
+    assert.deepEqual(finaleScenes[id].map(([speaker,line])=>[speaker===null,line]),pages,id);
+  }
 });

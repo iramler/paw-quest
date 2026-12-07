@@ -76,7 +76,7 @@ export const caveMaps={
     ...cavern('Gaunt’s Chamber',19,15,{
       paths:[[2.6,[0,8],[6,8]],[3.55,[6,8],[8,8]],[.8,[8,8],[13,8]],[2.5,[14,8],[16,8]]],
       doors:[door(0,8,'cave_recovery',14,6)],
-      npcs:[object('gaunt_confrontation','Confront Gaunt',12,8),object('captive_angel','Reach the captive slime',16,8)],
+      npcs:[object('gaunt_confrontation','Confront Gaunt',12,8),object('captive_angel','Reach the captive Wibble',16,8)],
       art:[prop('crag',9.1,1.8,2.3,3),prop('crag',14.1,4.4,2.5,3.1),
         prop('crag',11.6,10.6,2.8,3.4)],
       corruption:1,blockers:[[12,7],[12,9]],

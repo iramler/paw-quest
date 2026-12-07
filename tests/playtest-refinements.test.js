@@ -132,3 +132,17 @@ test('preferences and a approved 20-defeat bestiary milestone preserve defaults 
   assert.deepEqual(bestiaryDisclosure({...entry,defeated:20},data.enemies.green_slime).stats,data.enemies.green_slime.stats);
   assert.equal(bestiaryDisclosure({id:'gaunt',seen:20,defeated:20},data.enemies.gaunt).stats,null);
 });
+
+test('the canoe hull blocks movement, can be inspected from multiple bankside positions, and migrates a legacy standing tile',()=>{
+  const village=maps.village, at={...departedParty(42000,'normal'),mapId:'village'};
+  const views=[[12,27,'right'],[14,26,'down'],[11,28,'right'],[13,29,'up']];
+  for(const [x,y,facing] of views){
+    const state={...at,x,y,facing};
+    assert.equal(findTarget(state)?.id,'canoe');
+    const walked=walkVillage(state,facing);
+    assert.deepEqual([walked.x,walked.y],[x,y]);
+  }
+  const legacy=parseSave(serializeSave({...at,x:13,y:27,facing:'down'}),data);
+  assert.ok(village.tiles[legacy.y][legacy.x]!=='#');
+  assert.ok(Math.abs(legacy.x-13)+Math.abs(legacy.y-27)===1);
+});

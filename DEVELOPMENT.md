@@ -131,3 +131,7 @@ See the [Session 8 investigation and verification guide](design/december-6-playt
 ## Sessions 9–10 finale regressions
 
 See the [finale refinement report](design/december-6-finale.md) for the review build, seeded balance comparisons, legacy migration and the physical checklist. With `npm run dev` running and Playwright Chromium installed, run `PAW_QUEST_SEED=42002 python tools/check-production-battles.py` for a continuous direct run. Use `PAW_QUEST_SEED=42001 PAW_QUEST_TREASURE=1` for Quartz Hollow or `PAW_QUEST_STAGED=1` for separate mobile, controller, save and defeat cases. Set `PAW_QUEST_CAPTURE` to a local directory for screenshots.
+
+## December 7 narrative completion
+
+The [narrative implementation report](design/december-7-narrative.md) documents the new finale, save migration, terminology and physical checklist. The `tools/check-production-battles.py` seed routes now finish at Lyra’s bed. `PAW_QUEST_STAGED=1` also checks existing saves, the new ending choices and small landscape interfaces. Use the same local server and Chromium setup above.

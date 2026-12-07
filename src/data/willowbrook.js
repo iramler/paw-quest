@@ -1,4 +1,3 @@
-import {angelResident} from './chapter-finale.js';
 import {caveMaps} from './gaunt-cave.js';
 import {woodlandMaps} from './woodland.js';
 
@@ -64,6 +63,8 @@ for (const [x,y] of [[33.7,22.1],[34.35,22.1],[33.92,22.65],[34.55,22.65]]) {
   villageArt.push(scenery('garden-flower',x,y,.48,.58));
 }
 villageArt.push({...scenery('shrub',24-.5,24-.5,2,1.5,24.85),haloBush:true});
+export const canoeTiles=[[13,27],[14,27],[12,28],[13,28]];
+for(const [x,y] of canoeTiles)grid[y][x]='#';
 villageArt.push(scenery('canoe',12.05,27.15,2.5,1.35,28.48));
 villageArt.push(scenery('sign', 42.9, 15.85, 1.15, 1.25, 16.85));
 grid[16][43] = '#';
@@ -147,6 +148,5 @@ export const woodlandOpen = state => state.quest==='ready' && state.opening?.buc
 export function villageMap(state, village = maps.village) {
   if (!woodlandOpen(state)) return village;
   const npcs=village.npcs.map(npc=>npc.id==='buck' ? {...npc,...buckAside} : npc);
-  if (state.finale==='complete') npcs.push(angelResident);
   return {...village,npcs};
 }

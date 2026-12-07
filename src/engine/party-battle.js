@@ -37,10 +37,10 @@ export function startPartyBattle(data,heroes,enemies,{difficulty='normal',script
  const foes=enemies.map((id,i)=>{
   const def=data.enemies[id];if(!def)throw new Error('Unsupported enemy');
   const ordinal=seen.get(id)??0;seen.set(id,ordinal+1);
-  const name=(bossStory&&id==='angel'?'Captive slime':def.name)+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
+  const name=(bossStory&&id==='angel'?'Captive Wibble':def.name)+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
   return {id:'enemy_'+i,definition:id,name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
  });
- return {party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive slime.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
+ return {party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive Wibble.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
 }
 export function availableSkills(actor,data){
  return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
@@ -203,6 +203,11 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
  else if(bossResult==='victory'||!alive(state.foes).length){
   if(state.bossStory){
    state.outcome='awakening';
+   for(const actor of state.party){
+    if(actor.hp)continue;
+    actor.hp=1;
+    state.log.push(actor.name+' rises with 1 HP.');
+   }
    cue?.({type:'dialogue',scene:'awakening'});
   }else awardBattleVictory(state,data);
  }

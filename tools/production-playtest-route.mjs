@@ -17,8 +17,9 @@ let fieldTested=false, radiantTested=false;
 const add=(type,params={})=>script.push({type,...params});
 function pages(pick=0) {
   while(state.dialogue){
-    const choice=dialogueChoices(state.dialogue)?pick:undefined;
-    add('dialogue',{choice});
+    const choice=dialogueChoices(state.dialogue)?(typeof pick==='function'?pick(state.dialogue):pick):undefined;
+    const [speaker,text,beat]=state.dialogue.lines[state.dialogue.page];
+    add('dialogue',{choice,text,narration:speaker===null,beat});
     state=interactVillage(state,data,maps,choice);
   }
 }
@@ -120,6 +121,12 @@ fight(data.encounters.gaunt,undefined,true);
 if(state.finale!=='escort')throw new Error('Expected a successful boss route');
 for(const destination of ['cave_recovery','cave_deep','cave_central','cave_outer','foothills','upper','middle','lower','village','elder'])door(destination);
 go(6,3);facing('up');interactAt('elder');
+if(state.finale!=='homecoming')throw new Error('Elder report must lead home');
+door('village');
+door('home');
+go(4,5);facing('up');interactAt('father');
+if(state.finale!=='bedtime')throw new Error('Parents must prepare bedtime');
+go(2,3);facing('up');interactAt('bed',dialogue=>dialogue.choice==='bedtime'?1:0);
 if(state.finale!=='complete'||!radiantTested||!fieldTested)throw new Error('Route omitted required coverage');
 add('complete',{party:state.party.map(({id,hp,mp,level,xp})=>({id,hp,mp,level,xp}))});
 console.log(JSON.stringify({seed,script}));

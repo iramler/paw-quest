@@ -157,7 +157,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       const enemy=foes.includes(actor);
       detail.replaceChildren(node('h2','',actor.name));
       if(enemy){
-        const description=actor.definition==='angel'?'A small winged slime held captive.':data.enemies[actor.definition].description;
+        const description=actor.definition==='angel'?'A Flying Wibble held captive.':data.enemies[actor.definition].description;
         if(description)detail.append(node('p','',description));
         if(showHealth(actor))detail.append(node('p','',approximateHealth(actor)));
         const observed=session.observedSkills(actor);

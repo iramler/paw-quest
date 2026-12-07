@@ -1,3 +1,5 @@
+import {canoeTiles} from './willowbrook.js';
+
 // Provisional flavor. IDs remain stable when the same prop has several tiles.
 const prop=(id,name,x,y,text,area=[1,1])=>({id,name,x,y,text,area,object:true,inspection:true});
 export const inspections={
@@ -19,7 +21,7 @@ export const inspections={
     prop('garden-blooms','Garden flowers',33,22,'Four little flowers, all leaning toward the light.',[2,1]),
     prop('square-flowers','Wildflowers',22,12,'Someone left a patch of wildflowers growing by the square.'),
     prop('rose-door','Hazel’s house',19,23,"This is Hazel’s house. Oh, it looks like she’s outside. I should talk to her."),
-    prop('canoe','Canoe',13,28,'Someday I want to go on a canoeing trip.',[2,1]),
+    {...prop('canoe','Canoe',13,28,'Someday I want to go on a canoeing trip.'),tiles:canoeTiles},
     prop('blue-door','Cottage door',39,23,'A tiny mat is tucked against the door.'),
   ],
   lower:[prop('trail-mushrooms','Mushrooms',5,14,'These little mushrooms are lined up like they’re waiting for something.')],

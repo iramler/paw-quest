@@ -67,3 +67,9 @@ Standard gamepad Y opens the exploration menu, with Start available as an altern
 ## Environmental connectivity standard
 
 Outdoor trails and cavern passages continue to map edges. Each connection has a geographically consistent return passage and deposits travelers inside its partner route. Buildings use conventional doors. Stairs, ladders and portals are appropriate with environmental or narrative justification. Give main routes generous visual width. Make optional branches narrower and discoverable through the layout itself. Version 1 cave saves on changed geometry land on the nearest legal floor inside the same map.
+
+## Chapter 1 completion and defeat presentation
+
+The Elder report and the parents’ homecoming are separate autosaved milestones. Lyra’s bed always retains its ordinary recovery interaction once the party is combat-ready. Between homecoming and completion it also offers a separate, confirmed ending. Ordinary rest and canceling the ending leave story progress unchanged. The ending saves at the bed before the completion card. Continued exploration and saves retain Lyra, Halo and Angel. See [approved dialogue](dialogue/chapter-1.md#approved-post-gaunt-scripts).
+
+The first total party knockout in an adventure with Halo uses the extended, manually advanced [recovery sequence](dialogue/chapter-1.md#defeat-recovery). Later defeats use the abbreviated version. A Gaunt-specific defeat action precedes either variation when applicable. Mechanical recovery, location, checkpoint, XP, treasures, battle counters and full HP/MP restoration retain the previous rules. The durable autosave goes to the recovered checkpoint when the battle ends. The presentation’s first-view flag is saved after its final page. Reloading during the scene resumes from the recovered checkpoint and leaves that flag eligible for a future defeat.
