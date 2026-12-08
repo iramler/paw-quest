@@ -29,6 +29,10 @@ The [Sessions 9–10 review](design/december-6-finale.md) covers Gaunt’s scrip
 
 The [latest playtest pass](design/december-7-narrative.md) adds the approved Gaunt report, homecoming and confirmed bedtime. Angel remains playable through completion. Reverify migrated saves, both Halo-linked recovery scenes and the shoreline on physical devices.
 
+## Narrative audit follow-up and active playtime
+
+The [Chapter 1 implementation report](design/chapter-1-narrative-playtime.md) tracks the approved audit resolutions, Angel’s carryover and the playtime feature in [#85](https://github.com/iramler/paw-quest/issues/85). External dialogue pacing review and a depleted Hard return remain open.
+
 ## Current Chapter 1 baseline
 
 | Component | Status | Evidence or remaining check |

@@ -46,7 +46,7 @@ Review Walk and Run pace, Abilities terminology, new prop dialogue, enemy timing
 
 ## December 5 decisions pending
 
-Confirm actual 8BitDo Y/RB layout, narrow-landscape readability, 1× feedback timing, title autoplay and cue mix. Evaluate progression in Upper Woodland, cave entry and Hard boss readiness. A Songbird supporting the guarded boar and a weaker Halo basic attack remain counterfactuals for review. A Buck practice encounter needs ending, repeatability and recovery rules. Dedicated introduction, battle and boss tracks are open. Later seasonal scenery, a water source for the spring and remaining NPC artwork are tracked separately. The [December 5 traceability table](december-5-playtest.md#feedback-traceability) distinguishes observations, decisions and deferred work.
+Confirm actual 8BitDo Y/RB layout, narrow-landscape readability, 1× feedback timing, title autoplay and cue mix. Evaluate progression in Upper Woodland, cave entry and Hard boss readiness. A Songbird supporting the guarded boar and a weaker Halo basic attack remain counterfactuals for review. A Buck practice encounter needs ending, repeatability and recovery rules. Dedicated introduction music remains open. [The soundtrack approval](audio.md) superseded the earlier battle and boss track deferral. Later seasonal scenery, a water source for the spring and remaining NPC artwork are tracked separately. The [December 5 traceability table](december-5-playtest.md#feedback-traceability) distinguishes observations, decisions and deferred work.
 
 ### December 6 follow-up
 
@@ -65,3 +65,11 @@ The exact Level 6 physical chamber stall requires the original save and interact
 - **Deferred:** Angel’s first departure and residence near the well occur on a return in Chapter 2. The exact trigger and any cottage appearance remain open.
 - **Proposed:** Review jumping fish separately, along with Flying Wibble silhouettes, elemental classes, independent portraits and any selected bedtime recording. Approved graphics remain unchanged.
 - **Continuity audit:** The exact Whiskerpaw report assumes Angel spent all of its magic. A strong party can still trigger frenzy early while Angel has MP. The approved wording and mechanics are retained. See the [narrative milestone](december-7-narrative.md).
+
+
+## Chapter 1 narrative and playtime follow-up
+
+- **Retained:** NC-05 treats Velma’s callback as an established relationship. NC-06 keeps the first dragon and Wibble No loops until the player answers Yes. Repeated ordinary conversations keep their existing behavior.
+- **Deferred:** NC-09 pacing awaits external human playtesting. The timing model has no release-duration target. Verify the estimates, readability and physical-device behavior using real playtime.
+- **Implemented, acceptance pending:** Angel’s HP and MP carry over proportionally. In matched seeded returns, Hard victories reached Willowbrook, but the returning party had substantially less MP and one more run with an Angel KO. Use a depleted Hard return to assess the experience in play. [Results and limits](chapter-1-narrative-playtime.md#angel-return-balance)
+- **Open:** [FC-01–03](story-and-chapters.md#chapter-1-continuity-for-future-planning) inform later planning. Preserve the mysteries identified by the audit.

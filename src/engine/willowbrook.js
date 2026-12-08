@@ -1,3 +1,4 @@
+import {readPlaytime} from './playtime.js';
 import {temporaryActor} from './temporary-party.js';
 import {beginGauntConfrontation,commitPurification,finaleDialogue,markRecoverySeen,reportedToElder,showRecoveryCheckpoint,welcomeAngel} from './chapter-finale.js';
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
@@ -22,7 +23,7 @@ export const objectives = {
   looking:'Find someone in Willowbrook who needs help.',
   tipped:'Investigate the rustling bush by Hazel’s house in southwest Willowbrook.',
   escort:'Bring the Flying Wibble back to Elder Whiskerpaw.',
-  ready:'Investigate the woods with Halo.',
+  ready:'Find Gaunt in his cave beyond the woodland trail.',
 };
 export const people = Object.fromEntries([
   ['lyra','Lyra'],['halo','Halo'],['gaunt','Gaunt'],['angel','Angel'],['unknown','???'],['notification',''],
@@ -40,7 +41,7 @@ export function newGame(data, difficulty = 'normal') {
     ...startExploration(maps,home.mapId,home.x,home.y),
     checkpoint:{...home},difficulty,quest:'opening',party:[hero('lyra',data)],
     treasures:[],scriptedDefeats:[],bestiary:[],springs:{},
-    encounter:{zone:null,steps:0,threshold:null},chapter:1,
+    encounter:{zone:null,steps:0,threshold:null},chapter:1,playtime:readPlaytime(),
     opening:{wakeSeen:false,titleSeen:false,dinner:0,tutorial:null,buckCleared:false},
     dialogue:{lines:scripts.wake,page:0,next:'wake'},
   };
@@ -160,7 +161,14 @@ function ordinaryDialogue(before,after,target) {
     ['hazel','buck','elder','thimble'].includes(actor)?before.quest:actor==='chipmunk'?before.difficulty:'ordinary';
   if(before.radiantUnlocked&&['foxes','moss','hazel','thimble','pebble','eugene','buck'].includes(actor))
     context=actor==='buck'&&reportedToElder(before)?'reported':'purified';
-  if(['mother','father','elder'].includes(actor)&&reportedToElder(before))context='reported';
+  if(['mother','father'].includes(actor)) {
+    if(reportedToElder(before))context='reported';
+    else if(before.radiantUnlocked)context='awaiting-report';
+    else if(before.followers.some(follower=>follower.id==='halo'))context='with-halo';
+  }
+  if(actor==='elder'&&reportedToElder(before))context='reported';
+  if(actor==='trail-keeper'&&before.radiantUnlocked)context=reportedToElder(before)?'reported':'rescued';
+  if(actor==='lookout'&&before.scriptedDefeats?.includes('guard_boar'))context='guard-cleared';
   return {...after,dialogue:{...dialogue,memory:actor+':'+context}};
 }
 
@@ -190,7 +198,7 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
       return {...selected,dialogue:{...selected.dialogue,memory}};
     }
     const closed = rememberConversation({...state,dialogue:null},state.dialogue);
-    if (next === 'purification') return commitPurification(closed,data);
+    if (next === 'purification') return commitPurification(closed,data,state.dialogue.captiveResources);
     if (next === 'elder-reported') return {...closed,finale:'homecoming'};
     if (next === 'parents-greeted') return {...closed,finale:'bedtime'};
     if (next === 'chapter-finish') return {...closed,finale:'complete'};
@@ -234,12 +242,14 @@ function beginInteraction(state,data,activeMaps,target) {
   if (id==='mother'||id==='father') {
     if(state.finale==='homecoming')return finaleDialogue(state,'homecoming','parents-greeted');
     if(reportedToElder(state))return finaleDialogue(state,id==='mother'?'momAfter':'dadAfter');
+    if(state.radiantUnlocked)return finaleDialogue(state,'parentsBeforeReport');
+    if(state.followers.some(follower=>follower.id==='halo'))return play(state,'parentsWithHalo');
   }
   if (id==='hazel') {
     if (state.quest==='opening') return play(state,'hazelBefore');
     if (state.quest==='looking') return play(state,'hazel','tipped');
     if (state.quest==='tipped') return play(state,'hazelRepeat');
-    return state;
+    return play(state,'hazelWithHalo');
   }
   if (id==='bush') return state.quest === 'tipped' ? play(state,'discovery','escort') : state;
   if (id==='buck') {
@@ -275,6 +285,7 @@ function beginInteraction(state,data,activeMaps,target) {
     narrate('Velma touches the frames perched on her head.','glasses-on'),
   ]);
   if(['pebble','moss','dock','eugene'].includes(id))return play(state,id);
+  if(id==='trail-keeper'&&reportedToElder(state))return finaleDialogue(state,'trailKeeperAfter');
   if(id==='trail-keeper'&&state.radiantUnlocked)return cue(state,[
     [target.name,'Back already? How was your adventure?'],
     ['lyra',"Something strange is happening to the animals. We met a bat named Gaunt who wasn't acting like himself."],
@@ -295,6 +306,7 @@ function beginInteraction(state,data,activeMaps,target) {
     [target.name,"I'm glad you found your friend."],
   ]);
   if (id === 'trail-keeper') return say(state,target.name,'Slimes and squirrels live around this trail. Some have been acting strangely, so watch your step. If you run low on healing power, head home and rest.');
+  if (id === 'lookout'&&state.scriptedDefeats?.includes('guard_boar'))return finaleDialogue(state,'lookoutAfter');
   if (id === 'lookout') return say(state,target.name,'There’s a boar guarding a chest north of the next trail. I wouldn’t try taking on that boar until both of you can heal each other. Once you challenge it, there’s no fleeing!');
   if(id==='chipmunk'){
     const treatment={
@@ -521,5 +533,5 @@ export function parseSave(text, data) {
   });
   const conversations=Array.isArray(s.conversations)?[...new Set(s.conversations.filter(key=>
     typeof key==='string'&&ordinaryConversations.has(key.split(':')[0])&&key.length<40))]:[];
-  return {...s,party,bestiary,encounter,dialogue:null,followers,...(s.conversations!==undefined?{conversations}:{}),...(s.lastSpecials!==undefined?{lastSpecials}:{})};
+  return {...s,party,bestiary,encounter,dialogue:null,followers,playtime:readPlaytime(s.playtime),...(s.conversations!==undefined?{conversations}:{}),...(s.lastSpecials!==undefined?{lastSpecials}:{})};
 }

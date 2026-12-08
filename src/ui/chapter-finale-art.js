@@ -69,7 +69,7 @@ export function stageBedtime(state,cast,beat) {
 export function paintStoryFade(canvas,effect,beat,brightEffects) {
   const alpha={
     'ending-fade':beat,'recovery-dark':.9*beat,'recovery-darkness':.9,
-    'recovery-gold':.9,'recovery-blackout':1,'recovery-wake':1-beat,
+    'recovery-gold':.9,'recovery-fade':.9+.1*beat,'recovery-wake':1-beat,
   }[effect];
   if(!alpha)return;
   const ctx=canvas.getContext('2d'), {width,height}=canvas;

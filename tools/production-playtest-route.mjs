@@ -8,11 +8,14 @@ import {interactVillage,mapForState,newGame,dialogueChoices,walkVillage,findTarg
 import {recordTravel,beginEncounter} from '../src/engine/woodland.js';
 import {finishStoryBattle} from '../src/engine/chapter-finale.js';
 import {awakenRadiantBlade,canRadiant,resolvePartyRound} from '../src/engine/party-battle.js';
+import {createChoreographedPlayback} from '../src/ui/battle-animation.js';
+import {finaleScenes} from '../src/data/chapter-finale.js';
 import {castFieldSpecial} from '../src/engine/restoration.js';
 
 const seed=Number(process.argv[2]??42000);
 let state={...newGame(data),encounter:{zone:null,steps:0,threshold:null,seed}};
 const script=[];
+const timingEnabled=process.argv.includes('--timing');
 let fieldTested=false, radiantTested=false;
 const add=(type,params={})=>script.push({type,...params});
 function pages(pick=0) {
@@ -32,7 +35,14 @@ function interactAt(id,choice=0){
 function fight(encounter,guardId,bossStory=false) {
   const begun=beginEncounter(state,encounter,data,{bossStory});
   let battle=begun.battle;
-  const rounds=[];
+  const rounds=[],timing={animationMs:0,awakeningMs:0,enemyAnnouncements:0,scriptedPages:[]};
+  function measure(before,events,awakening=false) {
+    if(!timingEnabled)return;
+    const playback=createChoreographedPlayback(before,events);
+    timing[awakening?'awakeningMs':'animationMs']+=playback.duration;
+    timing.enemyAnnouncements+=playback.announcements.length;
+    for(const {scene} of playback.dialogues)timing.scriptedPages.push(...finaleScenes[scene].map(([,text])=>text));
+  }
   while(battle.outcome==='active'&&rounds.length<80){
     const actions=bossStory?bossCommands(battle,'tactical'):policy(battle,'coordinated');
     const combo=!radiantTested&&canRadiant(battle,data);
@@ -42,11 +52,19 @@ function fight(encounter,guardId,bossStory=false) {
         ? {actor:action.actor,skill:'wait'} : action);
     if(combo)radiantTested=true;
     rounds.push(selected);
-    battle=resolvePartyRound(battle,selected,data,begun.rng);
+    const events=timingEnabled?[]:undefined, before=battle;
+    battle=resolvePartyRound(before,selected,data,begun.rng,events);
+    measure(before,events);
   }
   if(battle.outcome==='active')throw new Error('Battle exceeded route limit');
-  if(battle.outcome==='awakening')battle=awakenRadiantBlade(battle,data);
-  add('battle',{bossStory,guardId,rounds,outcome:battle.outcome,companions:battle.party.map(hero=>hero.id)});
+  if(timingEnabled&&battle.outcome==='defeat')throw new Error('Timing route ended in a defeat.');
+  if(battle.outcome==='awakening'){
+    const before=battle,events=timingEnabled?[]:undefined;
+    battle=awakenRadiantBlade(before,data,events);
+    measure(before,events,true);
+  }
+  if(timingEnabled)timing.levels=battle.party[0].level-begun.battle.party[0].level;
+  add('battle',{bossStory,guardId,rounds,outcome:battle.outcome,companions:battle.party.map(hero=>hero.id),...(timingEnabled?{timing}:{})});
   state=finishStoryBattle(begun.state,battle,guardId);
   pages();
   if(!bossStory&&!fieldTested&&battle.outcome==='victory'){

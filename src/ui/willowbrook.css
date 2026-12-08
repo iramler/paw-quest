@@ -154,6 +154,7 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
 
 #panel button[aria-disabled=true]{opacity:.65;cursor:not-allowed}
 main:has(.production-battle:not([hidden])) > header #fullscreen{visibility:hidden}
+.party-playtime{font-variant-numeric:tabular-nums}
 .party-meter{display:grid;gap:.2em;width:min(100%,24em)}
 .party-meter progress{width:100%;height:.75em;accent-color:#edc170}
 .party-meter:nth-of-type(3n+2) progress{accent-color:#90c995}

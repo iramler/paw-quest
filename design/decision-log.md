@@ -351,3 +351,10 @@ The official interface title is **Paw Quest**. Chapters use numbers and the comp
 - **Approved:** Wings of Dread plays in Gaunt’s battle. The 148 BPM main arrangement gives way to the separately arranged 184 BPM Frantic version at the existing scripted escalation. Both are 32 bars. The five approved filenames and contexts are recorded in [Audio design](audio.md). Unused alternatives are reserved without encounter or chapter assignments.
 - **Implemented:** Production routes these recordings through the shared audio manager. The frantic crossfade, beat-relative seek and battle playback gains are working defaults pending listening. Existing results and effects continue through the same mixer.
 - **Superseded:** The production title previously used A Place Called Home. Chapter 1 now plays Small Paws, Great Adventures on the title and the separate exploration themes on entering the world. The earlier exploration-only battle soundtrack is superseded by the approved battle arrangements.
+
+
+### Chapter 1 continuity resolutions and playtime
+
+The approved resolutions for NC-01–13 are recorded in the [implementation report](chapter-1-narrative-playtime.md). The latest [dialogue specification](dialogue/chapter-1.md) supersedes the former exhaustion claim, Gaunt’s original apology, the early party announcement and two legacy Wibble lines. Optional NPC reactions use the new progression states. Angel’s rescue carries captive HP and MP fractions, and bedtime and defeat use presentation fades at their existing progression boundaries. NC-05 and NC-06 are retained, NC-09 is deferred and FC-01–03 remain future planning.
+
+[Issue #85](https://github.com/iramler/paw-quest/issues/85) adds active gameplay time and chapter completion snapshots to Version 1 saves. Legacy time starts at zero. Model estimates support planning and carry no target duration.

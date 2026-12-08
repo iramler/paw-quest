@@ -120,6 +120,12 @@ def continuous(browser, route):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("response", lambda response: errors.append(str(response.status) + " " + response.url)
             if response.status >= 400 and "favicon.ico" not in response.url else None)
+    page.add_init_script("""window.cueFrequencies=[];
+      const start=OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start=function(...args){
+        cueFrequencies.push(Math.round(this.frequency.value));return start.apply(this,args);
+      };
+    """)
     begin(page, route["seed"])
     wait_for_music(page, "willowbrook_a_place_called_home.mp3")
     fought = 0
@@ -132,11 +138,17 @@ def continuous(browser, route):
         if kind == "move":
             walk(page, step["directions"])
         elif kind == "dialogue":
-            if step.get("beat") in ("gaunt-cleansed","bed-settle","ending-fade"):
+            if step.get("beat") in ("gaunt-cleansed","bed-settle"):
                 expect(page.locator("#line")).to_have_text(step["text"])
                 if step["narration"]:
                     expect(page.locator("#line em")).to_have_text(step["text"])
                 capture(page,step["beat"])
+            if step.get("text") in ("Halo is coming with you!", "Halo has joined your party!"):
+                expect(page.locator("#line")).to_have_text(step["text"])
+                recruited=page.evaluate("cueFrequencies.some((_,i)=>cueFrequencies.slice(i,i+4).join()=='392,523,659,784')")
+                assert recruited == (step["text"]=="Halo has joined your party!")
+            if step.get("text")=="Before long, all three are fast asleep.":
+                expect(page.locator("#line em")).to_have_text(step["text"])
             if step.get("text","").startswith("Mom") and "pulls Lyra into a hug" in step["text"]:
                 expect(page.locator("#line em")).to_have_text(step["text"])
                 capture(page,"homecoming")
@@ -233,6 +245,8 @@ def continuous(browser, route):
             quick_click(finish)
             state = page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", KEY)
             assert state["finale"] == "complete" and state["radiantUnlocked"]
+            assert state["playtime"]["totalMs"]>0
+            assert state["playtime"]["completedChapters"]["1"]==state["playtime"]["totalMs"]
             assert [{key:actor[key] for key in ("id","hp","mp","level","xp")} for actor in state["party"]] == step["party"]
             expect(page.locator("#location")).to_have_text("Lyra’s home")
             assert [hero["id"] for hero in state["party"]]==["lyra","halo","angel"]
@@ -461,7 +475,15 @@ def bedtime_controls(browser):
     while page.locator("#dialogue").is_visible():
         page.locator("#next").tap()
     expect(page.get_by_role("heading",name="Chapter 1 Complete")).to_be_visible()
+    completion=page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game.playtime",KEY)
     page.get_by_role("button",name="Continue exploring").tap()
+    page.wait_for_timeout(600)
+    page.locator("#menu").tap()
+    page.get_by_role("button",name="Save",exact=True).tap()
+    page.get_by_role("button",name="Save to Slot 1",exact=True).tap()
+    later=page.evaluate("JSON.parse(localStorage.getItem('paw-quest.save.1')).game.playtime")
+    assert later["totalMs"]>completion["totalMs"]
+    assert later["completedChapters"]==completion["completedChapters"]
     page.reload()
     page.get_by_role("button",name="Continue",exact=True).click()
     expect(page.locator("#dialogue")).to_be_hidden()
@@ -580,6 +602,69 @@ def captive_failure(browser):
     page.close()
 
 
+def playtime_persistence(browser):
+    page=browser.new_page(viewport=dict(width=640,height=360),is_mobile=True,has_touch=True,device_scale_factor=2)
+    old=fixture("temporary")
+    old["game"].pop("playtime", None)
+    begin(page,SEED,accelerated=False,fixture=old)
+    page.locator("#menu").tap()
+    page.get_by_role("button",name="Party",exact=True).tap()
+    meter=page.locator(".party-playtime")
+    expect(meter).to_have_text(re.compile(r"Playtime · \d+:\d{2}:\d{2}"))
+    page.wait_for_function("document.querySelector('.party-playtime').textContent!=='Playtime · 00:00:00'")
+    capture(page,"party-playtime")
+
+    page.evaluate("""() => {
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    hidden=meter.text_content()
+    page.wait_for_timeout(1150)
+    expect(meter).to_have_text(hidden)
+    page.evaluate("""() => {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+        document.dispatchEvent(new Event('freeze'));
+    }""")
+    frozen=meter.text_content()
+    page.wait_for_timeout(1150)
+    expect(meter).to_have_text(frozen)
+    page.evaluate("document.dispatchEvent(new Event('resume'))")
+    expect(meter).not_to_have_text(frozen)
+
+    page.get_by_role("button",name="Back",exact=True).tap()
+    page.get_by_role("button",name="Save",exact=True).tap()
+    page.get_by_role("button",name="Save to Slot 1",exact=True).tap()
+    manual=page.evaluate("JSON.parse(localStorage.getItem('paw-quest.save.1'))")
+    assert manual["game"]["playtime"]["totalMs"]>=1000
+    expect(page.locator(".save-entry").filter(has_text="Slot 1")).to_contain_text("Played 00:")
+    capture(page,"save-playtime")
+    with page.expect_download() as individual:
+        page.get_by_role("button",name="Export Slot 1",exact=True).tap()
+    serialized=Path(individual.value.path()).read_bytes()
+    assert json.loads(serialized)==manual
+
+    page.wait_for_timeout(650)
+    with page.expect_download() as active:
+        page.get_by_role("button",name="Export active game",exact=True).tap()
+    newest=json.loads(Path(active.value.path()).read_bytes())["game"]["playtime"]["totalMs"]
+    assert newest>manual["game"]["playtime"]["totalMs"]
+    page.get_by_role("button",name="Back",exact=True).tap()
+    page.get_by_role("button",name="Load",exact=True).tap()
+    importing=page.evaluate("performance.now()")
+    page.locator('#panel input[type=file]').set_input_files({"name":"playtime.json","mimeType":"application/json","buffer":serialized})
+    expect(page.locator("#notice")).to_contain_text("Save imported")
+    page.locator("#menu").tap()
+    page.get_by_role("button",name="Save",exact=True).tap()
+    with page.expect_download() as reloaded:
+        page.get_by_role("button",name="Export active game",exact=True).tap()
+    after=json.loads(Path(reloaded.value.path()).read_bytes())["game"]["playtime"]["totalMs"]
+    elapsed=page.evaluate("start=>performance.now()-start",importing)
+    assert 0<=after-manual["game"]["playtime"]["totalMs"]<=elapsed+5
+    print("Landscape playtime: timer, simulated visibility and freeze, manual slot, individual and active export, and import")
+    page.close()
+
+
 def main():
     command=["node","tools/production-playtest-route.mjs",os.environ.get("PAW_QUEST_SEED","42002")]
     if os.environ.get("PAW_QUEST_TREASURE"):
@@ -595,6 +680,7 @@ def main():
             captive_failure(browser)
             landscape_party(browser)
             bedtime_controls(browser)
+            playtime_persistence(browser)
             wibble_loop_and_canoe(browser)
         else:
             continuous(browser, route)
