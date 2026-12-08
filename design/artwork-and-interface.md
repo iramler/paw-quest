@@ -129,6 +129,8 @@ Each transparent 192 × 384 sheet has twelve 64 × 96 cells. Rows are down, up, 
 
 For Mom, Dad and Hazel, the source sheet stores idle at column 2 and walk steps at columns 0 and 1. For the gray rabbit, idle is at column 0 and the source rows are down, left, right and up. The runtime rows and columns were repacked from visually checked individual frames. The blank fourth column and source previews were omitted. Every packed RGBA cell matches the corresponding approved frame. No cleanup or rescaling of the source pixels was needed.
 
+Dad’s canonical appearance is an orange tabby with an orange muzzle. The corrected production sheet uses the approved `paw_quest_dad_muzzle_correction.zip` asset. The supplied original matched the previous production pixels exactly. The correction changes only muzzle colors in the visible directions and retains the original back frames, alpha, grounding and animation settings.
+
 Add a sheet to `assets/npc/` and register its row order, frame geometry, idle column, walk sequence, frame duration, scale and foot point in [npc-sprites.js](../src/data/npc-sprites.js). Point any map actor’s `sprite` field at that template ID. Multiple NPCs share the same runtime sheet and animation rules. An actor’s existing movement determines whether walking frames are used. Dialogue can use the same sheet without a separate image.
 
 The sprites follow the approved Clean Illustrated RPG direction. The [Mode D runtime environment set](mode-d-production.md) preserves these character assets. Final compatibility and physical-device scale remain playtest items.
