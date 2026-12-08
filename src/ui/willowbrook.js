@@ -22,7 +22,7 @@ import {
   difficulties, objectives, people, newGame, dialogueChoices, findTarget,
   interactVillage, walkVillage, mapForState, serializeSave, parseSave, canCancelDialogue, cancelVillageDialogue,
 } from '../engine/willowbrook.js';
-import {musicTracks,battleMusicTracks,chapterSceneTracks,explorationMusic} from '../data/music.js';
+import {musicTracks,battleMusicTracks,encounterMusicTracks,chapterSceneTracks,explorationMusic,titleMusic,encounterSoundtrack} from '../data/music.js';
 import {audioDefaults,audioPreferences,createAudioManager} from './audio-manager.js';
 import {readSettings,sharedSettingsKey} from './audio-settings.js';
 import {createBrowserAudio} from './browser-audio.js';
@@ -91,7 +91,7 @@ function toggleMovement(){
   changePreferences({movement});
 }
 let informedAudioBlock=false;
-const audio=createAudioManager({tracks:{...musicTracks,...battleMusicTracks},backend:createBrowserAudio(),onBlocked:()=>{
+const audio=createAudioManager({tracks:{...musicTracks,...encounterMusicTracks,...battleMusicTracks},backend:createBrowserAudio(),onBlocked:()=>{
   if (informedAudioBlock) return;
   informedAudioBlock=true;
   inform('Tap, click, or press a key to enable music.');
@@ -100,7 +100,14 @@ const openingAudio=createOpeningAudio(audio);
 const synth=createBattleSynth(audio);
 const battleSounds=createBattleSound(synth);
 function syncMusic() {
-  audio.setExploration(explorationMusic(state,state&&activeMaps[state.mapId])??'willowbrook');
+  if(!state){
+    audio.setExploration(comparisonPage?'willowbrook':titleMusic);
+    return;
+  }
+  const map=activeMaps[state.mapId];
+  // The cinematic has already purified Gaunt when the rescue dialogue begins.
+  const musicalState=state.dialogue?.next==='purification'?{...state,radiantUnlocked:true}:state;
+  audio.setExploration(explorationMusic(musicalState,map)??'willowbrook');
 }
 let dialogueSince=0,dialogueHold=0,releaseIntro,recentBattle,battlePadArmed=false;
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1041,17 +1048,17 @@ function startBattle(encounter,guardId,options,restore) {
   battlePadArmed=false;
   if(scene!=='approach')rememberMovementKeys();
   openingAudio.play('encounter');
-  const track=options?.bossStory?chapterSceneTracks.boss:chapterSceneTracks.battle;
-  const releaseBattle=track?audio.override(track):undefined;
   state=begun.state;
   show('battle');
   panel.hidden=true;
   const exitPreview=restore&&(()=>{
-    releaseBattle?.();
     openingAudio.stop();
     restore();
   });
-  productionBattle.start({...begun,region:maps[state.mapId].zone===caveZone?'cave':'woodland',
+  const region=activeMaps[state.mapId].zone===caveZone?'cave':'woodland';
+  const encounterId=encounter.soundtrack??(options?.bossStory?'gaunt':guardId);
+  productionBattle.start({...begun,region,music:comparisonPage?undefined:encounterSoundtrack(region,encounterId),
+    purified:()=>audio.setExploration(explorationMusic({...state,radiantUnlocked:true},activeMaps[state.mapId])),
     name:options?.bossStory?'Gaunt’s chamber':guardId?'Guarded clearing':maps[state.mapId].name,
     remembered:state.lastSpecials,remember:(actor,skill)=>{
       state={...state,lastSpecials:{...state.lastSpecials,[actor]:skill}};
@@ -1059,7 +1066,6 @@ function startBattle(encounter,guardId,options,restore) {
     exitPreview,
     finish:battle=>{
       if(exitPreview){exitPreview();return;}
-      releaseBattle?.();
       recentBattle=battle.log;
       const next=finishStoryBattle(state,battle,guardId);
       enterGame(next);
@@ -1160,6 +1166,7 @@ try {
   byId('menu').onclick=menu;
   setupFullscreen(document.querySelector('main'),byId('fullscreen'),inform);
   title();
+  if(!comparisonPage)audio.unlock();
   lastFrame=requestAnimationFrame(frame);
 } catch (error) {
   show('loading');

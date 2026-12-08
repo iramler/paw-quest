@@ -1,3 +1,4 @@
+import {encounterPhaseTrack} from '../data/music.js';
 import {finaleScenes} from '../data/chapter-finale.js';
 import {createScriptedBattleDialogue} from './scripted-battle-dialogue.js';
 import {announcementDuration,encounterSetting,enemyAbilityName} from './encounter-settings.js';
@@ -25,6 +26,15 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   get('speed').remove();
   const renderer=await createBattleRenderer(get('stage').querySelector('canvas'),{production:true});
   const resultsAudio=createBattleResultsAudio(audio);
+  const battleTracks=new Map();
+  let soundtrack, onPurified;
+  function playBattleMusic(track) {
+    if(track&&!battleTracks.has(track))battleTracks.set(track,audio.override(track,{restart:true}));
+  }
+  function stopBattleMusic() {
+    for(const release of battleTracks.values())release();
+    battleTracks.clear();
+  }
   const field=get('battlefield'), resultsBox=node('section','panel battle-results');
   resultsBox.setAttribute('aria-label','Battle results');
   resultsBox.hidden=true;
@@ -273,6 +283,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     resultsBox.hidden=true;
     root.hidden=true;
     sounds.stop();
+    stopBattleMusic();
   }
   function finish() {
     const result={...session.state, observations:Object.fromEntries(session.state.foes
@@ -284,9 +295,12 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     resultsAudio.stop();
   }
   return {
-    start({battle,rng,region,name,remembered,remember,finish,exitPreview}) {
+    start({battle,rng,region,name,remembered,remember,finish,exitPreview,music,purified}) {
       session=createBattleSession({data,battle,rng,remembered,remember,announce:true});
       initial=battle;
+      soundtrack=music;
+      onPurified=purified;
+      playBattleMusic(soundtrack?.track);
       title=name;
       endBattle=finish;
       results=null;
@@ -342,6 +356,8 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
             sounds.cancelAction();
             const {state}=session;
             if(['victory','defeat'].includes(state.outcome))resultsAudio.play(state.outcome);
+            if(state.bossStory&&state.outcome==='victory'&&state.radiantUnlocked)onPurified?.();
+            stopBattleMusic();
             commandBox.replaceChildren();
             syncNarration();
             syncTools();
@@ -353,8 +369,11 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
         }
       } else if(!wait&&results)results.update(dt);
       const prefs=preferences();
-      if(session)renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
-        {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue});
+      if(session){
+        playBattleMusic(encounterPhaseTrack(soundtrack,session.dialogue,session.frame));
+        renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
+          {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue});
+      }
       audio.update();
     },
     key(event) {

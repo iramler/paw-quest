@@ -110,6 +110,10 @@ def walk(page, directions):
     }""", [DIRECTIONS[direction] for direction in directions])
 
 
+def wait_for_music(page, filename):
+    page.wait_for_function("name=>window.audioRequests.some(url=>url.endsWith('/'+name))", arg=filename)
+
+
 def continuous(browser, route):
     page = browser.new_page(viewport=dict(width=1180, height=720))
     errors = []
@@ -117,10 +121,12 @@ def continuous(browser, route):
     page.on("response", lambda response: errors.append(str(response.status) + " " + response.url)
             if response.status >= 400 and "favicon.ico" not in response.url else None)
     begin(page, route["seed"])
+    wait_for_music(page, "willowbrook_a_place_called_home.mp3")
     fought = 0
     captured_story = False
     captured_angel = False
     tested_party = False
+    checked_frantic_music = False
     for step in route["script"]:
         kind = step["type"]
         if kind == "move":
@@ -153,9 +159,15 @@ def continuous(browser, route):
             if not fought:
                 expect(commands(page).get_by_role("button", name="Attack", exact=True)).to_be_visible()
                 capture(page, "woodland-commands")
+                wait_for_music(page, "battle_forest_blended.mp3")
+            if step.get("guardId"):
+                wait_for_music(page, "battle_forest_blended.mp3")
             if step["bossStory"]:
                 expect(commands(page).get_by_role("button", name=re.compile("^Flee"))).to_have_attribute("aria-disabled", "true")
                 capture(page, "gaunt-battle")
+                wait_for_music(page, "battle_cave_blended.mp3")
+                wait_for_music(page, "gaunt_wings_of_dread_main.mp3")
+                assert not page.evaluate("window.audioRequests.some(url=>url.endsWith('/gaunt_wings_of_dread_frantic.mp3'))")
             if "angel" in step["companions"] and not captured_angel:
                 expect(page.locator("#party")).to_have_attribute("data-count", "3")
                 expect(commands(page).get_by_role("button", name="Attack", exact=True)).to_be_visible()
@@ -174,6 +186,9 @@ def continuous(browser, route):
                             if not captured_story:
                                 capture(page, "gaunt-scripted-dialogue")
                                 captured_story=True
+                            if "The pain is coming back" in scene.inner_text():
+                                wait_for_music(page, "gaunt_wings_of_dread_frantic.mp3")
+                                checked_frantic_music = True
                             expect(page.locator("#battle-settings")).to_be_disabled()
                             expect(page.locator("#log")).to_be_disabled()
                             page.keyboard.press("Enter")
@@ -222,7 +237,7 @@ def continuous(browser, route):
             expect(page.locator("#location")).to_have_text("Lyra’s home")
             assert [hero["id"] for hero in state["party"]]==["lyra","halo","angel"]
     assert not errors, errors
-    assert tested_party and captured_story and captured_angel
+    assert tested_party and captured_story and captured_angel and checked_frantic_music
     print(f"Continuous production run: {fought} encounters, field healing, Gaunt, escort, Radiant Blade, and Chapter 1 completion")
     page.close()
 

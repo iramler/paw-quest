@@ -3,20 +3,22 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {audioDefaults,audioPreferences,createAudioManager} from '../src/ui/audio-manager.js';
-import {explorationMusic,musicTracks} from '../src/data/music.js';
+import {battleMusicTracks,encounterMusicTracks,encounterPhaseTrack,encounterSoundtrack,explorationMusic,musicTracks,titleMusic} from '../src/data/music.js';
 
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture() {
   let time=0;
   const created=[],effects=[];
-  const playback={block:false,notice:0,fx:0,delay:null};
+  const playback={block:false,notice:0,fx:0,delay:null,unavailable:new Set()};
   const backend={
     resume(){},stopEffects(){},
-    create(url,position) {
-      const voice={url,position:position(),paused:true,starts:0,weight:0,
+    create(url,position,track) {
+      const voice={url,track,position:position(),paused:true,starts:0,weight:0,
+        restart(){this.position=0;},
         async play() {
           this.starts++;
           if (playback.block) throw Object.assign(new Error(),{name:'NotAllowedError'});
+          if (playback.unavailable.has(url)) throw new Error('Recording failed');
           if(playback.delay)await playback.delay;
           this.paused=false;
         },
@@ -29,7 +31,7 @@ function fixture() {
     },
     setEffectsVolume(value){playback.fx=value;},playEffect:url=>effects.push(url),
   };
-  const audio=createAudioManager({tracks:musicTracks,backend,now:()=>time,onBlocked:()=>playback.notice++});
+  const audio=createAudioManager({tracks:{...musicTracks,...encounterMusicTracks,...battleMusicTracks},backend,now:()=>time,onBlocked:()=>playback.notice++});
   return {audio,created,playback,effects,advance(ms){time+=ms;audio.update();}};
 }
 
@@ -45,15 +47,21 @@ test('music assignments keep the same track across like areas and isolate cave c
   assert.equal(explorationMusic(null),null);
 });
 
-test('the manifest lists only the four original canonical gameplay recordings',()=>{
+test('the base music and the new battle recordings match the approved originals',()=>{
   const checksums={
+    title:'ef623299f7083e4628a8f5f217fc83f9fb130a8524d7a267093a4fc47722c2f6',
     willowbrook:'20a51779ec551809b1a4071024c75643430930759b13d5a5327ed9bc15becf82',
     forest:'44a1a5e51cbfa85dcbbeb94618542c6e91ae33317390c30df0d93e07249b94c4',
     cave:'08fb40d5c88a0989da0173e0d2adc729f747a1d3c51180918f952acd5a80551e',
     gaunt:'97d06ceee0c541ff138badfd147045436ed0c19d867e96a126e4d0becbecc9e0',
+    battle_forest:'c2b1859cfda0f157a4dade954870e244d84148fc9f50998f468051e0daa126fd',
+    battle_cave:'19046b287bed71349b48c99bbf58ca5ac0246df65935cf0aefbfa8ab8791c048',
+    gaunt_main:'6eca3df812932fbdb1261acdfd6e5741e664694ae81bf6228b1667714103314b',
+    gaunt_frantic:'8788302cedf01898ddd5a8f1f5c4289941f1e5b98a75ca9b01bcd612a5b6774a',
   };
-  assert.deepEqual(Object.keys(musicTracks),Object.keys(checksums));
-  for (const [id,track] of Object.entries(musicTracks)) {
+  const tracks={...musicTracks,...encounterMusicTracks};
+  assert.deepEqual(Object.keys(tracks),Object.keys(checksums));
+  for (const [id,track] of Object.entries(tracks)) {
     assert.doesNotMatch(track.url,/reference|\(1\)/);
     assert.equal(createHash('sha256').update(readFileSync(new URL(track.url))).digest('hex'),checksums[id]);
   }
@@ -62,7 +70,7 @@ test('the manifest lists only the four original canonical gameplay recordings',(
 test('autoplay failure can recover on interaction without making another element',async()=>{
   const {audio,created,playback,advance}=fixture();
   playback.block=true;
-  audio.setExploration('willowbrook');
+  audio.setExploration(titleMusic);
   assert.equal(created.length,0);
   audio.unlock();
   await flush();
@@ -169,4 +177,166 @@ test('an incoming voice can buffer while a previous fade completes',async()=>{
   advance(1500);
   assert.equal(created[0].disposed,true);
   assert.equal(created[1].weight,.5);
+});
+
+
+test('title stays in place across associated menus, crossfades to play and returns',async()=>{
+  const {audio,created,advance}=fixture();
+  audio.setExploration(titleMusic);
+  audio.unlock();
+  await flush();
+  advance(1500);
+  created[0].position=11;
+  audio.setExploration(titleMusic);
+  assert.equal(created.length,1);
+  assert.equal(created[0].position,11);
+  audio.setExploration('willowbrook');
+  await flush();
+  advance(750);
+  assert.deepEqual(created.map(voice=>voice.weight),[.25,.25]);
+  advance(750);
+  audio.setExploration(titleMusic);
+  assert.equal(created.at(-1).url,musicTracks.title.url);
+  assert.equal(created.at(-1).position,11);
+});
+
+test('ordinary and scripted forest encounters share an arrangement, with a separate cave and boss assignment',()=>{
+  assert.equal(encounterSoundtrack('woodland').track,'battle_forest');
+  assert.equal(encounterSoundtrack('woodland','guard_boar').track,'battle_forest');
+  assert.equal(encounterSoundtrack('home','practice').track,'battle_forest');
+  assert.equal(encounterSoundtrack('cave').track,'battle_cave');
+  assert.equal(encounterSoundtrack('cave','gaunt').track,'gaunt_main');
+});
+
+test('Gaunt music follows the presented frantic dialogue and terminal captive response',()=>{
+  const music=encounterSoundtrack('cave','gaunt');
+  const foes=[{id:'enemy_0',definition:'gaunt',hp:1},{id:'enemy_1',definition:'angel',hp:50}];
+  const frame={action:{actor:'enemy_0',skill:'wing_buffet',state:{foes}}};
+  assert.equal(encounterPhaseTrack(music,'forcedHealing',frame),undefined);
+  assert.equal(encounterPhaseTrack(music,'frantic'), 'gaunt_frantic');
+  assert.equal(encounterPhaseTrack(music,'learned'),undefined);
+  assert.equal(encounterPhaseTrack(music,undefined,frame),undefined);
+  foes[1].hp=0;
+  assert.equal(encounterPhaseTrack(music,undefined,frame),'gaunt_frantic');
+  assert.equal(encounterPhaseTrack(encounterSoundtrack('cave'),undefined,frame),undefined);
+});
+
+test('each encounter starts at zero, results take precedence and the exploration cursor resumes',async()=>{
+  const {audio,created,advance}=fixture();
+  audio.setExploration('forest');
+  audio.unlock();
+  await flush();
+  advance(1500);
+  created[0].position=37;
+
+  const first=audio.override('battle_forest',{restart:true});
+  assert.equal(created.at(-1).position,0);
+  await flush();
+  advance(1500);
+  created.at(-1).position=16;
+  const victory=audio.override('victory',{restart:true});
+  first();
+  await flush();
+  advance(1500);
+  assert.equal(created.at(-1).url,battleMusicTracks.victory.url);
+  const level=audio.override('level',{restart:true});
+  await flush();
+  advance(1500);
+  assert.equal(created.at(-1).url,battleMusicTracks.level.url);
+  level();
+  await flush();
+  advance(1500);
+  assert.equal(created.at(-1).url,battleMusicTracks.victory.url);
+  victory();
+  await flush();
+  advance(1500);
+  assert.equal(created.at(-1).position,37);
+
+  const next=audio.override('battle_forest',{restart:true});
+  assert.equal(created.at(-1).position,0);
+  await flush();
+  advance(1500);
+  next(); // Flee goes directly to exploration without a results recording.
+  assert.equal(created.at(-1).position,37);
+});
+
+test('boss arrangements align by BPM with a short fade, and a retry starts fresh',async()=>{
+  const {audio,created,advance}=fixture();
+  audio.setExploration('cave');
+  audio.unlock();
+  await flush();
+  advance(1500);
+  created.at(-1).position=28;
+  audio.setExploration('gaunt');
+  await flush();
+  advance(1500);
+  created.at(-1).position=36;
+  const main=audio.override('gaunt_main',{restart:true});
+  await flush();
+  advance(1500);
+  const mainVoice=created.at(-1);
+  mainVoice.position=24;
+  const frantic=audio.override('gaunt_frantic',{restart:true});
+  const phaseVoice=created.at(-1);
+  assert.equal(phaseVoice.position,24*148/184);
+  await flush();
+  advance(175);
+  assert.equal(mainVoice.weight,.095);
+  assert.equal(phaseVoice.weight,.11);
+  advance(175);
+  assert.equal(mainVoice.disposed,true);
+
+  const defeat=audio.override('defeat',{restart:true});
+  main();
+  frantic();
+  await flush();
+  advance(1500);
+  defeat();
+  assert.equal(created.at(-1).url,musicTracks.gaunt.url);
+  assert.equal(created.at(-1).position,36);
+  await flush();
+  advance(1500);
+  audio.override('gaunt_main',{restart:true});
+  assert.equal(created.at(-1).position,0);
+});
+
+test('failed frantic audio keeps the main arrangement and a failed battle falls back to exploration',async()=>{
+  const {audio,created,advance,playback}=fixture();
+  audio.setExploration('gaunt');
+  audio.unlock();
+  await flush();
+  advance(1500);
+  const main=audio.override('gaunt_main',{restart:true});
+  await flush();
+  advance(1500);
+  playback.unavailable.add(encounterMusicTracks.gaunt_frantic.url);
+  const frantic=audio.override('gaunt_frantic',{restart:true});
+  await flush();
+  advance(1500);
+  assert.deepEqual(created.filter(voice=>!voice.disposed).map(voice=>voice.url),[encounterMusicTracks.gaunt_main.url]);
+  const victory=audio.override('victory',{restart:true});
+  audio.setExploration('cave');
+  main();
+  frantic();
+  await flush();
+  advance(1500);
+  victory();
+  await flush();
+  advance(1500);
+  const restored=created.at(-1);
+  assert.equal(restored.url,musicTracks.cave.url);
+  playback.unavailable.add(encounterMusicTracks.battle_cave.url);
+  const caveBattle=audio.override('battle_cave',{restart:true});
+  await flush();
+  advance(1500);
+  assert.deepEqual(created.filter(voice=>!voice.disposed),[restored]);
+
+  caveBattle();
+  playback.unavailable.clear();
+  audio.override('battle_cave',{restart:true});
+  await flush();
+  advance(1500);
+  assert.equal(created.at(-1).url,encounterMusicTracks.battle_cave.url);
+  assert.equal(created.at(-1).weight,.25);
+  assert.equal(created.at(-1).position,0);
 });
