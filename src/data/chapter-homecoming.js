@@ -9,7 +9,8 @@ export const homecomingScenes={
     ["elder","Oh? What happened?"],
     ["lyra","He was keeping this little Flying Wibble in his cave. He said its magic was the only thing that made his pain go away."],
     ["elder","His pain...? Was he injured?"],
-    ["lyra","I don't think so. There was a strange shadow surrounding him. He wouldn't let us near Angel, and when Angel ran out of magic, he became even angrier!"],
+    ["lyra","I don't think so. There was a strange shadow surrounding him."],
+    ["lyra","He was trying to force Angel to heal him. When Angel couldn't heal him anymore, he became even angrier!"],
     narrate("Whiskerpaw's expression grows serious."),
     ["elder","A shadow...?"],
     narrate("Whiskerpaw pauses for a moment."),
@@ -52,6 +53,21 @@ export const homecomingScenes={
   elderAfter:[
     ["elder","You've earned yourself a good night's rest, Lyra. Go on home now. We'll talk more in the morning."],
   ],
+  parentsBeforeReport:[
+    ["mother","Welcome home, sweetheart! Oh, you've made another friend!"],
+    ["lyra","I have so much to tell you! But I need to speak with Elder Whiskerpaw first."],
+    ["mother","Of course, sweetheart. We'll be here when you're ready."],
+    ["father","And so will the waffles!"],
+  ],
+  trailKeeperAfter:[
+    ["Trail Keeper","It's reassuring to know Elder Whiskerpaw is looking into what's happening."],
+    ["Trail Keeper","Until we know more, be careful out there."],
+  ],
+  lookoutAfter:[
+    ["Rabbit Lookout","You managed to get past that boar? You're braver than I am!"],
+    narrate("The rabbit looks toward the clearing."),
+    ["Rabbit Lookout","I wonder what made it so grumpy in the first place."],
+  ],
   homecoming:[
     ["mother","Lyra! You're home!"],
     narrate("Mom pulls Lyra into a hug before straightening her cape."),
@@ -91,7 +107,6 @@ export const homecomingScenes={
     ["lyra","Goodnight, Halo. Goodnight, Angel."],
     narrate("Two quiet wibbles fill the room."),
     narrate("Before long, all three are fast asleep."),
-    narrate("Fade to black.", 'ending-fade'),
   ],
   hazel:[
     ["hazel","Oh, hello, Lyra! How's your little friend doing?"],

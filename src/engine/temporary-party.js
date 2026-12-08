@@ -9,9 +9,14 @@ export function temporaryActor(id, progress, data) {
   return {id,definition:id,name:definition.name,level,xp,stats,bonuses:{},hp:stats.hp,mp:stats.mp};
 }
 
-export function recruitTemporary(state,id,data) {
+export function recruitTemporary(state,id,data,fractions) {
   if(state.party.some(actor=>actor.id===id)||state.party.length>=5)return state;
-  return recruit({...state,party:[...state.party,temporaryActor(id,state.party[0],data)],
+  const actor=temporaryActor(id,state.party[0],data);
+  if(fractions) {
+    actor.hp=Math.max(1,Math.round(actor.stats.hp*fractions.hp));
+    actor.mp=Math.round(actor.stats.mp*fractions.mp);
+  }
+  return recruit({...state,party:[...state.party,actor],
     temporaryCompanions:[...(state.temporaryCompanions??[]),id]},id);
 }
 

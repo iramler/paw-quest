@@ -95,6 +95,8 @@ test('mentor, Hazel, bush and Buck enforce the ordered recruitment sequence',()=
   assert.equal(act(hazel(state)).dialogue.lines,scripts.hazelRepeat);
   const discovery=act(bush(state));
   assert.equal(discovery.dialogue.lines,scripts.discovery);
+  assert.deepEqual(discovery.dialogue.lines.at(-1),['notification','Halo is coming with you!']);
+  assert.ok(discovery.dialogue.lines.every(([, ,effect])=>effect!=='recruited'));
   state=roundtrip(advance(discovery));
   assert.deepEqual([state.quest,state.party.length,state.followers[0].id],['escort',1,'halo']);
   assert.equal(act(bush(state)).dialogue,null);
@@ -109,7 +111,11 @@ test('Heartstone is applied before either tutorial choice and departure waits fo
   for (const choice of [0,1]) {
     const before=escort();
     const hp=before.party[0].stats.hp;
-    const prompt=advance(act(elder(before)));
+    let recruitment=act(elder(before));
+    while(recruitment.dialogue.lines[recruitment.dialogue.page][2]!=='recruited')recruitment=act(recruitment);
+    assert.deepEqual(recruitment.dialogue.lines[recruitment.dialogue.page],['notification','Halo has joined your party!','recruited']);
+    assert.equal(recruitment.party[1].id,'halo');
+    const prompt=advance(recruitment);
     assert.deepEqual(dialogueChoices(prompt.dialogue),['Yes, please!', "I think I'm ready!"]);
     assert.equal(prompt.opening.heartstone,true);
     assert.equal(prompt.party[0].stats.hp,hp+5);
@@ -124,7 +130,7 @@ test('Heartstone is applied before either tutorial choice and departure waits fo
     s=roundtrip(advance(s));
     assert.equal(s.quest,'ready');
     assert.equal(s.opening.tutorial,choice===0?'completed':'declined');
-    assert.equal(objectives[s.quest],'Investigate the woods with Halo.');
+    assert.equal(objectives[s.quest],'Find Gaunt in his cave beyond the woodland trail.');
     assert.deepEqual(s.party.map(p=>[p.id,p.level,p.xp]),[['lyra',1,0],['halo',1,0]]);
     assert.equal(findTarget(exit(s)).id,'buck');
     const menu=advance(act(elder(s)));

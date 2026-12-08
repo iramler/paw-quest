@@ -93,6 +93,32 @@ Objective: talk to villagers. No bush hint from Whiskerpaw.
 
 13 permanent residents: Lyra (calico cat), Mom and Dad (cats), Elder Whiskerpaw (gray squirrel), and the nine named villagers below. No dogs. Only Hazel's interaction is required to progress after the mentor visit; other villagers optional.
 
+### Optional return visits after meeting Halo
+
+Either parent, until Angel is rescued.
+
+**Mom:** Oh! Who's your little friend?
+
+**Lyra:** This is Halo! I found Halo hiding in a bush.
+
+*Halo gives a cheerful wibble.*
+
+**Mom:** Well, aren't you adorable!
+
+**Dad:** Nice to meet you, Hilo!
+
+**Lyra:** Halo, Dad.
+
+**Dad:** That's what I said.
+
+Hazel, until Gaunt is defeated.
+
+**Hazel:** Oh, I'm so glad you found out what was making that noise!
+
+*Halo gives a happy little wibble.*
+
+**Hazel:** What a sweet little creature. I'm glad you found each other.
+
 ### A — Thimble the Hedgehog
 Female (she/her).
 Short hedgehog with tall hat, immediately outside Lyra's house; Whiskerpaw lives next door.
@@ -391,7 +417,7 @@ Trigger: interact with rustling bush after Hazel's tip.
 
 **Lyra:** How about I call you Halo?
 
-*Slime bounces happily and flutters wings.*
+*Halo bounces happily and flutters its wings.*
 
 **Lyra:** Halo it is!
 
@@ -403,9 +429,9 @@ Trigger: interact with rustling bush after Hazel's tip.
 
 **Lyra:** Come on, Halo. Let's go see Elder Whiskerpaw. Maybe he can help.
 
-*Halo moves beside Lyra. Fanfare.*
+*Halo moves beside Lyra.*
 
-**Notification:** Halo has joined your party!
+**Notification:** Halo is coming with you!
 
 Player control resumes; Halo follows; bush stops rustling; objective return to Whiskerpaw. Party notification and following begin here; existing chapter specification places combat activation at mandatory mentor return. No battles occur in village. Verify visible halo cue against approved art.
 
@@ -527,6 +553,8 @@ Player control resumes; Halo follows; bush stops rustling; objective return to W
 
 **Notification:** Heartstone received! Lyra's maximum HP increased by 5.
 
+**Notification:** Halo has joined your party!
+
 *Whiskerpaw gives Lyra a moment to admire her newfound strength before continuing.*
 
 Permanent Lyra HP upgrade; guaranteed once, regardless of tutorial choice.
@@ -612,7 +640,7 @@ Both lead to farewell.
 
 **Lyra:** Really? That's amazing, Halo!
 
-*Halo puffs herself up proudly.*
+*Halo puffs up proudly.*
 
 **Halo:** Wibble!
 
@@ -724,8 +752,11 @@ Angel joins the playable party and remains through Chapter 1, including after co
 
 [Issue #82](https://github.com/iramler/paw-quest/issues/82) supplies the following pages. Each paragraph is its own manually advanced page. Gaunt’s explanation occurs after purification and before naming Angel. Once the rescue sequence has completed, the earlier remorse pages can be revisited by speaking to Gaunt. No NPC initiates dialogue by entering Willowbrook.
 
-### Gaunt’s explanation
+### Gaunt’s initial apology
 
+**Gaunt:** What happened? Everything feels like a terrible dream. I'm sorry I frightened you. You're free to go.
+
+### Gaunt’s explanation
 **Gaunt:** I'm not as young as I used to be. Hunting has become harder, and my wings tire more quickly.
 
 **Gaunt:** I wished I could be as strong as I was in my younger days.
@@ -754,7 +785,9 @@ Angel joins the playable party and remains through Chapter 1, including after co
 
 **Elder Whiskerpaw:** His pain...? Was he injured?
 
-**Lyra:** I don't think so. There was a strange shadow surrounding him. He wouldn't let us near Angel, and when Angel ran out of magic, he became even angrier!
+**Lyra:** I don't think so. There was a strange shadow surrounding him.
+
+**Lyra:** He was trying to force Angel to heal him. When Angel couldn't heal him anymore, he became even angrier!
 
 *Whiskerpaw's expression grows serious.*
 
@@ -836,6 +869,18 @@ Angel joins the playable party and remains through Chapter 1, including after co
 
 **Elder Whiskerpaw:** You've earned yourself a good night's rest, Lyra. Go on home now. We'll talk more in the morning.
 
+### Before the Elder report, after Angel joins
+
+Optional interaction with either parent.
+
+**Mom:** Welcome home, sweetheart! Oh, you've made another friend!
+
+**Lyra:** I have so much to tell you! But I need to speak with Elder Whiskerpaw first.
+
+**Mom:** Of course, sweetheart. We'll be here when you're ready.
+
+**Dad:** And so will the waffles!
+
 ### Homecoming with either parent
 
 **Mom:** Lyra! You're home!
@@ -906,7 +951,7 @@ Angel joins the playable party and remains through Chapter 1, including after co
 
 *Before long, all three are fast asleep.*
 
-*Fade to black.*
+Transition to the completion card after the final narration is advanced.
 
 Chapter 1 Complete
 
@@ -1108,6 +1153,22 @@ Preserve existing dialogue input gating and cancellation conventions; test repea
 
 Unchanged.
 
+### Woodland follow-up
+
+Trail Keeper after the Elder report, including after Chapter 1 completion.
+
+**Trail Keeper:** It's reassuring to know Elder Whiskerpaw is looking into what's happening.
+
+**Trail Keeper:** Until we know more, be careful out there.
+
+Rabbit Lookout after winning the guarded boar encounter, including before collecting the reward.
+
+**Rabbit Lookout:** You managed to get past that boar? You're braver than I am!
+
+*The rabbit looks toward the clearing.*
+
+**Rabbit Lookout:** I wonder what made it so grumpy in the first place.
+
 ## Defeat recovery
 
 [Issue #83](https://github.com/iramler/paw-quest/issues/83) approves the following first and later sequences. Gaunt’s encounter-specific action prefaces the sequence. See [checkpoint behavior](../exploration-and-saving.md).
@@ -1120,7 +1181,7 @@ Unchanged.
 
 *A warm, golden light begins to glow.*
 
-*Fade to black. Return to the designated resting place.*
+After the golden-light page is advanced, transition to the resting place.
 
 *Lyra slowly opens her eyes.*
 
@@ -1140,6 +1201,6 @@ Unchanged.
 
 *A warm, golden light surrounds the fallen adventurers.*
 
-*Fade to black. Return to the designated resting place.*
+After the golden-light page is advanced, transition to the resting place.
 
 *The party has fully recovered.*

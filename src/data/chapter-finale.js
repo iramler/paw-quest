@@ -46,7 +46,7 @@ export const finaleScenes={
     ['notification','Radiant Blade learned! Lyra and Halo can use it together in battle.'],
   ],
   purification:[
-    ['gaunt','What happened? I remember hurting, and then… nothing. I’m sorry I frightened you. You’re free to go.','gaunt-cleansed'],
+    ['gaunt',"What happened? Everything feels like a terrible dream. I'm sorry I frightened you. You're free to go.",'gaunt-cleansed'],
     ...gauntExplanation,
     ['lyra',"You're safe now. Look! You have a halo, just like your friend. How about I call you Angel?"],
     narrate('Angel gives a little wibble and nestles beside Halo.','angel-joins'),

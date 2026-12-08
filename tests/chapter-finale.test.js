@@ -431,7 +431,7 @@ test('first and repeat Halo recovery preserve the checkpoint and all three heroe
   assert.equal(fullyRecovered.party[0].xp,started.party[0].xp);
   const repeat=finishStoryBattle(fullyRecovered,battle);
   assert.equal(repeat.dialogue.lines[0][1],'A faint wibble echoes through the darkness.');
-  assert.equal(repeat.dialogue.lines.length,3);
+  assert.equal(repeat.dialogue.lines.length,2);
   assert.deepEqual(drain(repeat).recoverySeen,['halo']);
 });
 
@@ -484,6 +484,7 @@ test('new homecoming scripts match canonical manually advanced pages, including 
   const sections={
     'Gaunt’s explanation':'cleansed','First report to Elder Whiskerpaw':'elder',
     'Whiskerpaw after the report':'elderAfter','Homecoming with either parent':'homecoming',
+    'Before the Elder report, after Angel joins':'parentsBeforeReport',
     'Bedtime':'bedtime','Hazel':'hazel','Thimble':'thimble','Velma':'velma','Moss':'moss','Eugene':'eugene',
   };
   for(const [heading,id] of Object.entries(sections)){
@@ -496,4 +497,81 @@ test('new homecoming scripts match canonical manually advanced pages, including 
     });
     assert.deepEqual(finaleScenes[id].map(([speaker,line])=>[speaker===null,line]),pages,id);
   }
+});
+
+test('Angel carries the captive fractions through awakening and commits once at the current shared level',()=>{
+  for(const [level,hp,mp] of [[5,50,12],[5,30,3],[6,1,0],[7,49,9]]){
+    const entry=legacy();
+    entry.party=entry.party.map(actor=>{
+      const stats=deriveStats(data.characters[actor.id],level,data.balance,actor.bonuses);
+      return {...actor,stats,level,xp:cumulativeXp(level,data.balance),hp:stats.hp,mp:stats.mp};
+    });
+    const begun=start(entry);
+    Object.assign(begun.battle.foes[1],{hp,mp});
+    const awakening=physicalVictory(begun);
+    const victory=awakenRadiantBlade(awakening,data);
+    assert.deepEqual([victory.foes[1].hp,victory.foes[1].mp],[hp,mp]);
+    const pending=finishStoryBattle(begun.state,victory);
+    assert.throws(()=>serializeSave(pending),/Finish the scene/);
+    assert.ok(!save(begun.state).party.some(hero=>hero.id==='angel'));
+    const rescued=save(drain(pending));
+    const angel=rescued.party.at(-1);
+    assert.equal(angel.id,'angel');
+    assert.equal(angel.level,victory.party[0].level);
+    assert.deepEqual([angel.hp,angel.mp],[Math.max(1,Math.round(angel.stats.hp*hp/50)),Math.round(angel.stats.mp*mp/12)]);
+    const concluded=save({...rescued,finale:'complete'});
+    assert.deepEqual(concluded.party.at(-1),angel);
+    assert.equal(concluded.followers.filter(hero=>hero.id==='angel').length,1);
+  }
+});
+
+test('optional parents, Hazel and woodland dialogue follow the latest relevant milestone',()=>{
+  const opening=departedParty(59,'normal');
+  const visit=(state,mapId,id)=>{
+    const npc=maps[mapId].npcs.find(n=>n.id===id);
+    return act({...state,mapId,x:npc.x,y:npc.y+1,facing:'up',dialogue:null});
+  };
+  const noHalo={...opening,quest:'opening',followers:[],party:opening.party.slice(0,1)};
+  const follower={...noHalo,quest:'escort',followers:[{id:'halo',x:4,y:5}]};
+  const rescued={...purified(),finale:'report'};
+  for(const [id,ordinary,later] of [['mother',/Good morning/,'momAfter'],['father',/planning on being home/,'dadAfter']]){
+    assert.ok(visit(noHalo,'home',id).dialogue.lines.some(([,text])=>ordinary.test(text)));
+    const withHalo=visit(follower,'home',id);
+    assert.equal(withHalo.dialogue.lines[0][1],"Oh! Who's your little friend?");
+    assert.equal(drain(withHalo).quest,'escort');
+    const beforeReport=visit(rescued,'home',id);
+    assert.equal(beforeReport.dialogue.lines,finaleScenes.parentsBeforeReport);
+    assert.equal(drain(beforeReport).finale,'report');
+    assert.equal(visit({...rescued,finale:'homecoming'},'home',id).dialogue.lines,finaleScenes.homecoming);
+    assert.equal(visit({...rescued,finale:'complete'},'home',id).dialogue.lines,finaleScenes[later]);
+  }
+  const rest=act(visit(rescued,'home','bed'),0);
+  assert.equal(rest.finale,'report');
+  assert.ok(rest.party.every(member=>member.hp===member.stats.hp&&member.mp===member.stats.mp));
+  assert.match(visit(follower,'village','hazel').dialogue.lines[0][1],/so glad you found out/);
+  assert.equal(visit(rescued,'village','hazel').dialogue.lines,finaleScenes.hazel);
+  assert.match(visit(opening,'lower','trail-keeper').dialogue.lines[0][1],/Slimes and squirrels/);
+  assert.match(visit(rescued,'lower','trail-keeper').dialogue.lines.at(-1)[1],/what you've discovered/);
+  for(const finale of ['homecoming','bedtime','complete']){
+    assert.equal(visit({...rescued,finale},'lower','trail-keeper').dialogue.lines,finaleScenes.trailKeeperAfter);
+  }
+  assert.match(visit(opening,'lower','lookout').dialogue.lines[0][1],/boar guarding a chest/);
+  for(const treasures of [[],['boar_treasure']]){
+    assert.equal(visit({...opening,scriptedDefeats:['guard_boar'],treasures},'lower','lookout').dialogue.lines,finaleScenes.lookoutAfter);
+  }
+  for(const conversations of [[],['pebble:ordinary']]){
+    assert.equal(visit({...rescued,conversations},'village','pebble').dialogue.lines,finaleScenes.velma);
+  }
+});
+
+test('bedtime and recovery leave a final narrative page and use the existing transition markers',()=>{
+  const s={...purified(),mapId:'home',x:2,y:3,facing:'up',finale:'bedtime'};
+  let bedtime=act(act(act(s),1),0);
+  assert.equal(bedtime.dialogue.next,'chapter-finish');
+  assert.equal(bedtime.dialogue.lines.at(-1)[1],'Before long, all three are fast asleep.');
+  assert.equal(drain(bedtime).finale,'complete');
+  const recovery=finishStoryBattle(s,{outcome:'defeat',party:s.party,foes:[]});
+  assert.equal(recovery.dialogue.lines.at(-1)[2],'recovery-gold');
+  assert.ok(recovery.dialogue.lines.every(([,text])=>!/^Fade to black/.test(text)));
+  assert.equal(drain(recovery).mapId,s.checkpoint.mapId);
 });

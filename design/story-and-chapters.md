@@ -79,3 +79,12 @@ After Chapter 1 completion, interaction with Elder Whiskerpaw initiates Chapter 
 - **Chapter 2:** Tibbons and Gargle’s possible dark-energy recovery is provisional. A healer Wibble is the default otherwise.
 - **Chapter 3:** Silkena’s rescued companions should include at least one healer Wibble when combat is available. Specific companion classes and abilities are proposals.
 - **Chapter 4:** The Bruce/Spruce flashback party may have a healer Flying Wibble. Identity, appearance, fate and exact party composition remain provisional.
+
+
+### Chapter 1 continuity for future planning
+
+- **FC-01:** Decide where the healer Wibble or a story-specific recovery alternative joins the solo Tibbons and Silkena openings before designing their first combat-capable formations.
+- **FC-02:** Give Angel an explicit Chapter 2 handoff from the Chapter 1 party to village residency. Coordinate it with the Elder’s new assignment and the Tibbons perspective switch. The sequence is open.
+- **FC-03:** Reconcile Gargle’s encounter chronology and Whiskerpaw’s historical party before scripting Chapter 4. Keep the provisional Bruce/Spruce alternatives open.
+
+The source of the shadow and the details of Whiskerpaw’s past, Wibble recovery and Radiant Blade remain open. [Continuity audit](chapter-1-narrative-continuity-audit.md)

@@ -1,6 +1,5 @@
 import {narrate} from './dialogue.js';
 
-const blackout=narrate('Fade to black. Return to the designated resting place.','recovery-blackout');
 const wibble=narrate('A faint wibble echoes through the darkness.','recovery-darkness');
 const recovered=narrate('The party has fully recovered.');
 const presentations={
@@ -10,7 +9,6 @@ const presentations={
         narrate('The last adventurer falls, and the world slowly fades into darkness.','recovery-dark'),
         wibble,
         narrate('A warm, golden light begins to glow.','recovery-gold'),
-        blackout,
       ],
       after:[
         narrate('Lyra slowly opens her eyes.','recovery-wake'),
@@ -22,7 +20,7 @@ const presentations={
       ],
     },
     repeat:{
-      before:[wibble,narrate('A warm, golden light surrounds the fallen adventurers.','recovery-gold'),blackout],
+      before:[wibble,narrate('A warm, golden light surrounds the fallen adventurers.','recovery-gold')],
       after:[recovered],
     },
   },

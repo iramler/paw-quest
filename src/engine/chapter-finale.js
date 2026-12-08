@@ -16,7 +16,14 @@ export function beginGauntConfrontation(state) {
 // Ordinary and scripted defeats share the same mechanical checkpoint recovery.
 export function finishStoryBattle(state,battle,guardId) {
   const next=finishEncounter(state,battle.bossStory?{...battle,radiantUnlocked:false}:battle,guardId);
-  if (battle.bossStory&&battle.outcome==='victory') return finaleDialogue(next,'purification','purification');
+  if (battle.bossStory&&battle.outcome==='victory') {
+    const captive=battle.foes.find(foe=>foe.definition==='angel');
+    const scene=finaleDialogue(next,'purification','purification');
+    // This data is part of the pending scene. The existing save boundary
+    // commits the roster, resources and unlock together after the rescue.
+    scene.dialogue.captiveResources={hp:captive.hp/captive.stats.hp,mp:captive.mp/captive.stats.mp};
+    return scene;
+  }
   if (battle.outcome!=='defeat') return next;
   const recovery=recoveryPresentation(battle.party,state.recoverySeen??[]);
   if (!recovery) return next;
@@ -36,9 +43,9 @@ export function markRecoverySeen(state,key) {
   return {...state,recoverySeen:[...new Set([...(state.recoverySeen??[]),key])]};
 }
 
-export function commitPurification(state,data) {
+export function commitPurification(state,data,captiveResources) {
   if (state.radiantUnlocked||state.mapId!=='gaunt_room'||!state.gauntAttempted) return state;
-  return recruitTemporary({...state,radiantUnlocked:true,finale:'escort'},'angel',data);
+  return recruitTemporary({...state,radiantUnlocked:true,finale:'escort'},'angel',data,captiveResources);
 }
 
 export function welcomeAngel(previous,next) {

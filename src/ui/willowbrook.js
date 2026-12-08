@@ -1,4 +1,5 @@
 import {bestiaryDisclosure} from '../data/bestiary.js';
+import {createPlaytimeClock,formatPlaytime} from '../engine/playtime.js';
 import {cumulativeXp} from '../engine/calculations.js';
 import {renderHistory} from './battle-interface-view.js';
 import {levelPlaytestParty,placePlaytestParty,playtestDestinations,playtestParty} from './playtest-tools.js';
@@ -70,6 +71,8 @@ const settingsKey=devMode?'paw-quest.dev.settings':comparisonPage?'paw-quest.vis
 let comparison,buildComparisonVisit,comparisonVisit=false;
 const saveKey=slot=>(devMode?'paw-quest.dev.':comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
 const activeMaps={...maps};
+const playtime=createPlaytimeClock();
+let gameSuspended=false, playtimeDisplay, storyTransition;
 let partyDetail, state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
 let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences(),...encounterPreferences()};
 function changePreferences(patch) {
@@ -173,7 +176,7 @@ function show(mode) {
   panel.replaceChildren();
   clearMovement();
   touch.hidden=true;
-  byId('menu').hidden=!state || mode==='title' || mode==='new' || mode==='title-load' || mode==='battle' || mode==='approach';
+  byId('menu').hidden=!state || mode==='title' || mode==='new' || mode==='title-load' || mode==='battle' || mode==='approach' || mode==='story-transition';
   byId('dialogue').hidden=true;
   byId('prompt').hidden=true;
   // Let the caller add controls and set an explicit default before choosing a fallback.
@@ -183,7 +186,12 @@ function show(mode) {
     }
   });
 }
+function loadGame(nextState) {
+  playtime.load(nextState.playtime);
+  enterGame(nextState);
+}
 function enterGame(nextState) {
+  playtime.setActive(!gameSuspended&&!document.hidden);
   state=previous=nextState.encounter.seed===undefined
     ? {...nextState,encounter:{...nextState.encounter,seed:encounterSeed()}} : nextState;
   activeMaps.middle={...maps.middle,npcs:maps.middle.npcs.filter(n=>!n.guard||!state.scriptedDefeats.includes(n.id))};
@@ -200,9 +208,12 @@ function enterGame(nextState) {
   renderDialogue();
 }
 let autoStatusAt=-Infinity, autoStatusTimer;
+function timedSave(snapshot) {
+  return serializeSave({...snapshot,playtime:playtime.snapshot()});
+}
 function save(slot,snapshot=state,{quiet=false}={}) {
   try {
-    const envelope=JSON.parse(serializeSave(snapshot));
+    const envelope=JSON.parse(timedSave(snapshot));
     envelope.savedAt=new Date().toISOString();
     if(devMode)envelope.development=true;
     localStorage.setItem(saveKey(slot),JSON.stringify(envelope));
@@ -238,10 +249,12 @@ function downloadSave(raw,label) {
 }
 function latestAutosave() {
   const saved=stored('auto');
-  if (saved) enterGame(saved);
+  if (saved) loadGame(saved);
   else inform('No readable autosave yet.');
 }
 function title() {
+  playtime.setActive(false);
+  playtime.load();
   state=null;
   recentBattle=null;
   comparisonVisit=false;
@@ -258,7 +271,7 @@ function title() {
   button('New Game',requestNewGame,actions);
   if (comparison) button('Explore with Halo',()=>{
     comparisonVisit=true;
-    enterGame(buildComparisonVisit(data));
+    loadGame(buildComparisonVisit(data));
   },actions);
   button('Load',()=>slots(false,true),actions);
   button('Accessibility',()=>preferencesPanel(true),actions);
@@ -266,7 +279,7 @@ function title() {
   if(devMode)button('Playtest tools',playtestMenu,actions);
 }
 function requestNewGame() {
-  const start=()=>enterGame(newGame(data));
+  const start=()=>loadGame(newGame(data));
   if (!stored('auto')) {start();return;}
   show('replace-auto');
   heading('Start a new game?',title);
@@ -274,7 +287,7 @@ function requestNewGame() {
   button('Start New Game',start);
 }
 function menu() {
-  if (!state || state.dialogue || state.chapterTitle || ['battle','approach'].includes(scene)) return;
+  if (!state || state.dialogue || state.chapterTitle || ['battle','approach','story-transition'].includes(scene)) return;
   if (scene!=='play') {enterGame(state);return;}
   show('menu');
   heading('Menu',()=>enterGame(state));
@@ -305,15 +318,20 @@ function slots(writing,fromTitle=false) {
     const time=typeof savedAt==='string'?new Date(savedAt):null;
     const when=time&&Number.isFinite(time.getTime())?' · '+time.toLocaleString():'';
     detail.textContent=snapshot?(snapshot.finale==='complete'?'Chapter 1 Complete':'Chapter 1')+' · '+maps[snapshot.mapId].name+' · Lv '+snapshot.party[0].level+' · '+snapshot.difficulty+when:'Empty';
+    if(snapshot) {
+      const timing=snapshot.playtime;
+      detail.textContent+=' · Played '+formatPlaytime(timing.totalMs);
+      if(timing.completedChapters[1]!==undefined)detail.textContent+=' · Chapter 1 finished at '+formatPlaytime(timing.completedChapters[1]);
+    }
     summary.append(title,detail);
     card.append(summary);
     list.append(card);
     return card;
   }
   if(state){
-    const current=savedRow('Active game',state);
+    const current=savedRow('Active game',{...state,playtime:playtime.snapshot()});
     button('Export active game',()=>{
-      const raw=serializeSave(state);
+      const raw=timedSave(state);
       downloadSave(devMode?JSON.stringify({...JSON.parse(raw),development:true}):raw,'active-game');
     },current);
   }
@@ -328,7 +346,7 @@ function slots(writing,fromTitle=false) {
         button('Replace Save',()=>{save(slot);again();});
       }else{save(slot);again();}
     },card);
-    if(!writing&&saved)button('Load '+label,()=>{recentBattle=null;enterGame(saved);},card);
+    if(!writing&&saved)button('Load '+label,()=>{recentBattle=null;loadGame(saved);},card);
     if(record)button('Export '+label,()=>downloadSave(record.raw,slot==='auto'?'autosave':'slot-'+slot),card);
   }
   if (!writing) {
@@ -347,7 +365,7 @@ function slots(writing,fromTitle=false) {
         const raw=await file.text();
         if(!devMode&&JSON.parse(raw).development)throw Error('This save belongs to Playtest tools.');
         recentBattle=null;
-        enterGame(parseSave(raw,data));
+        loadGame(parseSave(raw,data));
         inform('Save imported.');
       } catch (error) {inform(error.message);}
     };
@@ -423,8 +441,11 @@ function showParty(focusId){
   heading('Party',backToMenu);
   const hero=state.party[0], cap=Math.min(data.balance.chapterCap,data.balance.globalCap);
   const prior=cumulativeXp(hero.level,data.balance), end=cumulativeXp(Math.min(hero.level+1,cap),data.balance);
-  line('Party level '+hero.level);
+  const progress=row();
+  line('Party level '+hero.level,progress);
+  playtimeDisplay=line('Playtime · '+formatPlaytime(playtime.elapsed()),progress);
   partyMeter('Shared XP',hero.xp-prior,end-prior);
+  playtimeDisplay.className='party-playtime';
   const cards=document.createElement('div');
   cards.className='party-cards';
   panel.append(cards);
@@ -510,7 +531,8 @@ function playtestMenu(){
   button('Set level',()=>{
     const original=current(), next=levelPlaytestParty(original,level.valueAsNumber,data);
     if(next===original){inform('Enter a whole level within the displayed range.');return;}
-    enterGame(fromTitle?placePlaytestParty(next,'village'):next);
+    if(fromTitle)loadGame(placePlaytestParty(next,'village'));
+    else enterGame(next);
   },form);
   encounterPreviewControls();
   if(!comparisonPage){
@@ -631,8 +653,12 @@ function renderDialogue() {
   const upgrade=enhancementCue(effect);
   if (upgrade) dialogueHold=enhancementDuration(upgrade.phase,reducedMotion.matches);
   if (['halo-approach','purify-charge','purify-strike','angel-joins'].includes(effect)&&!reducedMotion.matches) dialogueHold=390;
-  if (['buck-step','ending-fade','recovery-dark','recovery-gold','recovery-wake'].includes(effect)&&!reducedMotion.matches)dialogueHold=390;
-  if(effect==='recruited'||upgrade?.phase==='award')openingAudio.play('recruit');
+  if (['buck-step','recovery-dark','recovery-gold','recovery-wake'].includes(effect)&&!reducedMotion.matches)dialogueHold=390;
+  if(effect==='recruited'&&state.party.some(hero=>hero.id==='halo'))openingAudio.play('recruit');
+  if(upgrade?.phase==='award'&&upgrade.id!=='heartstone') {
+    synth.stop('field');
+    for(const cue of miracleImpact)synth.play(cue,{channel:'field'});
+  }
   const portrait=byId('portrait');
   const actor=maps[state.mapId].npcs.find(npc=>!npc.object&&(npc.id===speaker||npc.name===speaker));
   const npcPortrait=byId('npc-portrait');
@@ -672,7 +698,19 @@ function act(selection) {
     return;
   }
   const before=state;
-  state=interactVillage(state,data,activeMaps,selection);
+  const next=interactVillage(state,data,activeMaps,selection);
+  if(!reducedMotion.matches&&next.dialogue!==before.dialogue&&
+      before.dialogue?.page===before.dialogue?.lines.length-1&&
+      ['chapter-finish','recovery-checkpoint'].includes(before.dialogue.next)) {
+    storyTransition={before,next,selection,start:performance.now()};
+    show('story-transition');
+    panel.hidden=true;
+    return;
+  }
+  finishInteraction(before,next,selection);
+}
+function finishInteraction(before,next,selection) {
+  state=next;
   if(before.dialogue?.next==='recovery-checkpoint'&&state.dialogue?.next==='recovery-finished'){
     enterGame(state);
     return;
@@ -691,6 +729,7 @@ function act(selection) {
     return;
   }
   if (!state.dialogue&&before.finale!==state.finale) {
+    if(state.finale==='complete')playtime.complete(state.chapter);
     syncMusic();
     save('auto');
     if (state.finale==='complete') {
@@ -698,6 +737,7 @@ function act(selection) {
       const title=document.createElement('h1');
       title.textContent='Chapter 1 Complete';
       panel.append(title);
+      line('Completed in '+formatPlaytime(playtime.snapshot().completedChapters[state.chapter]));
       openingAudio.play('complete');
       button('Continue exploring',()=>enterGame(state));
       return;
@@ -728,7 +768,7 @@ function finishTitle() {
   renderDialogue();
 }
 function cancel() {
-  if (scene==='approach') return;
+  if (scene==='approach'||scene==='story-transition') return;
   if (scene==='battle') {productionBattle.back();return;}
   if (scene==='title') return;
   if (!state) {title();return;}
@@ -794,7 +834,7 @@ function pollGamepad(now) {
   comparisonButtonHeld=!!comparisonButton;
   if ((pad.confirm&&(!same||!previous.confirm)) || (pad.menu&&(!same||!previous.menu)) || (pad.log&&(!same||!previous.log)) ||
       (pad.cancel&&(!same||!previous.cancel)) || (pad.direction&&(!same||pad.direction!==previous.direction))) audio.unlock();
-  if(scene==='approach')return;
+  if(scene==='approach'||scene==='story-transition')return;
   if (comparison?.open) {
     held.delete('gamepad');
     if (pad.cancel&&(!same||!previous.cancel) || pad.menu&&(!same||!previous.menu)) comparison.setOpen(false);
@@ -846,6 +886,7 @@ function pollGamepad(now) {
 }
 
 function handleKey(event) {
+  if(scene==='story-transition'&&event.target!==byId('fullscreen')){event.preventDefault();return;}
   if(scene==='approach'){
     const key=event.key.length===1?event.key.toLowerCase():event.key;
     if(event.target!==byId('fullscreen')&&(controls[key]||['Enter',' ','z','Escape','x','r','l','i'].includes(key))){
@@ -901,6 +942,11 @@ function handleKey(event) {
 function frame(now) {
   pollGamepad(now);
   audio.update();
+  playtime.tick();
+  if(playtimeDisplay?.isConnected) {
+    const label='Playtime · '+formatPlaytime(playtime.elapsed());
+    if(playtimeDisplay.textContent!==label)playtimeDisplay.textContent=label;
+  }
   comparison?.resize();
   if (scene==='play' && !state.dialogue&&!state.chapterTitle) {
     if ((queuedDirection || held.size) && now-started>=delay) {
@@ -982,7 +1028,7 @@ function frame(now) {
   if (state) {
     const target=findTarget(state,activeMaps);
     const prompt=byId('prompt');
-    prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!target||target.id==='bush'&&state.quest!=='tipped'||target.id==='hazel'&&!state.radiantUnlocked&&!['opening','looking','tipped'].includes(state.quest);
+    prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!target||target.id==='bush'&&state.quest!=='tipped';
     if (!prompt.hidden && prompt.textContent!==target.name) prompt.textContent=target.name;
     for (const follower of state.followers) {
       const old=previous.followers.find(p=>p.id===follower.id)??follower;
@@ -1018,7 +1064,17 @@ function frame(now) {
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
     enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches);
-  paintStoryFade(byId('world'),effect,beat,settings.brightEffects);
+  if(storyTransition) {
+    const progress=Math.min(1,Math.max(0,(now-storyTransition.start)/400));
+    const cue=storyTransition.before.dialogue.next==='chapter-finish'?'ending-fade':'recovery-fade';
+    paintStoryFade(byId('world'),cue,progress,false);
+    if(progress===1){
+      const {before,next,selection}=storyTransition;
+      storyTransition=undefined;
+      scene='play';
+      finishInteraction(before,next,selection);
+    }
+  }else paintStoryFade(byId('world'),effect,beat,settings.brightEffects);
   if (effect==='wake'&&beat<1) {
     const canvas=byId('world'), ctx=canvas.getContext('2d');
     ctx.resetTransform();
@@ -1132,20 +1188,31 @@ try {
   });
   addEventListener('blur',()=>{clearMovement();battleEntryKeys.clear();});
   function setAudioHidden(hidden) {
+    playtime.setActive(!!state&&!hidden&&!gameSuspended);
     if (hidden) {
       if(pendingApproach)pendingApproach.lastFrame=undefined;
       openingAudio.stop();productionBattle.suspend();synth.stop('field');
     }
     audio.setHidden(hidden);
   }
-  document.addEventListener('visibilitychange',()=>setAudioHidden(document.hidden));
+  document.addEventListener('visibilitychange',()=>setAudioHidden(document.hidden||gameSuspended));
+  document.addEventListener('freeze',()=>{
+    gameSuspended=true;
+    setAudioHidden(true);
+  });
+  document.addEventListener('resume',()=>{
+    gameSuspended=false;
+    setAudioHidden(document.hidden);
+  });
   setAudioHidden(document.hidden);
   addEventListener('pagehide',()=>{
+    gameSuspended=true;
     cancelAnimationFrame(lastFrame);
     setAudioHidden(true);
   });
   addEventListener('pageshow',event=>{
     if(event.persisted){
+      gameSuspended=false;
       setAudioHidden(document.hidden);
       lastFrame=requestAnimationFrame(frame);
     }
