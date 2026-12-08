@@ -363,3 +363,9 @@ The approved resolutions for NC-01–13 are recorded in the [implementation repo
 ### Chapter 1 NPC appearance and production artwork
 
 The approved NPC appearances are integrated through separate named templates in the [runtime inventory](chapter-1-npc-art.md). Whiskerpaw’s approved illustrated treatment replaces the low-resolution sprite. Halo’s approved geometry remains the basis of Angel’s rose recolor. Gaunt’s final purified appearance is elderly, tired and remorseful, with no bandages. The supplied reddish-eyed purified exploration alternatives and earlier youthful versions are superseded. Production asset extraction, playback and fit are implemented. Subjective and physical-device acceptance remain separate from appearance approval.
+
+## 2026-12-08 — Landscape touch controls and captive Angel
+
+Approved for Chapter 1 under [#90](https://github.com/iramler/paw-quest/issues/90): fix native selection and long-press handling and place the D-pad and Run to the left of a dedicated 16:9 game viewport, with A, B and Menu on the right. Keep existing mappings and hide the side panels during physical-controller use with a visible way to restore them. Tap-to-move remains deferred until after the Christmas release. Layout dimensions and device-specific acceptance remain open to physical testing.
+
+Approved for Angel: captive idle uses Hurt while conscious with MP, forced healing uses Cast through impact, and conscious exhaustion at zero MP uses the Defeated artwork. Actual zero HP retains its established KO presentation and consequences. Once purified Gaunt releases Angel, the normal Wibble animation rules apply. See [implementation and verification](chapter-1-touch-and-captive-polish.md).

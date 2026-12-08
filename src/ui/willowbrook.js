@@ -29,6 +29,7 @@ import {readSettings,sharedSettingsKey} from './audio-settings.js';
 import {createBrowserAudio} from './browser-audio.js';
 import {createOpeningAudio} from './willowbrook-audio.js';
 import {setupFullscreen} from './fullscreen.js';
+import {bindVirtualGamepad} from './virtual-gamepad.js';
 import {npcSprites} from '../data/npc-sprites.js';
 import {styleNpcPortrait} from './npc-sprite-art.js';
 import {createPainter,explorationView,spriteUrl} from './willowbrook-art.js';
@@ -45,19 +46,21 @@ import {createBattleSynth} from './battle-synth.js';
 
 const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
-const touch=document.querySelector('.touch');
+const game=document.querySelector('main');
+const touchMedia=matchMedia('(any-pointer:coarse) and (orientation:landscape)');
+let virtualPad, touchHidden=false;
 const controls={
   ArrowUp:'up', w:'up', ArrowDown:'down', s:'down',
   ArrowLeft:'left', a:'left', ArrowRight:'right', d:'right',
 };
 const entries=['Party','Abilities','Journal','Bestiary','Save','Load','Settings','Title Screen'];
 const held=new Map();
-let queuedDirection, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
+let queuedStep, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
 const battleEntryKeys=new Set();
-function clearMovement() { held.clear(); queuedDirection=undefined; }
+function clearMovement() { virtualPad?.reset(); held.clear(); queuedStep=undefined; }
 function pressDirection(input, direction) {
   if (held.get(input)!==direction) {
-    queuedDirection=direction;
+    queuedStep={input,direction};
     held.delete(input);
   }
   held.set(input,direction);
@@ -88,6 +91,7 @@ function updateAccessibility() {
   const running=settings.movement==='run';
   control.textContent=running?'Run':'Walk';
   control.setAttribute('aria-label',running?'Running. Switch to walking':'Walking. Switch to running');
+  byId('touch-movement').setAttribute('aria-pressed',String(running));
 }
 function toggleMovement(){
   const movement=settings.movement==='run'?'walk':'run';
@@ -171,11 +175,11 @@ function show(mode) {
   if (mode==='battle') comparison?.setOpen(false);
   panel.dataset.mode=mode;
   byId('movement').hidden=true;
+  byId('touch-movement').disabled=true;
   if(mode!=='battle')panel.setAttribute('aria-label','Game menu');
   panel.hidden=false;
   panel.replaceChildren();
   clearMovement();
-  touch.hidden=true;
   byId('menu').hidden=!state || mode==='title' || mode==='new' || mode==='title-load' || mode==='battle' || mode==='approach' || mode==='story-transition';
   byId('dialogue').hidden=true;
   byId('prompt').hidden=true;
@@ -201,7 +205,6 @@ function enterGame(nextState) {
   clearMovement();
   scene='play';
   panel.hidden=true;
-  touch.hidden=false;
   byId('chapter-title').hidden=true;
   byId('location').textContent=maps[state.mapId].name;
   syncMusic();
@@ -640,6 +643,7 @@ function preferencesPanel(fromTitle=false) {
 function renderDialogue() {
   byId('menu').hidden=!!(state.dialogue||state.chapterTitle);
   byId('movement').hidden=!!(state.dialogue||state.chapterTitle);
+  byId('touch-movement').disabled=byId('movement').hidden;
   if (lastDialogue===state.dialogue && !dialogue.hidden) return;
   lastDialogue=state.dialogue;
   dialogueSince=performance.now();
@@ -817,6 +821,47 @@ function padMenu(direction) {
   options[index<0?0:((index+step)%options.length+options.length)%options.length].focus();
 }
 
+function syncTouchControls() {
+  const supported=touchMedia.matches;
+  const visible=supported&&!touchHidden;
+  if(supported)game.dataset.touchControls=visible?'visible':'hidden';
+  else delete game.dataset.touchControls;
+  byId('restore-touch').hidden=!supported||!touchHidden;
+  if(!visible)virtualPad?.reset();
+}
+
+function touchContext() {
+  if(comparison?.open)return comparison;
+  if(scene==='battle')return productionBattle.inputContext;
+  return scene==='play'?(state.dialogue??(state.chapterTitle?'chapter-title':'play')):scene;
+}
+
+function touchDirection(input,direction) {
+  if(comparison?.open)comparison.input(direction);
+  else if(scene==='battle'){
+    if(battleRoot.dataset.phase!=='intro')productionBattle.input(direction);
+  }
+  else if(scene==='play'&&state.dialogue&&!dialogueChoices(state.dialogue)){
+    if(['up','down'].includes(direction))dialogue.scrollBy(0,direction==='up'?-40:40);
+  } else if(touchContext()==='play')pressDirection(input,direction);
+  else if(!['approach','story-transition'].includes(scene))padMenu(direction);
+}
+
+function touchAction(action) {
+  if(['approach','story-transition'].includes(scene))return;
+  if(comparison?.open){
+    if(action==='cancel'||action==='menu')comparison.setOpen(false);
+    else if(action==='confirm')comparison.input('confirm');
+  } else if(scene==='battle') {
+    if(action!=='run'&&battleRoot.dataset.phase!=='intro')productionBattle.input(action);
+  } else if(action==='run'){
+    if(touchContext()==='play')toggleMovement();
+  } else if(action==='menu')menu();
+  else if(action==='cancel')cancel();
+  else if(scene==='play'&&!dialogueChoices(state.dialogue))act();
+  else padMenu('confirm');
+}
+
 function pollGamepad(now) {
   const previous=previousPad;
   const pads=document.hasFocus()?navigator.getGamepads?.():null;
@@ -826,6 +871,12 @@ function pollGamepad(now) {
   previousPad=pad;
   if (!pad) {held.delete('gamepad');comparisonButtonHeld=false;return;}
   const same=previous?.index===pad.index;
+  const freshDirection=pad.direction&&(!same||pad.direction!==previous.direction);
+  const freshButton=['confirm','cancel','menu','log','inspect','run','leftShoulder'].some(key=>pad[key]&&(!same||!previous[key]));
+  if(!touchHidden&&touchMedia.matches&&(freshDirection||freshButton)){
+    touchHidden=true;
+    syncTouchControls();
+  }
   const comparisonButton=comparison&&!!buttons?.[2]?.pressed;
   if (comparisonButton&&!comparisonButtonHeld) {
     audio.unlock();
@@ -949,10 +1000,10 @@ function frame(now) {
   }
   comparison?.resize();
   if (scene==='play' && !state.dialogue&&!state.chapterTitle) {
-    if ((queuedDirection || held.size) && now-started>=delay) {
+    if ((queuedStep || held.size) && now-started>=delay) {
       previous=state;
-      const direction=queuedDirection ?? [...held.values()].at(-1);
-      queuedDirection=undefined;
+      const direction=queuedStep?.direction ?? [...held.values()].at(-1);
+      queuedStep=undefined;
       const travel=recordTravel(previous,walkVillage(state,direction,activeMaps),data);
       state=travel.state;
       if (travel.encounter) beginRegularEncounter(travel.encounter);
@@ -1190,6 +1241,7 @@ try {
   function setAudioHidden(hidden) {
     playtime.setActive(!!state&&!hidden&&!gameSuspended);
     if (hidden) {
+      clearMovement();battleEntryKeys.clear();
       if(pendingApproach)pendingApproach.lastFrame=undefined;
       openingAudio.stop();productionBattle.suspend();synth.stop('field');
     }
@@ -1217,21 +1269,26 @@ try {
       lastFrame=requestAnimationFrame(frame);
     }
   });
-  for (const b of document.querySelectorAll('[data-dir]')) {
-    b.onpointerdown=event=>{
-      if (scene!=='play'||state.dialogue||state.chapterTitle) return;
-      event.preventDefault();b.setPointerCapture(event.pointerId);pressDirection(event.pointerId,b.dataset.dir);
-    };
-    for (const type of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(type,event=>held.delete(event.pointerId));
-  }
-  byId('confirm').onclick=()=>dialogueChoices(state?.dialogue)?padMenu('confirm'):act();
+  virtualPad=bindVirtualGamepad(document.querySelectorAll('.touch'),{
+    context:touchContext,press:touchDirection,perform:touchAction,
+    release(input,canceled){
+      held.delete(input);
+      if(canceled&&queuedStep?.input===input)queuedStep=undefined;
+    },
+  });
+  touchMedia.addEventListener('change',syncTouchControls);
+  byId('restore-touch').onclick=()=>{
+    touchHidden=false;
+    syncTouchControls();
+  };
+  byId('world').addEventListener('contextmenu',event=>event.preventDefault());
+  syncTouchControls();
   byId('next').onclick=()=>act();
   byId('dialogue-dismiss').onclick=cancel;
   byId('movement').onclick=toggleMovement;
   byId('skip-chapter').onclick=finishTitle;
-  byId('cancel').onclick=cancel;
   byId('menu').onclick=menu;
-  setupFullscreen(document.querySelector('main'),byId('fullscreen'),inform);
+  setupFullscreen(game,byId('fullscreen'),inform);
   title();
   if(!comparisonPage)audio.unlock();
   lastFrame=requestAnimationFrame(frame);

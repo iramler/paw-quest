@@ -41,6 +41,7 @@ export function createScriptedBattleDialogue(container,onFinish){
     hide,advance,
     scroll(direction){copy.scrollBy(0,direction==='up'?-42:42);},
     get active(){return !box.hidden;},
+    get page(){return entry?.pages[index];},
     get cue(){return entry?.pages[index][2];},
   };
 }

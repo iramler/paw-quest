@@ -294,10 +294,11 @@ export const battleSpeed=value=>battleSpeeds.includes(value)?value:1;
 export function battleLayout(renderer, state, get, {textScale=1}={}) {
   const field=get('battlefield'), toolbar=get('toolbar');
   const width=field.clientWidth, height=field.clientHeight;
+  const minimum=Number.parseFloat(getComputedStyle(field).getPropertyValue('--battle-command-min'))||142;
   return renderer.layout(state,{width,height,textScale,
     sideInset:Math.max(toolbar.offsetLeft,field.clientWidth-toolbar.offsetLeft-toolbar.offsetWidth),
     header:toolbar.offsetTop+toolbar.offsetHeight,
-    menuWidth:Math.max(142,Math.min(width*(textScale>1?.34:.29),textScale>1?355:340)),
+    menuWidth:Math.max(minimum,Math.min(width*(textScale>1?.34:.29),textScale>1?355:340)),
   });
 }
 

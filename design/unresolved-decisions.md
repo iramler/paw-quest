@@ -78,3 +78,8 @@ The exact Level 6 physical chamber stall requires the original save and interact
 ## Chapter 1 NPC artwork follow-up
 
 The [NPC production inventory](chapter-1-npc-art.md) records all approved designs and verified browser assignments. Owner visual review and physical-device testing remain open. Compare the Trail Keeper’s green vest and the painted glasses in Velma’s interaction. Buck’s practice fight and illustrated dialogue portraits remain separate proposals.
+
+
+### Chapter 1 touch controls and captive presentation
+
+[#90](https://github.com/iramler/paw-quest/issues/90) is implemented and awaits physical Android Chrome and iOS Safari playtesting of sustained presses, two-finger input, native selection, safe areas and touch restoration after controller use. Tap-to-move is deferred until after the Christmas release. Captive pose rules are approved and implemented. Review readability of Hurt and conscious exhaustion at physical phone scale. See the [verification report](chapter-1-touch-and-captive-polish.md).

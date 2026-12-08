@@ -9,6 +9,7 @@ import {camera} from '../engine/exploration.js';
 import {paintEncounterApproach} from './encounter-intro.js';
 import {walkCell} from './lyra-art.js';
 import {loadCharacterSheet} from './sprite-sheet.js';
+import {captiveHurtColumn} from './wibble-art.js';
 import {npcSprites} from '../data/npc-sprites.js';
 import {drawNpcSprite,npcSpriteUrl} from './npc-sprite-art.js';
 import {springAppearance} from '../engine/woodland.js';
@@ -32,10 +33,11 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
   const sharedIllustrations=['well','cave-mushrooms','crystals'];
   const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name)&&name!=='fountain')]):[...oldNames,...sharedIllustrations];
-  const [lyra,halo,angel,sprites,npcs,gauntArt]=await Promise.all([
+  const [lyra,halo,angel,angelBattle,sprites,npcs,gauntArt]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
     loadCharacterSheet('angel','overworld','overworld_walk.png',{manifestCharacter:'halo'}),
+    loadCharacterSheet('angel','battle','battle.png',{manifestCharacter:'halo'}),
     Promise.all([...names].map(async name=>{
       return [name,await load((modeD&&modeDProps.has(name)||sharedIllustrations.includes(name))?modeDUrl(name):asset(name))];
     })),
@@ -270,8 +272,16 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       const {directions,frameWidth,frameHeight,sequence,bob,frameMs}=manifest;
       const phase=Math.floor(now/frameMs)%sequence.length;
       const scale=1.28*tile/80;
-      const hover=(pose.captive?-74:modeD?-96:-80)+bob[phase];
+      const hover=(pose.lowHover?-74:modeD?-96:-80)+bob[phase];
       const react=pose.wince?Math.sin(now/70)*1.3:0;
+      if(id==='angel'&&pose.captive){
+        const {frameWidth:w,frameHeight:h,rows}=angelBattle.manifest;
+        // Keep the battle pose near the overworld silhouette size and hover anchor.
+        const distressScale=scale*.82;
+        ctx.drawImage(angelBattle.image,captiveHurtColumn*w,rows.indexOf('hurt')*h,w,h,
+          (x+.5)*tile-w*distressScale/2,(y+.89)*tile+hover*scale+react-6*scale,w*distressScale,h*distressScale);
+        return;
+      }
       ctx.drawImage(image,sequence[phase]*frameWidth,directions.indexOf(facing)*frameHeight,frameWidth,frameHeight,
         (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile+hover*scale+react,frameWidth*scale,frameHeight*scale);
       return;

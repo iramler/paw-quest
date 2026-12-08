@@ -34,20 +34,34 @@ p{margin:.45em 0 .85em}
 #prompt{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);margin:0;background:#25291fe6;border-radius:6px;padding:.35em .75em;pointer-events:none;font-size:.8rem}
 .keys,#notice{font-size:.8rem;color:#e4d6b7}
 .rotate,.touch{display:none}
-.touch{position:absolute;inset:0;pointer-events:none;align-items:flex-end;justify-content:space-between;padding:8px;z-index:1}
-.touch button{pointer-events:auto;touch-action:none;background:#28372de0;color:#fff4d4;min-width:39px;min-height:37px;padding:4px}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+/* Only the virtual buttons and the non-interactive canvas own touch gestures. */
+.touch,.touch button,#world{
+  touch-action:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+.game-stage{width:100%;min-width:0}
+.touch{align-items:center;justify-content:center;flex-direction:column;gap:7px}
+.touch button{
+  background:#313b2d;color:#fff4d4;min-width:0;min-height:var(--touch-key);padding:0;
+  font:650 .84rem system-ui;
+}
+.touch button[aria-pressed=true],.touch button[data-held]{background:#6b5733;box-shadow:inset 0 0 0 2px #e0bd78}
+.pad,.actions{display:grid;gap:3px}
+.pad{grid-template-columns:repeat(3,var(--touch-key))}
 .pad button:first-child{grid-column:2}
 .pad button:nth-child(2){grid-column:1}
-.actions{display:flex;gap:4px}
-@media (pointer:coarse){.touch{display:flex}.keys{display:none}}
+.actions{grid-template-columns:repeat(2,var(--touch-key))}
+#confirm{border-radius:50%;background:#53603a}
+#cancel{border-radius:50%}
+.touch>[data-action]{min-width:calc(var(--touch-key) * 2 + 3px)}
 @media (orientation:landscape) and (max-height:600px){
   main{font-size:.84rem}
   header{min-height:32px;margin-bottom:3px}
   #panel{padding:10px 20px;gap:.33em}
   #panel h2,#panel p{margin:.16em 0}
 }
-@media (orientation:portrait) and (max-width:700px) and (pointer:coarse){
+@media (orientation:portrait) and (any-pointer:coarse){
   .rotate{display:block;padding:12px;background:#424b32;border-radius:6px}
 }
 
@@ -84,6 +98,7 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill){
 }
 main.viewport-fill{position:fixed;inset:0;z-index:10}
 main:is(:fullscreen,:-webkit-full-screen,.viewport-fill)>header{width:100%;margin:0}
+main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .game-stage{display:grid;align-items:center}
 main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) #screen{
   margin:auto;
   width:min(100%,calc((100dvh - 40px - var(--gutter-top) - var(--gutter-bottom)) * 16 / 9));
@@ -115,8 +130,7 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
 @media (pointer:coarse){
   main{--chrome:47px}
   #dialogue{bottom:4%;min-height:0}
-  #screen:has(#dialogue:not([hidden])) .touch{visibility:hidden}
-  .touch button{min-width:44px;min-height:44px}
+  .keys{display:none}
   #dialogue button,#panel button,#menu,#fullscreen,#skip-chapter{min-height:40px}
 }
 @media (orientation:landscape) and (max-height:480px){
@@ -126,8 +140,8 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
   #dialogue-choices{gap:4px}
   #dialogue-choices button{padding:.25em .45em}
 }
-@media (orientation:portrait) and (max-width:700px) and (pointer:coarse){
-  main #screen,main #menu,main #location,main #notice{display:none}
+@media (orientation:portrait) and (any-pointer:coarse){
+  main .game-stage,main #menu,main #location,main #notice{display:none}
   .rotate{align-self:start;width:100%}
 }
 @media (prefers-reduced-motion:reduce){#chapter-title{animation:none}}
@@ -153,7 +167,32 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
 #world[data-mode=d]{image-rendering:auto}
 
 #panel button[aria-disabled=true]{opacity:.65;cursor:not-allowed}
-main:has(.production-battle:not([hidden])) > header #fullscreen{visibility:hidden}
+@media (any-pointer:coarse) and (orientation:landscape){
+  main[data-touch-controls]{
+    --side:4px;
+    --touch-key:clamp(34px,4.65vw,48px);
+    --touch-rail:calc(3 * var(--touch-key) + 10px);
+    width:100%;height:100dvh;
+    display:grid;grid-template-rows:43px minmax(0,1fr);
+    padding-inline:var(--gutter-left) var(--gutter-right);
+    padding-bottom:var(--gutter-bottom);
+  }
+  main[data-touch-controls] .keys{display:none}
+  main[data-touch-controls] > header{margin:0}
+  main[data-touch-controls] .game-stage{display:grid;align-items:center}
+  main[data-touch-controls] #screen{
+    container-type:inline-size;
+    width:min(100%,980px,calc((100dvh - var(--chrome) - var(--gutter-top) - var(--gutter-bottom)) * 16 / 9));
+    margin-inline:auto;
+  }
+  main[data-touch-controls=visible] .game-stage{grid-template-columns:var(--touch-rail) minmax(0,1fr) var(--touch-rail)}
+  main[data-touch-controls=visible] .touch{display:flex}
+  main[data-touch-controls=visible] > header :is(#movement,#menu){display:none}
+  #restore-touch{min-height:36px;padding-inline:.5em;white-space:nowrap}
+}
+@media (hover:hover) and (pointer:fine){
+  main:not([data-touch-controls]):has(.production-battle:not([hidden])) > header #fullscreen{visibility:hidden}
+}
 .party-playtime{font-variant-numeric:tabular-nums}
 .party-meter{display:grid;gap:.2em;width:min(100%,24em)}
 .party-meter progress{width:100%;height:.75em;accent-color:#edc170}
@@ -170,3 +209,34 @@ main:has(.production-battle:not([hidden])) > header #fullscreen{visibility:hidde
 .party-detail-summary img{margin:0;max-width:24%}
 .party-detail-summary>div{min-width:0}
 .party-section-label{font-weight:700;margin-block-start:.7em}
+
+
+/* The side rails make the battle narrower than the browser viewport. */
+@container (max-width:420px){
+  main[data-touch-controls=visible] .production-battle{--battle-command-min:114px}
+  main[data-touch-controls=visible] .production-battle #toolbar{--top:3px}
+  main[data-touch-controls=visible] .production-battle #toolbar button{min-height:27px}
+  main[data-touch-controls=visible] .production-battle #narration{top:33px}
+  main[data-touch-controls=visible] .production-battle:is([data-phase=command],[data-phase=target],[data-phase=group]) #narration{
+    top:5px;left:10px;max-width:calc(100% - 197px);transform:none;pointer-events:none;
+  }
+  main[data-touch-controls=visible] .production-battle .enemy-name{padding-inline:1px}
+  main[data-touch-controls=visible] .production-battle #commands:not(.target-controls){
+    width:clamp(var(--battle-command-min),29%,340px);
+    top:auto;bottom:3px;transform:translateX(-50%);
+    max-height:calc(100% - 35px);
+  }
+  [data-text-size]:not([data-text-size=standard]) main[data-touch-controls=visible] .production-battle #commands:not(.target-controls){
+    width:clamp(var(--battle-command-min),34%,355px);
+  }
+  main[data-touch-controls=visible] .production-battle #party .hero-panel{min-height:53px}
+  main[data-touch-controls=visible] .production-battle #party .hero-panel img{height:37px}
+}
+
+
+/* Touch battle dialogs stay inside the viewport so the side-panel Back and
+   navigation controls are outside the dimmed battlefield, but remain usable. */
+.production-battle .touch-dialog[open]{
+  position:absolute;inset:0;z-index:8;margin:auto;height:fit-content;
+  box-shadow:0 0 0 100vmax #0a1021ad;
+}

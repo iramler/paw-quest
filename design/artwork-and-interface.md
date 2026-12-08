@@ -75,10 +75,13 @@ See [chapter asset checklist](chapter-1.md#asset-checklist-requirements-not-veri
 | Move / navigate | Arrow keys or WASD | Virtual D-pad |
 | Confirm / interact | Enter or Z | A |
 | Cancel / back | Esc or X | B |
-| Open main menu | Tab | Menu icon |
+| Open main menu | Tab | Menu |
+| Toggle walk or run | R | Run |
 | Select UI options | Mouse click | Direct tap |
 
-Holding a direction repeats smooth tile movement. Interact with the NPC/object Lyra faces. A advances dialogue and confirms selections; B cancels selections and closes menus. Menus and dialogue suspend exploration movement. Touch controls adapt to context; the exploration D-pad need not occupy the battle screen. Use shared logical actions across input devices; controller support optional and deferred. Initial mobile layout places D-pad lower left, A/B lower right, menu upper right as a conceptual overlay; exact geometry, transparency and art deferred. Approved as initial controls, adjustable after usability testing.
+Holding a direction repeats smooth tile movement. Interact with the NPC or object Lyra faces. A advances dialogue and confirms selections. B cancels or goes back where permitted. Dialogue and menus suspend exploration movement. The virtual controller uses the shared logical actions also used by the keyboard and physical controller.
+
+The approved handheld layout uses a left panel for D-pad and Run, a centered unobstructed 16:9 game viewport, and a right panel for A, B and Menu. Controls stay in place during dialogue, menus and battles. A coarse-pointer device in landscape gets touch controls initially. Physical controller input collapses the panels, giving their space back to the game. The header’s Touch controls button restores them. The game respects safe-area insets and retains its fullscreen and portrait rotate behavior. Selection, scrolling, drag initiation and native long-press callouts are suppressed on the touch controls. Dialogue and menus retain ordinary scrolling and controls. Tap-to-move stays deferred until after the Christmas release. See [#90](https://github.com/iramler/paw-quest/issues/90) and the [verification report](chapter-1-touch-and-captive-polish.md).
 
 ## Main menu — approved 2026-11-28
 

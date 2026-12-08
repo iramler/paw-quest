@@ -21,37 +21,44 @@
       </button>
       <button id="movement" type="button" hidden>Walk</button>
       <button id="menu" type="button" hidden>Menu</button>
+      <button id="restore-touch" type="button" hidden>Touch controls</button>
     </header>
-    <div id="screen">
-      <canvas id="world" width="768" height="432" aria-label="Willowbrook"></canvas>
-      <p id="prompt" hidden></p>
-      <p id="save-indicator" role="status" hidden></p>
-      <section id="dialogue" aria-live="polite" hidden>
-        <img id="portrait" alt="" hidden>
-        <span id="npc-portrait" aria-hidden="true" hidden></span>
-        <div class="dialogue-copy"><strong id="speaker"></strong><p id="line"></p><div id="dialogue-choices" class="row" hidden></div></div>
-        <div class="dialogue-controls">
-          <button id="dialogue-dismiss" type="button" hidden>Close</button>
-          <button id="next" type="button" aria-label="Continue dialogue">›</button>
-        </div>
-      </section>
-      <section id="chapter-title" aria-label="Chapter 1" hidden>
-        <div class="ember-mark" aria-hidden="true"></div>
-        <h1>Chapter 1</h1>
-        <button id="skip-chapter" type="button">Continue</button>
-      </section>
-      <section id="panel" aria-label="Game menu"><p>Loading Willowbrook…</p></section>
-      <div class="touch" hidden>
-        <div class="pad" aria-label="Movement">
+    <div class="game-stage">
+      <div class="touch touch-left" role="group" aria-label="Touch movement">
+        <div class="pad">
           <button type="button" data-dir="up" aria-label="Up">↑</button>
           <button type="button" data-dir="left" aria-label="Left">←</button>
           <button type="button" data-dir="down" aria-label="Down">↓</button>
           <button type="button" data-dir="right" aria-label="Right">→</button>
         </div>
+        <button id="touch-movement" type="button" data-action="run" aria-pressed="false">Run</button>
+      </div>
+      <div id="screen">
+        <canvas id="world" width="768" height="432" aria-label="Willowbrook"></canvas>
+        <p id="prompt" hidden></p>
+        <p id="save-indicator" role="status" hidden></p>
+        <section id="dialogue" aria-live="polite" hidden>
+          <img id="portrait" alt="" hidden>
+          <span id="npc-portrait" aria-hidden="true" hidden></span>
+          <div class="dialogue-copy"><strong id="speaker"></strong><p id="line"></p><div id="dialogue-choices" class="row" hidden></div></div>
+          <div class="dialogue-controls">
+            <button id="dialogue-dismiss" type="button" hidden>Close</button>
+            <button id="next" type="button" aria-label="Continue dialogue">›</button>
+          </div>
+        </section>
+        <section id="chapter-title" aria-label="Chapter 1" hidden>
+          <div class="ember-mark" aria-hidden="true"></div>
+          <h1>Chapter 1</h1>
+          <button id="skip-chapter" type="button">Continue</button>
+        </section>
+        <section id="panel" aria-label="Game menu"><p>Loading Willowbrook…</p></section>
+      </div>
+      <div class="touch touch-right" role="group" aria-label="Touch actions">
         <div class="actions">
-          <button id="cancel" type="button" aria-label="Back">B</button>
-          <button id="confirm" type="button" aria-label="Interact">A</button>
+          <button id="cancel" type="button" data-action="cancel" aria-label="Cancel or go back">B</button>
+          <button id="confirm" type="button" data-action="confirm" aria-label="Confirm or interact">A</button>
         </div>
+        <button type="button" data-action="menu">Menu</button>
       </div>
     </div>
     <p class="keys">Arrows / WASD to move · Enter / Z to interact · Esc / X to go back · R to walk or run · Tab for menu</p>

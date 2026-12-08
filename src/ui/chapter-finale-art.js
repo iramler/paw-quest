@@ -10,7 +10,7 @@ export function stageFinale(map,state,cast,effect,beat) {
     const joining=seen('angel-joins');
     const mix=effect==='angel-joins'?beat:1;
     cast.push(point('angel',joining?[angel[0]+(lyra[0]+1-angel[0])*mix,angel[1]]:angel,
-      {captive:!joining,wince:effect==='captive-wibble'}));
+      {captive:!cleared&&!joining,lowHover:!joining,wince:effect==='captive-wibble'}));
   }
   if(effect==='halo-celebrates'){
     const happy=cast.find(actor=>actor.id==='halo');

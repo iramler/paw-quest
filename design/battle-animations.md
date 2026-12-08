@@ -84,3 +84,10 @@ Choose character and ability, party size, enemy formation and recipient conditio
 ### December 4 enemy playback pass
 
 Regular enemy strikes use 980 ms with impact at 440 ms. Reckless Charge uses 1,190/560 ms, Wing Buffet 1,160/530 ms and Tangled Vines 1,030/510 ms (duration and contact, at 1×). Windup and recovery distinguish the acting enemy. A gust or vine arc tracks the recipient and resolves at the impact snapshot. These presentation values are provisional. The existing battle outcomes and hero choreography carry forward.
+
+
+### Angel in Gaunt’s confrontation
+
+A conscious captive with MP rests in Hurt, including at full HP. The chamber uses the same approved Hurt artwork with the existing hover. The forced-heal action cues Angel’s Cast pose through the healing impact and follow-through. When the animation ends, a conscious captive with zero MP uses the Defeated artwork. Brief ordinary damage reactions still display; actual zero HP overrides every pose.
+
+Zero-MP exhaustion is visual only. It leaves HP, target eligibility, HP bar rules, KO sounds and Gaunt’s failure condition governed by existing combat rules. Gaunt’s purification and release restore standard Wibble animations. Normal playable Angel and Halo do not use the captive pose rules. See the [verification report](chapter-1-touch-and-captive-polish.md).

@@ -142,7 +142,14 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     dialogTitle.textContent=label;
     body.replaceChildren();
     sounds.menu('confirm');
-    if(!dialog.open)dialog.showModal();
+    if(!dialog.open){
+      if(root.closest('[data-touch-controls=visible]')){
+        // Trap focus in the battlefield settings while leaving the side controls usable.
+        field.inert=partyBox.inert=true;
+        dialog.classList.add('touch-dialog');
+        dialog.show();
+      }else dialog.showModal();
+    }
     close.focus({preventScroll:true});
   }
   function log() {
@@ -227,6 +234,8 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   close.onclick=back;
   dialog.addEventListener('cancel',event=>{event.preventDefault();back();});
   dialog.addEventListener('close',()=>{
+    dialog.classList.remove('touch-dialog');
+    field.inert=partyBox.inert=false;
     if(!session)return;
     if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});
     else if(results)results.focus();
@@ -389,12 +398,19 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
         return;
       }
       if(key==='escape'||key==='x'){event.preventDefault();back();return;}
+      if(key==='tab'&&dialog.open&&dialog.classList.contains('touch-dialog')){
+        const choices=options(), index=choices.indexOf(document.activeElement);
+        event.preventDefault();
+        (index<0?choices[0]:choices[(index+(event.shiftKey?-1:1)+choices.length)%choices.length])?.focus();
+        return;
+      }
       if(event.target.matches('input,select')&&!['z'].includes(key))return;
       if(directions[key]){event.preventDefault();move(directions[key]);}
       else if(key==='z'){event.preventDefault();document.activeElement.click();}
       else if(key==='l'&&!event.repeat){event.preventDefault();log();}
       else if(key==='i'&&!event.repeat){event.preventDefault();inspect();}
     },
+    get inputContext(){return script.page??session?.announcement??(dialog.open?dialog:root.dataset.phase);},
     input(action) {
       if(session?.phase==='playback'){
         if(action==='confirm'){
