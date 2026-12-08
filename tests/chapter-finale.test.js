@@ -7,10 +7,13 @@ import {finaleScenes} from '../src/data/chapter-finale.js';
 import {caveSpringCheckpoint,caveZone} from '../src/data/gaunt-cave.js';
 import {deriveStats,cumulativeXp} from '../src/engine/calculations.js';
 import {awakenRadiantBlade,attemptFlee,resolvePartyRound,canRadiant} from '../src/engine/party-battle.js';
-import {gauntAction} from '../src/engine/gaunt.js';
+import {gauntAction,gauntOutcome} from '../src/engine/gaunt.js';
 import {beginEncounter,recordTravel} from '../src/engine/woodland.js';
 import {finishStoryBattle} from '../src/engine/chapter-finale.js';
 import {canCancelDialogue,cancelVillageDialogue,dialogueChoices,interactVillage,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
+import {animationClock,animationFor,animationScene,createChoreographedPlayback} from '../src/ui/battle-animation.js';
+import {stageFinale} from '../src/ui/chapter-finale-art.js';
+import {wibblePose} from '../src/ui/wibble-art.js';
 import {createBattlePlayback} from '../src/ui/battle-playback.js';
 import {createBattleSession} from '../src/ui/battle-session.js';
 import {enemyHealthVisible} from '../src/ui/battle-interface-view.js';
@@ -574,4 +577,75 @@ test('bedtime and recovery leave a final narrative page and use the existing tra
   assert.equal(recovery.dialogue.lines.at(-1)[2],'recovery-gold');
   assert.ok(recovery.dialogue.lines.every(([,text])=>!/^Fade to black/.test(text)));
   assert.equal(drain(recovery).mapId,s.checkpoint.mapId);
+});
+
+test('assist metadata drives captive casting through impact at every speed, without a KO cue',()=>{
+  for(const mp of [12,3]) {
+    const {battle}=start();
+    const [gaunt,angel]=battle.foes;
+    gaunt.hp=190;
+    angel.mp=mp;
+    const events=[];
+    resolvePartyRound(battle,[{actor:'lyra',skill:'defend'},{actor:'halo',skill:'defend'}],data,()=>.5,events);
+    const timeline=createChoreographedPlayback(battle,events);
+    const healing=timeline.cues.find(cue=>cue.kind==='action'&&cue.action.assistedBy===angel.id);
+    assert.ok(healing);
+    const plan=animationFor(healing.action);
+    const spots=[{id:gaunt.id,x:80,y:90,w:48,size:60,side:'enemy'},
+      {id:angel.id,x:120,y:92,w:30,size:40,side:'enemy'}];
+    assert.ok(!timeline.audioCues.some(cue=>['enemyKO','allyKO'].includes(cue.event)));
+    for(const speed of [1,1.5,2,3]){
+      const clock=animationClock(timeline);
+      function poseAt(time) {
+        let frame=clock.advance((time-clock.elapsed)/speed,speed);
+        while(clock.dialogue){
+          clock.acknowledge();
+          frame=clock.advance((time-clock.elapsed)/speed,speed);
+        }
+        const visible=frame.state.foes.find(actor=>actor.id===angel.id);
+        assert.equal(visible.hp,50);
+        assert.equal(visible.mp,mp-3);
+        const key=animationScene(frame,spots).moves.get(angel.id)?.key;
+        return wibblePose(visible,{key,captive:true});
+      }
+      assert.equal(poseAt(healing.time+plan.impact-1),'cast');
+      assert.equal(poseAt(healing.time+plan.impact+349),'cast');
+      clock.advance(3000,speed,true);
+      assert.equal(poseAt(healing.time+plan.impact+351),mp===3?'defeated':'hurt');
+    }
+  }
+});
+
+test('Wibble presentation distinguishes distress, exhaustion, knockout and normal party behavior',()=>{
+  const pose=(hp,mp,options={})=>wibblePose({hp,mp},{captive:true,...options});
+  assert.equal(pose(50,12),'hurt');
+  assert.equal(pose(10,4),'hurt');
+  assert.equal(pose(20,0),'defeated');
+  assert.equal(pose(20,0,{hurt:true}),'hurt');
+  assert.equal(pose(0,12,{key:'cast',hurt:true}),'defeated');
+  assert.equal(pose(0,0,{key:'cast'}),'defeated');
+  assert.equal(pose(20,0,{captive:false}),'idle');
+  assert.equal(pose(20,0,{captive:false,victory:true}),'victory');
+  assert.equal(pose(20,0,{captive:false,key:'defend'}),'guard');
+  assert.equal(wibblePose({id:'halo',hp:50,mp:0}),'idle');
+  const {battle}=start();
+  battle.foes[0].hp=1;
+  battle.foes[1].mp=0;
+  assert.equal(gauntOutcome(battle),null);
+  const won=physicalVictory({battle});
+  assert.equal(won.outcome,'awakening');
+  assert.equal(won.foes[1].hp,50);
+  assert.equal(awakenRadiantBlade(won,data).outcome,'victory');
+});
+
+test('exploration distress ends with Gaunt’s release before Angel joins the party',()=>{
+  const map=maps.gaunt_room;
+  const state=legacy();
+  for(const [lines,page,captive] of [[finaleScenes.confrontation,0,true],[finaleScenes.purification,0,false]]){
+    assert.ok(lines);
+    const cast=[];
+    stageFinale(map,{...state,dialogue:{lines,page}},cast,'',0);
+    assert.equal(cast.find(actor=>actor.id==='angel').captive,captive);
+    assert.equal(cast.find(actor=>actor.id==='angel').lowHover,true);
+  }
 });

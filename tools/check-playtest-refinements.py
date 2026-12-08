@@ -186,14 +186,16 @@ def narrow_landscape(browser,saves):
             button(page,"Back").tap()
 
         enter(page,saves["battle"])
-        if page.locator("#movement").inner_text() == "Run":
-            page.locator("#movement").tap()
-        page.locator("#movement").tap()
-        expect(page.locator("#movement")).to_have_text("Run")
+        run=page.locator("#touch-movement")
+        if run.get_attribute("aria-pressed")=="true":
+            run.tap()
+        run.tap()
+        expect(run).to_have_attribute("aria-pressed","true")
         pad(page,3)
         expect(page.get_by_role("heading",name="Menu",exact=True)).to_be_visible()
         pad(page,3)
-        expect(page.locator("#movement")).to_have_text("Run")
+        expect(run).to_have_attribute("aria-pressed","true")
+        page.locator("#restore-touch").tap()
         if size == "standard":
             page.evaluate("window.padButtons[15]=true")
             expect(page.locator("#commands").get_by_role("button",name="Attack",exact=True)).to_be_focused()
@@ -223,6 +225,7 @@ def narrow_landscape(browser,saves):
         page.locator("#battle-settings").tap()
         expect(page.get_by_role("dialog",name="Battle settings")).to_be_visible()
         page.get_by_role("dialog").get_by_label("Color and contrast").select_option("blue-amber")
+        page.get_by_role("dialog").get_by_label("Enemy Ability Announcements").select_option("quick")
         button(page,"Done").tap()
         page.locator("#battle-fullscreen").tap()
         page.wait_for_function("document.fullscreenElement || document.querySelector('main').classList.contains('viewport-fill')")
@@ -230,8 +233,12 @@ def narrow_landscape(browser,saves):
         expect(page.locator("#fighters [data-acting]")).not_to_have_count(0)
         if size=="standard":
             capture(page,"active-combatant")
+        log = page.get_by_role("dialog",name="Battle log")
         page.keyboard.press("l")
-        expect(page.get_by_role("dialog",name="Battle log")).to_be_visible()
+        expect(log).to_be_hidden()
+        expect(page.locator(".production-battle")).not_to_have_attribute("data-phase","playback",timeout=20000)
+        page.keyboard.press("l")
+        expect(log).to_be_visible()
         page.keyboard.press("Escape")
         page.locator("#battle-fullscreen").tap()
         page.wait_for_function("!document.fullscreenElement && !document.querySelector('main').classList.contains('viewport-fill')")

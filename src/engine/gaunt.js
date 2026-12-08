@@ -15,7 +15,7 @@ export function gauntAction(actor,state,data,rng,cue){
   }
   angel.mp-=b.angelMpCost;
   const action='Gaunt squeezes '+(state.bossStory?'the captive Wibble':angel.name)+'!';
-  cue?.({type:'action',actor:actor.id,skill:'heal',targets:[actor.id],narration:action});
+  cue?.({type:'action',actor:actor.id,skill:'heal',assistedBy:angel.id,targets:[actor.id],narration:action});
   const before=actor.hp;actor.hp=heal(actor.hp,actor.stats.hp,b.heal);
   state.log.push(action+' Gaunt recovers '+(actor.hp-before)+' HP.');
   cue?.({type:'impact'});return null;

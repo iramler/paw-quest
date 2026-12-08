@@ -239,6 +239,10 @@ export function animationScene(frame,spots,reduced=false,ground) {
     key=flip?'heavy':'slash';
   }
   moves.set(source.id,{...p,key,flip,squash});
+  // The cost is already reflected in the launch snapshot. Keep the
+  // assisting caster in the cast pose through the heal's impact.
+  const assistant=lookup.get(action.assistedBy);
+  if(assistant&&t<impact+350)moves.set(assistant.id,{x:assistant.x,y:assistant.y,key:'cast'});
   if(kind==='radiant'&&halo&&t<depart)moves.set('halo',{x:halo.x,y:halo.y,key:'cast'});
   return {
     moves,source,targets,position,angle,
