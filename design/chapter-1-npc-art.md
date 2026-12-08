@@ -9,7 +9,7 @@ The conventional assets live in [assets/npc](../assets/npc/) and are selected th
 | Character | Approved source and recognizable details | Production file or path | QA and remaining notes |
 |---|---|---|---|
 | Lyra’s mother | Existing parents bundle, approved calico | `npc/calico_mother_walk.png` | Existing file and registration retained. Rechecked in Lyra’s home. |
-| Lyra’s father | Existing parents bundle, approved orange tabby | `npc/orange_tabby_father_walk.png` | Existing file and registration retained. Three old side cells reach a cell edge. No new cropping or visual change. |
+| Lyra’s father | Existing parents bundle and approved muzzle correction. Orange tabby with an orange muzzle | `npc/orange_tabby_father_walk.png` | The supplied original matched the previous production sheet pixel for pixel. The corrected RGB colors are confined to the nine muzzle-visible frames. Alpha, back views, registration and existing side-cell edges are unchanged. |
 | Elder Whiskerpaw | Batch 4. Elderly squirrel, white beard, gold round spectacles and cord tassels, bushy silver-toned tail, embroidered brown robe and curled staff | `npc/whiskerpaw_walk.png` | Recropped and keyed all directions. Checked actual cottage and existing dialogue image. See the before/after comparison. |
 | Thimble | Batch 2. Hedgehog with a tall plum hat and floral hatband | `npc/thimble_walk.png` | Kept the supplied directional art and used a small scale. Inspected by the square. |
 | Velma | Batch 3. Lavender cardigan, cream dress, chestnut shell, reading glasses and book | `npc/velma_walk.png` | The glasses are painted into the sheet. The existing conversation and its action cue remain. Glasses do not shift between separate art variants. |
