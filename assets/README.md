@@ -24,3 +24,5 @@ Keep runtime sprites separate from original artwork. Use lowercase snake_case fi
 ## Approved NPC sheets
 
 `npc/` holds one transparent PNG sheet per reusable exploration template. The approved ZIPs' individual frames were packed losslessly into three columns and four rows. No separate preview, portrait or duplicate frame files are needed. The front-facing idle cell also serves as the dialogue image. See the [template configuration and source mapping](../design/artwork-and-interface.md#approved-npc-sprite-integration).
+
+The [Chapter 1 inventory](../design/chapter-1-npc-art.md) covers named NPCs and special actors. Whiskerpaw uses doubled cell resolution. Angel shares Halo’s manifests and keeps separate runtime sheets and UI art. Gaunt uses wide transparent poses under `gaunt/`. The original source masters under [source-art/chapter-1-npcs](source-art/chapter-1-npcs/manifest.json) are excluded from runtime preloading.

@@ -1,5 +1,6 @@
 import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone} from './mode-d-ground.js';
-import {finaleActors,finaleSpriteUrl,paintPurification} from './chapter-finale-art.js';
+import {paintPurification} from './chapter-finale-art.js';
+import {gauntArtUrl} from './gaunt-art.js';
 import {caveZone} from '../data/gaunt-cave.js';
 import {paintCaveGround} from './cave-art.js';
 import {decodeImage,logicalWidth} from './canvas-resolution.js';
@@ -31,16 +32,18 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
   const sharedIllustrations=['well','cave-mushrooms','crystals'];
   const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name)&&name!=='fountain')]):[...oldNames,...sharedIllustrations];
-  const [lyra,halo,sprites,npcs,finale]=await Promise.all([
+  const [lyra,halo,angel,sprites,npcs,gauntArt]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
+    loadCharacterSheet('angel','overworld','overworld_walk.png',{manifestCharacter:'halo'}),
     Promise.all([...names].map(async name=>{
       return [name,await load((modeD&&modeDProps.has(name)||sharedIllustrations.includes(name))?modeDUrl(name):asset(name))];
     })),
     Promise.all(Object.keys(npcSprites).map(async id=>[id,await load(npcSpriteUrl(id))])),
-    Promise.all(finaleActors.map(async id=>[id,await load(finaleSpriteUrl(id))])),
+    Promise.all(['corrupted','purified'].map(async id=>[id,await load(gauntArtUrl('overworld',id))])),
   ]);
-  const images=Object.fromEntries([...sprites,...finale]);
+  const images=Object.fromEntries(sprites);
+  const gauntImages=Object.fromEntries(gauntArt);
   const npcImages=Object.fromEntries(npcs);
   ctx.imageSmoothingEnabled=false;
   const textures = modeD?{}:Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
@@ -262,27 +265,28 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile-(crouching?86:92)*scale,frameWidth*scale,frameHeight*scale);
       return;
     }
-    if (id==='halo') {
-      const {image,manifest}=halo;
+    if (id==='halo'||id==='angel') {
+      const {image,manifest}=id==='angel'?angel:halo;
       const {directions,frameWidth,frameHeight,sequence,bob,frameMs}=manifest;
       const phase=Math.floor(now/frameMs)%sequence.length;
       const scale=1.28*tile/80;
+      const hover=(pose.captive?-74:modeD?-96:-80)+bob[phase];
+      const react=pose.wince?Math.sin(now/70)*1.3:0;
       ctx.drawImage(image,sequence[phase]*frameWidth,directions.indexOf(facing)*frameHeight,frameWidth,frameHeight,
-        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile+((modeD?-96:-80)+bob[phase])*scale,frameWidth*scale,frameHeight*scale);
+        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile+hover*scale+react,frameWidth*scale,frameHeight*scale);
       return;
     }
-    if (finaleActors.includes(id)) {
-      const image=images[id],height=tile*(id==='gaunt'?2.35:1.05);
-      const width=height*image.width/image.height;
-      const bob=pose.wince?Math.sin(now/70)*1.3:id==='angel'&&!pose.captive?Math.sin(now/280)*1.5:0;
-      ctx.save();
-      if (pose.cleared) ctx.filter='saturate(.65) brightness(1.27)';
-      ctx.drawImage(image,(x+.5)*tile-width/2,(y+.86)*tile-height+bob,width,height);
-      ctx.restore();
+    if (id==='gaunt') {
+      const image=gauntImages[pose.cleared?'purified':'corrupted'];
+      const scale=Math.min(2.9*tile/image.width,2.30*tile/image.height);
+      const width=image.width*scale,height=image.height*scale;
+      const bob=pose.wince?Math.sin(now/70)*1.3:0;
+      ctx.drawImage(image,(x+.5)*tile-width/2,(y+.74)*tile-height+bob,width,height);
       return;
     }
     if (sprite) {
       drawNpcSprite(ctx,npcImages[sprite],npcSprites[sprite],pose,tile);
+      if(id==='dock')drawFishingLine(x,y);
       return;
     }
     const bob = moving ? Math.sin(now/29)*.043 : 0;
@@ -298,19 +302,20 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       ctx.strokeRect((x+.27)*tile,glassesY,4,2);
       ctx.strokeRect((x+.47)*tile,glassesY,4,2);
     }
-    if (id==='dock') {
-      ctx.strokeStyle='#756040';
-      ctx.lineWidth=1.1;
-      ctx.beginPath();
-      ctx.moveTo((x+.35)*tile,(y+.66)*tile);
-      ctx.lineTo((x-.52)*tile,(y-.01)*tile);
-      ctx.stroke();
-      ctx.strokeStyle='#e7d8a69c';
-      ctx.lineTo((x-.52)*tile,(y+.7)*tile);
-      ctx.stroke();
-      ctx.fillStyle='#bc775f';
-      ctx.fillRect((x-.56)*tile,(y+.7)*tile,2,2);
-    }
+    if(id==='dock')drawFishingLine(x,y);
+  }
+  function drawFishingLine(x,y) {
+    ctx.strokeStyle='#756040';
+    ctx.lineWidth=1.1;
+    ctx.beginPath();
+    ctx.moveTo((x+.35)*tile,(y+.66)*tile);
+    ctx.lineTo((x-.52)*tile,(y-.01)*tile);
+    ctx.stroke();
+    ctx.strokeStyle='#e7d8a69c';
+    ctx.lineTo((x-.52)*tile,(y+.7)*tile);
+    ctx.stroke();
+    ctx.fillStyle='#bc775f';
+    ctx.fillRect((x-.56)*tile,(y+.7)*tile,2,2);
   }
   function sparkle(x,y,size) {
     ctx.fillStyle='#ffeab2';

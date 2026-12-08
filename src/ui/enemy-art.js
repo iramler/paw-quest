@@ -1,5 +1,5 @@
-import {finaleActors,finaleSpriteUrl} from './chapter-finale-art.js';
+import {characterPortrait} from './character-portrait.js';
 
-export const enemySprite=id=>finaleActors.includes(id)?finaleSpriteUrl(id):new URL('../../assets/'+(
+export const enemySprite=id=>characterPortrait(id)??new URL('../../assets/'+(
   ['cave_beetle','iron_beetle'].includes(id)?'experimental/battle-visual/beetle.webp':'trail/'+id+'.webp'
 ),import.meta.url).href;

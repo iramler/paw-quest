@@ -358,3 +358,8 @@ The official interface title is **Paw Quest**. Chapters use numbers and the comp
 The approved resolutions for NC-01–13 are recorded in the [implementation report](chapter-1-narrative-playtime.md). The latest [dialogue specification](dialogue/chapter-1.md) supersedes the former exhaustion claim, Gaunt’s original apology, the early party announcement and two legacy Wibble lines. Optional NPC reactions use the new progression states. Angel’s rescue carries captive HP and MP fractions, and bedtime and defeat use presentation fades at their existing progression boundaries. NC-05 and NC-06 are retained, NC-09 is deferred and FC-01–03 remain future planning.
 
 [Issue #85](https://github.com/iramler/paw-quest/issues/85) adds active gameplay time and chapter completion snapshots to Version 1 saves. Legacy time starts at zero. Model estimates support planning and carry no target duration.
+
+
+### Chapter 1 NPC appearance and production artwork
+
+The approved NPC appearances are integrated through separate named templates in the [runtime inventory](chapter-1-npc-art.md). Whiskerpaw’s approved illustrated treatment replaces the low-resolution sprite. Halo’s approved geometry remains the basis of Angel’s rose recolor. Gaunt’s final purified appearance is elderly, tired and remorseful, with no bandages. The supplied reddish-eyed purified exploration alternatives and earlier youthful versions are superseded. Production asset extraction, playback and fit are implemented. Subjective and physical-device acceptance remain separate from appearance approval.
