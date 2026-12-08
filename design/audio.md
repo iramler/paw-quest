@@ -2,47 +2,45 @@
 
 ## Approved musical aesthetic
 
-Paw Quest uses hybrid woodland fantasy music with memorable melodies inspired by classic JRPGs. Flute, oboe, harp, celesta and strings give the music a woodland and orchestral character. Music supports the emotion of each scene and the narrative identity of the game.
+Paw Quest uses hybrid woodland fantasy music with memorable melodies inspired by classic JRPGs. Flute, oboe, harp, celesta and strings give the music a woodland and orchestral character. The soundtrack supports the emotion of each scene. Major encounters can use genuinely dark and frightening music, as Gaunt’s fight demonstrates.
 
 ## Approved musical structure
 
-Each village has a unique theme. Exploration themes are shared across locations of the same environment type, including forests and caves. Corrupted music derives from the corresponding original composition and retains its recognizable melody. The intensity follows the severity of the corruption. Cleansing restores the original music. Gaunt’s room is the only location in Chapter 1 that uses musical corruption.
+**Small Paws, Great Adventures** is the overarching Paw Quest main theme across chapters. **Heroic Adventure** is the signature regular battle composition. Its forest and cave arrangements weave in material from the matching exploration themes. **Wings of Dread** is Gaunt’s encounter-specific theme. An alternate arrangement increases tempo and intensity when the scripted fight becomes frantic.
 
-| Chapter 1 location | Approved track | Recording |
+Each village has a unique exploration theme. Locations of the same environment type share exploration themes. Corrupted music derives from the corresponding original composition and retains its recognizable melody. The intensity follows the severity of the corruption. Cleansing restores the original music. Gaunt’s room is the only Chapter 1 location with corrupted **exploration** music.
+
+| Chapter 1 context | Approved track | Recording |
 | --- | --- | --- |
-| Willowbrook and its cottages | A Place Called Home | [MP3](../assets/audio/willowbrook_a_place_called_home.mp3) |
-| Woodland Trail and Rocky Foothills | Beneath the Canopy | [MP3](../assets/audio/forest_beneath_the_canopy.mp3) |
-| Ordinary cave exploration and cleansed Gaunt’s room | Secrets of the Deep | [MP3](../assets/audio/cave_secrets_of_the_deep.mp3) |
-| Gaunt’s room before purification | Secrets of the Deep — Medium Corruption | [MP3](../assets/audio/cave_secrets_of_the_deep_medium.mp3) |
+| Title and associated pre-game menus | Small Paws, Great Adventures | [`title_small_paws_great_adventures.mp3`](../assets/audio/title_small_paws_great_adventures.mp3) |
+| Willowbrook and its cottages | A Place Called Home | [`willowbrook_a_place_called_home.mp3`](../assets/audio/willowbrook_a_place_called_home.mp3) |
+| Woodland Trail and Rocky Foothills | Beneath the Canopy | [`forest_beneath_the_canopy.mp3`](../assets/audio/forest_beneath_the_canopy.mp3) |
+| Ordinary cave exploration and purified Gaunt’s room | Secrets of the Deep | [`cave_secrets_of_the_deep.mp3`](../assets/audio/cave_secrets_of_the_deep.mp3) |
+| Gaunt’s room before purification | Secrets of the Deep — Medium Corruption | [`cave_secrets_of_the_deep_medium.mp3`](../assets/audio/cave_secrets_of_the_deep_medium.mp3) |
+| Woodland regular battles and the guarded clearing | Heroic Adventure — Beneath the Canopy | [`battle_forest_blended.mp3`](../assets/audio/battle/battle_forest_blended.mp3) |
+| Cave regular battles | Heroic Adventure — Secrets of the Deep | [`battle_cave_blended.mp3`](../assets/audio/battle/battle_cave_blended.mp3) |
+| Gaunt’s main phase | Wings of Dread, 148 BPM | [`gaunt_wings_of_dread_main.mp3`](../assets/audio/battle/gaunt_wings_of_dread_main.mp3) |
+| Gaunt’s frantic phase | Wings of Dread — Frantic, 184 BPM | [`gaunt_wings_of_dread_frantic.mp3`](../assets/audio/battle/gaunt_wings_of_dread_frantic.mp3) |
 
-## Reserved recordings
-
-These recordings are stored in [the reference directory](../assets/audio/reference/) and are excluded from the gameplay manifest.
-
-| Track | Provisional use |
-| --- | --- |
-| Beyond the Brook | Candidate for a future canoe or river adventure |
-| Secrets of the Deep — Light Corruption | Reference for less severe corruption |
-| Secrets of the Deep — High Corruption | Reference for more severe corruption |
+The [battle audio specification](battle-audio.md) records the approved result recordings, battle events, cue architecture and shared settings.
 
 ## Playback implementation
 
-The location selector in `src/data/music.js` resolves a track by map or environment. Willowbrook’s cottages share one track and the trail maps share another. The [connected cave route](gaunt-cave-route.md) uses one cave theme across its ordinary maps and regular battles. Gaunt’s chamber uses the medium-corruption mix, and backtracking restores the ordinary mix. A map can declare `musicRegion: 'cave'` or `musicRegion: 'gaunt_room'`. The latter selects the original arrangement once the existing `radiantUnlocked` state is true. The battle UI reads that flag from the completed playback state when it becomes visible. Finishing a purified boss encounter carries the flag into exploration state and saves, so leaving and reentering the room retains the uncorrupted arrangement.
+- The production title theme loops and continues through settings, save selection and new-game confirmation. The game crossfades to the current map theme on New Game or Continue and restores the title theme on return. When a browser blocks the initial playback request, the audio manager retries on an eligible input. Some browsers require a tap, click or keypress after controller-only navigation.
+- The location and encounter manifests in `src/data/music.js` choose music by area and allow named encounter overrides. Regular and guarded fights use the area recording. Chapter 1 has no production practice fights. The forest arrangement is the provisional fallback for an encounter without an area assignment. This pass applies the new tracks to the production game. The standalone sandboxes retain their existing audition or comparison assignments.
+- Each fight starts its music from the beginning. The encounter cue still plays and the battle theme loops. The manager retains the exploration playback position at the outgoing crossfade and restores it where appropriate after victory, defeat or escape. Victory, level-up and defeat keep their existing arrangements and sequencing. A checkpoint change uses the destination theme.
+- Gaunt starts with the main arrangement. The switch follows the presented frantic dialogue. If captive defeat triggers the terminal enraged Wing Buffet before then, the same switch follows that action. Repeated render updates leave the active track in place. Both recordings have 32 bars. The incoming position follows the outgoing position multiplied by 148/184 at the seek, with a provisional 350 ms crossfade. It remains at its own playback speed and falls back to the start if the browser cannot seek. The frantic arrangement continues through the scripted awakening. Results music takes over at the results screen. After purification, results yield to ordinary Secrets of the Deep during the rescue dialogue and subsequent exploration. A rematch starts the main arrangement from zero.
+- The manager streams the original recordings, keeps at most two music voices and ordinarily crossfades over 1.5 seconds. The ordinary and corrupted cave themes remain aligned by elapsed time. A failed encounter recording falls back to the active environmental music or the prior boss arrangement. Hidden pages pause music and stop sound effects.
+- Persistent music and sound-effect settings use independent volume and mute. Their defaults remain 50% and 70%, both unmuted. Provisional playback gain multipliers for the new woodland and cave battles are 0.50 each. Gaunt’s main and frantic tracks use 0.38 and 0.44. The new battle masters measured approximately 11–18 LU louder than the applicable exploration recordings, depending on the pair. Playback gains leave the MP3 bytes and the other track gains intact. Final mix is subject to listening.
 
-The audio manager streams the original MP3s, keeps at most two music voices, and crossfades over 1.5 seconds. The cave variants share a timing group and seek to the outgoing arrangement’s elapsed position when metadata is available. Browser seeking and MP3 padding may affect alignment or the loop join. The recordings are unmodified. Any gap identified by listening can be addressed by discussing loop points or a separately approved loop-ready derivative.
+## Reserved recordings and pending audio
 
-Music continues through ordinary dialogue, menus and encounters. Temporary overrides return to the current exploration assignment, using the saved playback position when available. Hidden pages pause music and stop sound effects. The music and sound-effect channels have separate volume and mute controls, with defaults of 50% and 70%, both unmuted. Browser autoplay policy can require a keyboard, pointer or touch gesture if a controller action alone does not unlock audio.
+Beyond the Brook and the Light and High Corruption cave arrangements remain in the [reference directory](../assets/audio/reference/), outside runtime selection. Unused title and combat alternatives from the workshop, including Beyond the Familiar, Nimble Courage and Against the Shadows, are reserved for potential future use. They have no assigned chapters or encounters. The approved soundtrack bundle contains the selected five recordings.
 
-## Pending audio development
+Dedicated Chapter 1 introduction music, character motifs, additional exploration effects and expressive wibble sounds remain separate decisions. The first-departure Chapter 1 card continues the environmental track. The existing scripted recruitment, enhancement and encounter cues use the shared effects channel.
 
-Dedicated regular battle music, boss battle music, title-screen music, character motifs, exploration sound effects and Halo’s expressive wibble sounds await approval. The [battle audio specification](battle-audio.md) records the approved result recordings, battle events, cue architecture and shared settings. The existing scripted recruitment and enhancement cues use the shared effects channel.
+## Verification and listening
 
-## Consolidation audit
+The five soundtrack tracks are copied byte-for-byte from the approved ZIP. [The audio regression tests](../tests/audio-manager.test.js) record their SHA-256 checksums and test title continuity, encounter routing, boss phase timing, retry, returns and asset failure fallback.
 
-The four approved gameplay MP3s and the three reserved MP3s matched the mounted source recordings by SHA-256. This confirms file integrity. Device behavior and audible transitions still require listening. Willowbrook and Woodland are connected in the playable route. The cave route connects ordinary and corrupted exploration playback. Restoration following the live boss purification remains future integration work.
-
-The audio workshop identified Heroic Adventure, Nimble Courage and Against the Shadows as battle music candidates. The candidate recordings were outside the mounted project assets, and approval evidence for a final recording was unavailable. Keep them Proposed. Dedicated battle and boss music remain open. The approved battle audio package superseded the earlier results jingles and resolved battle sound selection. Existing synthesized scene cues remain implementation-specific.
-
-## December 5 audio playback
-
-The title uses Willowbrook’s approved theme after a qualifying input. Dedicated introduction and battle track assignments remain empty pending approval. The original synthesized transition and short celebration cues are provisional; reviewers can audition them in Playtest tools. Approved victory, level-up and defeat audio keep their production assignments. See [audio controls and auditions](december-5-playtest.md#audio-and-developer-tools).
+Listen to the title and ordinary battle loop joins, the encounter cue against each arrangement, the main-to-frantic change at different musical positions, and the results-to-exploration mix. Repeat on desktop and a physical phone or tablet with backgrounding and resumption. Browser stream startup, seek precision and native MP3 loop joins can vary by device. Any proposed loop-point or recording change requires listening and review.

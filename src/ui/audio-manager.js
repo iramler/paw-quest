@@ -14,21 +14,25 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
   let exploration=null, enabled=false, hidden=false, generation=0, fade=null;
   let settings=audioDefaults;
   const voices=new Map(), positions=new Map(), overrides=new Map();
-  const currentOverride=()=>[...overrides.values()].at(-1);
-  const wanted=()=>currentOverride()?.id??exploration;
+  const unavailable=new Set();
+  const currentOverride=()=>[...overrides.values()].reverse().find(({id})=>!unavailable.has(id));
+  const wanted=()=>currentOverride()?.id??(unavailable.has(exploration)?null:exploration);
   const level=()=>settings.musicMuted ? 0 : settings.musicVolume/100;
 
-  function release(voice) {
-    positions.set(voice.id,voice.media.position);
+  function release(voice,remember=true) {
+    if(remember) {
+      positions.delete(voice.id);
+      positions.set(voice.id,voice.media.position);
+    }
     voices.delete(voice.id);
     voice.media.dispose();
   }
   function mix() {
-    for (const voice of voices.values()) voice.media.setVolume(voice.weight*level());
+    for (const voice of voices.values()) voice.media.setVolume(voice.weight*level()*(tracks[voice.id].gain??1));
   }
   function update() {
     if (!fade||hidden) return;
-    const progress=Math.min(1,Math.max(0,(now()-fade.start)/fadeMs));
+    const progress=Math.min(1,Math.max(0,(now()-fade.start)/fade.duration));
     for (const voice of fade.voices) {
       const goal=voice.id===fade.id?1:0;
       voice.weight=voice.from+(goal-voice.from)*progress;
@@ -43,7 +47,13 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
     if (fade?.id===id || !fade&&voices.size===1&&voices.get(id)?.weight===1) return;
     update();
     for (const voice of voices.values()) voice.from=voice.weight;
-    fade={id,start:now(),voices:[...voices.values()]};
+    fade={id,start:now(),duration:tracks[id]?.fadeMs??fadeMs,voices:[...voices.values()]};
+  }
+  function failedTrack(id) {
+    const active=currentOverride();
+    unavailable.add(id);
+    if(tracks[id].loop===false&&active?.id===id&&active.onEnded)queueMicrotask(active.onEnded);
+    sync();
   }
   function start(voice) {
     if (voice.pending || voice.playing || voice.failed || voice.ended) return;
@@ -63,9 +73,10 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
       voice.failed=true;
       if(error?.name==='NotAllowedError'){
         if(level()>0)onBlocked();
-      } else if(tracks[voice.id].loop===false && wanted()===voice.id) {
-        const active=currentOverride();
-        if(active?.id===voice.id)active.onEnded?.();
+      } else {
+        if(fade?.voices.includes(voice))fade=null;
+        release(voice,false);
+        failedTrack(voice.id);
       }
     }).finally(()=>{
       voice.pending=false;
@@ -79,24 +90,30 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
     let next=voices.get(id);
     if (!next) {
       update();
-      let source=[...voices.values()].find(voice=>voice.playing);
-      if (voices.size===2) {
-        // Keep the louder audible voice as the crossfade source. Cancel a
-        // superseded load before requesting the third track.
-        const [keep,drop]=[...voices.values()].sort((a,b)=>b.weight-a.weight);
-        fade=null;
-        release(drop);
-        source=keep.playing?keep:null;
-      }
       const track=tracks[id];
       const aligned=track.syncGroup&&[...voices.values()].find(voice=>
         voice.playing&&tracks[voice.id].syncGroup===track.syncGroup);
-      const alignedSaved=track.syncGroup&&Object.entries(tracks).find(([other,record])=>
-        other!==id&&record.syncGroup===track.syncGroup&&positions.has(other));
+      const sourceBpm=aligned&&tracks[aligned.id].bpm;
+      const bpmRatio=sourceBpm&&track.bpm?sourceBpm/track.bpm:1;
+      if (voices.size===2) {
+        // Keep the louder voice and cancel a superseded load before requesting a third.
+        const [,drop]=[...voices.values()].sort((a,b)=>b.weight-a.weight);
+        fade=null;
+        release(drop);
+      }
+      // Cave arrangements share elapsed time. Use the most recently heard cave
+      // mix when coming back from an override. A new boss attempt starts fresh.
+      const saved=track.syncGroup&&!track.bpm
+        ? [...positions].reverse().find(([other])=>tracks[other].syncGroup===track.syncGroup)?.[1]
+        : positions.get(id);
+      const startPosition=()=>{
+        if(!aligned)return saved??0;
+        const position=voices.get(aligned.id)===aligned?aligned.media.position:positions.get(aligned.id);
+        return (position??0)*bpmRatio;
+      };
       let media;
       try {
-        media=backend.create(track.url,()=>aligned?.media.position??
-          (alignedSaved?positions.get(alignedSaved[0]):positions.get(id))??0,{
+        media=backend.create(track.url,startPosition,{
           ...track,
           onEnded:()=>{
             if(voices.get(id)!==next)return;
@@ -106,7 +123,10 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
             active?.onEnded?.();
           },
         });
-      } catch {return;}
+      } catch {
+        failedTrack(id);
+        return;
+      }
       next={id,media,weight:0};
       voices.set(id,next);
       mix();
@@ -131,15 +151,17 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
       const selected=Object.hasOwn(tracks,id)?id:null;
       if (selected===exploration) return;
       exploration=selected;
+      unavailable.delete(selected);
       sync();
     },
     override(id,{restart=false,onEnded}={}) {
       if (!Object.hasOwn(tracks,id)) return ()=>{};
       const token=Symbol(id);
       if(restart){
+        unavailable.delete(id);
         positions.delete(id);
         const voice=voices.get(id);
-        if(voice){voice.ended=false;voice.media.restart();}
+        if(voice){voice.ended=false;voice.failed=false;voice.media.restart();}
       }
       overrides.set(token,{id,onEnded});
       sync();

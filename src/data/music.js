@@ -1,13 +1,15 @@
 // Only approved gameplay recordings belong in this manifest.
-const track = (filename,syncGroup) => ({
+const track = (filename,options) => ({
   url:new URL('../../assets/audio/'+filename+'.mp3',import.meta.url).href,
-  syncGroup,
+  ...options,
 });
+export const titleMusic='title';
 export const musicTracks = {
+  [titleMusic]:track('title_small_paws_great_adventures'),
   willowbrook:track('willowbrook_a_place_called_home'),
   forest:track('forest_beneath_the_canopy'),
-  cave:track('cave_secrets_of_the_deep','gaunts_cave'),
-  gaunt:track('cave_secrets_of_the_deep_medium','gaunts_cave'),
+  cave:track('cave_secrets_of_the_deep',{syncGroup:'gaunts_cave'}),
+  gaunt:track('cave_secrets_of_the_deep_medium',{syncGroup:'gaunts_cave'}),
 };
 
 const locationMusic = {
@@ -26,16 +28,46 @@ export function explorationMusic(state,map) {
   return locationMusic[state.mapId]??environmentMusic[map?.musicRegion??map?.zone]??null;
 }
 
-// Results recordings are loaded only when a battle result or audition uses them.
-const result = (filename,options) => ({
-  url:new URL('../../assets/audio/battle/'+filename+'.mp3',import.meta.url).href,
-  ...options,
-});
+// Battle recordings are loaded on demand. The gain values are provisional
+// playback trims for the louder new masters, independent of the music preference.
+const battleTrack = (filename,options) => track('battle/'+filename,options);
+export const encounterMusicTracks = {
+  battle_forest:battleTrack('battle_forest_blended',{gain:.50}),
+  battle_cave:battleTrack('battle_cave_blended',{gain:.50}),
+  gaunt_main:battleTrack('gaunt_wings_of_dread_main',{syncGroup:'wings_of_dread',bpm:148,gain:.38}),
+  gaunt_frantic:battleTrack('gaunt_wings_of_dread_frantic',{syncGroup:'wings_of_dread',bpm:184,gain:.44,fadeMs:350}),
+};
 export const battleMusicTracks = {
-  victory:result('paws_of_triumph',{loopStart:1.90739229,loopEnd:17.14548753}),
-  level:result('rising_paws',{loop:false}),
-  defeat:result('a_moment_to_rest',{loop:false}),
+  victory:battleTrack('paws_of_triumph',{loopStart:1.90739229,loopEnd:17.14548753}),
+  level:battleTrack('rising_paws',{loop:false}),
+  defeat:battleTrack('a_moment_to_rest',{loop:false}),
 };
 
-// Assign approved track IDs here when dedicated recordings are available.
-export const chapterSceneTracks={introduction:null,battle:null,boss:null};
+const woodlandBattle={track:'battle_forest'};
+const areaBattles={woodland:woodlandBattle,cave:{track:'battle_cave'}};
+const scriptedBattles={
+  gaunt:{track:'gaunt_main',phases:[{
+    track:'gaunt_frantic',dialogue:'frantic',
+    // Captive failure has no dialogue cue in combat. Its scripted response
+    // is the Wing Buffet launched after the captive has fallen.
+    response:{enemy:'gaunt',skill:'wing_buffet',fallen:'angel'},
+  }]},
+};
+
+export function encounterSoundtrack(region,encounterId) {
+  if(Object.hasOwn(scriptedBattles,encounterId))return scriptedBattles[encounterId];
+  return Object.hasOwn(areaBattles,region)?areaBattles[region]:woodlandBattle;
+}
+
+export function encounterPhaseTrack(soundtrack,dialogue,frame) {
+  return soundtrack?.phases?.find(({dialogue:cue,response})=>{
+    if (cue&&cue===dialogue) return true;
+    const action=frame?.action;
+    if (!response||action?.skill!==response.skill) return false;
+    const foes=action.state?.foes??[];
+    return foes.some(foe=>foe.definition===response.enemy&&foe.id===action.actor)&&
+      foes.some(foe=>foe.definition===response.fallen&&foe.hp===0);
+  })?.track;
+}
+
+export const chapterSceneTracks={introduction:null};
