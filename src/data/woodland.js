@@ -53,13 +53,13 @@ function encounterTerrain(map,region){
 
 export const woodlandMaps={
   lower:encounterTerrain(createMap('Lower Woodland',[lower,lowerLoop],[prop('cave-mushrooms',5.11,14.18,.8,.61),prop('bank-rocks',17.2,25.35,1.4,.9),prop('reeds',19,25,1,.9)],[
-    npc('trail-keeper','Trail Keeper',7,12,'tortoise'),
+    {...npc('trail-keeper','Trail Keeper',7,12),sprite:'trail-keeper'},
     {...npc('lookout','Rabbit Lookout',23,11),sprite:'gray-rabbit'},
   ],[door(0,13,'village',45,14),door(45,10,'middle',1,10)]),'lower'),
   middle:encounterTerrain(createMap('Middle Woodland',[middle,treasure,middleLoop],[
     prop('chest',23.06,4.66,.96,.78,'treasure'),
   ],[
-    npc('chipmunk','Chipmunk',31,9,'chipmunk'),
+    {...npc('chipmunk','Chipmunk',31,9),sprite:'chipmunk'},
     {...npc('guard_boar','Shadow-Touched Boar',22,5,'guard-boar'),guard:true},
     object('boar_treasure','Treasure chest',23,5),
   ],[door(0,10,'lower',44,10),door(45,15,'upper',1,15)]),'middle'),
@@ -68,12 +68,12 @@ export const woodlandMaps={
     prop('fallen-log',18,9.12,1.04,.66),
     prop('spring',39.3,6.15,2.35,2.05,'spring'),
   ],[
-    npc('beaver-a','Beaver',19,5,'beaver'),
-    npc('beaver-b','Other Beaver',20,4,'beaver'),
+    {...npc('beaver-a','Beaver',19,5),sprite:'beaver-a'},
+    {...npc('beaver-b','Other Beaver',20,4),sprite:'beaver-b'},
     object('blocked_path','Fallen trees',22,3),
     object('trail_spring','Recovery spring',40,7),
   ],[door(0,15,'middle',44,15),door(45,8,'foothills',1,8)]),'upper'),
   foothills:createMap('Rocky Foothills',[rocks],[],[
-    npc('goat','Goat',15,12,'goat'),
+    {...npc('goat','Goat',15,12),sprite:'goat'},
   ],[door(0,8,'upper',44,8),door(28,9,'cave_outer',1,10),door(28,8,'cave_outer',1,9),door(28,10,'cave_outer',1,11)],true),
 };

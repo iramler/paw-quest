@@ -1,6 +1,3 @@
-export const finaleSpriteUrl=id=>new URL('../../assets/experimental/battle-visual/'+id+'.webp',import.meta.url).href;
-export const finaleActors=['gaunt','angel'];
-
 export function stageFinale(map,state,cast,effect,beat) {
   if (!map.staging) return;
   const {gaunt,angel,lyra,halo}=map.staging;

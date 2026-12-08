@@ -1,0 +1,156 @@
+{
+  "sources": {
+    "batch-2": "paw_quest_npc_batch_2.zip",
+    "batch-3": "paw_quest_npc_batch_3.zip",
+    "batch-4": "paw_quest_npc_batch_4.zip"
+  },
+  "originals": [
+    {
+      "bundle": "batch-2",
+      "zipPath": "source/buck.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-2/buck.png",
+      "bytes": 1397484,
+      "sha256": "fd61b91782e7beadbde9737f28d286434f5a36943c661dd0b345cf6b63bbfda2"
+    },
+    {
+      "bundle": "batch-2",
+      "zipPath": "source/dagur.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-2/dagur.png",
+      "bytes": 1366592,
+      "sha256": "6214e0be058391c57a39d9599efc5142acf5603f3ea345ebc478f2d8812e473b"
+    },
+    {
+      "bundle": "batch-2",
+      "zipPath": "source/eugene.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-2/eugene.png",
+      "bytes": 1199543,
+      "sha256": "c36d18201f6f8d185b6a285970c26bacc878640999fb44e6043fb8673b00d63c"
+    },
+    {
+      "bundle": "batch-2",
+      "zipPath": "source/heather.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-2/heather.png",
+      "bytes": 1437853,
+      "sha256": "abd292482448b3b7394527c7b3dd67e4d64f4c18542995cd3b2fc2cbbfb64adf"
+    },
+    {
+      "bundle": "batch-2",
+      "zipPath": "source/thimble.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-2/thimble.png",
+      "bytes": 1375893,
+      "sha256": "5dca9742d5f0b9c3bff6ab641f41b94c6db9505b9db1f13acc20aadbd1187717"
+    },
+    {
+      "bundle": "batch-3",
+      "zipPath": "source/a_clean_sprite_sheet_png_on_a_transparent_checkerb.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-3/moss-sheet.png",
+      "bytes": 2147726,
+      "sha256": "50df3a885e639a2a425ad1b379e6dbfcf7d72067335818a791ec352d048377e8"
+    },
+    {
+      "bundle": "batch-3",
+      "zipPath": "source/velma_tortoise_walking_sprite_sheet.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-3/velma-sheet.png",
+      "bytes": 1759883,
+      "sha256": "b079cf780ee4e246d2dd954ef9ddb13c867b803edc60248259c8eb1663d97c28"
+    },
+    {
+      "bundle": "batch-3",
+      "zipPath": "source/a_clean_illustration_sprite_sheet_on_a_transparent.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-3/trail-keeper-sheet.png",
+      "bytes": 1894553,
+      "sha256": "51a736443b05282d59412cfcdfc14a6b1f26b4174388f85fcc97176ac1b4671b"
+    },
+    {
+      "bundle": "batch-3",
+      "zipPath": "source/a_clean_high_resolution_2d_illustration_sprite_sh.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-3/dock-sheet.png",
+      "bytes": 1521605,
+      "sha256": "72d5a16b62abcb8ae5f719b4696aaa306bd3312227b7a42b46eca812fd862743"
+    },
+    {
+      "bundle": "batch-3",
+      "zipPath": "source/a_clean_game_sprite_sheet_illustration_on_a_transp.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-3/beavers-sheet.png",
+      "bytes": 2005242,
+      "sha256": "421f27612800bdb5c065c06f7feae75eda3f572d33f5eeb744dbb5c44c9b2e0c"
+    },
+    {
+      "bundle": "batch-3",
+      "zipPath": "references/moss_the_badger_paw_quest_rpg_sheet.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-3/moss-reference.png",
+      "bytes": 2435196,
+      "sha256": "e862b20847c0c50c31c3be52b4477bda7b5e6184015964f2766cd783d9995e71"
+    },
+    {
+      "bundle": "batch-3",
+      "zipPath": "references/velma_s_paw_quest_character_sheet.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-3/velma-reference.png",
+      "bytes": 2869357,
+      "sha256": "bd1b828f0fc67b6d6853fb4293a466452cce8225717e4568851ba25e595d7f77"
+    },
+    {
+      "bundle": "batch-4",
+      "zipPath": "source_sheets/a_clean_high_quality_cartoon_sprite_sheet_on_a_tr.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-4/chipmunk-sheet.png",
+      "bytes": 1702644,
+      "sha256": "98ff59173f1bf62c6808c93d32ceb27576ffece7ac9fc54f75cff74c293e019d"
+    },
+    {
+      "bundle": "batch-4",
+      "zipPath": "source_sheets/a_clean_illustrated_sprite_sheet_on_a_transparent.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-4/goat-sheet.png",
+      "bytes": 1707862,
+      "sha256": "e40c10b4121d2710e75f49b73202571fba61684786a0341fc3a5250e5fe8f9fa"
+    },
+    {
+      "bundle": "batch-4",
+      "zipPath": "source_sheets/a_clean_sprite_sheet_on_a_transparent_dark_checker.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-4/whiskerpaw-sheet.png",
+      "bytes": 2269815,
+      "sha256": "7b10f7ad22157bb08c526f24788f90b3007d4a92fc36b51eaa78fc4f405ec595"
+    },
+    {
+      "bundle": "batch-4",
+      "zipPath": "source_sheets/a_clean_illustrated_sprite_sheet_4_columns_3_ro_1_batch_1.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-4/corrupted-gaunt-exploration-sheet.png",
+      "bytes": 1939416,
+      "sha256": "2d77e8bbd08021c0b22befa85cdcf49677816d0be009ce9b2f0b9c0921bf84a1"
+    },
+    {
+      "bundle": "batch-4",
+      "zipPath": "source_sheets/angel_rose_idle_candidate.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-4/angel-rose-idle-reference.png",
+      "bytes": 5610,
+      "sha256": "4e510ac98d613f6b2f4473276eb29bc3baaa2116284bde5817e2f1facdcdd019"
+    },
+    {
+      "bundle": "batch-4",
+      "zipPath": "source_sheets/angel_rose_walk_candidate.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-4/angel-rose-walk-reference.png",
+      "bytes": 47711,
+      "sha256": "0379c6379c57d72e5ccaac1af0697d05a2860079754c6f8ba166ce6b1eb592f5"
+    },
+    {
+      "bundle": "batch-4",
+      "zipPath": "gaunt_corrupted/battle/corrupted_gaunt_battle_sheet.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-4/corrupted-gaunt-battle-sheet.png",
+      "bytes": 2024850,
+      "sha256": "46745162873dbd6496913203055be86833453a9612e369497ca4e57bda20519c"
+    },
+    {
+      "bundle": "batch-4",
+      "zipPath": "gaunt_corrupted/battle/corrupted_gaunt_battle_art.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-4/corrupted-gaunt-illustration.png",
+      "bytes": 2125178,
+      "sha256": "cfc329ae6a08676c06c80c6f0d0b6445ec5a5f7e17a11df98fadf7f77b1fe696"
+    },
+    {
+      "bundle": "batch-4",
+      "zipPath": "gaunt_purified/battle/purified_gaunt_battle_art.png",
+      "repositoryPath": "assets/source-art/chapter-1-npcs/batch-4/purified-gaunt-illustration.png",
+      "bytes": 2024397,
+      "sha256": "8dceebbcba1f3de6b0598ddc7a03053c1a05ce90cc677d476007feba041587e8"
+    }
+  ]
+}

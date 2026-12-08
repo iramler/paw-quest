@@ -7,12 +7,19 @@ export function npcSpriteFrame(template, facing, elapsed = null) {
   return [column*frameWidth, row*frameHeight, frameWidth, frameHeight];
 }
 
-export function drawNpcSprite(ctx, image, template, {x, y, facing, moving, walkElapsed}, tile) {
+export function drawNpcSprite(ctx, image, template, {x, y, facing, moving, walkElapsed, tilt=0}, tile) {
   const [footX, footY] = template.foot;
   const {frameWidth, frameHeight} = template;
   const scale = template.scale*tile;
-  ctx.drawImage(image, ...npcSpriteFrame(template, facing, moving ? walkElapsed : null),
-    (x+.5)*tile-footX*scale, (y+.89)*tile-footY*scale, frameWidth*scale, frameHeight*scale);
+  const frame=npcSpriteFrame(template, facing, moving ? walkElapsed : null);
+  const gx=(x+.5)*tile, gy=(y+.89)*tile;
+  if(tilt){
+    ctx.save();
+    ctx.translate(gx,gy);
+    ctx.rotate(tilt);
+    ctx.drawImage(image,...frame,-footX*scale,-footY*scale,frameWidth*scale,frameHeight*scale);
+    ctx.restore();
+  }else ctx.drawImage(image,...frame,gx-footX*scale,gy-footY*scale,frameWidth*scale,frameHeight*scale);
 }
 
 export function styleNpcPortrait(element, id, template) {

@@ -13,8 +13,7 @@
 - Cave Beetle artwork accepted, specifically its crystalline shell features; crystals are not a universal corruption requirement.
 - Squirrel, boar and woodland bird: all three corruption-tier concept designs accepted; progressively darker natural fur/plumage, violet shadow undertones, brighter markings and aura.
 - Bird side-view artwork accepted.
-- Gaunt artwork exists in prior conversations; both corrupted and cleansed versions were accepted.
-- Angel should appear on the Gaunt battle screen; use Halo as the palette-swap basis (pink Angel). Actual Angel/Halo artwork work was explicitly deferred; the comparison-sheet Halo is not a replacement for approved character art.
+- Corrupted Gaunt and the latest elderly, remorseful, unbandaged purified design are approved. Angel uses a uniform rose-pink recolor of the existing Halo geometry, with white wings and a golden halo. See the [production actor inventory](chapter-1-npc-art.md).
 
 ## Chapter 1 monster artwork — approved concepts (2026-11-27–28)
 
@@ -104,7 +103,7 @@ The [production Mode D pass](mode-d-production.md) replaces older environment pr
 
 The expand icon stays in the header in exploration and combat. Supported browsers can hide browser chrome with element fullscreen. When denied or unavailable, the game fills the browser viewport and can still toggle back. A landscape lock is requested on supported touch browsers when entering native fullscreen. The rotate prompt remains available on portrait phones. Canvas scaling maintains the 16:9 frame. The Mode D environment is smoothed, and character sheets are sampled with nearest-neighbor rendering. The layout reacts to the available viewport and safe-area insets.
 
-The Willowbrook NPC art mapping is separate from the dialogue and quest identifiers. Whiskerpaw and Velma retain their earlier sprites. Thimble, Dagur and Heather, Moss, Dock, Eugene and Buck have provisional pixel sprites. Lyra and Halo use their approved sheets and portraits. The mirror, four garden blooms, bush indicator and ember overlay use the established environment palette.
+The Willowbrook NPC art mapping is separate from the dialogue and quest identifiers. Willowbrook residents now use individual approved templates. The [integration inventory](chapter-1-npc-art.md) tracks sources and runtime visual review. Lyra and Halo use their approved sheets and portraits. The mirror, four garden blooms, bush indicator and ember overlay use the established environment palette.
 
 ## Experimental direction and assets
 
@@ -114,7 +113,7 @@ The [battle interface sandbox](battle-visual-comparison.md) retains Illustrated 
 
 ## Approved NPC sprite integration
 
-**Implemented on the integration branch.** The approved artwork is used for Lyra’s parents, Hazel and the existing Lower Woodland Rabbit Lookout. The Lookout remains stationary and retains the dialogue about the boar guarding the chest. Whiskerpaw retains his existing art. All four NPCs retain their map anchors, dialogue and progression logic.
+**Initial integration.** The approved artwork for Lyra’s parents, Hazel and the Lower Woodland Rabbit Lookout remains in production. The [full inventory](chapter-1-npc-art.md) records the other named NPCs, Whiskerpaw’s replacement, and the Gaunt and Angel assets.
 
 | Map actor | Template ID | Production file | Scale in tiles per source pixel | Source foot point |
 |---|---|---|---:|---:|

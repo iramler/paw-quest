@@ -73,3 +73,8 @@ The exact Level 6 physical chamber stall requires the original save and interact
 - **Deferred:** NC-09 pacing awaits external human playtesting. The timing model has no release-duration target. Verify the estimates, readability and physical-device behavior using real playtime.
 - **Implemented, acceptance pending:** Angel’s HP and MP carry over proportionally. In matched seeded returns, Hard victories reached Willowbrook, but the returning party had substantially less MP and one more run with an Angel KO. Use a depleted Hard return to assess the experience in play. [Results and limits](chapter-1-narrative-playtime.md#angel-return-balance)
 - **Open:** [FC-01–03](story-and-chapters.md#chapter-1-continuity-for-future-planning) inform later planning. Preserve the mysteries identified by the audit.
+
+
+## Chapter 1 NPC artwork follow-up
+
+The [NPC production inventory](chapter-1-npc-art.md) records all approved designs and verified browser assignments. Owner visual review and physical-device testing remain open. Compare the Trail Keeper’s green vest and the painted glasses in Velma’s interaction. Buck’s practice fight and illustrated dialogue portraits remain separate proposals.

@@ -665,7 +665,7 @@ function renderDialogue() {
   npcPortrait.hidden=!actor?.sprite;
   if (actor?.sprite) styleNpcPortrait(npcPortrait,actor.sprite,npcSprites[actor.sprite]);
   portrait.hidden=!!actor?.sprite||!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);
-  if (!portrait.hidden) portrait.src=characterPortrait(speaker)??spriteUrl(actor?.art??speaker);
+  if (!portrait.hidden) portrait.src=characterPortrait(speaker,{purified:state.radiantUnlocked||lastDialogue.next==='purification'})??spriteUrl(actor?.art??speaker);
   const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);
   byId('next').hidden=!!choices;
   byId('dialogue-dismiss').hidden=!canCancelDialogue(state);
@@ -1015,7 +1015,7 @@ function frame(now) {
     const faces=state?.dialogue && Math.abs(n.x-state.x)+Math.abs(n.y-state.y)===1;
     const reverse={up:'down',down:'up',left:'right',right:'left'};
     if (n.id==='buck'&&effect==='buck-step') {
-      return {...n,x:mix(n.x,buckAside.x,beat),y:mix(n.y,buckAside.y,beat),facing:'left',moving:beat<1};
+      return {...n,x:mix(n.x,buckAside.x,beat),y:mix(n.y,buckAside.y,beat),facing:'left',moving:beat<1,walkElapsed:beat*390};
     }
     const leap=effect==='fox-leap'&&['finn','poppy'].includes(n.id);
     const gesture=dialogueGestures[effect]===n.id||leap ? Math.sin(beat*Math.PI)*(leap ? .3 : .11) : 0;
