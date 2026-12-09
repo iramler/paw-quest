@@ -391,7 +391,7 @@ export function serializeSave(state) {
 function validPosition(map, x, y, defeats) {
   return walkable({...map,npcs:map.npcs.filter(n=>!n.roam&&(!n.guard||!defeats?.includes?.(n.id)))},x,y);
 }
-export function parseSave(text, data) {
+export function parseSave(text, data, {battleContinuation=false}={}) {
   const save = JSON.parse(text);
   if (save?.format !== 'paw-quest' || save.version !== 1) throw new Error('Unsupported Paw Quest save version.');
   let s = save.game;
@@ -513,7 +513,8 @@ export function parseSave(text, data) {
   const counter=s.encounter;
   if (!Number.isSafeInteger(counter.steps)||counter.steps<0||
       (counter.trailQuarter!==undefined&&(!Number.isInteger(counter.trailQuarter)||counter.trailQuarter<0||counter.trailQuarter>3))||
-      (counter.threshold!==null&&(!Number.isSafeInteger(counter.threshold)||counter.threshold<1||counter.steps>=counter.threshold))||
+      (counter.threshold!==null&&(!Number.isSafeInteger(counter.threshold)||counter.threshold<1||
+        counter.steps>counter.threshold||(!battleContinuation&&counter.steps===counter.threshold)))||
       (counter.seed!==undefined&&(!Number.isInteger(counter.seed)||counter.seed<0||counter.seed>0xffffffff))||
       !s.bestiary.every(entry=>entry&&typeof entry.id==='string'&&Number.isSafeInteger(entry.seen)&&
         Number.isSafeInteger(entry.defeated)&&entry.defeated>=0&&entry.seen>=entry.defeated)) {

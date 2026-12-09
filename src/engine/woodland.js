@@ -19,8 +19,8 @@ const partyFields=({id,definition,name,level,xp,bonuses,stats,hp,mp})=>
   ({id,definition,name,level,xp,bonuses,stats,hp,mp});
 
 function nextRoll(counter) {
-  const seed=counter.seed??0;
-  return [createRng(seed)(),{...counter,seed:(seed+0x6D2B79F5)>>>0}];
+  const rng=createRng(counter.seed??0);
+  return [rng(),{...counter,seed:rng.snapshot()}];
 }
 export function sampleGroup(groups,random) {
   let ticket=random*groups.reduce((sum,group)=>sum+group.weight,0);
