@@ -82,3 +82,7 @@ A full environment redraw and bespoke assets for every future character or actio
 ## Backlog maintenance
 
 Use GitHub Issues for work requiring action and [the decision register](design/unresolved-decisions.md) for questions and approval boundaries. Consolidation found no standalone issues before creating the linked backlog. The older [PR #13](https://github.com/iramler/paw-quest/pull/13) remains open. Its combat feedback and simulation work has a merged successor in [PR #14](https://github.com/iramler/paw-quest/pull/14). Review its disposition separately if it still has work worth retaining.
+
+## Save-anywhere and battle suspension follow-up — 2026-12-08
+
+Approved core design direction for family and potential commercial editions. Existing exploration saves/slots/export are implemented; verify rather than duplicate. Next: explicit single-use battle suspension with deterministic restoration. Desired follow-up: automatic interruption recovery. Suggested P1 priority, Christmas inclusion conditional on safe implementation and regression testing; not a new P0 release blocker. See [specification and acceptance criteria](design/exploration-and-saving.md#battle-suspension-and-interruption-recovery--2026-12-08).
