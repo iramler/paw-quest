@@ -107,7 +107,7 @@ def mobile(browser):
         page.locator("#next").tap()
         expect(page.locator("#line")).to_have_text("And I'll get stronger?")
         expect(page.locator("#portrait img")).to_have_attribute("src", re.compile(r"/lyra/confused\.png$"))
-        page.locator("#dialogue-dismiss").tap()
+        page.get_by_role("button", name="Close", exact=True).tap()
         expect(page.locator("#dialogue")).to_be_hidden()
         assert not errors, errors
         print(f"{width} × {height} landscape: Extra Large text, contrast, touch, controller, and choice focus")
