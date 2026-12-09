@@ -16,7 +16,9 @@ export function specialDescription(id,skill) {
     skill?.target==='enemies' ? 'Strike all enemies' : 'Strike one enemy');
 }
 
-export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0,announce=false}) {
+const commandPhases=new Set(['command','special','target','group','decision','warning','review','awakening','awakeningChoice']);
+
+export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0,announce=false,resume}) {
   let state=battle, clock, frame, active, phase, choice, origin, pending, revising=false;
   let error='', logLength=state.log.length;
   const observed=new Map();
@@ -119,6 +121,13 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     }
   }
   next();
+  if(resume){
+    ({active,phase,choice,origin,pending,revising}=resume);
+    for(const action of resume.actions){
+      for(const id of participants(action.skill,action.actor))queue.set(id,action);
+    }
+    for(const [id,skills] of resume.observed)observed.set(id,new Set(skills));
+  }
   return {
     get state(){return state;},
     get visible(){return frame?.state??state;},
@@ -127,6 +136,13 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     get error(){return error;},
     get defenseCommand(){return canWait(current())?'wait':'defend';},
     get phase(){return phase;},
+    get canSuspend(){return commandPhases.has(phase);},
+    snapshot(){
+      if(!this.canSuspend)throw new Error('Wait for the next command before suspending.');
+      return {battle:state,rngState:rng.snapshot(),selection:{
+        active,phase,choice,origin,pending,revising,actions:actions(),observed:[...observed].map(([id,skills])=>[id,[...skills]]),
+      }};
+    },
     get announcement(){return clock?.announcement;},
     get dialogue(){return clock?.dialogue;},
     get autoAvailable(){return phase==='command'&&!queue.size&&!state.bossStory;},
@@ -181,7 +197,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
         logLength=state.log.length;
         queue.clear();
         if (state.outcome==='active') next();
-        else if(state.outcome==='awakening'){phase='awakening';active='lyra';}
+        else if(state.outcome==='awakening'){phase='awakening';active='lyra';choice=origin=pending=null;revising=false;}
         else {phase='result';active=null;}
         return true;
       }

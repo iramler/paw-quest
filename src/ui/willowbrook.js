@@ -39,6 +39,8 @@ import {enemySprite} from './enemy-art.js';
 import {specialDescription,titleCase} from './battle-session.js';
 import {battleSpeed,battleSpeeds} from './battle-interface-view.js';
 import {createProductionBattle} from './production-battle.js';
+import {decodeBattleContinuation,encodeBattleContinuation} from '../engine/battle-continuation.js';
+import {createBattleContinuationStore} from './battle-continuation-store.js';
 import {openFieldSpecials} from './field-specials.js';
 import {createBattleSound,miracleImpact} from './battle-audio-cues.js';
 import {createBattleSynth} from './battle-synth.js';
@@ -74,9 +76,10 @@ const approachImages={};
 const settingsKey=devMode?'paw-quest.dev.settings':comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
 const saveKey=slot=>(devMode?'paw-quest.dev.':comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
+const battleStore=createBattleContinuationStore(()=>window.indexedDB,saveKey('battle-continuation'));
 const activeMaps={...maps};
 const playtime=createPlaytimeClock();
-let gameSuspended=false, playtimeDisplay, storyTransition;
+let gameSuspended=false, restoringBattle=false, playtimeDisplay, storyTransition;
 let partyDetail, state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
 let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences(),...encounterPreferences()};
 function changePreferences(patch) {
@@ -256,6 +259,38 @@ function latestAutosave() {
   if (saved) loadGame(saved);
   else inform('No readable autosave yet.');
 }
+async function readBattleContinuation() {
+  const raw=await battleStore.read();
+  if(raw===undefined)return {raw};
+  try {return {raw,valid:decodeBattleContinuation(raw,data)};}
+  catch {return {raw,invalid:true};}
+}
+async function resumeAdventure({raw,valid}) {
+  if(scene!=='title'||restoringBattle)return;
+  restoringBattle=true;
+  panel.inert=true;
+  let mounted=false;
+  try {
+    await battleStore.resume(raw,()=>{
+      mounted=true;
+      loadGame(valid.game);
+      playtime.setActive(false);
+      mountBattle(valid,undefined,valid);
+    });
+  } catch {
+    if(mounted)productionBattle.cancelRestore();
+    restoringBattle=false;
+    panel.inert=false;
+    title();
+    inform('Couldn’t resume this battle. If it’s still available, try again from the title screen.');
+    return;
+  }
+  restoringBattle=false;
+  panel.inert=false;
+  inform('');
+  playtime.setActive(!gameSuspended&&!document.hidden);
+  productionBattle.activateRestored();
+}
 function title() {
   playtime.setActive(false);
   playtime.load();
@@ -281,6 +316,17 @@ function title() {
   button('Accessibility',()=>preferencesPanel(true),actions);
   if(devMode)byId('location').textContent='Playtest mode';
   if(devMode)button('Playtest tools',playtestMenu,actions);
+  if(!comparisonPage)readBattleContinuation().then(record=>{
+    if(scene!=='title'||!actions.isConnected)return;
+    if(record.valid){
+      const first=actions.firstElementChild;
+      const resume=button('Resume Adventure',()=>resumeAdventure(record),actions);
+      actions.prepend(resume);
+      if(document.activeElement===first||!panel.contains(document.activeElement))resume.focus({preventScroll:true});
+    } else if(record.invalid) {
+      line('This suspended battle can’t be opened. You can load an ordinary save or start a new game.');
+    }
+  }).catch(()=>{ /* Ordinary saves still work if private battle storage is unavailable. */ });
 }
 function requestNewGame() {
   const start=()=>loadGame(newGame(data));
@@ -837,6 +883,7 @@ function touchContext() {
 }
 
 function touchDirection(input,direction) {
+  if(restoringBattle)return;
   if(comparison?.open)comparison.input(direction);
   else if(scene==='battle'){
     if(battleRoot.dataset.phase!=='intro')productionBattle.input(direction);
@@ -848,6 +895,7 @@ function touchDirection(input,direction) {
 }
 
 function touchAction(action) {
+  if(restoringBattle)return;
   if(['approach','story-transition'].includes(scene))return;
   if(comparison?.open){
     if(action==='cancel'||action==='menu')comparison.setOpen(false);
@@ -869,6 +917,7 @@ function pollGamepad(now) {
   const buttons=standard&&Array.from(pads).find(pad=>pad?.index===standard.index)?.buttons;
   const pad=standard&&{...standard,leftShoulder:!!buttons?.[4]?.pressed,run:!!buttons?.[5]?.pressed,log:!!buttons?.[3]?.pressed,inspect:!!buttons?.[2]?.pressed};
   previousPad=pad;
+  if(restoringBattle)return;
   if (!pad) {held.delete('gamepad');comparisonButtonHeld=false;return;}
   const same=previous?.index===pad.index;
   const freshDirection=pad.direction&&(!same||pad.direction!==previous.direction);
@@ -937,6 +986,7 @@ function pollGamepad(now) {
 }
 
 function handleKey(event) {
+  if(restoringBattle){event.preventDefault();return;}
   if(scene==='story-transition'&&event.target!==byId('fullscreen')){event.preventDefault();return;}
   if(scene==='approach'){
     const key=event.key.length===1?event.key.toLowerCase():event.key;
@@ -959,7 +1009,7 @@ function handleKey(event) {
     if (comparison.open&&k==='Escape') {event.preventDefault();comparison.setOpen(false);return;}
     if (comparison.contains(event.target)||event.target===byId('compare')&&['Enter',' '].includes(k)) return;
   }
-  if((scene==='play'&&state.dialogue||scene==='chapter-complete')&&event.repeat&&['Enter',' ','z'].includes(k)){event.preventDefault();return;}
+  if((scene==='play'&&state.dialogue||scene==='chapter-complete'||scene==='title')&&event.repeat&&['Enter',' ','z'].includes(k)){event.preventDefault();return;}
   const focusedButton=event.target.closest('button');
   if (focusedButton?.getClientRects().length&&['Enter',' '].includes(k)) return;
   if(k==='r'&&!event.repeat&&scene==='play'&&!state.dialogue&&!state.chapterTitle){event.preventDefault();toggleMovement();return;}
@@ -1152,10 +1202,14 @@ function beginRegularEncounter(encounter,restore){
 }
 function startBattle(encounter,guardId,options,restore) {
   const begun=beginEncounter(state,encounter,data,options);
-  battlePadArmed=false;
   if(scene!=='approach')rememberMovementKeys();
   openingAudio.play('encounter');
   state=begun.state;
+  const encounterId=encounter.soundtrack??(options?.bossStory?'gaunt':guardId);
+  mountBattle({...begun,guardId,encounterId},restore);
+}
+function mountBattle({battle,rng,guardId,encounterId},restore,resume) {
+  battlePadArmed=false;
   show('battle');
   panel.hidden=true;
   const exitPreview=restore&&(()=>{
@@ -1163,14 +1217,23 @@ function startBattle(encounter,guardId,options,restore) {
     restore();
   });
   const region=activeMaps[state.mapId].zone===caveZone?'cave':'woodland';
-  const encounterId=encounter.soundtrack??(options?.bossStory?'gaunt':guardId);
-  productionBattle.start({...begun,region,music:comparisonPage?undefined:encounterSoundtrack(region,encounterId),
+  productionBattle.start({battle,rng,region,resume,music:comparisonPage?undefined:encounterSoundtrack(region,encounterId),
     purified:()=>audio.setExploration(explorationMusic({...state,radiantUnlocked:true},activeMaps[state.mapId])),
-    name:options?.bossStory?'Gaunt’s chamber':guardId?'Guarded clearing':maps[state.mapId].name,
+    name:battle.bossStory?'Gaunt’s chamber':guardId?'Guarded clearing':maps[state.mapId].name,
     remembered:state.lastSpecials,remember:(actor,skill)=>{
       state={...state,lastSpecials:{...state.lastSpecials,[actor]:skill}};
     },
     exitPreview,
+    suspendBattle:!exitPreview&&!comparisonPage&&{
+      read:readBattleContinuation,
+      save:(snapshot,expected)=>{
+        const game={...state,playtime:playtime.snapshot()};
+        const raw=encodeBattleContinuation({game,guardId,encounterId,...snapshot});
+        decodeBattleContinuation(raw,data);
+        return battleStore.save(raw,expected);
+      },
+      quit:title,
+    },
     finish:battle=>{
       if(exitPreview){exitPreview();return;}
       recentBattle=battle.log;
@@ -1239,7 +1302,7 @@ try {
   });
   addEventListener('blur',()=>{clearMovement();battleEntryKeys.clear();});
   function setAudioHidden(hidden) {
-    playtime.setActive(!!state&&!hidden&&!gameSuspended);
+    playtime.setActive(!!state&&!hidden&&!gameSuspended&&!restoringBattle);
     if (hidden) {
       clearMovement();battleEntryKeys.clear();
       if(pendingApproach)pendingApproach.lastFrame=undefined;

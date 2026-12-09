@@ -83,7 +83,7 @@ The session clock uses `performance.now()` while a game is active, including com
 
 ## Battle suspension and interruption recovery — 2026-12-08
 
-**Approved direction; implementation pending.** Applies to the family edition and any future commercial release. Existing exploration saves, three manual slots, separate autosave and portable JSON remain intact; verify their behavior rather than rebuilding them. Saving remains independent of healing and respawn checkpoints.
+**Approved direction.** The [Chapter 1 implementation](battle-suspension.md) covers explicit suspension and records the remaining recovery and release verification. Applies to the family edition and any future commercial release. Existing exploration saves, three manual slots, separate autosave and portable JSON remain intact; verify their behavior rather than rebuilding them. Saving remains independent of healing and respawn checkpoints.
 
 - Suspend & Quit is a separate single-use continuation, available at stable combat command-selection boundaries, not during action resolution or scripted dialogue. Persist successfully before returning to title; offer Resume Adventure. Consume the suspension only upon successful restoration, with an atomic or recoverable handoff so failure cannot strand the player. A later suspension replaces the earlier continuation.
 - Preserve combatants, HP/MP, statuses and durations, round/turn order, selected commands, combo and once-per-battle flags, boss phases, pending script flags, encounter/exploration context and exact RNG state. Identical subsequent commands must produce identical results. Resume must not replay rewards, recruitment, Radiant Blade awakening or Gaunt phase transitions.

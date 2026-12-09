@@ -64,6 +64,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   dialog.append(dialogHeader,body);
   root.append(dialog);
   let session, initial, layout, marked, title, endBattle, results, lastTick, returnFocus, paused, intro, previewExit;
+  let suspension, suspensionBusy=false, restoreLocked=false;
 
   const actorName=id=>[...session.state.foes,...session.state.party].find(actor=>actor.id===id)?.name??'';
   const options=()=>[...(dialog.open?dialog:root).querySelectorAll('button,input,select,[tabindex]')].filter(canFocus);
@@ -108,7 +109,9 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     if(intro>0||results){commandBox.replaceChildren();return;}
     renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,
       result:()=>{},abilityLabel:'Abilities',autoAttack:true});
-    if(!focus||dialog.open)return;
+    if(focus&&!dialog.open)focusCommands();
+  }
+  function focusCommands() {
     const target=[...fighterBox.querySelectorAll('[data-target]')].find(el=>el.dataset.target===marked);
     const remembered=[...commandBox.querySelectorAll('[data-special]')].find(el=>el.dataset.special===session.lastSpecial);
     const first=target??remembered??commandBox.querySelector('.confirm-button, button:not([aria-disabled=true])')??(session.phase==='playback'?root:get('log'));
@@ -125,6 +128,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   }
   function beginTarget(id,origin){commit(()=>session.select(id,origin));}
   function back() {
+    if(suspensionBusy||restoreLocked)return;
     if(dialog.open){sounds.menu('back');dialog.close();return;}
     if(intro>0||results||session.phase==='playback')return;
     commit(()=>session.back(),'back');
@@ -154,7 +158,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     close.focus({preventScroll:true});
   }
   function log() {
-    if(session.phase==='playback')return;
+    if(restoreLocked||dialog.hasAttribute('data-confirm-suspension')||session.phase==='playback')return;
     if(dialog.open&&dialogTitle.textContent==='Battle log'){dialog.close();return;}
     modal('Battle log');
     const entries=node('div');
@@ -166,7 +170,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     entries.focus({preventScroll:true});
   }
   function inspect(id) {
-    if(session.phase==='playback')return;
+    if(restoreLocked||dialog.hasAttribute('data-confirm-suspension')||session.phase==='playback')return;
     modal('Inspect combatants');
     const {foes,party}=session.visible;
     const selection=node('div','inspection-options'), detail=node('div','inspection-detail');
@@ -197,9 +201,15 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     show(actors.find(actor=>actor.id===id)??actors[0]);
   }
   function settings() {
-    if(session.phase==='playback')return;
+    if(restoreLocked||dialog.hasAttribute('data-confirm-suspension')||session.phase==='playback')return;
     if(dialog.open&&dialogTitle.textContent==='Battle settings'){dialog.close();return;}
     modal('Battle settings');
+    if(suspension&&intro<=0&&session.canSuspend){
+      const option=node('button','','Suspend & Quit');
+      option.type='button';
+      option.onclick=confirmSuspension;
+      body.append(option);
+    }
     const theme=node('label','','Interface theme');
     const select=node('select');
     select.setAttribute('aria-label','Interface theme');
@@ -232,10 +242,72 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       body.append(volume,mute);
     }
   }
+  async function confirmSuspension() {
+    if(suspensionBusy||!suspension||intro>0||!session.canSuspend)return;
+    modal('Suspend & Quit?');
+    returnFocus=null;
+    toolbar.inert=true;
+    dialog.dataset.confirmSuspension='';
+    close.textContent='Keep Battling';
+    const detail=node('p','','Resume this battle from the title screen.');
+    const status=node('p');
+    status.setAttribute('role','status');
+    const confirm=node('button','','Suspend & Quit');
+    confirm.type='button';
+    confirm.disabled=true;
+    const actions=node('div','suspension-actions');
+    actions.append(close,confirm);
+    body.append(detail,actions,status);
+    const setBusy=value=>{
+      suspensionBusy=value;
+      close.disabled=value;
+      confirm.disabled=value;
+      dialog.setAttribute('aria-busy',String(value));
+    };
+    setBusy(true);
+    let existing;
+    try {
+      existing=await suspension.read();
+    } catch {
+      setBusy(false);
+      confirm.disabled=true;
+      status.textContent='This browser couldn’t open suspended battle storage. You can keep battling.';
+      close.focus({preventScroll:true});
+      return;
+    }
+    if(existing.valid)detail.textContent='This will replace the battle you already have waiting on the title screen.';
+    confirm.onclick=async()=>{
+      if(suspensionBusy)return;
+      setBusy(true);
+      status.textContent='Saving your battle…';
+      try {
+        await suspension.save({...session.snapshot(),marked},existing.raw);
+      } catch {
+        setBusy(false);
+        status.textContent='Your battle couldn’t be saved. Keep battling or reopen this menu to try again.';
+        close.focus({preventScroll:true});
+        return;
+      }
+      const quit=suspension.quit;
+      suspensionBusy=false;
+      closeBattle();
+      quit();
+    };
+    setBusy(false);
+    close.focus({preventScroll:true});
+  }
   close.onclick=back;
   dialog.addEventListener('cancel',event=>{event.preventDefault();back();});
   dialog.addEventListener('close',()=>{
     dialog.classList.remove('touch-dialog');
+    toolbar.inert=false;
+    if(Object.hasOwn(dialog.dataset,'confirmSuspension')){
+      delete dialog.dataset.confirmSuspension;
+      dialogHeader.append(close);
+    }
+    close.textContent='Done';
+    close.disabled=false;
+    dialog.removeAttribute('aria-busy');
     field.inert=partyBox.inert=false;
     if(!session)return;
     if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});
@@ -248,7 +320,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   get('battle-fullscreen').onclick=fullscreen;
   root.addEventListener('pointerdown',()=>root.classList.remove('navigating'));
   root.addEventListener('focusin',event=>{
-    if(session.phase!=='target'||!event.target.dataset.target)return;
+    if(session?.phase!=='target'||!event.target.dataset.target)return;
     marked=event.target.dataset.target;
     for(const target of root.querySelectorAll('[data-target]')){
       target.toggleAttribute('data-marker',session.multiTarget||target.dataset.target===marked);
@@ -289,6 +361,10 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     previewExit?.remove();
     previewExit=undefined;
     session=null;
+    suspension=undefined;
+    restoreLocked=false;
+    root.inert=false;
+    if(dialog.open)dialog.close();
     results=null;
     resultsBox.hidden=true;
     root.hidden=true;
@@ -305,17 +381,21 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     resultsAudio.stop();
   }
   return {
-    start({battle,rng,region,name,remembered,remember,finish,exitPreview,music,purified}) {
-      session=createBattleSession({data,battle,rng,remembered,remember,announce:true});
-      initial=battle;
+    start({battle,rng,region,name,remembered,remember,finish,exitPreview,music,purified,suspendBattle,resume}) {
+      session=createBattleSession({data,battle,rng,remembered,remember,announce:true,resume:resume?.selection});
+      initial=resume?.initial??battle;
+      suspension=suspendBattle;
+      restoreLocked=!!resume;
+      root.inert=restoreLocked;
       soundtrack=music;
       onPurified=purified;
-      playBattleMusic(soundtrack?.track);
+      const restoredTrack=resume&&battle.frantic?encounterPhaseTrack(soundtrack,'frantic'):undefined;
+      playBattleMusic(restoredTrack??soundtrack?.track);
       title=name;
       endBattle=finish;
       results=null;
-      intro=reduced()?0:1450;
-      marked=null;
+      intro=resume||reduced()?0:1450;
+      marked=resume?.marked??(session.phase==='target'?session.targets()[0]?.id:null);
       lastTick=undefined;
       paused=false;
       root.dataset.region=region;
@@ -325,7 +405,6 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
         previewExit.type='button';
         previewExit.onclick=()=>{
           closeBattle();
-          if(dialog.open)dialog.close();
           resultsAudio.stop();
           exitPreview();
         };
@@ -333,10 +412,16 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       }
       labelButtons();
       updateLayout();
-      render(true);
       root.tabIndex=-1;
+      render(!restoreLocked);
       if(intro>0)root.focus({preventScroll:true});
     },
+    activateRestored(){
+      restoreLocked=false;
+      root.inert=false;
+      focusCommands();
+    },
+    cancelRestore:closeBattle,
     update(now) {
       if(!session)return;
       const dt=lastTick===undefined?0:Math.min(80,now-lastTick);
@@ -388,6 +473,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       audio.update();
     },
     key(event) {
+      if(suspensionBusy||restoreLocked){event.preventDefault();return;}
       if(event.ctrlKey||event.metaKey||event.altKey)return;
       const key=event.key.toLowerCase();
       if(event.repeat&&['enter','z',' '].includes(key)){event.preventDefault();return;}
@@ -414,6 +500,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
     },
     get inputContext(){return script.page??session?.announcement??(dialog.open?dialog:root.dataset.phase);},
     input(action) {
+      if(suspensionBusy||restoreLocked)return;
       if(session?.phase==='playback'){
         if(action==='confirm'){
           if(script.active)script.advance();
@@ -425,7 +512,10 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       else if(action==='confirm'){
         const current=document.activeElement;
         if(!current.matches('select,input[type=range]'))(options().includes(current)?current:options()[0])?.click();
-      } else if(action==='menu')settings();
+      } else if(action==='menu') {
+        if(dialog.hasAttribute('data-confirm-suspension'))back();
+        else settings();
+      }
       else if(action==='log')log();
       else if(action==='inspect')inspect();
       else move(action,true);

@@ -114,7 +114,7 @@ def wait_for_music(page, filename):
     page.wait_for_function("name=>window.audioRequests.some(url=>url.endsWith('/'+name))", arg=filename)
 
 
-def continuous(browser, route, inspect_dialogue=None):
+def continuous(browser, route, inspect_dialogue=None, battle_checkpoint=None):
     page = browser.new_page(viewport=dict(width=1180, height=720))
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -187,6 +187,8 @@ def continuous(browser, route, inspect_dialogue=None):
                 expect(commands(page).get_by_role("button", name="Attack", exact=True)).to_be_visible()
                 capture(page, "angel-in-combat")
                 captured_angel=True
+            if battle_checkpoint:
+                battle_checkpoint(page,step,"opening",fought)
             for number,choices in enumerate(step["rounds"],1):
                 try:
                     round_actions(page, choices)
@@ -208,6 +210,8 @@ def continuous(browser, route, inspect_dialogue=None):
                             expect(page.locator("#battle-settings")).to_be_disabled()
                             expect(page.locator("#log")).to_be_disabled()
                             page.keyboard.press("Enter")
+                        if battle_checkpoint:
+                            battle_checkpoint(page,step,number,fought)
                 except Exception:
                     print("Battle divergence",fought+1,number,choices,
                           page.locator("#location").text_content(),page.locator("#commands").text_content(),
