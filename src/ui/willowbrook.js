@@ -17,6 +17,7 @@ import {currentDialoguePage} from '../data/dialogue.js';
 import {enhancementCue} from '../data/stat-enhancements.js';
 import {enhancementDuration,enhancementFrame} from './stat-enhancement-art.js';
 import {renderDialogueText} from './dialogue.js';
+import {createDialoguePortrait,preloadDialoguePortraits} from './dialogue-portrait.js';
 import {maps,buckAside} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 import {
@@ -30,9 +31,7 @@ import {createBrowserAudio} from './browser-audio.js';
 import {createOpeningAudio} from './willowbrook-audio.js';
 import {setupFullscreen} from './fullscreen.js';
 import {bindVirtualGamepad} from './virtual-gamepad.js';
-import {npcSprites} from '../data/npc-sprites.js';
-import {styleNpcPortrait} from './npc-sprite-art.js';
-import {createPainter,explorationView,spriteUrl} from './willowbrook-art.js';
+import {createPainter,explorationView} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterPortrait} from './character-portrait.js';
 import {recordTravel,beginEncounter,springCheckpoints} from '../engine/woodland.js';
@@ -46,6 +45,8 @@ import {createBattleSynth} from './battle-synth.js';
 
 const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
+const dialogueCopy=dialogue.querySelector('.dialogue-copy');
+const showPortrait=createDialoguePortrait(byId('portrait'));
 const game=document.querySelector('main');
 const touchMedia=matchMedia('(any-pointer:coarse) and (orientation:landscape)');
 let virtualPad, touchHidden=false;
@@ -645,6 +646,7 @@ function renderDialogue() {
   byId('movement').hidden=!!(state.dialogue||state.chapterTitle);
   byId('touch-movement').disabled=byId('movement').hidden;
   if (lastDialogue===state.dialogue && !dialogue.hidden) return;
+  const previousLines=lastDialogue?.lines;
   lastDialogue=state.dialogue;
   dialogueSince=performance.now();
   dialogue.hidden=!lastDialogue;
@@ -663,13 +665,11 @@ function renderDialogue() {
     synth.stop('field');
     for(const cue of miracleImpact)synth.play(cue,{channel:'field'});
   }
-  const portrait=byId('portrait');
-  const actor=maps[state.mapId].npcs.find(npc=>!npc.object&&(npc.id===speaker||npc.name===speaker));
-  const npcPortrait=byId('npc-portrait');
-  npcPortrait.hidden=!actor?.sprite;
-  if (actor?.sprite) styleNpcPortrait(npcPortrait,actor.sprite,npcSprites[actor.sprite]);
-  portrait.hidden=!!actor?.sprite||!speaker||['notification','unknown'].includes(speaker)||!Object.hasOwn(people,speaker);
-  if (!portrait.hidden) portrait.src=characterPortrait(speaker,{purified:state.radiantUnlocked||lastDialogue.next==='purification'})??spriteUrl(actor?.art??speaker);
+  const portraitContext={purified:state.radiantUnlocked||lastDialogue.next==='purification'};
+  showPortrait(page,portraitContext);
+  if(lastDialogue.lines!==previousLines)preloadDialoguePortraits(lastDialogue.lines,portraitContext);
+  dialogueCopy.scrollTop=0;
+  dialogue.scrollTop=0;
   const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);
   byId('next').hidden=!!choices;
   byId('dialogue-dismiss').hidden=!canCancelDialogue(state);
@@ -842,7 +842,7 @@ function touchDirection(input,direction) {
     if(battleRoot.dataset.phase!=='intro')productionBattle.input(direction);
   }
   else if(scene==='play'&&state.dialogue&&!dialogueChoices(state.dialogue)){
-    if(['up','down'].includes(direction))dialogue.scrollBy(0,direction==='up'?-40:40);
+    if(['up','down'].includes(direction))dialogueCopy.scrollBy(0,direction==='up'?-40:40);
   } else if(touchContext()==='play')pressDirection(input,direction);
   else if(!['approach','story-transition'].includes(scene))padMenu(direction);
 }
@@ -922,7 +922,7 @@ function pollGamepad(now) {
   if (!pad.direction) {held.delete('gamepad');return;}
   if(scene==='play'&&state.dialogue&&!dialogueChoices(state.dialogue)&&['up','down'].includes(pad.direction)){
     if(!same||previous.direction!==pad.direction||now>=padRepeatAt){
-      dialogue.scrollBy(0,pad.direction==='up'?-40:40);
+      dialogueCopy.scrollBy(0,pad.direction==='up'?-40:40);
       padRepeatAt=now+140;
     }
     return;
@@ -982,7 +982,7 @@ function handleKey(event) {
   }
   if (scene==='play'&&controls[k]) {
     event.preventDefault();
-    if(state.dialogue&&['up','down'].includes(controls[k]))dialogue.scrollBy(0,controls[k]==='up'?-40:40);
+    if(state.dialogue&&['up','down'].includes(controls[k]))dialogueCopy.scrollBy(0,controls[k]==='up'?-40:40);
     if (!event.repeat&&!state.dialogue&&!state.chapterTitle) pressDirection(k,controls[k]);
     return;
   }
@@ -1290,6 +1290,8 @@ try {
   byId('menu').onclick=menu;
   setupFullscreen(game,byId('fullscreen'),inform);
   title();
+  // Warm the first portraits while the title is open. Later scenes load on entry.
+  preloadDialoguePortraits([...scripts.wake,...scripts.mom,...scripts.dad]);
   if(!comparisonPage)audio.unlock();
   lastFrame=requestAnimationFrame(frame);
 } catch (error) {

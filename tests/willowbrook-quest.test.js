@@ -65,7 +65,9 @@ test('optional household lines, dinner order across saves, and mirror changes',(
   const meals=[...dinners,dinners[0]];
   for (const food of meals) {
     state=act(at(state,'home',4,3,'down'));
-    assert.equal(state.dialogue.lines.find(([speaker])=>speaker==='father')[1],`Are you planning on being home for dinner? We're having ${food}.`);
+    const dinner=state.dialogue.lines.find(([speaker])=>speaker==='father');
+    assert.equal(dinner[1],`Are you planning on being home for dinner? We're having ${food}.`);
+    assert.equal(dinner[3].expression,'warm_proud');
     state=roundtrip(advance(state));
   }
   state=act(at(state,'home',3,2,'up'));
@@ -92,6 +94,7 @@ test('mentor, Hazel, bush and Buck enforce the ordered recruitment sequence',()=
   assert.equal(act(exit(state)).dialogue.lines,scripts.buckLooking);
   state=roundtrip(advance(act(hazel(state))));
   assert.equal(state.quest,'tipped');
+  assert.equal(act(exit(state)).dialogue.lines,scripts.buckLooking);
   assert.equal(act(hazel(state)).dialogue.lines,scripts.hazelRepeat);
   const discovery=act(bush(state));
   assert.equal(discovery.dialogue.lines,scripts.discovery);
@@ -152,14 +155,27 @@ test('Heartstone is applied before either tutorial choice and departure waits fo
     }
     let farewell=act(exit(s));
     assert.equal(farewell.dialogue.lines,scripts.buckReady);
-    farewell=act(act(act(farewell)));
+    const exchange=[];
+    while(farewell.dialogue.lines[farewell.dialogue.page][2]!=='buck-step'){
+      const [speaker,line]=farewell.dialogue.lines[farewell.dialogue.page];
+      if(speaker)exchange.push([speaker,line]);
+      assert.equal(farewell.opening.buckCleared,false);
+      assert.equal(canCancelDialogue(farewell),false);
+      assert.equal(walkable(villageMap(farewell),46,14),false);
+      farewell=act(farewell);
+    }
+    const proud=exchange.findIndex(([,line])=>line==="I'll make you proud, Buck!");
+    assert.notEqual(proud,-1);
+    assert.deepEqual(exchange.slice(proud,proud+2),[
+      ['lyra',"I'll make you proud, Buck!"],['buck','You already have, Lyra.'],
+    ]);
     assert.equal(farewell.dialogue.lines[farewell.dialogue.page][2],'buck-step');
     assert.equal(farewell.opening.buckCleared,false);
     assert.equal(walkVillage(farewell,'right'),farewell);
     const cleared=roundtrip(act(farewell));
     assert.equal(cleared.opening.buckCleared,true);
     assert.equal(findTarget(exit(cleared)).id,'exit');
-    assert.equal(act(at(cleared,'village',45,14,'up')).dialogue.lines.length,3);
+    assert.equal(act(at(cleared,'village',45,14,'up')).dialogue.lines.length,scripts.buckReady.length-1);
     assert.equal(walkVillage(exit(cleared),'right').mapId,'lower');
   }
 });
@@ -224,6 +240,10 @@ test('opening saves migrate without repeated scenes or reward, and malformed pro
   assert.equal(roundtrip(at(legacy,'lower',1,13,'right')).opening.buckCleared,true);
   assert.equal(!!leaveHome(restored).chapterTitle,false);
   assert.deepEqual(restored.party,state.party);
+  const oldDeparture=walkVillage(at(restored,'village',43,14,'right'),'right');
+  assert.equal(oldDeparture.dialogue.lines,scripts.buckReady);
+  assert.equal(oldDeparture.opening.buckCleared,false);
+  assert.equal(roundtrip(advance(oldDeparture)).opening.buckCleared,true);
   assert.notEqual(roundtrip(at(legacy,'village',22,9,'down')).y,9);
   assert.throws(()=>roundtrip({...state,x:-1}),/Invalid Willowbrook/);
   assert.throws(()=>roundtrip({...state,opening:{...state.opening,heartstone:false}}),/progress data/);
@@ -258,7 +278,7 @@ test('blocking scenery retains collision and old kitchen saves still load',()=>{
 test('the approved urgent Wibble has a nonverbal beat before Whiskerpaw responds',()=>{
   const rescue=act(elder(escort())).dialogue.lines;
   const appeal=rescue.findIndex(([,text])=>text==='Someone who needs help?');
-  assert.deepEqual(rescue.slice(appeal,appeal+4),[
+  assert.deepEqual(rescue.slice(appeal,appeal+4).map(page=>page.slice(0,3).filter(part=>part!==undefined)),[
     ['lyra','Someone who needs help?'],
     ['halo','Wibble!'],
     [null,'Halo flutters urgently. Whiskerpaw watches the exchange thoughtfully.','urgent-wibble'],

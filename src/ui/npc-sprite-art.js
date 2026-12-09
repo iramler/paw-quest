@@ -21,10 +21,3 @@ export function drawNpcSprite(ctx, image, template, {x, y, facing, moving, walkE
     ctx.restore();
   }else ctx.drawImage(image,...frame,gx-footX*scale,gy-footY*scale,frameWidth*scale,frameHeight*scale);
 }
-
-export function styleNpcPortrait(element, id, template) {
-  element.style.aspectRatio = template.frameWidth+'/'+template.frameHeight;
-  element.style.backgroundImage = `url("${npcSpriteUrl(id)}")`;
-  element.style.backgroundSize = `${template.columns*100}% ${template.directions.length*100}%`;
-  element.style.backgroundPosition = `${100*template.idleFrame/(template.columns-1)}% ${100*template.directions.indexOf('down')/(template.directions.length-1)}%`;
-}

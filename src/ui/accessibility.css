@@ -20,9 +20,7 @@
 }
 [data-text-size] #panel :is(h1,h2){font-size:1.42em}
 [data-text-size]:not([data-text-size=standard]) #panel{justify-content:flex-start}
-[data-text-size] #dialogue{overflow-wrap:anywhere;max-height:90%;overscroll-behavior:contain}
-[data-text-size] #dialogue>*{flex-shrink:0}
-[data-text-size] #dialogue .dialogue-copy{flex:1 1 auto}
+[data-text-size] #dialogue{overflow-wrap:anywhere;max-height:90%}
 [data-text-size] #dialogue-choices button{white-space:normal;text-align:left}
 [data-text-size] #prompt,[data-text-size] #notice{font-size:calc(.8rem * var(--text-scale,1))}
 [data-text-size] #panel button{max-width:100%;overflow-wrap:anywhere}
@@ -88,7 +86,3 @@
 .battle-palette-preview .wounded{--sample:var(--sample-wounded)}
 .battle-palette-preview .critical{--sample:var(--sample-critical)}
 .battle-palette-preview .magic{--sample:var(--sample-magic)}
-[data-text-size]:not([data-text-size=standard]) #dialogue #portrait,
-[data-text-size]:not([data-text-size=standard]) #dialogue #npc-portrait{max-height:86px}
-#dialogue #portrait{width:12%;max-height:93px}
-#dialogue #npc-portrait{flex-basis:min(12%,56px)}

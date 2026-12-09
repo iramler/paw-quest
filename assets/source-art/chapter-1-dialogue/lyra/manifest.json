@@ -1,0 +1,128 @@
+{
+  "character": "Lyra",
+  "default_expression": "neutral",
+  "portraits": [
+    {
+      "expression": "neutral",
+      "file": "portraits/neutral.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        13,
+        84,
+        314,
+        474
+      ]
+    },
+    {
+      "expression": "happy",
+      "file": "portraits/happy.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        324,
+        84,
+        619,
+        474
+      ]
+    },
+    {
+      "expression": "excited",
+      "file": "portraits/excited.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        626,
+        84,
+        920,
+        474
+      ]
+    },
+    {
+      "expression": "confused",
+      "file": "portraits/confused.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        930,
+        84,
+        1220,
+        474
+      ]
+    },
+    {
+      "expression": "surprised",
+      "file": "portraits/surprised.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        1230,
+        84,
+        1523,
+        474
+      ]
+    },
+    {
+      "expression": "worried",
+      "file": "portraits/worried.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        10,
+        525,
+        310,
+        920
+      ]
+    },
+    {
+      "expression": "sad",
+      "file": "portraits/sad.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        320,
+        525,
+        614,
+        920
+      ]
+    },
+    {
+      "expression": "determined",
+      "file": "portraits/determined.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        624,
+        525,
+        920,
+        920
+      ]
+    },
+    {
+      "expression": "annoyed",
+      "file": "portraits/annoyed.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        928,
+        525,
+        1222,
+        920
+      ]
+    },
+    {
+      "expression": "mischievous",
+      "file": "portraits/mischievous.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        1230,
+        525,
+        1527,
+        920
+      ]
+    }
+  ],
+  "frame_mode": "baked_into_portraits",
+  "supersedes": "Earlier dialogue portraits only; battle and overworld assets unchanged."
+}

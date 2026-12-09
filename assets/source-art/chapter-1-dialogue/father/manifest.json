@@ -1,0 +1,61 @@
+{
+  "character": "father",
+  "source": "source/approved_sheet.png",
+  "frame": "shared/gold_frame_candidate.png",
+  "portraits": [
+    {
+      "expression": "neutral",
+      "file": "portraits/dad_neutral.png",
+      "unframed": "unframed/dad_neutral.png",
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "warm_proud",
+      "file": "portraits/dad_warm_proud.png",
+      "unframed": "unframed/dad_warm_proud.png",
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "playful",
+      "file": "portraits/dad_playful.png",
+      "unframed": "unframed/dad_playful.png",
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "surprised_curious",
+      "file": "portraits/dad_surprised_curious.png",
+      "unframed": "unframed/dad_surprised_curious.png",
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "worried",
+      "file": "portraits/dad_worried.png",
+      "unframed": "unframed/dad_worried.png",
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "serious_firm",
+      "file": "portraits/dad_serious_firm.png",
+      "unframed": "unframed/dad_serious_firm.png",
+      "size": [
+        304,
+        396
+      ]
+    }
+  ]
+}

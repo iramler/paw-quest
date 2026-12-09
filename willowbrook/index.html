@@ -38,11 +38,11 @@
         <p id="prompt" hidden></p>
         <p id="save-indicator" role="status" hidden></p>
         <section id="dialogue" aria-live="polite" hidden>
-          <img id="portrait" alt="" hidden>
-          <span id="npc-portrait" aria-hidden="true" hidden></span>
-          <div class="dialogue-copy"><strong id="speaker"></strong><p id="line"></p><div id="dialogue-choices" class="row" hidden></div></div>
+          <span id="portrait" class="dialogue-portrait" aria-hidden="true" hidden></span>
+          <div class="dialogue-copy"><strong id="speaker"></strong><p id="line"></p></div>
+          <div id="dialogue-choices" class="row" hidden></div>
           <div class="dialogue-controls">
-            <button id="dialogue-dismiss" type="button" hidden>Close</button>
+            <button id="dialogue-dismiss" type="button" aria-label="Close" hidden><span>Close</span><span class="dialogue-close-icon" aria-hidden="true">×</span></button>
             <button id="next" type="button" aria-label="Continue dialogue">›</button>
           </div>
         </section>
