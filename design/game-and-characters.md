@@ -61,3 +61,8 @@ Approved: Easy fully restores HP/MP; Normal fully restores HP and adds only the 
 **Approved.** Wibbles are a genderless, nonverbal species. Flying Wibbles include Halo and Angel. A halo identifies healer-class Flying Wibbles, and Angel’s halo is the source of its name. Keep existing artwork, identities and ability sets during the terminology migration. Ordinary enemy slimes are separate.
 
 **Proposed exploration.** Chapter 3 can explore elemental Flying Wibbles among Silkena’s temporary companions. Fire, Frost, Storm, Earth and Wind are illustrative directions. Body shape, class silhouettes, adornments, abilities, roster size and links to shrines or purification remain open. No production redesign is approved. See [#80](https://github.com/iramler/paw-quest/issues/80).
+
+## Design principle — Respect the player's time (2026-12-08)
+
+Approved for the family edition and any future commercial release: allow short play sessions and safe stopping/resumption without sacrificing strategic depth. Preserve accessible but meaningful combat, cozy presentation with genuine stakes, character cooperation and progression without unnecessary busywork. Save anywhere during exploration and single-use battle suspension are core design goals; see [saving and interruption recovery](exploration-and-saving.md#battle-suspension-and-interruption-recovery--2026-12-08).
+
