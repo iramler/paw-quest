@@ -347,19 +347,32 @@ Teenager watching children near well; Dragons references.
 *Eugene folds his arms a little tighter and looks away. As Lyra leaves, Eugene returns to watching the siblings play, quietly muttering something about webs.*
 
 ### I — Buck the Deer
+
+Buck is Lyra's longtime swordsmanship and combat instructor: experienced, patient, encouraging and proud of her personal growth. He teaches patience, discipline, preparedness and teamwork, acknowledges that he still has things to learn, and encourages her independence. His role complements Elder Whiskerpaw's moral guidance, magical knowledge and adventuring wisdom.
+
 Physically blocks woodland exit until the mandatory post-authorization conversation is completed. Mentor authorization changes dialogue only; Buck remains stationary and the exit remains blocked until Lyra speaks with him. Persist the cleared state across saves.
 
 Before mentor visit:
 
 *Buck stands tall, watching over the woodland entrance. He smiles as Lyra approaches.*
 
-**Buck:** Heading out of Willowbrook, Lyra?
+**Buck:** Good morning, Lyra! Ready for another sword lesson?
 
-**Lyra:** I was thinking about it!
+**Lyra:** I was thinking about going on a real adventure today!
+
+*Buck chuckles warmly.*
+
+**Buck:** A real adventure, eh? You've certainly come a long way since we started training together.
+
+**Lyra:** So you think I'm ready?
+
+**Buck:** You've been an excellent student, Lyra. But there's more to adventuring than knowing how to swing a sword.
 
 **Buck:** You should speak with Elder Whiskerpaw before wandering into the woods.
 
-*Buck remains at his post.*
+**Lyra:** Okay!
+
+*Buck gives Lyra an encouraging nod and remains at his post.*
 
 After mentor visit, before Halo:
 
@@ -369,7 +382,13 @@ After mentor visit, before Halo:
 
 *Buck chuckles.*
 
-**Buck:** Well, the woods aren't going anywhere!
+**Buck:** Remember what I always tell you during our lessons?
+
+**Lyra:** Patience?
+
+**Buck:** Exactly! The woods aren't going anywhere!
+
+*Buck gives Lyra an encouraging smile.*
 
 After Halo, before return:
 
@@ -377,11 +396,23 @@ After Halo, before return:
 
 **Buck:** Oh! Who's your little friend?
 
+**Lyra:** This is Halo! I found her hiding in a bush.
+
 **Halo:** Wibble!
 
 *Buck's expression softens.*
 
-**Buck:** Well, aren't you adorable! Have you introduced your new friend to Elder Whiskerpaw?
+**Buck:** Well, aren't you adorable!
+
+**Buck:** I see you've been making friends instead of practicing your swordsmanship today.
+
+**Lyra:** I'm helping people! Elder Whiskerpaw asked me to.
+
+*Buck smiles approvingly.*
+
+**Buck:** That's time well spent, then.
+
+**Buck:** Have you introduced your new friend to Elder Whiskerpaw?
 
 *Halo flutters with delight.*
 
@@ -389,9 +420,27 @@ After authorization:
 
 *Buck notices Lyra and Halo approaching and smiles proudly.*
 
-**Lyra:** I met Halo while helping out in Willowbrook! We’re going to look for someone who needs our help.
+**Lyra:** I met Halo while helping out in Willowbrook! We're going to look for someone who needs our help.
 
-**Buck:** An adventure already? Well, have fun, you two, and be careful!
+**Buck:** An adventure already?
+
+*Buck looks at Lyra's sword.*
+
+**Buck:** Well, I suppose all those sword lessons are finally going to come in handy!
+
+**Lyra:** I'll make you proud, Buck!
+
+*Buck smiles warmly.*
+
+**Buck:** You already have, Lyra.
+
+*Lyra beams.*
+
+**Buck:** Remember your training. Keep your guard up, watch your opponent, and don't rush into things.
+
+**Lyra:** I will!
+
+**Buck:** Well, have fun, you two, and be careful!
 
 *Buck steps aside, clearing the path into the woodland. He gives the two adventurers an encouraging nod.*
 
@@ -622,13 +671,20 @@ Both lead to farewell.
 **Whiskerpaw:** Very wise, Lyra.
 
 #### C — Attacks and Abilities
+
 **Whiskerpaw:** An ordinary Attack doesn't require any MP. Abilities, however, can do remarkable things.
 
-*Lyra leans forward eagerly.*
+**Lyra:** Buck has been teaching me some sword techniques!
 
-**Lyra:** Like what?
+*Whiskerpaw nods approvingly.*
+
+**Whiskerpaw:** You're fortunate to have such a good instructor. But not all Abilities involve swinging a sword.
+
+**Lyra:** What other kinds are there?
 
 **Whiskerpaw:** Some deal powerful blows, while others can restore health. Each adventurer has their own unique Abilities.
+
+*Whiskerpaw smiles nostalgically.*
 
 **Whiskerpaw:** I was quite the wizard in my younger days. These days I mostly like reading, writing, and sitting by my fire.
 
@@ -707,6 +763,9 @@ Spoken dialogue uses regular text. Narrative actions, expressions and meaningful
 Permanent stat enhancement animation: present item to recipient; increase glow; dissolve into light particles surrounding recipient; fade particles; short celebratory cue; notification of permanent increase. Reuse for HP, MP, ATK, DEF and SPD items across tiers and recipients. Heartstone is first use. Exact artwork, duration and particle colors remain undecided.
 
 ## Willowbrook implementation notes
+
+The seven dialogue revisions establishing Buck as Lyra's longtime combat instructor (approved 2026-12-09) supersede the corresponding earlier dialogue. These revisions await production implementation. Portrait expression assignments will be reviewed separately against the approved portrait assets; no portrait changes are authorized by this documentation update alone.
+
 
 Scenes 01–05 display spoken lines in regular text and narrative-only pages in italics. Technical directions are represented by the appropriate game behavior without appearing in the dialogue box. Hazel’s optional opening exchange leaves the bush inactive. Dagur and Heather share the dragon exchange, and repeated No choices include Heather straightening before she tilts and asks again. The existing sprites supply simple gestures, while narration carries expressions and detailed actions.
 
@@ -981,6 +1040,8 @@ These optional interactions persist after chapter completion. Buck has a separat
 
 #### Buck — before report
 
+*Buck smiles as he sees Lyra returning from the woodland trail.*
+
 **Buck:** Welcome back, you two!
 
 *Buck notices Angel and lowers his head for a closer look.*
@@ -991,7 +1052,21 @@ These optional interactions persist after chapter completion. Buck has a separat
 
 **Buck:** Rescued? Sounds like you've had quite an adventure!
 
-**Lyra:** We sure have!
+**Lyra:** We sure have! You should have seen us fight!
+
+*Buck chuckles warmly.*
+
+**Buck:** I take it those sword lessons came in handy?
+
+**Lyra:** They sure did! But I couldn't have done it without Halo.
+
+*Halo gives a cheerful wibble.*
+
+*Buck looks proudly at his young student.*
+
+**Buck:** Knowing how to fight is important, Lyra. Knowing you don't have to fight alone is just as important.
+
+*Lyra smiles at Halo.*
 
 **Buck:** Well, I'm glad you're all back safe and sound. Elder Whiskerpaw will be happy to see you.
 
@@ -999,7 +1074,21 @@ These optional interactions persist after chapter completion. Buck has a separat
 
 After report:
 
-**Buck:** Quite the little adventuring party you've got there, Lyra! Remember to look after each other out there.
+*Buck smiles as he looks at Lyra and her companions.*
+
+**Buck:** Quite the little adventuring party you've got there, Lyra!
+
+**Buck:** It seems my student is becoming quite the adventurer.
+
+**Lyra:** I still have a lot to learn!
+
+*Buck chuckles warmly.*
+
+**Buck:** So do I, Lyra. So do I.
+
+**Buck:** Remember to look after each other out there.
+
+*Buck gives the party an encouraging nod.*
 
 #### Thimble
 
