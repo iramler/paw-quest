@@ -1,0 +1,98 @@
+{
+  "character": "Mom",
+  "style": "Mode D",
+  "source": "source/approved_sheet.png",
+  "frame": "shared/gold_frame_candidate.png",
+  "portraits": [
+    {
+      "expression": "neutral",
+      "file": "portraits/mom_neutral.png",
+      "unframed": "unframed/mom_neutral.png",
+      "source_crop": [
+        67,
+        19,
+        478,
+        520
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "warm_proud",
+      "file": "portraits/mom_warm_proud.png",
+      "unframed": "unframed/mom_warm_proud.png",
+      "source_crop": [
+        519,
+        19,
+        931,
+        520
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "delighted",
+      "file": "portraits/mom_delighted.png",
+      "unframed": "unframed/mom_delighted.png",
+      "source_crop": [
+        972,
+        19,
+        1383,
+        520
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "surprised_curious",
+      "file": "portraits/mom_surprised_curious.png",
+      "unframed": "unframed/mom_surprised_curious.png",
+      "source_crop": [
+        67,
+        563,
+        478,
+        1066
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "worried_sad",
+      "file": "portraits/mom_worried_sad.png",
+      "unframed": "unframed/mom_worried_sad.png",
+      "source_crop": [
+        519,
+        563,
+        931,
+        1066
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "serious_firm",
+      "file": "portraits/mom_serious_firm.png",
+      "unframed": "unframed/mom_serious_firm.png",
+      "source_crop": [
+        972,
+        563,
+        1383,
+        1066
+      ],
+      "size": [
+        304,
+        396
+      ]
+    }
+  ]
+}

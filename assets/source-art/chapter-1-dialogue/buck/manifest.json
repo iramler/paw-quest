@@ -1,0 +1,98 @@
+{
+  "character": "Buck",
+  "style": "Mode D",
+  "source": "source/approved_sheet.png",
+  "frame": "shared/gold_frame_candidate.png",
+  "portraits": [
+    {
+      "expression": "neutral",
+      "file": "portraits/buck_neutral.png",
+      "unframed": "unframed/buck_neutral.png",
+      "source_crop": [
+        35,
+        22,
+        494,
+        489
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "friendly_amused",
+      "file": "portraits/buck_friendly_amused.png",
+      "unframed": "unframed/buck_friendly_amused.png",
+      "source_crop": [
+        540,
+        22,
+        996,
+        489
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "proud_approving",
+      "file": "portraits/buck_proud_approving.png",
+      "unframed": "unframed/buck_proud_approving.png",
+      "source_crop": [
+        1043,
+        22,
+        1499,
+        489
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "focused_determined",
+      "file": "portraits/buck_focused_determined.png",
+      "unframed": "unframed/buck_focused_determined.png",
+      "source_crop": [
+        35,
+        535,
+        494,
+        997
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "surprised",
+      "file": "portraits/buck_surprised.png",
+      "unframed": "unframed/buck_surprised.png",
+      "source_crop": [
+        540,
+        535,
+        996,
+        997
+      ],
+      "size": [
+        304,
+        396
+      ]
+    },
+    {
+      "expression": "concerned_serious",
+      "file": "portraits/buck_concerned_serious.png",
+      "unframed": "unframed/buck_concerned_serious.png",
+      "source_crop": [
+        1043,
+        535,
+        1499,
+        997
+      ],
+      "size": [
+        304,
+        396
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "character": "Gaunt",
+  "form": "purified",
+  "default_expression": "neutral",
+  "portraits": [
+    {
+      "expression": "neutral",
+      "file": "portraits/neutral.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        0,
+        0,
+        543,
+        724
+      ]
+    },
+    {
+      "expression": "confused",
+      "file": "portraits/confused.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        543,
+        0,
+        1086,
+        724
+      ]
+    },
+    {
+      "expression": "somber",
+      "file": "portraits/somber.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        1086,
+        0,
+        1629,
+        724
+      ]
+    },
+    {
+      "expression": "remorseful",
+      "file": "portraits/remorseful.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        1629,
+        0,
+        2172,
+        724
+      ]
+    }
+  ],
+  "frame_mode": "baked_into_portraits",
+  "resize_mode": "proportional with dark padding",
+  "supersedes": "Earlier purified Gaunt dialogue portrait candidates only; battle and overworld assets unchanged.",
+  "production_reference": "https://github.com/iramler/paw-quest/blob/main/assets/gaunt/battle/purified.webp"
+}

@@ -469,9 +469,13 @@ test('each post-purification villager offers the correct script and the siblings
 test('Gaunt explains what happened before Lyra names Angel, and recruitment waits for the scene to end',()=>{
   const begun=start();
   let pending=finishStoryBattle(begun.state,awakenRadiantBlade(physicalVictory(begun),data));
-  assert.deepEqual(pending.dialogue.lines.slice(1,1+finaleScenes.cleansed.length),finaleScenes.cleansed);
+  assert.deepEqual(pending.dialogue.lines.slice(2,2+finaleScenes.cleansed.length),finaleScenes.cleansed);
   const naming=pending.dialogue.lines.findIndex(([,text])=>text.includes('How about I call you Angel?'));
-  assert.ok(naming>finaleScenes.cleansed.length);
+  assert.equal(naming,2+finaleScenes.cleansed.length);
+  assert.deepEqual(pending.dialogue.lines.slice(0,2).map(([actor,text])=>[actor,text]),[
+    ['gaunt','What happened? Everything feels like a terrible dream.'],
+    ['gaunt',"I'm sorry I frightened you. You're free to go."],
+  ]);
   const pageCount=pending.dialogue.lines.length;
   for(let page=0;page<pageCount;page++){
     assert.deepEqual(pending.party.map(hero=>hero.id),['lyra','halo']);
@@ -499,6 +503,19 @@ test('new homecoming scripts match canonical manually advanced pages, including 
       return spoken?[[false,spoken[1]]]:action?[[true,action[1]]]:[];
     });
     assert.deepEqual(finaleScenes[id].map(([speaker,line])=>[speaker===null,line]),pages,id);
+  }
+});
+
+test('Buck’s two return conversations match the approved speaker, narration and page order',()=>{
+  const document=readFileSync(new URL('../design/dialogue/chapter-1.md',import.meta.url),'utf8');
+  const [before,after]=document.split('#### Buck — before report')[1].split('#### Thimble')[0].split('After report:');
+  for(const [section,scene] of [[before,'buckBefore'],[after,'buckAfter']]){
+    const pages=section.split('\n').flatMap(line=>{
+      const spoken=/^\*\*(Buck|Lyra):\*\* (.+)$/.exec(line);
+      const action=/^\*([^*]+)\*$/.exec(line);
+      return spoken?[[spoken[1].toLowerCase(),spoken[2]]]:action?[[null,action[1]]]:[];
+    });
+    assert.deepEqual(finaleScenes[scene].map(([actor,text])=>[actor,text]),pages);
   }
 });
 

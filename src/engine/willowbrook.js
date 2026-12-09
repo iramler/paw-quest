@@ -270,7 +270,7 @@ function beginInteraction(state,data,activeMaps,target) {
   if (id==='father') {
     const dinner=state.opening.dinner;
     const lines=scripts.dad.map(line=>line[0]==='father'
-      ? ['father',line[1].replace('[FOOD]',dinners[dinner])] : line);
+      ? [line[0],line[1].replace('[FOOD]',dinners[dinner]),...line.slice(2)] : line);
     return cue({...state,opening:{...state.opening,dinner:(dinner+1)%dinners.length}},lines);
   }
   if (id==='mirror') return say(state,'lyra','What kind of adventure am I ready for?',null,'mirror');

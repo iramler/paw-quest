@@ -764,12 +764,11 @@ Permanent stat enhancement animation: present item to recipient; increase glow; 
 
 ## Willowbrook implementation notes
 
-The seven dialogue revisions establishing Buck as Lyra's longtime combat instructor (approved 2026-12-09) supersede the corresponding earlier dialogue. These revisions await production implementation. Portrait expression assignments will be reviewed separately against the approved portrait assets; no portrait changes are authorized by this documentation update alone.
-
+The seven dialogue revisions approved December 9, 2026 establish Buck as Lyra's longtime combat instructor. See the [portrait and expression guide](chapter-1-portraits.md) for production presentation and assignments.
 
 Scenes 01–05 display spoken lines in regular text and narrative-only pages in italics. Technical directions are represented by the appropriate game behavior without appearing in the dialogue box. Hazel’s optional opening exchange leaves the bush inactive. Dagur and Heather share the dragon exchange, and repeated No choices include Heather straightening before she tilts and asks again. The existing sprites supply simple gestures, while narration carries expressions and detailed actions.
 
-Whiskerpaw’s farewell completes mentor authorization. Buck keeps the entrance blocked until the player completes his own farewell, and his cleared position persists. The Heartstone uses the reusable permanent stat enhancement presentation with a small Canvas stone, fading light particles and a synthesized cue. Existing artwork and sprite sheets supply the scene. Bespoke NPC portraits, expression frames, and final enhancement-item artwork remain artwork tasks.
+Whiskerpaw’s farewell completes mentor authorization. Buck keeps the entrance blocked until the player completes his own farewell, and his cleared position persists. The Heartstone uses the reusable permanent stat enhancement presentation with a small Canvas stone, fading light particles and a synthesized cue. Existing artwork and sprite sheets supply the scene. Final enhancement-item artwork remains an artwork task.
 
 ## Later scenes — provisional drafts retained
 
@@ -813,7 +812,9 @@ Angel joins the playable party and remains through Chapter 1, including after co
 
 ### Gaunt’s initial apology
 
-**Gaunt:** What happened? Everything feels like a terrible dream. I'm sorry I frightened you. You're free to go.
+**Gaunt:** What happened? Everything feels like a terrible dream.
+
+**Gaunt:** I'm sorry I frightened you. You're free to go.
 
 ### Gaunt’s explanation
 **Gaunt:** I'm not as young as I used to be. Hunting has become harder, and my wings tire more quickly.

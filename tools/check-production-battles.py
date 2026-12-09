@@ -114,7 +114,7 @@ def wait_for_music(page, filename):
     page.wait_for_function("name=>window.audioRequests.some(url=>url.endsWith('/'+name))", arg=filename)
 
 
-def continuous(browser, route):
+def continuous(browser, route, inspect_dialogue=None):
     page = browser.new_page(viewport=dict(width=1180, height=720))
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -138,6 +138,8 @@ def continuous(browser, route):
         if kind == "move":
             walk(page, step["directions"])
         elif kind == "dialogue":
+            if inspect_dialogue:
+                inspect_dialogue(page, "#dialogue", step["text"])
             if step.get("beat") in ("gaunt-cleansed","bed-settle"):
                 expect(page.locator("#line")).to_have_text(step["text"])
                 if step["narration"]:
@@ -195,6 +197,8 @@ def continuous(browser, route):
                             scene=page.locator(".scripted-battle-dialogue")
                             if not scene.is_visible():
                                 break
+                            if inspect_dialogue:
+                                inspect_dialogue(page, ".scripted-battle-dialogue", scene.locator("p").inner_text())
                             if not captured_story:
                                 capture(page, "gaunt-scripted-dialogue")
                                 captured_story=True

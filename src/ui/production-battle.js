@@ -1,6 +1,7 @@
 import {encounterPhaseTrack} from '../data/music.js';
 import {finaleScenes} from '../data/chapter-finale.js';
 import {createScriptedBattleDialogue} from './scripted-battle-dialogue.js';
+import {preloadDialoguePortraits} from './dialogue-portrait.js';
 import {announcementDuration,encounterSetting,enemyAbilityName} from './encounter-settings.js';
 import {accessibilityControls,textScale} from './accessibility-settings.js';
 import {enemyLabelSize} from './battle-formation.js';
@@ -354,6 +355,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
       } else if(!wait&&session.dialogue){
         if(shownScene!==session.dialogue){
           shownScene=session.dialogue;
+          if(shownScene==='learned')preloadDialoguePortraits(finaleScenes.purification,{purified:true});
           script.show(finaleScenes[shownScene],{lyra:'Lyra',halo:'Halo',gaunt:'Gaunt',angel:'Angel',notification:''});
         }
       } else if(!wait&&session.announcement){

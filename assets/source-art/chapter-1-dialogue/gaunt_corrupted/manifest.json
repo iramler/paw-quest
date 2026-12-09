@@ -1,0 +1,47 @@
+{
+  "character": "Gaunt",
+  "form": "corrupted",
+  "default_expression": "defensive",
+  "portraits": [
+    {
+      "expression": "defensive",
+      "file": "portraits/defensive.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        0,
+        0,
+        724,
+        724
+      ]
+    },
+    {
+      "expression": "pained",
+      "file": "portraits/pained.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        724,
+        0,
+        1448,
+        724
+      ]
+    },
+    {
+      "expression": "frantic",
+      "file": "portraits/frantic.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        1448,
+        0,
+        2172,
+        724
+      ]
+    }
+  ],
+  "frame_mode": "baked_into_portraits",
+  "resize_mode": "proportional with dark vertical padding",
+  "supersedes": "Earlier corrupted Gaunt dialogue portrait candidates only; battle and overworld assets unchanged.",
+  "production_reference": "https://github.com/iramler/paw-quest/blob/main/assets/gaunt/battle/idle.webp"
+}

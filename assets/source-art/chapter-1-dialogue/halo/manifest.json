@@ -1,0 +1,104 @@
+{
+  "character": "Halo",
+  "default_expression": "neutral",
+  "portraits": [
+    {
+      "expression": "neutral",
+      "file": "portraits/neutral.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        10,
+        32,
+        382,
+        489
+      ]
+    },
+    {
+      "expression": "happy",
+      "file": "portraits/happy.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        394,
+        32,
+        766,
+        489
+      ]
+    },
+    {
+      "expression": "excited",
+      "file": "portraits/excited.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        778,
+        32,
+        1150,
+        489
+      ]
+    },
+    {
+      "expression": "concerned",
+      "file": "portraits/concerned.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        1161,
+        32,
+        1531,
+        489
+      ]
+    },
+    {
+      "expression": "surprised",
+      "file": "portraits/surprised.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        10,
+        522,
+        382,
+        976
+      ]
+    },
+    {
+      "expression": "worried",
+      "file": "portraits/worried.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        394,
+        522,
+        766,
+        976
+      ]
+    },
+    {
+      "expression": "determined",
+      "file": "portraits/determined.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        778,
+        522,
+        1150,
+        976
+      ]
+    },
+    {
+      "expression": "sleepy",
+      "file": "portraits/sleepy.png",
+      "width": 304,
+      "height": 396,
+      "source_crop": [
+        1161,
+        522,
+        1531,
+        976
+      ]
+    }
+  ],
+  "frame_mode": "baked_into_portraits",
+  "supersedes": "Earlier dialogue portrait candidates only; battle and overworld assets unchanged."
+}

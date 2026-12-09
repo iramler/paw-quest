@@ -1,0 +1,2 @@
+Paw Quest Dad dialogue portraits
+Six approved character illustrations, cropped to 304 x 396 without stretching. Original sheet retained. The reusable gold frame is a newly drawn candidate, not an exact match to previous characters; review before global adoption. Horizontal cropping removes the original frame and some peripheral clothing. Unframed portraits included for later frame replacement. Not integrated into GitHub.

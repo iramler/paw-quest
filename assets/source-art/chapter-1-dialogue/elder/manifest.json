@@ -1,0 +1,100 @@
+{
+  "character": "Elder Whiskerpaw",
+  "set_name": "paw_quest_elder_whiskerpaw_dialogue_portraits_final",
+  "style": "Mode D - Clean Illustrated RPG",
+  "status": "approved and bundled",
+  "portrait_count": 6,
+  "source_sheet": "source/elder_whiskerpaw_six_expressions_sheet.png",
+  "portraits": [
+    {
+      "expression": "neutral",
+      "file": "portraits/elder_whiskerpaw_neutral.png",
+      "crop_box": [
+        19,
+        20,
+        476,
+        513
+      ],
+      "size": [
+        457,
+        493
+      ],
+      "intended_use": "Ordinary conversation, instruction, tutorial explanation."
+    },
+    {
+      "expression": "warm_proud",
+      "file": "portraits/elder_whiskerpaw_warm_proud.png",
+      "crop_box": [
+        496,
+        20,
+        952,
+        513
+      ],
+      "size": [
+        456,
+        493
+      ],
+      "intended_use": "Encouragement, praise, congratulations, affectionate mentor moments."
+    },
+    {
+      "expression": "amused",
+      "file": "portraits/elder_whiskerpaw_amused.png",
+      "crop_box": [
+        972,
+        20,
+        1430,
+        513
+      ],
+      "size": [
+        458,
+        493
+      ],
+      "intended_use": "Dry humor, light banter, gentle teasing."
+    },
+    {
+      "expression": "surprised",
+      "file": "portraits/elder_whiskerpaw_surprised.png",
+      "crop_box": [
+        19,
+        543,
+        476,
+        1049
+      ],
+      "size": [
+        457,
+        506
+      ],
+      "intended_use": "Unexpected developments, surprising revelations."
+    },
+    {
+      "expression": "thoughtful",
+      "file": "portraits/elder_whiskerpaw_thoughtful.png",
+      "crop_box": [
+        496,
+        543,
+        952,
+        1049
+      ],
+      "size": [
+        456,
+        506
+      ],
+      "intended_use": "Reflection, mystery, ancient magic, considering next steps."
+    },
+    {
+      "expression": "concerned_serious",
+      "file": "portraits/elder_whiskerpaw_concerned_serious.png",
+      "crop_box": [
+        972,
+        543,
+        1430,
+        1049
+      ],
+      "size": [
+        458,
+        506
+      ],
+      "intended_use": "Danger, corruption, responsibility, serious warnings."
+    }
+  ]
+}
