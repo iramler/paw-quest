@@ -8,7 +8,7 @@ Gaunt's Cave includes an optional shrine side room or alcove off the main cavern
 
 Radiant Blade produces a smooth golden-white cleansing glow (avoid rapid flashing). Local woodland corruption is subtly represented by a muted lighting overlay, stronger toward the cave; after purification the shadow softens, shrine glow diminishes and monster aggression decreases. The events hint at a relationship without defining the precise causal mechanism or resolving the larger threat. Exact lighting intensities and regional exceptions remain provisional. Preserve natural forest/cave shade.
 
-## Proposed inspect dialogue (pending exact wording approval)
+## Approved inspect dialogue (December 10, 2026)
 
 Before purification:
 - Lyra: Huh. I wonder how long this has been here.
@@ -32,4 +32,4 @@ After purification, first inspection:
 - Angel: Wibble...?
 - Lyra: Come on. Let's keep going.
 
-Persist previous inspection state; condition Angel's lines on presence in party, including future revisits. Wibbles communicate nonverbally and through wibbles; no gendered pronouns. Halo is nervous before purification; Angel gives a nervous wibble on the return visit, suggesting residual unease. Exact dialogue, artwork, room geometry and effect implementation remain provisional. No production changes authorized.
+Persist previous inspection state; condition Angel's lines on presence in party, including future revisits. Wibbles communicate nonverbally and through wibbles; no gendered pronouns. Halo is nervous before purification; Angel gives a nervous wibble on the return visit, suggesting residual unease. The inspect dialogue above is approved. Artwork, room geometry and effect implementation remain provisional. No production changes authorized.
