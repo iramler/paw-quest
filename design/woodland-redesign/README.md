@@ -1,5 +1,5 @@
 # Chapter 1 woodland and foothills redesign — working archive
-December 9, 2026. Design only; no production changes authorized by this archive. Draft 2 is the current technical working map, not an approved final layout. Draft 1 retained for history. Existing Chapter 1 design remains in force except where superseded by the agreed direction below when implemented.
+December 9, 2026. Design only; no production changes authorized by this archive. Draft 3 is accepted as the current technical working reference for individual zone design, with further refinements permitted; not a final production layout. Drafts 1 and 2 retained for history. Existing Chapter 1 design remains in force except where superseded by the agreed direction below when implemented.
 
 ## Agreed direction
 - Cozy fantasy RPG adventure with an underlying age-appropriate horror story about corruption and loss of self; compassion, friendship, humor and restoration are central. Establish normality before unease. Reserve corrupted people for meaningful narrative encounters.
@@ -15,7 +15,8 @@ December 9, 2026. Design only; no production changes authorized by this archive.
 ## Draft files
 - [Draft 1 geometry](woodland_regional_blueprint_draft1.json) and [vector map](woodland_regional_blueprint_draft1.svg).
 - [Draft 2 tile-level data](woodland_regional_blueprint_draft2.json) and [vector map](woodland_regional_blueprint_draft2.svg).
-- JSON and SVG archived as text from conversation files; PNG previews not necessary for source reconstruction and not archived in this commit.
+- [Draft 3 tile-level data and content markers](woodland_regional_blueprint_draft3.json) and [vector map](woodland_regional_blueprint_draft3.svg). Current working reference.
+- JSON and SVG archived as text from conversation files; PNG previews not archived.
 
 | Zone | Dimensions | Encounters |
 |---|---|---|
@@ -34,3 +35,6 @@ Provisional blockout: 10,508 gross tiles; 3,824 walkable tiles; reported 19 isol
 - Ensure contiguous playable terrain and valid transitions; verify actual route lengths and encounter simulations. Resolve isolated tiles. Define required consultation gating without artificial trail barriers where possible.
 - Finalize geography before detailed individual map layouts, NPC placement, dialogue, friendship scenes, treasure placement, enemy artwork, balancing, post-purification state and implementation.
 - Preserve approved personalities, humor, combat mechanics, save compatibility and existing narrative decisions unless explicitly superseded. No runtime code or assets should be changed until the implementation plan is approved.
+
+## Draft 3 — accepted working reference
+Retains all eight zone footprints and 13 transitions. Reported 4,311 walkable tiles, all reachable; previous isolated tiles resolved. Example shortest waypoint routes including ranger consultation: direct 240 steps (215 encounter-enabled), scenic with spring 398 (346), broad exploration 572 (499). These remain design calculations, not production or playtest validation. Draft 3 places 12 standard berry bushes (3 entrance, 4 Brookside, 3 gathering grounds, 1 Hidden Hollow, 1 deep woodland), two provisional stat upgrades (Halo +2 MP in Brookside with replacement monster guard; Lyra +2 ATK in foothills), eight NPC conversation markers, two friendship scene markers, abandoned supplies and abnormal monster behavior clues, spring and unfinished bridge. Berry rules in [foraging.md](foraging.md); independent deployment in [deployment.md](deployment.md). Exact content positions, NPC roster, object collision footprints, bridge dimensions, riverbanks, natural terrain and elevation, encounter simulation and XP balancing remain open. Proceed to individual zone design, refining the regional map as necessary. No runtime implementation or deployment approved by this archive.
