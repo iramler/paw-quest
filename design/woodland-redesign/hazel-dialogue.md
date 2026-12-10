@@ -49,10 +49,16 @@ Retain existing approved sequence and repeat dialogue unchanged (design/dialogue
 
 **Hazel:** Well, isn't that lovely! To think it all started with a little noise in that bush.
 
-**Hazel:** Grayson's home now, too. I'm glad to have everyone back safe and sound.
+*Hazel smiles at Grayson.*
+
+**Hazel:** And I've finally got my wandering husband back home.
+
+**Grayson:** I wasn't gone that long, dear!
+
+**Hazel:** Long enough!
 
 *Hazel glances toward the bush.*
 
 **Hazel:** I suppose I'd better keep an ear out for any more wibbles!
 
-Preserve existing quest triggers and optional interaction semantics. Guard future party-dependent lines appropriately. Grayson's own dialogue and exact map placement remain pending. No production changes.
+Preserve existing quest triggers and optional interaction semantics. Guard future party-dependent lines appropriately. Grayson stands near Hazel after purification, participates briefly in this conversation, and remains independently interactable. See grayson-dialogue.md for his own dialogue. Exact tile placement remains pending. No production changes.
