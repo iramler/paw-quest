@@ -1,5 +1,7 @@
 # Chapter 1 woodland redesign · Phase 1
 
+For the expanded preview, see the [Phase 2 playtesting guide](woodland-phase-2-implementation.md).
+
 ## Run the preview
 
 Check out `implementation/woodland-phase-1` and run `npm run dev` with Node 22 or later. Open [Chapter 1](http://127.0.0.1:8080/chapter1/) for a normal run, [Chapter 1 playtest tools](http://127.0.0.1:8080/chapter1/?dev=1) for quest fixtures, or [Willowbrook](http://127.0.0.1:8080/willowbrook/) for comparison.

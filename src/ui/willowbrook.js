@@ -1,3 +1,4 @@
+import {advanceExplorationEvent} from '../engine/proximity-events.js';
 import {dataForEdition,mapsForEdition,progressionKey} from '../data/game-editions.js';
 import {boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
 import {woodlandObjective} from '../engine/woodland-phase1.js';
@@ -348,7 +349,7 @@ function requestNewGame() {
   button('Start New Game',start);
 }
 function menu() {
-  if (!state || state.dialogue || state.chapterTitle || ['battle','approach','story-transition'].includes(scene)) return;
+  if (!state || state.dialogue || state.chapterTitle || state.scriptedEvent || ['battle','approach','story-transition'].includes(scene)) return;
   if (scene!=='play') {enterGame(state);return;}
   show('menu');
   heading('Menu',()=>enterGame(state));
@@ -713,8 +714,8 @@ function preferencesPanel(fromTitle=false) {
   }
 }
 function renderDialogue() {
-  byId('menu').hidden=!!(state.dialogue||state.chapterTitle);
-  byId('movement').hidden=!!(state.dialogue||state.chapterTitle);
+  byId('menu').hidden=!!(state.dialogue||state.chapterTitle||state.scriptedEvent);
+  byId('movement').hidden=!!(state.dialogue||state.chapterTitle||state.scriptedEvent);
   byId('touch-movement').disabled=byId('movement').hidden;
   if (lastDialogue===state.dialogue && !dialogue.hidden) return;
   const previousLines=lastDialogue?.lines;
@@ -764,7 +765,7 @@ function renderDialogue() {
   }
 }
 function act(selection) {
-  if (scene!=='play') return;
+  if (scene!=='play'||state.scriptedEvent) return;
   if (state.chapterTitle) {finishTitle();return;}
   if (performance.now()-started<delay ||
       state.dialogue&&performance.now()-dialogueSince<dialogueHold) return;
@@ -826,7 +827,7 @@ function finishInteraction(before,next,selection) {
     }
     save('auto',{...state,dialogue:null});
   }
-  if (state.dialogue) clearMovement();
+  if (state.dialogue||state.scriptedEvent) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
       before.difficulty!==state.difficulty || before.conversations!==state.conversations ||
       before.woodland!==state.woodland || ['woodland-berry','woodland-spiritstone'].includes(before.dialogue?.next) || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
@@ -845,7 +846,7 @@ function finishTitle() {
   renderDialogue();
 }
 function cancel() {
-  if (scene==='approach'||scene==='story-transition') return;
+  if (scene==='approach'||scene==='story-transition'||state?.scriptedEvent) return;
   if (scene==='battle') {productionBattle.back();return;}
   if (scene==='title') return;
   if (!state) {title();return;}
@@ -910,7 +911,7 @@ function touchContext() {
 }
 
 function touchDirection(input,direction) {
-  if(restoringBattle)return;
+  if(restoringBattle||state?.scriptedEvent)return;
   if(comparison?.open)comparison.input(direction);
   else if(scene==='battle'){
     if(battleRoot.dataset.phase!=='intro')productionBattle.input(direction);
@@ -922,7 +923,7 @@ function touchDirection(input,direction) {
 }
 
 function touchAction(action) {
-  if(restoringBattle)return;
+  if(restoringBattle||state?.scriptedEvent)return;
   if(['approach','story-transition'].includes(scene))return;
   if(comparison?.open){
     if(action==='cancel'||action==='menu')comparison.setOpen(false);
@@ -961,7 +962,7 @@ function pollGamepad(now) {
   comparisonButtonHeld=!!comparisonButton;
   if ((pad.confirm&&(!same||!previous.confirm)) || (pad.menu&&(!same||!previous.menu)) || (pad.log&&(!same||!previous.log)) ||
       (pad.cancel&&(!same||!previous.cancel)) || (pad.direction&&(!same||pad.direction!==previous.direction))) audio.unlock();
-  if(scene==='approach'||scene==='story-transition')return;
+  if(scene==='approach'||scene==='story-transition'||state?.scriptedEvent)return;
   if (comparison?.open) {
     held.delete('gamepad');
     if (pad.cancel&&(!same||!previous.cancel) || pad.menu&&(!same||!previous.menu)) comparison.setOpen(false);
@@ -1014,7 +1015,7 @@ function pollGamepad(now) {
 
 function handleKey(event) {
   if(restoringBattle){event.preventDefault();return;}
-  if(scene==='story-transition'&&event.target!==byId('fullscreen')){event.preventDefault();return;}
+  if((scene==='story-transition'||state?.scriptedEvent)&&event.target!==byId('fullscreen')){event.preventDefault();return;}
   if(scene==='approach'){
     const key=event.key.length===1?event.key.toLowerCase():event.key;
     if(event.target!==byId('fullscreen')&&(controls[key]||['Enter',' ','z','Escape','x','r','l','i'].includes(key))){
@@ -1076,7 +1077,21 @@ function frame(now) {
     if(playtimeDisplay.textContent!==label)playtimeDisplay.textContent=label;
   }
   comparison?.resize();
-  if (scene==='play' && !state.dialogue&&!state.chapterTitle) {
+  if(scene==='play'&&state.scriptedEvent&&!document.hidden&&(reducedMotion.matches||now-started>=delay)){
+    previous=state;
+    const activeMap=mapForState(state,activeMaps);
+    if(reducedMotion.matches){
+      // The preflight plan is finite. Accessibility mode commits the same tiles.
+      const remaining=state.scriptedEvent.steps.length-state.scriptedEvent.index+1;
+      for(let i=0;i<remaining&&state.scriptedEvent;i++)state=advanceExplorationEvent(state,activeMap);
+      previous=state;
+    } else state=advanceExplorationEvent(state,activeMap);
+    walkStarted=state.x!==previous.x||state.y!==previous.y?(walkStarted??now):null;
+    started=now;
+    delay=state.scriptedEvent?movementDelay('walk'):movementDelay(settings.movement);
+    if(!state.scriptedEvent){clearMovement();renderDialogue();}
+  }
+  if (scene==='play' && !state.dialogue&&!state.chapterTitle&&!state.scriptedEvent) {
     if ((queuedStep || held.size) && now-started>=delay) {
       previous=state;
       const direction=queuedStep?.direction ?? [...held.values()].at(-1);
@@ -1103,7 +1118,8 @@ function frame(now) {
       } else {
         walkStarted=null;
       }
-      if (state.dialogue) {clearMovement();renderDialogue();}
+      if(state.scriptedEvent)delay=movementDelay('walk');
+      if (state.dialogue||state.scriptedEvent) {clearMovement();renderDialogue();}
     }
   }
   ambientElapsed=advanceAmbient(ambientElapsed,now-(previousFrameTime??now),scene,state);
@@ -1156,7 +1172,7 @@ function frame(now) {
   if (state) {
     const target=findTarget(state,activeMaps);
     const prompt=byId('prompt');
-    prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!target||target.id==='bush'&&state.quest!=='tipped';
+    prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!!state.scriptedEvent||!target||target.id==='bush'&&state.quest!=='tipped';
     if (!prompt.hidden && prompt.textContent!==target.name) prompt.textContent=target.name;
     for (const follower of state.followers) {
       const old=previous.followers.find(p=>p.id===follower.id)??follower;
@@ -1179,8 +1195,10 @@ function frame(now) {
     if (progress===1 || scene!=='play' || state.dialogue) walkStarted=null;
     const openingWalk=effect==='wake'&&beat<1;
     const look=effect==='look-mirror'?'up':state.facing;
+    const resting=state.dialogue?.lines.slice(0,state.dialogue.page+1)
+      .filter(line=>line[2]==='hollow-rest'||line[2]==='hollow-rise').at(-1)?.[2]==='hollow-rest';
     cast.push({id:'lyra',x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
-      crouching:effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
+      crouching:resting||effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }
   if(pendingApproach){
     const {plan,elapsed}=pendingApproach;
@@ -1192,7 +1210,7 @@ function frame(now) {
   stageWoodlandDialogue(map,current,cast,dialogueElapsed,reducedMotion.matches);
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
-    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches);
+    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches,devMode);
   if(storyTransition) {
     const progress=Math.min(1,Math.max(0,(now-storyTransition.start)/400));
     const cue=storyTransition.before.dialogue.next==='chapter-finish'?'ending-fade':'recovery-fade';

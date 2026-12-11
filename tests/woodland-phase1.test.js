@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {dataForEdition,mapsForEdition,progressionKey} from '../src/data/game-editions.js';
-import {boarGuard,brooksideId,encampmentId,entranceId,woodlandEdition} from '../src/data/woodland-phase1.js';
+import {boarGuard,brooksideId,encampmentId,entranceId,gatheringId,woodlandEdition} from '../src/data/woodland-phase1.js';
 import {decodeBattleContinuation,encodeBattleContinuation} from '../src/engine/battle-continuation.js';
 import {directions,walkable} from '../src/engine/exploration.js';
 import {findTarget,interactVillage,mapForState,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
@@ -179,14 +179,18 @@ test('all built exits work and each unfinished exit lets the player turn back',(
   assert.deepEqual([camp.mapId,camp.x,camp.y],[encampmentId,1,12]);
   const west=walkVillage(camp,'left');
   assert.deepEqual([west.mapId,west.x,west.y],[entranceId,46,12]);
-  for(const [mapId,x,y] of [[entranceId,46,30],[brooksideId,46,20]]){
-    const original=setup(mapId,x,y);
-    const stopped=walkVillage(original,'right');
-    assert.match(dialogueText(stopped),/playable area/);
-    assert.equal(stopped.steps,original.steps);
-    assert.deepEqual([stopped.mapId,stopped.x,stopped.y],[mapId,x,y]);
-    assert.equal(walkVillage(finish(stopped),'left').x,x-1);
+  for(const [mapId,y,arrival] of [[entranceId,30,6],[brooksideId,20,30]]){
+    const entered=walkVillage(setup(mapId,46,y),'right');
+    assert.deepEqual([entered.mapId,entered.x,entered.y],[gatheringId,1,arrival]);
+    const returned=walkVillage(entered,'left');
+    assert.deepEqual([returned.mapId,returned.x,returned.y],[mapId,46,y]);
   }
+  const atBoundary=setup(gatheringId,26,36);
+  const stopped=walkVillage(atBoundary,'down');
+  assert.match(dialogueText(stopped),/Deep Woodland.*playable area/);
+  assert.equal(stopped.steps,atBoundary.steps);
+  assert.deepEqual([stopped.mapId,stopped.x,stopped.y],[gatheringId,26,36]);
+  assert.equal(walkVillage(finish(stopped),'up').y,35);
 });
 
 test('western safe steps and same-zone transitions keep the current encounter counter',()=>{
@@ -217,8 +221,10 @@ test('the encampment matches the approved bounds, footprints and reachable appro
   const camp=mapForState(state);
   assert.equal(camp.tiles.length,24);
   assert.ok(camp.tiles.every(row=>row.length===28));
-  assert.deepEqual(camp.doors,[{id:'T2',x:0,y:12,map:entranceId,toX:46,toY:12}]);
-  assert.deepEqual(camp.boundaries,[{id:'T5',x:13,y:23,name:'Gathering Grounds'}]);
+  assert.deepEqual(camp.doors,[
+    {id:'T2',x:0,y:12,map:entranceId,toX:46,toY:12},{id:'T5',x:13,y:23,map:gatheringId,toX:13,toY:1},
+  ]);
+  assert.deepEqual(camp.boundaries,[]);
   assert.equal(reach(camp,[0,12]).count,228);
   const boundary=[], walkableCount=[];
   for(let y=0;y<camp.tiles.length;y++){
@@ -281,11 +287,9 @@ test('walking to and through camp preserves encounter and recovery state and the
   state={...state,mapId:encampmentId,x:13,y:22,facing:'down'};
   const before=state;
   travel('down');
-  assert.match(dialogueText(state),/Gathering Grounds.*playable area/);
-  assert.deepEqual([state.mapId,state.x,state.y,state.steps],[encampmentId,13,22,before.steps]);
-  state=finish(state);
+  assert.deepEqual([state.mapId,state.x,state.y,state.steps],[gatheringId,13,1,before.steps+1]);
   travel('up');
-  assert.deepEqual([state.x,state.y],[13,21]);
+  assert.deepEqual([state.mapId,state.x,state.y],[encampmentId,13,22]);
 });
 
 test('Robert’s actual consultation persists and updates the journal, Henry, Trail Keeper, Grayson and Mary',()=>{
@@ -302,7 +306,7 @@ test('Robert’s actual consultation persists and updates the journal, Henry, Tr
   assert.equal(consultation.dialogue.dismissible,false);
   assert.match(woodlandObjective(consultation),/Ask the rangers/);
   const consulted=roundTrip(finish(consultation));
-  assert.deepEqual(consulted.woodland.flags,['henry-first','rangers']);
+  assert.deepEqual(consulted.woodland.flags,['henry-first','rangers','displaced-gatherers']);
   assert.match(woodlandObjective(consulted),/Find Gaunt’s cave and ask him/);
   assert.deepEqual(advance(consulted).dialogue.lines,rangerLines.robertRepeat);
   assert.deepEqual(advance(face(consulted,'henry')).dialogue.lines,rangerLines.henryRepeatAfter);
@@ -366,7 +370,11 @@ test('George and Martha stay in camp and their optional dialogue grants no progr
       const approach=face(state,id);
       const conversation=advance(approach);
       assert.deepEqual(conversation.dialogue.lines,state.radiantUnlocked?after:before);
-      assert.deepEqual(finish(conversation),approach);
+      const closed=finish(conversation);
+      if(id==='george'&&!state.radiantUnlocked){
+        assert.deepEqual(closed.woodland.flags,['displaced-gatherers']);
+        assert.deepEqual({...closed,woodland:approach.woodland},approach);
+      }else assert.deepEqual(closed,approach);
     }
   }
 });
@@ -389,7 +397,7 @@ test('berries award one capped HP per living member, support full HP, and persis
   const full=face({...saved,party:state.party},'B04');
   assert.deepEqual(advance(full).party,full.party);
   assert.deepEqual(roundTrip(finish(advance(full))).woodland.harvested,['B01','B04']);
-  assert.equal(Object.values(maps).flatMap(map=>map.npcs.filter(point=>point.kind==='berry')).length,7);
+  assert.equal([entranceId,brooksideId,encampmentId].flatMap(id=>maps[id].npcs.filter(point=>point.kind==='berry')).length,7);
 });
 
 test('Hazel’s opening dialogue preserves bush gating and the redesigned Heartstone preserves joining and tutorial',()=>{
