@@ -1,6 +1,9 @@
 import {planScriptedMovement,scriptedStep} from './scripted-movement.js';
 
-const contains=(tiles,state)=>tiles.some(([x,y])=>state.x===x&&state.y===y);
+import {elevationAt} from './elevation.js';
+
+const contains=(tiles,state,map)=>tiles.some(([x,y,level])=>state.x===x&&state.y===y&&
+  (level===undefined||level===elevationAt(map,x,y)));
 const locked=state=>state.scriptedEvent||state.dialogue||state.chapterTitle||state.startGaunt;
 
 export function eligibleEventVariant(state,event) {
@@ -12,7 +15,7 @@ export function startExplorationEvent(state,map,event) {
   if(locked(state))return state;
   const variant=eligibleEventVariant(state,event);
   if(!variant)return state;
-  const steps=planScriptedMovement(state,map,variant.staging??[]);
+  const steps=planScriptedMovement(state,map,variant.plan?.(state,map)??variant.staging??[]);
   if(!steps)return state;
   return {...state,scriptedEvent:{id:event.id,scene:variant.id,mapId:state.mapId,steps,index:0}};
 }
@@ -20,7 +23,7 @@ export function startExplorationEvent(state,map,event) {
 export function enterProximityEvent(before,state,map) {
   if(locked(before)||locked(state)||before.mapId!==state.mapId||before.steps===state.steps)return state;
   for(const event of map.events??[]){
-    if(event.activation!=='on-enter'||contains(event.tiles,before)||!contains(event.tiles,state))continue;
+    if(event.activation!=='on-enter'||contains(event.tiles,before,map)||!contains(event.tiles,state,map))continue;
     const started=startExplorationEvent(state,map,event);
     if(started!==state)return started;
   }

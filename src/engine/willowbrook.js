@@ -10,6 +10,7 @@ import {readPlaytime} from './playtime.js';
 import {temporaryActor} from './temporary-party.js';
 import {beginGauntConfrontation,commitPurification,finaleDialogue,markRecoverySeen,reportedToElder,showRecoveryCheckpoint,welcomeAngel} from './chapter-finale.js';
 import {directions, recruit, startExploration, step, walkable} from './exploration.js';
+import {placeAt,sameElevation,validSavedElevation} from './elevation.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
 import {canoeTiles,maps,mirrorPosition,villageMap,woodlandOpen} from '../data/willowbrook.js';
 import {caveSpring,caveTreasure,caveZone,gauntRoomMap} from '../data/gaunt-cave.js';
@@ -77,6 +78,7 @@ export function findTarget(state, activeMaps = mapsForEdition(state.edition)) {
   const furniture = state.mapId === 'home' && state.y + dy <= 2 && state.x + dx <= 2 &&
     state.x + dx >= 1 && state.y + dy >= 1;
   const x=state.x+dx,y=state.y+dy;
+  if(!sameElevation(map,state.x,state.y,x,y))return undefined;
   const target=map.npcs.find(n => (n.x===x&&n.y===y)||n.footprint?.some(([tx,ty])=>tx===x&&ty===y))
     ?? (furniture ? map.npcs.find(n => n.id==='bed') : undefined)
     ?? (state.mapId==='foothills' && map.doors.find(d=>d.map==='cave_outer'&&d.x===x&&d.y===y)
@@ -504,6 +506,7 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
     }
   }
   if (!s || !Object.hasOwn(maps,s.mapId) || !validPosition(mapForState(s),s.x,s.y,s.scriptedDefeats) ||
+      !validSavedElevation(maps[s.mapId],s) ||
       !Object.hasOwn(directions,s.facing) || !Object.hasOwn(difficulties,s.difficulty) ||
       !Object.hasOwn(objectives,s.quest) || (maps[s.mapId].zone&&!woodlandOpen(s)) || s.chapter !== 1 || !Number.isSafeInteger(s.steps) || s.steps < 0) {
     throw new Error('Invalid Willowbrook save.');
@@ -574,7 +577,8 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
   const followers=followerIds.map(id=>{
     const saved=s.followers?.find?.(f=>f?.id===id);
     return saved&&validPosition(map,saved.x,saved.y,s.scriptedDefeats)
-      ? {id,x:saved.x,y:saved.y} : {id,x:s.x,y:s.y};
+      &&validSavedElevation(map,saved)
+      ? placeAt(map,{id},saved.x,saved.y) : placeAt(map,{id},s.x,s.y);
   });
   const zone=maps[s.mapId].zone??null;
   const counter=s.encounter;
@@ -601,5 +605,5 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
   });
   const conversations=Array.isArray(s.conversations)?[...new Set(s.conversations.filter(key=>
     typeof key==='string'&&ordinaryConversations.has(key.split(':')[0])&&key.length<40))]:[];
-  return {...s,party,bestiary,encounter,dialogue:null,followers,playtime:readPlaytime(s.playtime),...(s.conversations!==undefined?{conversations}:{}),...(s.lastSpecials!==undefined?{lastSpecials}:{})};
+  return placeAt(map,{...s,party,bestiary,encounter,dialogue:null,followers,playtime:readPlaytime(s.playtime),...(s.conversations!==undefined?{conversations}:{}),...(s.lastSpecials!==undefined?{lastSpecials}:{})},s.x,s.y);
 }

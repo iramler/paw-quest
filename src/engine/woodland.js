@@ -3,6 +3,7 @@ import {hollowId,hollowSpring,phaseOneMaps} from '../data/woodland-phase1.js';
 import {mapsForEdition} from '../data/game-editions.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
+import {placeAt} from './elevation.js';
 import {applyUpgrade, heal} from './calculations.js';
 
 export const springId='trail_spring';
@@ -97,12 +98,13 @@ export function finishEncounter(state,battle,guardId) {
   };
   if (battle.outcome!=='defeat') return next;
   const checkpoint=state.difficulty==='hard'?home:state.checkpoint;
-  return {
+  const destination=maps[checkpoint.mapId];
+  return placeAt(destination,{
     ...next,...checkpoint,checkpoint,springs:{},facing:'down',
     encounter:emptyCounter(maps[checkpoint.mapId].zone??null,state.encounter.seed),
-    followers:next.followers.map(follower=>({...follower,x:checkpoint.x,y:checkpoint.y})),
+    followers:next.followers.map(follower=>placeAt(destination,follower,checkpoint.x,checkpoint.y)),
     party:next.party.map(hero=>({...hero,hp:hero.stats.hp,mp:hero.stats.mp})),
-  };
+  },checkpoint.x,checkpoint.y);
 }
 export function recoverAtSpring(state,id=springId) {
   if (!Object.hasOwn(springCheckpoints,id)||id===hollowSpring&&state.mapId!==hollowId||springAppearance(state,id)!=='spring') return state;
