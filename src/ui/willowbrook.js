@@ -1,3 +1,5 @@
+import {elevationLift} from './elevation-art.js';
+import {beetleGuard} from '../data/woodland-phase1.js';
 import {advanceExplorationEvent} from '../engine/proximity-events.js';
 import {dataForEdition,mapsForEdition,progressionKey} from '../data/game-editions.js';
 import {boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
@@ -40,7 +42,7 @@ import {bindVirtualGamepad} from './virtual-gamepad.js';
 import {createPainter,explorationView} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterPortrait} from './character-portrait.js';
-import {recordTravel,beginEncounter,springCheckpoints} from '../engine/woodland.js';
+import {recordTravel,releaseDeferredEncounter,beginEncounter,springCheckpoints} from '../engine/woodland.js';
 import {enemySprite} from './enemy-art.js';
 import {specialDescription,titleCase} from './battle-session.js';
 import {battleSpeed,battleSpeeds} from './battle-interface-view.js';
@@ -770,7 +772,7 @@ function act(selection) {
   if (performance.now()-started<delay ||
       state.dialogue&&performance.now()-dialogueSince<dialogueHold) return;
   const target=!state.dialogue&&findTarget(state,activeMaps);
-  if(target?.guard||target?.id==='boar_treasure'&&!state.scriptedDefeats.includes('guard_boar')){
+  if(target?.guard&&target.id!==beetleGuard||target?.id==='boar_treasure'&&!state.scriptedDefeats.includes('guard_boar')){
     startBattle(data.encounters[boarGuard],boarGuard);
     return;
   }
@@ -798,6 +800,13 @@ function finishInteraction(before,next,selection) {
     return;
   }
   if (state===before) return;
+  if(state.startGuard){
+    const {startGuard,...ready}=state;
+    state=ready;
+    save('auto');
+    startBattle(data.encounters[startGuard],startGuard);
+    return;
+  }
   if (state.startGaunt) {
     const {startGaunt,...ready}=state;
     state=ready;
@@ -830,7 +839,7 @@ function finishInteraction(before,next,selection) {
   if (state.dialogue||state.scriptedEvent) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
       before.difficulty!==state.difficulty || before.conversations!==state.conversations ||
-      before.woodland!==state.woodland || ['woodland-berry','woodland-spiritstone'].includes(before.dialogue?.next) || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
+      before.woodland!==state.woodland || ['woodland-berry','woodland-spiritstone','woodland-mightstone'].includes(before.dialogue?.next) || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
       (Object.hasOwn(springCheckpoints,before.dialogue?.next)||['spring-report','treasure',caveTreasure].includes(before.dialogue?.next)) || ['rest','bedtime'].includes(before.dialogue?.choice)&&selection===0 || before.dialogue?.next==='recovery-finished')) save('auto');
   renderDialogue();
 }
@@ -1091,6 +1100,11 @@ function frame(now) {
     delay=state.scriptedEvent?movementDelay('walk'):movementDelay(settings.movement);
     if(!state.scriptedEvent){clearMovement();renderDialogue();}
   }
+  if(scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&state.encounter.deferred&&!document.hidden){
+    const travel=releaseDeferredEncounter(state,data);
+    state=travel.state;
+    beginRegularEncounter(travel.encounter);
+  }
   if (scene==='play' && !state.dialogue&&!state.chapterTitle&&!state.scriptedEvent) {
     if ((queuedStep || held.size) && now-started>=delay) {
       previous=state;
@@ -1155,7 +1169,7 @@ function frame(now) {
   const pleading=effect==='poppy-plead'||openingPage?.[0]==='poppy'&&state?.dialogue?.choice==='dragons';
   const glassesOn=state?.conversations?.includes('pebble:ordinary') || state?.dialogue?.lines
     .slice(0,state.dialogue.page+1).some(line=>line[2]==='glasses-on');
-  const cast=map.npcs.filter(n=>!n.object).map(n=>{
+  const cast=map.npcs.filter(n=>!n.object&&n.id!==beetleGuard).map(n=>{
     const faces=state?.dialogue && Math.abs(n.x-state.x)+Math.abs(n.y-state.y)===1;
     const reverse={up:'down',down:'up',left:'right',right:'left'};
     if (n.id==='buck'&&effect==='buck-step') {
@@ -1167,6 +1181,16 @@ function frame(now) {
       ? pleading?(effect==='poppy-plead'?beat:1)*.21:effect==='poppy-straighten' ? .21*(1-beat):0 : 0;
     const pose=residentPose(n,ambientElapsed,ambientActive);
     const facing=n.id==='hazel'&&effect==='hazel-bush'?'right':faces?reverse[state.facing]:pose.facing;
+    const relocated=current.npcPositions?.[current.mapId]?.[n.id];
+    if(relocated&&previous?.mapId===current.mapId){
+      const old=previous.npcPositions?.[current.mapId]?.[n.id]??activeMaps[current.mapId].npcs.find(actor=>actor.id===n.id);
+      if(old&&(old.x!==n.x||old.y!==n.y)){
+        const direction=Object.keys(directions).find(key=>directions[key][0]===n.x-old.x&&directions[key][1]===n.y-old.y);
+        return {...pose,x:mix(old.x,n.x),y:mix(old.y,n.y),
+          lift:mix(elevationLift(map,old.x,old.y),elevationLift(map,n.x,n.y)),facing:direction??facing,
+          moving:progress<1,walkElapsed:progress*delay};
+      }
+    }
     return {...pose,y:pose.y-gesture,facing,tilt,glassesOn:n.id==='pebble'&&glassesOn};
   });
   if (state) {
@@ -1182,7 +1206,7 @@ function frame(now) {
       const flutter=['flutter','wibble-pair','toward-door'].includes(effect)||openingPage?.[0]==='halo';
       const hop=effect==='urgent-wibble' ? Math.abs(Math.sin(beat*2*Math.PI))*.32
         : flutter ? Math.sin(beat*Math.PI)*.28 : 0;
-      cast.push({id:follower.id,x:mix(old.x,follower.x),
+      cast.push({id:follower.id,x:mix(old.x,follower.x),lift:mix(elevationLift(map,old.x,old.y),elevationLift(map,follower.x,follower.y)),
         y:mix(old.y,follower.y)+(showingDoor?Math.sin(beat*Math.PI)*.75:0)-hop,
         facing:showingDoor&&beat<.5?'down':facing,moving:progress<1&&(dx!==0||dy!==0)});
 
@@ -1197,7 +1221,7 @@ function frame(now) {
     const look=effect==='look-mirror'?'up':state.facing;
     const resting=state.dialogue?.lines.slice(0,state.dialogue.page+1)
       .filter(line=>line[2]==='hollow-rest'||line[2]==='hollow-rise').at(-1)?.[2]==='hollow-rest';
-    cast.push({id:'lyra',x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
+    cast.push({id:'lyra',lift:mix(elevationLift(map,previous.x,previous.y),elevationLift(map,state.x,state.y)),x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
       crouching:resting||effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }
   if(pendingApproach){
@@ -1265,7 +1289,7 @@ function mountBattle({battle,rng,guardId,encounterId},restore,resume) {
   const region=activeMaps[state.mapId].zone===caveZone?'cave':'woodland';
   productionBattle.start({battle,rng,region,resume,music:comparisonPage?undefined:encounterSoundtrack(region,encounterId),
     purified:()=>audio.setExploration(explorationMusic({...state,radiantUnlocked:true},activeMaps[state.mapId])),
-    name:battle.bossStory?'Gaunt’s chamber':guardId?'Guarded clearing':maps[state.mapId].name,
+    name:battle.bossStory?'Gaunt’s chamber':guardId===beetleGuard?'Beetle Nest':guardId?'Guarded clearing':maps[state.mapId].name,
     remembered:state.lastSpecials,remember:(actor,skill)=>{
       state={...state,lastSpecials:{...state.lastSpecials,[actor]:skill}};
     },
@@ -1288,7 +1312,7 @@ function mountBattle({battle,rng,guardId,encounterId},restore,resume) {
       if(next.dialogue?.checkpoint)save('auto',next.dialogue.checkpoint);
       else if(!next.dialogue)save('auto',next);
       if (battle.outcome==='defeat'&&!next.dialogue) inform('You wake fully recovered at your resting place. Your progress is safe.');
-      if (guardId&&battle.outcome==='victory') inform(edition?'The boar retreats from the clearing.':
+      if (guardId&&battle.outcome==='victory') inform(guardId===beetleGuard?'The remaining beetles retreat into the rocks.':edition?'The boar retreats from the clearing.':
         'The boar shakes off the shadow and trots away.');
     }});
 }
@@ -1300,7 +1324,7 @@ try {
     observeCanvasResolution(canvas);
   }
   const [art,...records]=await Promise.all([
-    createPainter(canvas,{modeD,smooth:modeD}),
+    createPainter(canvas,{modeD,smooth:modeD,outdoors:edition===woodlandEdition}),
     ...['characters','balance','skills','enemies','encounters','combos'].map(name=>fetch(new URL('../data/'+name+'.json',import.meta.url))
       .then(response=>{if(!response.ok)throw new Error('Couldn’t load '+name);return response.json();})),
   ]);

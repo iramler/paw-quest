@@ -5,30 +5,32 @@ import {woodlandLines as lines} from '../data/woodland-phase1-dialogue.js';
 import {startExplorationEvent} from './proximity-events.js';
 import workshopLines from '../data/beaver-workshop-dialogue.js';
 import hollowLines from '../data/hidden-hollow-dialogue.js';
+import laterLines from '../data/woodland-phase3-dialogue.js';
+import {sameElevation} from './elevation.js';
 import gatheringLines from '../data/gathering-grounds-dialogue.js';
 import {rangerLines} from '../data/ranger-encampment-dialogue.js';
-import {boarGuard,brooksideId,entranceId,phaseOneMaps} from '../data/woodland-phase1.js';
+import {beetleGuard,boarGuard,brooksideId,entranceId,mightstone,phaseOneMaps,rockyFoothillsId} from '../data/woodland-phase1.js';
 
 const say=(actor,text)=>[actor,text];
 const hasFlag=(state,flag)=>state.woodland.flags.includes(flag);
 const hasFollower=(state,id)=>state.followers.some(follower=>follower.id===id);
-const show=(state,pages,{flags=[],scene, next=null, dismissible=false}={})=>({
-  ...state,dialogue:{lines:pages,page:0,next,woodlandFlags:flags,woodlandScene:scene,dismissible},
+const show=(state,pages,{flags=[],scene, next=null, choice, dismissible=false}={})=>({
+  ...state,dialogue:{lines:pages,page:0,next,woodlandFlags:flags,woodlandScene:scene,choice,dismissible},
 });
 const mark=(state,...flags)=>{
   const added=flags.filter(flag=>!hasFlag(state,flag));
   return added.length?{...state,woodland:{...state.woodland,flags:[...state.woodland.flags,...added]}}:state;
 };
 
-const inspectionKinds=new Set(['oak','rock','scene','tree','station']);
+const inspectionKinds=new Set(['oak','rock','scene','tree','station','damaged-trees','overlook']);
 const inspectionIds=Object.values(phaseOneMaps).flatMap(map=>
-  [...map.npcs,...map.scenes].filter(point=>inspectionKinds.has(point.kind)).map(point=>point.id));
+  [...map.npcs,...map.scenes,...map.inspections].filter(point=>inspectionKinds.has(point.kind)).map(point=>point.id));
 const eventFlags=Object.values(phaseOneMaps).flatMap(map=>
   map.events.flatMap(event=>event.variants.flatMap(variant=>variant.completionFlag?[variant.completionFlag]:[])));
 const knownFlags=new Set([
   'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-village',
   'mary-first','mary-purified','mary-reward','mary-spiritstone',
-  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','beaver-a-met','beaver-b-met','beaver-workshop-reunion',...inspectionIds,...eventFlags,
+  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','beaver-a-met','beaver-b-met','beaver-workshop-reunion','scenic-overlook-after','billy-first','billy-after','billy-bridge','beetle-nest-seen',...inspectionIds,...eventFlags,
 ]);
 const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
 const berryIds=new Set(Object.values(phaseOneMaps).flatMap(map=>
@@ -69,13 +71,14 @@ export function canCollectSpiritstone(state) {
 }
 
 export function woodlandTarget(state,map,x,y) {
+  if(!sameElevation(map,state.x,state.y,x,y))return undefined;
   const boundary=map.boundaries.find(point=>point.x===x&&point.y===y);
   if(boundary)return {...boundary,kind:'boundary'};
   const herb=map.herbs.find(([hx,hy])=>hx===x&&hy===y);
   if(herb)return {id:'herbs',kind:'herbs',name:'Medicinal herbs'};
   const inspection=map.inspections.find(point=>
     point.kind==='clearing'?(state.x===point.x&&state.y===point.y||x===point.x&&y===point.y):
-      point.footprint?.some(([tx,ty])=>tx===x&&ty===y));
+      (point.footprint??[[point.x,point.y]]).some(([tx,ty])=>tx===x&&ty===y));
   if(inspection)return inspection;
   if(map.terrain[y]?.[x]==='t')return map.npcs.find(point=>point.kind==='tree');
   return map.scenes.find(scene=>!hasFlag(state,scene.id)&&
@@ -226,7 +229,70 @@ function beaverDialogue(state,target) {
     show(state,firstBeaver?workshopLines.beaverFirst:workshopLines.otherBeaverFirst,{flags:[meeting]});
 }
 
+
+export function canCollectMightstone(state) {
+  return state.mapId===rockyFoothillsId&&state.scriptedDefeats.includes(beetleGuard)&&
+    !state.treasures.includes(mightstone)&&state.party.some(hero=>hero.id==='lyra');
+}
+
+const withRescuedParty=state=>hasFollower(state,'halo')&&hasFollower(state,'angel');
+const beaversKnown=state=>['beaver-a-met','beaver-b-met','beaver-workshop-reunion'].some(flag=>hasFlag(state,flag));
+function withBridgeExchange(pages,index,known) {
+  return known?pages:[...pages.slice(0,index),...pages.slice(index+2)];
+}
+
+function billyDialogue(state) {
+  const met=hasFlag(state,'billy-first');
+  if(!state.radiantUnlocked){
+    if(met||!hasFollower(state,'halo'))return show(state,laterLines.billyRepeat,{dismissible:true});
+    const knows=beaversKnown(state);
+    return show(state,withBridgeExchange(laterLines.billyFirst,8,knows),
+      {flags:['billy-first',...(knows?['billy-bridge']:[])]});
+  }
+  if(hasFlag(state,'billy-after')||!withRescuedParty(state)){
+    return show(state,[laterLines.billyAfter[0],laterLines.billyAfter[hasFlag(state,'billy-bridge')?1:2]],{dismissible:true});
+  }
+  const knows=!met&&beaversKnown(state);
+  return show(state,met?laterLines.billyKnown:withBridgeExchange(laterLines.billyNew,9,knows),
+    {flags:['billy-after',...(knows?['billy-bridge']:[])]});
+}
+
+function damagedTrees(state,target) {
+  const repeat=state.radiantUnlocked?laterLines.damagedAfterRepeat:laterLines.damagedRepeat;
+  if(hasFlag(state,target.id)||!hasFollower(state,'halo')||state.radiantUnlocked&&!withRescuedParty(state)){
+    return show(state,repeat,{dismissible:true});
+  }
+  const first=hasFlag(state,'rangers')?laterLines.damagedFirst:laterLines.damagedFirst.filter((_,index)=>index!==4);
+  return show(state,state.radiantUnlocked?laterLines.damagedAfter:first,{flags:[target.id]});
+}
+
+function scenicOverlook(state,target) {
+  const purified=!!state.radiantUnlocked, flag=purified?'scenic-overlook-after':target.id;
+  if(hasFlag(state,flag)||!hasFollower(state,'halo')||purified&&!withRescuedParty(state)){
+    return show(state,purified?laterLines.overlookAfterRepeat:laterLines.overlookRepeat,{dismissible:true});
+  }
+  const script=purified?(hasFlag(state,target.id)?laterLines.overlookKnown:laterLines.overlookNew):laterLines.overlookFirst;
+  return show(state,script,{flags:[flag]});
+}
+
+function beetleNest(state) {
+  const known=hasFlag(state,'beetle-nest-seen');
+  const lines=laterLines.nestFirst;
+  const pages=known?lines.slice(-1):hasFollower(state,'halo')?lines:[...lines.slice(0,2),...lines.slice(4)];
+  return show(state,pages,{choice:'beetle-nest',flags:known?[]:['beetle-nest-seen'],dismissible:true});
+}
+
+export function openRockyCave(state) {
+  return hasFlag(state,'rangers')||state.radiantUnlocked;
+}
+
+export function lockedRockyCave(state) {
+  return show(state,[narrate(woodlandObjective(state))],{dismissible:true});
+}
+
 export function interactWoodland(state,target,map) {
+  if(target.id==='billy')return billyDialogue(state);
+  if(target.id===beetleGuard)return beetleNest(state);
   if(target.id==='hazel')return hazel(state);
   if(target.id==='grayson')return grayson(state);
   if(target.id==='trail-keeper')return trailKeeper(state);
@@ -244,6 +310,13 @@ export function interactWoodland(state,target,map) {
   if(target.id==='camp-map-table')return show(state,rangerLines.mapTable,{dismissible:true});
   if(target.id==='camp-sign')return show(state,rangerLines.campSign,{dismissible:true});
   switch(target.kind){
+    case 'damaged-trees': return damagedTrees(state,target);
+    case 'overlook': return scenicOverlook(state,target);
+    case 'mightstone': {
+      if(!canCollectMightstone(state))return show(state,laterLines.quartz,{dismissible:true});
+      const pages=hasFollower(state,'halo')?laterLines.mightstone:laterLines.mightstone.filter(([speaker])=>speaker!=='halo');
+      return show(state,pages,{next:'woodland-mightstone',scene:{id:mightstone,x:target.x,y:target.y}});
+    }
     case 'inspection': return show(state,[narrate(target.narration)],{dismissible:true});
     case 'clearing': {
       const staged=startExplorationEvent(state,map,map.events[0]);

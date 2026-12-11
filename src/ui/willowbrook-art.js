@@ -1,3 +1,6 @@
+import {drawElevationDiagnostics,elevationLift} from './elevation-art.js';
+import {beetleGuard} from '../data/woodland-phase1.js';
+import {enemySprite} from './enemy-art.js';
 import {drawWoodlandDiagnostics,drawWoodlandGround,drawWoodlandProp,drawWoodlandReflections,woodlandProps} from './woodland-phase1-art.js';
 import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone} from './mode-d-ground.js';
 import {paintPurification} from './chapter-finale-art.js';
@@ -28,13 +31,13 @@ const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry
 export const spriteUrl = name => trailProps.includes(name)
   ? new URL('../../assets/trail/' + name + '.webp',import.meta.url).href : new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
 
-export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybook=false,modeD=false,load=decodeImage}={}) {
+export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybook=false,modeD=false,outdoors=false,load=decodeImage}={}) {
   const ctx = canvas.getContext('2d');
   const oldNames=[...(props+' '+actors).split(' '),...trailProps];
   const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
   const sharedIllustrations=['well','cave-mushrooms','crystals'];
   const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name)&&name!=='fountain')]):[...oldNames,...sharedIllustrations];
-  const [lyra,halo,angel,angelBattle,sprites,npcs,gauntArt]=await Promise.all([
+  const [lyra,halo,angel,angelBattle,sprites,npcs,gauntArt,beetles]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
     loadCharacterSheet('angel','overworld','overworld_walk.png',{manifestCharacter:'halo'}),
@@ -44,9 +47,11 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     })),
     Promise.all(Object.keys(npcSprites).map(async id=>[id,await load(npcSpriteUrl(id))])),
     Promise.all(['corrupted','purified'].map(async id=>[id,await load(gauntArtUrl('overworld',id))])),
+    outdoors?Promise.all(['iron_beetle','cave_beetle'].map(async id=>[id,await load(enemySprite(id))])):[],
   ]);
   const images=Object.fromEntries(sprites);
   const gauntImages=Object.fromEntries(gauntArt);
+  const beetleImages=Object.fromEntries(beetles);
   const npcImages=Object.fromEntries(npcs);
   ctx.imageSmoothingEnabled=false;
   const textures = modeD?{}:Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
@@ -402,8 +407,9 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     }
     ctx.restore();
   }
-  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false,diagnostics=false) {
-    const c=explorationView(map,state.mapId,x,y);
+  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false,diagnostics=false,overview=false) {
+    const c=overview?{x:0,y:0,width:map.tiles[0].length,height:map.tiles.length,zoom:view.width/map.tiles[0].length}:
+      explorationView(map,state.mapId,x,y);
     const {zoom,width:w,height:h}=c;
     ctx.setTransform(1,0,0,1,0,0);
     ctx.imageSmoothingEnabled=smooth;
@@ -439,13 +445,36 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     if(state.mapId==='village'&&!reduced)paintBrookFlow(map,now,c);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
     const details=map.redesign?woodlandProps(map):environmentDetails;
-    const depth = [...details,...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84+(a.altitude??0)}))];
-    if(diagnostics&&map.redesign)drawWoodlandDiagnostics(ctx,map,state,tile);
+    const visible=[];
+    const nest=map.npcs.find(point=>point.id===beetleGuard);
+    if(nest){
+      const poses=[[0,.01],[-.75,.87],[.83,.86],[1.48,1.14],[-.82,1.72]];
+      for(const [index,[dx,dy]] of poses.entries()){
+        const phase=reduced?0:now/360+index*.95;
+        const image=beetleImages[index===0?'iron_beetle':'cave_beetle'];
+        if(image)visible.push({beetle:image,x:nest.x+dx+Math.sin(phase)*.14,
+          y:nest.y+dy+Math.cos(phase)*.12,depth:nest.y+dy+.85,ground:[nest.x,nest.y],big:index===0});
+      }
+    }
+    const depth = [...details,...map.art.filter(item=>!item.ground),...visible,...cast.map(a=>({...a,depth:a.y+.84+(a.altitude??0)}))]
+      .map(item=>{
+        if(!map.elevations)return item;
+        const [gx,gy]=item.ground??[Math.round(item.x),Math.round(item.y)];
+        const lift=item.lift??elevationLift(map,gx,gy);
+        return {...item,y:item.y-lift,depth:item.depth-lift};
+      });
+    if(diagnostics&&map.redesign){
+      drawWoodlandDiagnostics(ctx,map,state,tile);
+      drawElevationDiagnostics(ctx,map,tile);
+    }
     depth.sort((a,b)=>a.depth-b.depth);
     for (const item of depth) {
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
       if(item.woodlandProp){
         drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile);
+      } else if(item.beetle){
+        const h=tile*(item.big?1.12:.89),w=h*item.beetle.width/item.beetle.height;
+        ctx.drawImage(item.beetle,(item.x+.5)*tile-w/2,(item.y+.92)*tile-h,w,h);
       } else if (item.approach) {
         paintEncounterApproach(ctx,item.approach,item.image,tile);
       } else if (item.id) {

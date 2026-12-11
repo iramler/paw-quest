@@ -52,7 +52,7 @@ export function recordTravel(previous,next,data) {
   }
   const map=maps[next.mapId];
   const region=map.region;
-  if (next.scriptedEvent||!region||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
+  if (!region||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
     return {state:next,encounter:null};
   const table=data.encounters[region];
   let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table,next.radiantUnlocked?encounterPace.afterGaunt:encounterPace.beforeGaunt) : next.encounter;
@@ -64,11 +64,22 @@ export function recordTravel(previous,next,data) {
   counter={...counter,steps:counter.steps+Math.floor(ticks/4),
     ...(trailQuarter||counter.trailQuarter!==undefined?{trailQuarter}:{})};
   if (counter.steps<counter.threshold) return {state:{...next,encounter:counter},encounter:null};
+  if(next.scriptedEvent)return {state:{...next,encounter:{...counter,deferred:region}},encounter:null};
+  return rollTravelEncounter(next,counter,table);
+}
+
+function rollTravelEncounter(state,counter,table) {
   const [random,rolled]=nextRoll(counter);
   return {
-    state:{...next,encounter:rolled},
+    state:{...state,encounter:rolled},
     encounter:{enemies:sampleGroup(table.groups,random),scripted:false},
   };
+}
+
+export function releaseDeferredEncounter(state,data) {
+  if(state.scriptedEvent||state.dialogue||!state.encounter.deferred)return {state,encounter:null};
+  const {deferred,...counter}=state.encounter;
+  return rollTravelEncounter(state,counter,data.encounters[deferred]);
 }
 
 export function beginEncounter(state,encounter,data,{bossStory=false}={}) {

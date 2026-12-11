@@ -26,10 +26,11 @@ export function createBrowserAudio() {
     } catch { return null; }
   }
   const decoded=new Map();
-  function loopBuffer(url,startPosition,{loopStart,loopEnd}) {
+  const gaplessUrls=new Set();
+  function loopBuffer(url,startPosition,{loopStart=0,loopEnd:specifiedEnd,gapless}) {
     const out=context.createGain();
     out.connect(context.destination);
-    let source, buffer, offset, started=0, request=0, disposed=false;
+    let source, buffer, offset, loopEnd=specifiedEnd, started=0, request=0, disposed=false;
 
     function elapsed() {
       const pos=offset+(source?context.currentTime-started:0);
@@ -44,15 +45,24 @@ export function createBrowserAudio() {
     async function play(){
       const id=++request;
       if(!decoded.has(url)){
+        if(gapless){
+          if(gaplessUrls.size===2){
+            const oldest=gaplessUrls.values().next().value;
+            gaplessUrls.delete(oldest);
+            decoded.delete(oldest);
+          }
+          gaplessUrls.add(url);
+        }
         decoded.set(url,fetch(url).then(r=>{
-          if(!r.ok)throw new Error('Cannot load battle music');
+          if(!r.ok)throw new Error('Cannot load music');
           return r.arrayBuffer();
-        }).then(bytes=>context.decodeAudioData(bytes)).catch(error=>{decoded.delete(url);throw error;}));
+        }).then(bytes=>context.decodeAudioData(bytes)).catch(error=>{decoded.delete(url);gaplessUrls.delete(url);throw error;}));
       }
       buffer=await decoded.get(url);
       if(disposed||id!==request)return;
-      if(buffer.duration<loopEnd)throw new Error('Victory recording shorter than its loop');
-      offset??=startPosition();
+      loopEnd??=buffer.duration;
+      if(buffer.duration<loopEnd)throw new Error('Recording shorter than its loop');
+      offset??=startPosition()%loopEnd;
       source=context.createBufferSource();
       source.buffer=buffer;
       source.loop=true;
@@ -83,7 +93,7 @@ export function createBrowserAudio() {
   return {
     resume,
     create(url,startPosition,track={}) {
-      if(context&&track.loopStart!==undefined)return loopBuffer(url,startPosition,track);
+      if(context&&(track.loopStart!==undefined||track.gapless))return loopBuffer(url,startPosition,track);
       const element=new Audio();
       element.loop=track.loop!==false&&track.loopStart===undefined;
       element.addEventListener('ended',()=>track.onEnded?.());

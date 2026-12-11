@@ -1,5 +1,7 @@
 import layouts from './woodland-phase1-layouts.js';
 import expansion from './woodland-phase2-layouts.js';
+import outdoors from './woodland-phase3-layouts.js';
+import {deepWoodlandEvent} from './deep-woodland-events.js';
 import {hiddenHollowEvent} from './hidden-hollow-events.js';
 
 export const woodlandEdition='woodland-redesign';
@@ -9,10 +11,19 @@ export const encampmentId='ranger_encampment';
 export const gatheringId='gathering_grounds';
 export const hollowId='hidden_hollow';
 export const workshopId='beaver_workshop';
+export const deepWoodlandId='deep_woodland';
+export const rockyFoothillsId='rocky_foothills';
+export const beetleGuard='beetle_nest';
+export const mightstone='mightstone';
 export const hollowSpring='hollow_spring';
 export const boarGuard='guard_boar';
 
 const content={
+  [deepWoodlandId]:{C2:['damaged-trees','damaged-trees']},
+  [rockyFoothillsId]:{
+    N8:['billy','npc'], S1:['foothills-lower-sign','sign'], S2:['foothills-upper-sign','sign'],
+    M2:[beetleGuard,'guard'], U2:[mightstone,'mightstone'], V1:['scenic-overlook','overlook'],
+  },
   [entranceId]:{
     N1:['trail-keeper','npc','trail-keeper'], N2:['grayson','npc','gray-rabbit'],
     L1:['ancient-oak','oak'], L2:['woodland-sign','sign'], L3:['sun-rock','rock'],
@@ -50,18 +61,20 @@ const connections={
   },
   [gatheringId]:{
     T4:[entranceId,46,30], T5:[encampmentId,13,22], T6:[brooksideId,46,20],
-    T7:[hollowId,11,1], T8:[workshopId,1,13], T9:['Deep Woodland'],
+    T7:[hollowId,11,1], T8:[workshopId,1,13], T9:[deepWoodlandId,4,1],
   },
   [hollowId]:{T7:[gatheringId,11,36]},
   [workshopId]:{T8:[gatheringId,38,13]},
+  [deepWoodlandId]:{T9:[gatheringId,26,36],T10:[rockyFoothillsId,1,19]},
+  [rockyFoothillsId]:{T10:[deepWoodlandId,48,19],T11:['cave_outer',1,10]},
 };
 const xyKey=(x,y)=>x+','+y;
 const regionNames={
   [entranceId]:'Woodland Entrance',[brooksideId]:'Brookside Trail',[encampmentId]:'Ranger Encampment',
 };
-const encounterRegions={[entranceId]:'lower',[brooksideId]:'middle',[gatheringId]:'middle'};
+const encounterRegions={[entranceId]:'lower',[brooksideId]:'middle',[gatheringId]:'middle',[deepWoodlandId]:'upper',[rockyFoothillsId]:'upper'};
 const isScenery=point=>point.kind==='tent'||point.kind==='crate'||point.decorative;
-const isInspection=point=>point.kind==='clearing'||point.kind==='inspection';
+const isInspection=point=>['clearing','inspection','damaged-trees','overlook'].includes(point.kind);
 
 function makeMap(id,layout) {
   const safeTiles=new Set(layout.safe_tiles?.map(([x,y])=>xyKey(x,y)));
@@ -75,7 +88,7 @@ function makeMap(id,layout) {
   }
   const points=layout.objects.map(item=>{
     const [key,kind,sprite=item.sprite]=content[id][item.id]??[item.id,item.kind??'berry'];
-    const [x,y]=item.tile??item.solid_xy??item.tiles[0];
+    const [x,y]=item.tile??item.solid_xy??item.xy??item.tiles[0];
     const name=kind==='berry'?'Berry bush':names[key]??item.name;
     return {id:key,kind,name,x,y,sprite,interactionTile:item.approach??item.approach_xy,
       object:kind!=='npc'&&kind!=='guard',guard:kind==='guard',
@@ -84,12 +97,16 @@ function makeMap(id,layout) {
       ...(item.kind==='scenery'?{decorative:true}:{}),
       ...(item.narration?{narration:item.narration}:{}),
       ...(item.checkpoint?{checkpoint:{mapId:id,x:item.checkpoint[0],y:item.checkpoint[1]}}:{}),
-      ...(kind==='guard'?{art:'guard-boar'}:{}),facing:'down'};
+      ...(key===boarGuard?{art:'guard-boar'}:{}),...(item.enemies?{enemies:item.enemies}:{}),facing:'down'};
   });
   const terrain=layout.rows;
   // Interactables carry their own collision so relocation and collection can open a tile.
   const tileTypes={o:'g',g:'g',p:'.','=':'.',s:'.',X:'g','~':'~'};
-  const tiles=terrain.map(row=>Array.from(row,tile=>tileTypes[tile]??'#').join(''));
+  if(id===deepWoodlandId||id===rockyFoothillsId)tileTypes.x='g';
+  const solid=new Set(points.filter(point=>['damaged-trees','overlook'].includes(point.kind))
+    .flatMap(point=>(point.footprint??[[point.x,point.y]]).map(([x,y])=>xyKey(x,y))));
+  const tiles=terrain.map((row,y)=>Array.from(row,(tile,x)=>
+    solid.has(xyKey(x,y))?'#':tileTypes[tile]??'#').join(''));
   const region=encounterRegions[id];
   const plants=layout.gathering_clearings?.flatMap(({decorations},index)=>
     decorations.map(([x,y])=>({x,y,kind:['herbs','mushrooms','flowers'][index]})))??[];
@@ -97,13 +114,22 @@ function makeMap(id,layout) {
     plants.push(...layout.decorative_shore_rocks.map(([x,y])=>({x,y,kind:'moss-rock'})));
     plants.push({x:6,y:11,kind:'flowers'},{x:16,y:12,kind:'herbs'},{x:8,y:10,kind:'herbs'});
   }
+  for(const point of layout.decorative_landmarks??[]) {
+    const [x,y]=point.xy;
+    plants.push({x,y,kind:point.id==='ancient-root'?'root-arch':'moss-rock'});
+  }
+  for(const [x,y] of layout.decorative_rock_tiles??[])plants.push({x,y,kind:'foothills-rock'});
+  if(id===rockyFoothillsId)plants.push({x:17,y:36,kind:'nest-overhang'},{x:34,y:30,kind:'overlook-view'},
+    {x:37,y:28,kind:'cave-gate'});
   return {
+    ...(layout.elevation_rows?{elevations:layout.elevation_rows,slopes:layout.slopes}:{}),
+    ...(id===deepWoodlandId||id===rockyFoothillsId?{outdoorRegion:id}:{}),
     name:layout.zone?.name??regionNames[id],tiles,terrain,art:[],doors,boundaries,zone:'woodland',
     region,redesign:true,
     npcs:points.filter(point=>point.kind!=='scene'&&!isScenery(point)&&!isInspection(point)),
     scenery:points.filter(isScenery),
     inspections:points.filter(isInspection),
-    events:layout.trigger?[hiddenHollowEvent(layout.trigger)]:[],
+    events:layout.trigger?[(id===deepWoodlandId?deepWoodlandEvent:hiddenHollowEvent)(layout.trigger)]:[],
     spring:points.find(point=>point.kind==='spring'),
     scenes:points.filter(point=>point.kind==='scene'),
     herbs:layout.decorative_herbs??[],
@@ -111,11 +137,11 @@ function makeMap(id,layout) {
     plants,
     safe:(x,y)=>!region?'.g'.includes(tiles[y]?.[x]??'#'):safeTiles.has(xyKey(x,y)),
     mainTrail:terrain.map(row=>Array.from(row,tile=>tile==='p')),
-    mainTrailCredit:2,
+    mainTrailCredit:id===deepWoodlandId||id===rockyFoothillsId?1:2,
   };
 }
 
-export const phaseOneMaps=Object.fromEntries(Object.entries({...layouts,...expansion}).map(([id,layout])=>[id,makeMap(id,layout)]));
+export const phaseOneMaps=Object.fromEntries(Object.entries({...layouts,...expansion,...outdoors}).map(([id,layout])=>[id,makeMap(id,layout)]));
 export const villageGrayson={id:'grayson',kind:'npc',name:'Grayson',sprite:'gray-rabbit',x:24,y:21,facing:'down'};
 
 export function phaseOneMapForState(state,map) {
