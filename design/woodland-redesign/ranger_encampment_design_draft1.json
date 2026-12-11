@@ -1,0 +1,429 @@
+{
+  "status": "Approved design baseline, December 10, 2026; entire encampment monster-free; not production",
+  "regional_source": "woodland_regional_blueprint_draft3.json",
+  "zone": {
+    "id": "3",
+    "name": "Ranger Encampment",
+    "x": 48,
+    "y": 0,
+    "width": 28,
+    "height": 24,
+    "encounters": false,
+    "tier": "central"
+  },
+  "encoding": {
+    "#": "forest barrier",
+    "g": "walkable grass",
+    "p": "walkable trail",
+    "x": "solid object or NPC"
+  },
+  "rows": [
+    "############################",
+    "############################",
+    "############################",
+    "############################",
+    "#############g##############",
+    "#########ggggggggg##########",
+    "#######ggxxxgggxxxgg########",
+    "######gggxxxgggxxxggg#######",
+    "#####ggggxxxgggxxxxggg######",
+    "####ggggxgggggggggggggg#####",
+    "#ggxgggggggggggggggxxgg#####",
+    "#ppppppxppppppggggggxgg#####",
+    "pppppppppppppppxgggggggg####",
+    "#ppppppppppppppgggggggg#####",
+    "#gggggxxxxggpppggxxxggg#####",
+    "####ggxxxgggpppgxxxxggg#####",
+    "#####gxxxxggpppggxxxgg######",
+    "######ggggggpppgggggg#######",
+    "#######gggggpppggggg########",
+    "#########gggpppggg##########",
+    "###########gpppg############",
+    "###########gpppg############",
+    "###########gpppg############",
+    "#############p##############"
+  ],
+  "transitions": [
+    {
+      "id": "T2",
+      "local": [
+        0,
+        12
+      ],
+      "destination_zone": "1",
+      "destination_local": [
+        47,
+        12
+      ]
+    },
+    {
+      "id": "T5",
+      "local": [
+        13,
+        23
+      ],
+      "destination_zone": "4",
+      "global_tile_pair": [
+        [
+          61,
+          23
+        ],
+        [
+          61,
+          24
+        ]
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "TENT1",
+      "name": "Ranger tent A",
+      "kind": "tent",
+      "tiles": [
+        [
+          9,
+          6
+        ],
+        [
+          10,
+          6
+        ],
+        [
+          11,
+          6
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          11,
+          7
+        ],
+        [
+          9,
+          8
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "approach": null
+    },
+    {
+      "id": "TENT2",
+      "name": "Ranger tent B",
+      "kind": "tent",
+      "tiles": [
+        [
+          15,
+          6
+        ],
+        [
+          16,
+          6
+        ],
+        [
+          17,
+          6
+        ],
+        [
+          15,
+          7
+        ],
+        [
+          16,
+          7
+        ],
+        [
+          17,
+          7
+        ],
+        [
+          15,
+          8
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          17,
+          8
+        ]
+      ],
+      "approach": null
+    },
+    {
+      "id": "TENT3",
+      "name": "Gatherer tent A",
+      "kind": "tent",
+      "tiles": [
+        [
+          6,
+          14
+        ],
+        [
+          7,
+          14
+        ],
+        [
+          8,
+          14
+        ],
+        [
+          6,
+          15
+        ],
+        [
+          7,
+          15
+        ],
+        [
+          8,
+          15
+        ],
+        [
+          6,
+          16
+        ],
+        [
+          7,
+          16
+        ],
+        [
+          8,
+          16
+        ]
+      ],
+      "approach": null
+    },
+    {
+      "id": "TENT4",
+      "name": "Gatherer tent B",
+      "kind": "tent",
+      "tiles": [
+        [
+          17,
+          14
+        ],
+        [
+          18,
+          14
+        ],
+        [
+          19,
+          14
+        ],
+        [
+          17,
+          15
+        ],
+        [
+          18,
+          15
+        ],
+        [
+          19,
+          15
+        ],
+        [
+          17,
+          16
+        ],
+        [
+          18,
+          16
+        ],
+        [
+          19,
+          16
+        ]
+      ],
+      "approach": null
+    },
+    {
+      "id": "FIRE",
+      "name": "Campfire",
+      "kind": "inspect",
+      "tiles": [
+        [
+          15,
+          12
+        ]
+      ],
+      "approach": [
+        14,
+        12
+      ]
+    },
+    {
+      "id": "MAP",
+      "name": "Map table",
+      "kind": "inspect",
+      "tiles": [
+        [
+          19,
+          10
+        ],
+        [
+          20,
+          10
+        ]
+      ],
+      "approach": [
+        19,
+        11
+      ]
+    },
+    {
+      "id": "SIGN",
+      "name": "Directional sign",
+      "kind": "inspect",
+      "tiles": [
+        [
+          3,
+          10
+        ]
+      ],
+      "approach": [
+        3,
+        11
+      ]
+    },
+    {
+      "id": "CR1",
+      "name": "Supply crate",
+      "kind": "crate",
+      "tiles": [
+        [
+          8,
+          9
+        ]
+      ],
+      "approach": null
+    },
+    {
+      "id": "CR2",
+      "name": "Supply crate",
+      "kind": "crate",
+      "tiles": [
+        [
+          18,
+          8
+        ]
+      ],
+      "approach": null
+    },
+    {
+      "id": "CR3",
+      "name": "Supply crate",
+      "kind": "crate",
+      "tiles": [
+        [
+          9,
+          16
+        ]
+      ],
+      "approach": null
+    },
+    {
+      "id": "ROB",
+      "name": "Robert",
+      "kind": "npc",
+      "tiles": [
+        [
+          7,
+          11
+        ]
+      ],
+      "approach": [
+        7,
+        12
+      ],
+      "sprite": "goat",
+      "required": true
+    },
+    {
+      "id": "HEN",
+      "name": "Henry",
+      "kind": "npc",
+      "tiles": [
+        [
+          20,
+          11
+        ]
+      ],
+      "approach": [
+        20,
+        12
+      ],
+      "sprite": "buck"
+    },
+    {
+      "id": "GEO",
+      "name": "George",
+      "kind": "npc",
+      "tiles": [
+        [
+          9,
+          14
+        ]
+      ],
+      "approach": [
+        10,
+        14
+      ],
+      "sprite": "beaver-a"
+    },
+    {
+      "id": "MAR",
+      "name": "Martha",
+      "kind": "npc",
+      "tiles": [
+        [
+          16,
+          15
+        ]
+      ],
+      "approach": [
+        15,
+        15
+      ],
+      "sprite": "chipmunk"
+    }
+  ],
+  "validation": {
+    "walkable_tiles": 228,
+    "reachable_tiles": 228,
+    "encounter_tiles": 0,
+    "exit_distance": 24,
+    "interaction_distances": {
+      "Campfire": 14,
+      "Map table": 20,
+      "Directional sign": 4,
+      "Robert": 7,
+      "Henry": 22,
+      "George": 12,
+      "Martha": 18
+    },
+    "all_interactions_reachable": true,
+    "unintended_boundary_exits": 0
+  },
+  "notes": [
+    "All walkable tiles safe; no healing or encounter counter advancement.",
+    "Tents and crates decorative, non-enterable.",
+    "George sprite variant provisional.",
+    "NPCs are static collision footprints for blueprint validation."
+  ]
+}
