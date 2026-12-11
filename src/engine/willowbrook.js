@@ -34,6 +34,7 @@ export const objectives = {
 };
 export const people = Object.fromEntries([
   ['lyra','Lyra'],['halo','Halo'],['gaunt','Gaunt'],['angel','Angel'],['unknown','???'],['notification',''],['grayson','Grayson'],['mary','Mary'],['trail-keeper','Trail Keeper'],
+  ['robert','Robert'],['henry','Henry'],['george','George'],['martha','Martha'],
   ...['home','elder','village'].flatMap(id=>maps[id].npcs.filter(npc=>!npc.object).map(npc=>[npc.id,npc.name])),
 ]);
 function hero(id, data, xp = 0, level = 1) {
@@ -75,7 +76,7 @@ export function findTarget(state, activeMaps = mapsForEdition(state.edition)) {
   const furniture = state.mapId === 'home' && state.y + dy <= 2 && state.x + dx <= 2 &&
     state.x + dx >= 1 && state.y + dy >= 1;
   const x=state.x+dx,y=state.y+dy;
-  const target=map.npcs.find(n => n.x===x&&n.y===y)
+  const target=map.npcs.find(n => (n.x===x&&n.y===y)||n.footprint?.some(([tx,ty])=>tx===x&&ty===y))
     ?? (furniture ? map.npcs.find(n => n.id==='bed') : undefined)
     ?? (state.mapId==='foothills' && map.doors.find(d=>d.map==='cave_outer'&&d.x===x&&d.y===y)
       ? {id:'cave_entrance',name:'Gaunt’s Cave'} : undefined)

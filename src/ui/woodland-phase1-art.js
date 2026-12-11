@@ -152,11 +152,13 @@ export function woodlandDecorations(map) {
 
 export function woodlandProps(map) {
   const props=[...woodlandDecorations(map)];
-  for(const point of map.npcs){
+  for(const point of [...map.npcs,...map.scenery]){
     if(!point.object)continue;
     const {x,y,kind}=point;
     if(kind==='oak')props.push({art:'oak',x:x-1.15,y:y-2.25,w:3.3,h:3.1,depth:y+.88});
     else if(kind==='sign')props.push({art:'sign',x:x-.10,y:y-.31,w:1.20,h:1.17,depth:y+.88});
+    else if(kind==='tent')props.push({x,y,w:3,h:3,depth:y+2.86,woodlandProp:point});
+    else if(kind==='map-table')props.push({x,y,w:2,h:1,depth:y+.85,woodlandProp:point});
     else if(kind==='rock')props.push({art:'crag',x:x-.31,y:y-.37,w:1.62,h:1.23,depth:y+.87});
     else if(kind==='tree')props.push(
       {x,y,depth:y+.83,woodlandProp:{kind:'trunk'}},
@@ -167,9 +169,99 @@ export function woodlandProps(map) {
   return props;
 }
 
+function drawPanel(ctx,vertices,color) {
+  ctx.beginPath();
+  ctx.moveTo(...vertices[0]);
+  for(const vertex of vertices.slice(1))ctx.lineTo(...vertex);
+  ctx.closePath();
+  ctx.fillStyle=color;
+  ctx.fill();
+}
+
+function drawTent(ctx,x,y,tile,ranger) {
+  ctx.save();
+  ctx.translate(x*tile,y*tile);
+  ctx.scale(tile,tile);
+  ellipse(ctx,1.5,2.58,1.46,.32,'#26362850');
+  const cloth=ranger?'#729492':'#bf9a6b';
+  const ridge=ranger?'#a1b7a8':'#e1bb83';
+  const shade=ranger?'#456c6e':'#8f684b';
+  const seam=ranger?'#b8c8ac':'#ecd2a1';
+  drawPanel(ctx,[[.12,2.50],[.57,.47],[1.92,.24],[2.87,1.93],[2.81,2.57],[.26,2.76]],shade);
+  drawPanel(ctx,[[.12,2.50],[.57,.47],[1.92,.24],[2.87,1.93],[1.20,2.10]],cloth);
+  drawPanel(ctx,[[.12,2.50],[.57,.47],[1.20,2.10],[1.39,2.61],[.26,2.76]],ridge);
+  drawPanel(ctx,[[.42,2.64],[.65,1.25],[.99,2.55]],shade);
+  drawPanel(ctx,[[.53,2.63],[.67,1.65],[.88,2.58]],'#37463b');
+  ctx.beginPath();
+  ctx.moveTo(.57,.47);ctx.lineTo(1.92,.24);ctx.moveTo(1.20,2.10);ctx.lineTo(2.87,1.93);
+  ctx.strokeStyle=seam;ctx.lineWidth=.052;ctx.stroke();
+  ctx.restore();
+}
+
+function drawCampfire(ctx,cx,cy,tile) {
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.scale(tile,tile);
+  ellipse(ctx,0,.15,.46,.28,'#575a40');
+  for(let i=0;i<7;i++){
+    const angle=i*Math.PI*2/7;
+    ellipse(ctx,Math.cos(angle)*.36,Math.sin(angle)*.19+.16,.10,.072,'#a4a189');
+  }
+  ellipse(ctx,0,.15,.22,.12,'#654931');
+  ctx.beginPath();
+  ctx.moveTo(-.21,.13);
+  ctx.bezierCurveTo(-.30,-.01,-.09,-.10,-.14,-.28);
+  ctx.bezierCurveTo(-.04,-.24,.03,-.13,.04,-.40);
+  ctx.bezierCurveTo(.14,-.29,.26,-.15,.23,.05);
+  ctx.bezierCurveTo(.19,.22,-.10,.24,-.21,.13);
+  ctx.fillStyle='#e78443';
+  ctx.fill();
+  ellipse(ctx,.01,.02,.12,.14,'#ffd281');
+  ctx.restore();
+}
+
+function drawMapTable(ctx,x,y,tile) {
+  ctx.save();
+  ctx.translate(x*tile,y*tile);
+  ctx.scale(tile,tile);
+  ellipse(ctx,1,.79,.94,.18,'#26362850');
+  ctx.fillStyle='#6a4933';
+  for(const leg of [.21,1.63])ctx.fillRect(leg,.42,.15,.39);
+  drawPanel(ctx,[[.10,.43],[1.89,.43],[1.87,.56],[.10,.56]],'#805639');
+  drawPanel(ctx,[[.10,.43],[.34,.01],[1.69,.01],[1.89,.43]],'#b4814e');
+  drawPanel(ctx,[[.50,.36],[.66,.08],[1.39,.08],[1.65,.34]],'#ead5a5');
+  ctx.beginPath();
+  ctx.moveTo(.66,.29);ctx.lineTo(.87,.24);ctx.lineTo(.96,.15);ctx.lineTo(1.18,.19);ctx.lineTo(1.36,.12);
+  ctx.moveTo(1.19,.20);ctx.lineTo(1.24,.29);ctx.lineTo(1.49,.30);
+  ctx.lineWidth=.024;ctx.lineCap='round';ctx.strokeStyle='#8f7752';ctx.stroke();
+  ctx.restore();
+}
+
+function drawCrate(ctx,x,y,tile) {
+  ctx.save();
+  ctx.translate(x*tile,y*tile);
+  ctx.scale(tile,tile);
+  ellipse(ctx,.49,.78,.44,.13,'#26362850');
+  drawPanel(ctx,[[.14,.29],[.64,.29],[.65,.76],[.14,.76]],'#b2804e');
+  drawPanel(ctx,[[.64,.29],[.85,.11],[.85,.59],[.65,.76]],'#846044');
+  drawPanel(ctx,[[.14,.29],[.37,.11],[.85,.11],[.64,.29]],'#d1a36b');
+  ctx.strokeStyle='#705039';ctx.lineWidth=.044;ctx.lineJoin='round';
+  ctx.strokeRect(.16,.31,.46,.43);
+  ctx.beginPath();ctx.moveTo(.21,.69);ctx.lineTo(.57,.36);ctx.stroke();
+  ctx.restore();
+}
+
 export function drawWoodlandProp(ctx,point,x,y,state,tile) {
   const cx=(x+.5)*tile,cy=(y+.61)*tile;
-  if(point.kind==='berry'){
+  if(point.kind==='tent'){
+    drawTent(ctx,x,y,tile,point.id==='TENT1'||point.id==='TENT2');
+  } else if(point.kind==='crate'){
+    drawCrate(ctx,x,y,tile);
+  } else if(point.kind==='map-table'){
+    drawMapTable(ctx,x,y,tile);
+  } else if(point.kind==='campfire'){
+    drawCampfire(ctx,cx,cy,tile);
+  } else if(point.kind==='berry'){
     ellipse(ctx,cx,cy+tile*.24,tile*.42,tile*.12,'#43503878');
     ellipse(ctx,cx,cy,tile*.37,tile*.31,'#375f44');
     ellipse(ctx,cx-tile*.14,cy-tile*.09,tile*.22,tile*.21,'#618843');

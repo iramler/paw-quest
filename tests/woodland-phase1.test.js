@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {dataForEdition,mapsForEdition,progressionKey} from '../src/data/game-editions.js';
-import {boarGuard,brooksideId,entranceId,woodlandEdition} from '../src/data/woodland-phase1.js';
+import {boarGuard,brooksideId,encampmentId,entranceId,woodlandEdition} from '../src/data/woodland-phase1.js';
 import {decodeBattleContinuation,encodeBattleContinuation} from '../src/engine/battle-continuation.js';
 import {directions,walkable} from '../src/engine/exploration.js';
 import {findTarget,interactVillage,mapForState,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
@@ -173,7 +173,11 @@ test('all built exits work and each unfinished exit lets the player turn back',(
   const village=walkVillage(setup(entranceId,1,17),'left');
   assert.deepEqual([village.mapId,village.x,village.y],['village',45,14]);
   assert.equal(walkVillage(village,'right').mapId,entranceId);
-  for(const [mapId,x,y] of [[entranceId,46,12],[entranceId,46,30],[brooksideId,46,20]]){
+  const camp=walkVillage(setup(entranceId,46,12),'right');
+  assert.deepEqual([camp.mapId,camp.x,camp.y],[encampmentId,1,12]);
+  const west=walkVillage(camp,'left');
+  assert.deepEqual([west.mapId,west.x,west.y],[entranceId,46,12]);
+  for(const [mapId,x,y] of [[entranceId,46,30],[brooksideId,46,20]]){
     const original=setup(mapId,x,y);
     const stopped=walkVillage(original,'right');
     assert.match(dialogueText(stopped),/playable area/);

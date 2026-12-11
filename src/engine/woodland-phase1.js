@@ -2,6 +2,7 @@ import {applyUpgrade} from './calculations.js';
 import {enhancementCue} from '../data/stat-enhancements.js';
 import {narrate} from '../data/dialogue.js';
 import {woodlandLines as lines} from '../data/woodland-phase1-dialogue.js';
+import {rangerLines} from '../data/ranger-encampment-dialogue.js';
 import {boarGuard,brooksideId,entranceId,phaseOneMaps} from '../data/woodland-phase1.js';
 
 const say=(actor,text)=>[actor,text];
@@ -20,7 +21,8 @@ const inspectionIds=Object.values(phaseOneMaps).flatMap(map=>
   [...map.npcs,...map.scenes].filter(point=>inspectionKinds.has(point.kind)).map(point=>point.id));
 const knownFlags=new Set([
   'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-village',
-  'mary-first','mary-purified','mary-reward','mary-spiritstone','rangers',...inspectionIds,
+  'mary-first','mary-purified','mary-reward','mary-spiritstone',
+  'rangers','robert-purified','henry-first','henry-purified',...inspectionIds,
 ]);
 const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
 const berryIds=new Set(Object.values(phaseOneMaps).flatMap(map=>
@@ -166,11 +168,40 @@ function mary(state) {
   return show(state,lines.maryRepeat,{dismissible:true});
 }
 
+function robert(state) {
+  if(state.radiantUnlocked){
+    return hasFlag(state,'robert-purified')?
+      show(state,rangerLines.robertPurifiedRepeat,{dismissible:true}):
+      show(state,rangerLines.robertPurified,{flags:['robert-purified']});
+  }
+  return hasFlag(state,'rangers')?
+    show(state,rangerLines.robertRepeat,{dismissible:true}):
+    show(state,rangerLines.robertFirst,{flags:['rangers']});
+}
+
+function henry(state) {
+  const met=hasFlag(state,'henry-first');
+  if(state.radiantUnlocked){
+    if(hasFlag(state,'henry-purified'))return show(state,rangerLines.henryPurifiedRepeat,{dismissible:true});
+    return show(state,met?rangerLines.henryPurifiedKnown:rangerLines.henryPurifiedNew,{flags:['henry-purified']});
+  }
+  const consulted=hasFlag(state,'rangers');
+  if(met)return show(state,consulted?rangerLines.henryRepeatAfter:rangerLines.henryRepeatBefore,{dismissible:true});
+  return show(state,consulted?rangerLines.henryFirstAfter:rangerLines.henryFirstBefore,{flags:['henry-first']});
+}
+
 export function interactWoodland(state,target) {
   if(target.id==='hazel')return hazel(state);
   if(target.id==='grayson')return grayson(state);
   if(target.id==='trail-keeper')return trailKeeper(state);
   if(target.id==='mary')return mary(state);
+  if(target.id==='robert')return robert(state);
+  if(target.id==='henry')return henry(state);
+  if(target.id==='george')return show(state,state.radiantUnlocked?rangerLines.georgePurified:rangerLines.georgeFirst,{dismissible:true});
+  if(target.id==='martha')return show(state,state.radiantUnlocked?rangerLines.marthaPurified:rangerLines.marthaFirst,{dismissible:true});
+  if(target.id==='campfire')return show(state,rangerLines.campfire,{dismissible:true});
+  if(target.id==='camp-map-table')return show(state,rangerLines.mapTable,{dismissible:true});
+  if(target.id==='camp-sign')return show(state,rangerLines.campSign,{dismissible:true});
   switch(target.kind){
     case 'boundary': return stopAtWoodlandBoundary(state,target,state.facing);
     case 'herbs': return show(state,[narrate('Medicinal herbs grow near the brook.')],{dismissible:true});

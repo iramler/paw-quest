@@ -1,4 +1,4 @@
-// Terrain rows and coordinates from the detailed map drafts at b10e4ae.
+// Terrain rows and coordinates from the detailed woodland drafts at b10e4ae and the encampment at c9b5fa5.
 export default {
   "woodland_entrance": {
     "rows": [
@@ -136,6 +136,54 @@ export default {
       [23, 10],
       [24, 12],
       [26, 12]
+    ]
+  },
+  "ranger_encampment": {
+    "rows": [
+      "############################",
+      "############################",
+      "############################",
+      "############################",
+      "#############g##############",
+      "#########ggggggggg##########",
+      "#######ggxxxgggxxxgg########",
+      "######gggxxxgggxxxggg#######",
+      "#####ggggxxxgggxxxxggg######",
+      "####ggggxgggggggggggggg#####",
+      "#ggxgggggggggggggggxxgg#####",
+      "#ppppppxppppppggggggxgg#####",
+      "pppppppppppppppxgggggggg####",
+      "#ppppppppppppppgggggggg#####",
+      "#gggggxxxxggpppggxxxggg#####",
+      "####ggxxxgggpppgxxxxggg#####",
+      "#####gxxxxggpppggxxxgg######",
+      "######ggggggpppgggggg#######",
+      "#######gggggpppggggg########",
+      "#########gggpppggg##########",
+      "###########gpppg############",
+      "###########gpppg############",
+      "###########gpppg############",
+      "#############p##############"
+    ],
+    "transitions": [
+      {"id": "T2", "local": [0, 12], "destination_zone": "1", "destination_local": [47, 12]},
+      {"id": "T5", "local": [13, 23], "destination_zone": "4", "global_tile_pair": [[61, 23], [61, 24]]}
+    ],
+    "objects": [
+      {"id": "TENT1", "name": "Ranger tent A", "kind": "tent", "tiles": [[9, 6], [10, 6], [11, 6], [9, 7], [10, 7], [11, 7], [9, 8], [10, 8], [11, 8]], "approach": null},
+      {"id": "TENT2", "name": "Ranger tent B", "kind": "tent", "tiles": [[15, 6], [16, 6], [17, 6], [15, 7], [16, 7], [17, 7], [15, 8], [16, 8], [17, 8]], "approach": null},
+      {"id": "TENT3", "name": "Gatherer tent A", "kind": "tent", "tiles": [[6, 14], [7, 14], [8, 14], [6, 15], [7, 15], [8, 15], [6, 16], [7, 16], [8, 16]], "approach": null},
+      {"id": "TENT4", "name": "Gatherer tent B", "kind": "tent", "tiles": [[17, 14], [18, 14], [19, 14], [17, 15], [18, 15], [19, 15], [17, 16], [18, 16], [19, 16]], "approach": null},
+      {"id": "FIRE", "name": "Campfire", "kind": "inspect", "tiles": [[15, 12]], "approach": [14, 12]},
+      {"id": "MAP", "name": "Map table", "kind": "inspect", "tiles": [[19, 10], [20, 10]], "approach": [19, 11]},
+      {"id": "SIGN", "name": "Directional sign", "kind": "inspect", "tiles": [[3, 10]], "approach": [3, 11]},
+      {"id": "CR1", "name": "Supply crate", "kind": "crate", "tiles": [[8, 9]], "approach": null},
+      {"id": "CR2", "name": "Supply crate", "kind": "crate", "tiles": [[18, 8]], "approach": null},
+      {"id": "CR3", "name": "Supply crate", "kind": "crate", "tiles": [[9, 16]], "approach": null},
+      {"id": "ROB", "name": "Robert", "kind": "npc", "tiles": [[7, 11]], "approach": [7, 12], "sprite": "goat", "required": true},
+      {"id": "HEN", "name": "Henry", "kind": "npc", "tiles": [[20, 11]], "approach": [20, 12], "sprite": "buck"},
+      {"id": "GEO", "name": "George", "kind": "npc", "tiles": [[9, 14]], "approach": [10, 14], "sprite": "beaver-a"},
+      {"id": "MAR", "name": "Martha", "kind": "npc", "tiles": [[16, 15]], "approach": [15, 15], "sprite": "chipmunk"}
     ]
   }
 };
