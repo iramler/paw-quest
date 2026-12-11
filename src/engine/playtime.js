@@ -28,6 +28,11 @@ export function createPlaytimeClock({now=()=>performance.now(),maxGapMs=2000}={}
     // Long frame gaps cover OS sleep and browser freezes that send no event.
     if(elapsed>0&&elapsed<=maxGapMs)totalMs=Math.min(Number.MAX_SAFE_INTEGER,totalMs+elapsed);
   }
+  function complete(chapter) {
+    tick();
+    completedChapters[chapter]??=Math.floor(totalMs);
+    return completedChapters[chapter];
+  }
   return {
     tick,
     load(saved) {
@@ -43,13 +48,10 @@ export function createPlaytimeClock({now=()=>performance.now(),maxGapMs=2000}={}
       tick();
       return Math.floor(totalMs);
     },
-    complete(chapter) {
-      tick();
-      completedChapters[chapter]??=Math.floor(totalMs);
-      return completedChapters[chapter];
-    },
-    snapshot() {
-      tick();
+    complete,
+    snapshot({completeChapter}={}) {
+      if(completeChapter===undefined)tick();
+      else complete(completeChapter);
       return {totalMs:Math.floor(totalMs),completedChapters:{...completedChapters}};
     },
   };

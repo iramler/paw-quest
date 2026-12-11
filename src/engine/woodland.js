@@ -1,5 +1,5 @@
 import {caveSpring,caveSpringCheckpoint} from '../data/gaunt-cave.js';
-import {maps} from '../data/willowbrook.js';
+import {mapsForEdition} from '../data/game-editions.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
 import {applyUpgrade, heal} from './calculations.js';
@@ -41,18 +41,20 @@ function setThreshold(counter,table,pace) {
 }
 
 export function recordTravel(previous,next,data) {
+  const maps=mapsForEdition(next.edition);
   const before=maps[previous.mapId].zone??null;
   const zone=maps[next.mapId].zone??null;
   if (before!==zone) {
     return {state:{...next,springs:{},encounter:emptyCounter(zone,previous.encounter.seed)},encounter:null};
   }
-  const region=maps[next.mapId].region;
-  if (!region||previous.mapId!==next.mapId||previous.steps===next.steps) return {state:next,encounter:null};
+  const map=maps[next.mapId];
+  const region=map.region;
+  if (!region||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
+    return {state:next,encounter:null};
   const table=data.encounters[region];
   let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table,next.radiantUnlocked?encounterPace.afterGaunt:encounterPace.beforeGaunt) : next.encounter;
   // Keep the saved whole-step unit, including existing checkpoints and
   // thresholds. Regions can lower main-trail credit; side paths add one.
-  const map=maps[next.mapId];
   const main=map.mainTrail?.[next.y]?.[next.x];
   const ticks=(counter.trailQuarter??0)+(main?map.mainTrailCredit:4);
   const trailQuarter=ticks%4;
@@ -73,6 +75,7 @@ export function beginEncounter(state,encounter,data,{bossStory=false}={}) {
 }
 
 export function finishEncounter(state,battle,guardId) {
+  const maps=mapsForEdition(state.edition);
   if (battle.outcome==='active') throw new Error('Finish the battle before returning to exploration');
   const victories=battle.outcome==='victory';
   const bestiary=new Map(state.bestiary.map(entry=>[entry.id,entry]));

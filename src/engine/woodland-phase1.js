@@ -1,0 +1,244 @@
+import {applyUpgrade} from './calculations.js';
+import {enhancementCue} from '../data/stat-enhancements.js';
+import {narrate} from '../data/dialogue.js';
+import {woodlandLines as lines} from '../data/woodland-phase1-dialogue.js';
+import {rangerLines} from '../data/ranger-encampment-dialogue.js';
+import {boarGuard,brooksideId,entranceId,phaseOneMaps} from '../data/woodland-phase1.js';
+
+const say=(actor,text)=>[actor,text];
+const hasFlag=(state,flag)=>state.woodland.flags.includes(flag);
+const hasFollower=(state,id)=>state.followers.some(follower=>follower.id===id);
+const show=(state,pages,{flags=[],scene, next=null, dismissible=false}={})=>({
+  ...state,dialogue:{lines:pages,page:0,next,woodlandFlags:flags,woodlandScene:scene,dismissible},
+});
+const mark=(state,...flags)=>{
+  const added=flags.filter(flag=>!hasFlag(state,flag));
+  return added.length?{...state,woodland:{...state.woodland,flags:[...state.woodland.flags,...added]}}:state;
+};
+
+const inspectionKinds=new Set(['oak','rock','scene','tree']);
+const inspectionIds=Object.values(phaseOneMaps).flatMap(map=>
+  [...map.npcs,...map.scenes].filter(point=>inspectionKinds.has(point.kind)).map(point=>point.id));
+const knownFlags=new Set([
+  'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-village',
+  'mary-first','mary-purified','mary-reward','mary-spiritstone',
+  'rangers','robert-purified','henry-first','henry-purified',...inspectionIds,
+]);
+const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
+const berryIds=new Set(Object.values(phaseOneMaps).flatMap(map=>
+  map.npcs.filter(point=>point.kind==='berry').map(point=>point.id)));
+
+export function readWoodlandProgress(progress) {
+  const valid=(items,allowed)=>Array.isArray(items)&&new Set(items).size===items.length&&items.every(id=>allowed.has(id));
+  const flags=Array.isArray(progress?.flags)?progress.flags.map(id=>inspectionAliases.get(id)??id):null;
+  if(!valid(flags,knownFlags)||!valid(progress?.harvested,berryIds)){
+    throw new Error('Invalid woodland progress.');
+  }
+  return {flags,harvested:progress.harvested};
+}
+
+export function awardEnhancement(state,id,data) {
+  const item=enhancementCue('upgrade:'+id+':award');
+  if(!item||state.treasures.includes(id)||!state.party.some(hero=>hero.id===item.recipient))return state;
+  const {recipient,stat,tier}=item;
+  return {...state,treasures:[...state.treasures,id],party:state.party.map(hero=>
+    hero.id===recipient?applyUpgrade(hero,data.characters[recipient],stat,tier,data.balance,{anyStat:true}):hero)};
+}
+
+export function harvestBerry(state,id) {
+  if(!berryIds.has(id)||state.woodland.harvested.includes(id))return state;
+  return {
+    ...state,woodland:{...state.woodland,harvested:[...state.woodland.harvested,id]},
+    party:state.party.map(hero=>hero.hp>0&&hero.hp<hero.stats.hp?{...hero,hp:hero.hp+1}:hero),
+  };
+}
+
+export function finishWoodlandDialogue(state,dialogue) {
+  return mark(state,...(dialogue.woodlandFlags??[]));
+}
+
+export function canCollectSpiritstone(state) {
+  return state.mapId===brooksideId&&state.scriptedDefeats.includes(boarGuard)&&
+    !state.treasures.includes('spiritstone')&&state.party.some(hero=>hero.id==='halo');
+}
+
+export function woodlandTarget(state,map,x,y) {
+  const boundary=map.boundaries.find(point=>point.x===x&&point.y===y);
+  if(boundary)return {...boundary,kind:'boundary'};
+  const herb=map.herbs.find(([hx,hy])=>hx===x&&hy===y);
+  if(herb)return {id:'herbs',kind:'herbs',name:'Medicinal herbs'};
+  if(map.terrain[y]?.[x]==='t')return map.npcs.find(point=>point.kind==='tree');
+  return map.scenes.find(scene=>!hasFlag(state,scene.id)&&
+    state.x===scene.x&&state.y===scene.y);
+}
+
+export const boundaryMessage=point=>point.name+' is beyond this phase’s playable area.';
+
+export function stopAtWoodlandBoundary(state,point,facing) {
+  return show({...state,facing},[narrate(boundaryMessage(point))],{dismissible:true});
+}
+
+function trailKeeper(state) {
+  const met=hasFlag(state,'trail-first')||hasFlag(state,'trail-rangers');
+  if(state.radiantUnlocked){
+    if(hasFlag(state,'trail-purified'))return show(state,lines.trailPurifiedRepeat,{dismissible:true});
+    const full=met&&hasFollower(state,'angel')&&hasFollower(state,'halo');
+    return show(state,full?lines.trailPurified:lines.trailPurified.slice(0,4),{flags:['trail-purified']});
+  }
+  if(hasFlag(state,'rangers'))return show(state,lines.trailRangers,{flags:['trail-rangers']});
+  return hasFlag(state,'trail-first')?show(state,lines.trailRepeat,{dismissible:true}):
+    show(state,lines.trailFirst,{flags:['trail-first']});
+}
+
+function grayson(state) {
+  if(state.radiantUnlocked){
+    if(hasFlag(state,'grayson-village'))return show(state,lines.graysonVillageRepeat,{dismissible:true});
+    const meeting=hasFlag(state,'grayson-woodland')?lines.graysonMet:lines.graysonNew;
+    const pages=hasFollower(state,'halo')&&hasFollower(state,'angel')?meeting:
+      [...lines.graysonVillageRepeat];
+    return show(state,pages,{flags:['grayson-village']});
+  }
+  if(hasFlag(state,'grayson-woodland'))return show(state,lines.graysonRepeat,{dismissible:true});
+  return show(state,[...lines.graysonFirst.slice(0,10),lines.graysonFirst[hasFlag(state,'rangers')?11:10],
+    lines.graysonFirst[12]],{flags:['grayson-woodland']});
+}
+
+function hazel(state) {
+  if(state.radiantUnlocked){
+    const hasBoth=hasFollower(state,'halo')&&hasFollower(state,'angel');
+    return show(state,hasBoth?lines.hazelPurified:lines.hazelPurified.slice(6),{dismissible:true});
+  }
+  if(state.quest==='opening')return show(state,lines.hazelBefore,{dismissible:true});
+  if(hasFollower(state,'halo'))return show(state,lines.hazelHalo,{dismissible:true});
+  // Keep the existing hint and bush activation in the village quest.
+  return null;
+}
+
+const introduction=[
+  say('mary','I found a Spiritstone in a clearing nearby.'),
+  say('mary', "It's a rare magical stone that strengthens one's magical reserves."),
+];
+const strongerMonster=say('mary','A particularly strong monster is still near the stone. Be careful if you go that way.');
+const safeToCollect=lines.maryPurifiedRepeat[2];
+
+function mary(state) {
+  const first=!hasFlag(state,'mary-first');
+  const purified=!!state.radiantUnlocked;
+  const defeated=state.scriptedDefeats.includes(boarGuard);
+  const collected=state.treasures.includes('spiritstone');
+  const known=hasFlag(state,'mary-spiritstone');
+  const flags=first?['mary-first']:[];
+  let pages;
+  const introduce=()=>{
+    flags.push('mary-spiritstone');
+    return introduction;
+  };
+  if(purified){
+    const both=hasFollower(state,'angel')&&hasFollower(state,'halo');
+    if(first){
+      pages=both?lines.maryNewPurified:lines.maryNewPurified.slice(4);
+      flags.push('mary-purified');
+    } else if(!hasFlag(state,'mary-purified')){
+      pages=both?lines.maryPurified.slice(0,9):lines.maryPurified.filter((_,index)=>[0,1,7,8].includes(index));
+      flags.push('mary-purified');
+    } else {
+      pages=lines.maryPurifiedRepeat.slice(0,1);
+    }
+    if(collected)return show(state,pages,{flags,dismissible:!flags.length});
+    if(!known)return show(state,[...pages,...introduce(), defeated?safeToCollect:strongerMonster],{flags});
+    const prompt=defeated?[safeToCollect]:flags.includes('mary-purified')?lines.maryPurified.slice(9):[lines.maryPurifiedRepeat[1]];
+    return show(state,[...pages,...prompt],{flags,dismissible:!flags.length});
+  }
+  if(first){
+    const warned=['trail-first','grayson-woodland','rangers'].some(flag=>hasFlag(state,flag));
+    pages=[...lines.maryFirst.slice(0,6),...lines.maryFirst.slice(warned?6:8,warned?8:10)];
+    if(collected){
+      flags.push('mary-reward');
+      return show(state,[...pages,...lines.maryNewReward],{flags});
+    }
+    if(defeated)return show(state,[...pages,...introduce(),...lines.maryGuardCleared],{flags});
+    flags.push('mary-spiritstone');
+    return show(state,[...pages,...lines.maryFirst.slice(10)],{flags});
+  }
+  if(collected){
+    if(hasFlag(state,'mary-reward'))return show(state,lines.maryReward.slice(-1),{dismissible:true});
+    return show(state,lines.maryReward,{flags:['mary-reward']});
+  }
+  if(defeated)return show(state,lines.maryGuardCleared,{dismissible:true});
+  return show(state,lines.maryRepeat,{dismissible:true});
+}
+
+function robert(state) {
+  if(state.radiantUnlocked){
+    return hasFlag(state,'robert-purified')?
+      show(state,rangerLines.robertPurifiedRepeat,{dismissible:true}):
+      show(state,rangerLines.robertPurified,{flags:['robert-purified']});
+  }
+  return hasFlag(state,'rangers')?
+    show(state,rangerLines.robertRepeat,{dismissible:true}):
+    show(state,rangerLines.robertFirst,{flags:['rangers']});
+}
+
+function henry(state) {
+  const met=hasFlag(state,'henry-first');
+  if(state.radiantUnlocked){
+    if(hasFlag(state,'henry-purified'))return show(state,rangerLines.henryPurifiedRepeat,{dismissible:true});
+    return show(state,met?rangerLines.henryPurifiedKnown:rangerLines.henryPurifiedNew,{flags:['henry-purified']});
+  }
+  const consulted=hasFlag(state,'rangers');
+  if(met)return show(state,consulted?rangerLines.henryRepeatAfter:rangerLines.henryRepeatBefore,{dismissible:true});
+  return show(state,consulted?rangerLines.henryFirstAfter:rangerLines.henryFirstBefore,{flags:['henry-first']});
+}
+
+export function interactWoodland(state,target) {
+  if(target.id==='hazel')return hazel(state);
+  if(target.id==='grayson')return grayson(state);
+  if(target.id==='trail-keeper')return trailKeeper(state);
+  if(target.id==='mary')return mary(state);
+  if(target.id==='robert')return robert(state);
+  if(target.id==='henry')return henry(state);
+  if(target.id==='george')return show(state,state.radiantUnlocked?rangerLines.georgePurified:rangerLines.georgeFirst,{dismissible:true});
+  if(target.id==='martha')return show(state,state.radiantUnlocked?rangerLines.marthaPurified:rangerLines.marthaFirst,{dismissible:true});
+  if(target.id==='campfire')return show(state,rangerLines.campfire,{dismissible:true});
+  if(target.id==='camp-map-table')return show(state,rangerLines.mapTable,{dismissible:true});
+  if(target.id==='camp-sign')return show(state,rangerLines.campSign,{dismissible:true});
+  switch(target.kind){
+    case 'boundary': return stopAtWoodlandBoundary(state,target,state.facing);
+    case 'herbs': return show(state,[narrate('Medicinal herbs grow near the brook.')],{dismissible:true});
+    case 'berry': {
+      const updated=harvestBerry(state,target.id);
+      return updated===state?show(state,[narrate('The berries have already been picked.')],{dismissible:true}):
+        show(updated,[narrate('The party shares the berries. Each living party member recovers up to 1 HP.')],{next:'woodland-berry'});
+    }
+    case 'sign': return show(state,[
+      narrate('The wooden sign points toward three destinations.'),
+      say('','East — Ranger Encampment · West — Willowbrook Village · South — Brookside Trail'),
+    ],{dismissible:true});
+    case 'oak':
+    case 'rock':
+    case 'scene':
+    case 'tree': {
+      const scene=target.kind==='tree'?'fallenTree':target.kind==='scene'?'reflection':target.kind;
+      if(!hasFollower(state,'halo')||state.radiantUnlocked||hasFlag(state,target.id)){
+        const repeat=lines[scene+'Repeat']??[narrate(scene==='fallenTree'?'Moss and tiny mushrooms cover the fallen tree.':'The brook flows quietly past the bank.')];
+        return show(state,repeat,{dismissible:true});
+      }
+      return show(state,lines[scene],{flags:[target.id],
+        scene:{id:scene,x:target.x,y:target.y}});
+    }
+    case 'stone':
+      if(!canCollectSpiritstone(state))return state;
+      return show(state,[lines.spiritstone[0],lines.spiritstone[hasFlag(state,'mary-spiritstone')?1:2],
+        ...lines.spiritstone.slice(3)],{next:'woodland-spiritstone',
+        scene:{id:'spiritstone',x:target.x,y:target.y}});
+    default: return null;
+  }
+}
+
+export function woodlandObjective(state) {
+  if(state.quest==='looking')return 'Find someone in Willowbrook Village who needs help.';
+  if(state.quest==='tipped')return 'Investigate the rustling bush by Hazel’s house in southwest Willowbrook Village.';
+  if(state.quest!=='ready')return null;
+  return hasFlag(state,'rangers')?'Find Gaunt’s cave and ask him about the missing Flying Wibble.':
+    'Ask the rangers at their encampment for help finding the missing Flying Wibble.';
+}

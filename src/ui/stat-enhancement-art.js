@@ -27,7 +27,7 @@ export function drawEnhancement(ctx,frame,cast,tile) {
   if (!active) return;
   const recipient=cast.find(actor=>actor.id===frame.recipient);
   const hand=frame.phase==='present'&&recipient?Math.sign(recipient.x-active.x)*.24:0;
-  const x=(active.x+.5+hand)*tile,y=(active.y+.24)*tile;
+  const x=(active.x+.5+hand)*tile,y=(active.y+.24-(active.altitude??0))*tile;
   const p=frame.progress;
   ctx.save();
   if (p<.3) {
@@ -38,7 +38,10 @@ export function drawEnhancement(ctx,frame,cast,tile) {
     ctx.arc(x,y,5+glow*11,0,Math.PI*2);
     ctx.fill();
     ctx.globalAlpha=1;
-    ctx.fillRect(x-2,y-3,4,6);
+    if(frame.shape==='diamond'){
+      ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+4,y);ctx.lineTo(x,y+5);ctx.lineTo(x-4,y);
+      ctx.closePath();ctx.fill();
+    }else ctx.fillRect(x-2,y-3,4,6);
     ctx.fillStyle='#fff4ca';
     ctx.fillRect(x-1,y-2,2,2);
   } else if (p<1) {

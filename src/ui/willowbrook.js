@@ -1,3 +1,8 @@
+import {dataForEdition,mapsForEdition,progressionKey} from '../data/game-editions.js';
+import {boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
+import {woodlandObjective} from '../engine/woodland-phase1.js';
+import {stageWoodlandDialogue,woodlandSceneHold} from './woodland-staging.js';
+import {placeWoodlandPlaytest,woodlandDestinations,woodlandPlaytestStates,woodlandPlaytestFixture} from './woodland-playtest.js';
 import {bestiaryDisclosure} from '../data/bestiary.js';
 import {createPlaytimeClock,formatPlaytime} from '../engine/playtime.js';
 import {cumulativeXp} from '../engine/calculations.js';
@@ -18,7 +23,7 @@ import {enhancementCue} from '../data/stat-enhancements.js';
 import {enhancementDuration,enhancementFrame} from './stat-enhancement-art.js';
 import {renderDialogueText} from './dialogue.js';
 import {createDialoguePortrait,preloadDialoguePortraits} from './dialogue-portrait.js';
-import {maps,buckAside} from '../data/willowbrook.js';
+import {buckAside} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 import {
   difficulties, objectives, people, newGame, dialogueChoices, findTarget,
@@ -50,6 +55,9 @@ const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
 const dialogueCopy=dialogue.querySelector('.dialogue-copy');
 const showPortrait=createDialoguePortrait(byId('portrait'));
 const game=document.querySelector('main');
+const edition=game.hasAttribute('data-chapter-one-redesign')?woodlandEdition:undefined;
+const maps=mapsForEdition(edition);
+const saveOptions={edition};
 const touchMedia=matchMedia('(any-pointer:coarse) and (orientation:landscape)');
 let virtualPad, touchHidden=false;
 const controls={
@@ -73,9 +81,12 @@ const comparisonPage=document.querySelector('[data-visual-comparison]');
 const devMode=!comparisonPage&&new URLSearchParams(location.search).get('dev')==='1';
 let previewTerrain='lower', pendingApproach;
 const approachImages={};
-const settingsKey=devMode?'paw-quest.dev.settings':comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
+const settingsKey=devMode?(edition?'paw-quest.chapter1.dev.settings':'paw-quest.dev.settings'):
+  comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
-const saveKey=slot=>(devMode?'paw-quest.dev.':comparisonPage?'paw-quest.visual.'+(comparisonVisit?'visit.':''):'paw-quest.')+'save.'+slot;
+const saveKey=slot=>progressionKey(slot,{
+  edition,development:devMode,visual:!!comparisonPage,visit:comparisonVisit,
+});
 const battleStore=createBattleContinuationStore(()=>window.indexedDB,saveKey('battle-continuation'));
 const activeMaps={...maps};
 const playtime=createPlaytimeClock();
@@ -202,7 +213,7 @@ function enterGame(nextState) {
   playtime.setActive(!gameSuspended&&!document.hidden);
   state=previous=nextState.encounter.seed===undefined
     ? {...nextState,encounter:{...nextState.encounter,seed:encounterSeed()}} : nextState;
-  activeMaps.middle={...maps.middle,npcs:maps.middle.npcs.filter(n=>!n.guard||!state.scriptedDefeats.includes(n.id))};
+  if(!edition)activeMaps.middle={...maps.middle,npcs:maps.middle.npcs.filter(n=>!n.guard||!state.scriptedDefeats.includes(n.id))};
   delay=movementDelay(settings.movement);
   started=performance.now()-delay;
   walkStarted=null;
@@ -215,12 +226,12 @@ function enterGame(nextState) {
   renderDialogue();
 }
 let autoStatusAt=-Infinity, autoStatusTimer;
-function timedSave(snapshot) {
-  return serializeSave({...snapshot,playtime:playtime.snapshot()});
+function timedSave(snapshot,clockSnapshot=playtime.snapshot()) {
+  return serializeSave({...snapshot,playtime:clockSnapshot});
 }
-function save(slot,snapshot=state,{quiet=false}={}) {
+function save(slot,snapshot=state,{quiet=false,clockSnapshot}={}) {
   try {
-    const envelope=JSON.parse(timedSave(snapshot));
+    const envelope=JSON.parse(timedSave(snapshot,clockSnapshot));
     envelope.savedAt=new Date().toISOString();
     if(devMode)envelope.development=true;
     localStorage.setItem(saveKey(slot),JSON.stringify(envelope));
@@ -240,7 +251,7 @@ function save(slot,snapshot=state,{quiet=false}={}) {
 function saveRecord(slot) {
   try {
     const raw=localStorage.getItem(saveKey(slot));
-    return raw?{game:parseSave(raw,data),raw,savedAt:JSON.parse(raw).savedAt}:null;
+    return raw?{game:parseSave(raw,data,saveOptions),raw,savedAt:JSON.parse(raw).savedAt}:null;
   } catch {
     return null;
   }
@@ -250,7 +261,7 @@ function downloadSave(raw,label) {
   const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
   const link=document.createElement('a');
   link.href=url;
-  link.download='paw-quest-'+label+'.json';
+  link.download=(edition?'paw-quest-chapter1-':'paw-quest-')+label+'.json';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -262,7 +273,7 @@ function latestAutosave() {
 async function readBattleContinuation() {
   const raw=await battleStore.read();
   if(raw===undefined)return {raw};
-  try {return {raw,valid:decodeBattleContinuation(raw,data)};}
+  try {return {raw,valid:decodeBattleContinuation(raw,data,saveOptions)};}
   catch {return {raw,invalid:true};}
 }
 async function resumeAdventure({raw,valid}) {
@@ -304,7 +315,7 @@ function title() {
   const h=document.createElement('h1');
   h.textContent='Paw Quest';
   panel.append(h);
-  line(comparison?'Willowbrook visual sandbox':'Chapter 1 · Willowbrook');
+  line(comparison?'Willowbrook visual sandbox':edition?'Chapter 1 · Woodland development preview':'Chapter 1 · Willowbrook');
   const actions=row();
   if (stored('auto')) button('Continue',latestAutosave,actions);
   button('New Game',requestNewGame,actions);
@@ -329,7 +340,7 @@ function title() {
   }).catch(()=>{ /* Ordinary saves still work if private battle storage is unavailable. */ });
 }
 function requestNewGame() {
-  const start=()=>loadGame(newGame(data));
+  const start=()=>loadGame(newGame(data,'normal',edition));
   if (!stored('auto')) {start();return;}
   show('replace-auto');
   heading('Start a new game?',title);
@@ -415,7 +426,7 @@ function slots(writing,fromTitle=false) {
         const raw=await file.text();
         if(!devMode&&JSON.parse(raw).development)throw Error('This save belongs to Playtest tools.');
         recentBattle=null;
-        loadGame(parseSave(raw,data));
+        loadGame(parseSave(raw,data,saveOptions));
         inform('Save imported.');
       } catch (error) {inform(error.message);}
     };
@@ -447,11 +458,14 @@ function submenu(entry) {
   }
   if(entry==='Journal') {
     line('Current quest');
-    line(chapterObjective(state)??objectives[state.quest]);
+    const finale=chapterObjective(state);
+    const journal=edition?finale?.replace('Willowbrook and the trail','Willowbrook Village and the woodland')
+      ?.replace('back to Willowbrook.','back to Willowbrook Village.')??woodlandObjective(state):finale;
+    line(journal??objectives[state.quest]);
     line('Completed quests');
     if(state.quest==='ready')line('Helped Halo and returned to Whiskerpaw together.');
     if(state.radiantUnlocked)line('Purified Gaunt and rescued Angel.');
-    if(state.finale==='report'||reportedToElder(state))line('Brought Angel to Willowbrook.');
+    if(state.finale==='report'||reportedToElder(state))line(edition?'Brought Angel to Willowbrook Village.':'Brought Angel to Willowbrook.');
     if(reportedToElder(state))line('Reported to Elder Whiskerpaw.');
     if(['bedtime','complete'].includes(state.finale))line('Spoke with Lyra’s parents.');
     if(state.finale==='complete')line('Chapter 1 Complete');
@@ -574,16 +588,27 @@ function playtestMenu(){
   const form=row();
   const label=document.createElement('label'), level=document.createElement('input');
   level.type='number';level.min=1;level.max=Math.min(data.balance.chapterCap,data.balance.globalCap);
-  level.value=state?.party[0].level??1;
+  level.value=state?.party[0].level??(edition?5:1);
   label.append('Party level ',level);
   form.append(label);
-  const current=()=>state?.quest==='ready'?state:playtestParty(data);
+  const current=()=>state?.quest==='ready'?state:playtestParty(data,edition);
   button('Set level',()=>{
     const original=current(), next=levelPlaytestParty(original,level.valueAsNumber,data);
     if(next===original){inform('Enter a whole level within the displayed range.');return;}
-    if(fromTitle)loadGame(placePlaytestParty(next,'village'));
+    if(fromTitle)loadGame((edition?placeWoodlandPlaytest:placePlaytestParty)(next,'village'));
     else enterGame(next);
   },form);
+  if(edition){
+    for(const [key,label] of woodlandPlaytestStates)button(label,()=>{
+      recentBattle=null;
+      loadGame(woodlandPlaytestFixture(data,key,level.valueAsNumber));
+    });
+    for(const id of Object.keys(woodlandDestinations))button('Go to '+maps[id].name,()=>{
+      const original=state&&(state.quest==='ready'||!maps[id].zone)?state:current();
+      enterGame(placeWoodlandPlaytest(original,id));
+    });
+    return;
+  }
   encounterPreviewControls();
   if(!comparisonPage){
     button('Preview encounter cue',()=>openingAudio.play('encounter'));
@@ -704,6 +729,7 @@ function renderDialogue() {
   renderDialogueText(byId('line'),page);
   const upgrade=enhancementCue(effect);
   if (upgrade) dialogueHold=enhancementDuration(upgrade.phase,reducedMotion.matches);
+  if(lastDialogue.woodlandScene)dialogueHold=Math.max(dialogueHold,woodlandSceneHold(effect,reducedMotion.matches));
   if (['halo-approach','purify-charge','purify-strike','angel-joins'].includes(effect)&&!reducedMotion.matches) dialogueHold=390;
   if (['buck-step','recovery-dark','recovery-gold','recovery-wake'].includes(effect)&&!reducedMotion.matches)dialogueHold=390;
   if(effect==='recruited'&&state.party.some(hero=>hero.id==='halo'))openingAudio.play('recruit');
@@ -744,7 +770,7 @@ function act(selection) {
       state.dialogue&&performance.now()-dialogueSince<dialogueHold) return;
   const target=!state.dialogue&&findTarget(state,activeMaps);
   if(target?.guard||target?.id==='boar_treasure'&&!state.scriptedDefeats.includes('guard_boar')){
-    startBattle(data.encounters.guard_boar,'guard_boar');
+    startBattle(data.encounters[boarGuard],boarGuard);
     return;
   }
   const before=state;
@@ -779,15 +805,15 @@ function finishInteraction(before,next,selection) {
     return;
   }
   if (!state.dialogue&&before.finale!==state.finale) {
-    if(state.finale==='complete')playtime.complete(state.chapter);
+    const completion=state.finale==='complete'?playtime.snapshot({completeChapter:state.chapter}):undefined;
     syncMusic();
-    save('auto');
-    if (state.finale==='complete') {
+    save('auto',state,{clockSnapshot:completion});
+    if (completion) {
       show('chapter-complete');
       const title=document.createElement('h1');
       title.textContent='Chapter 1 Complete';
       panel.append(title);
-      line('Completed in '+formatPlaytime(playtime.snapshot().completedChapters[state.chapter]));
+      line('Completed in '+formatPlaytime(completion.completedChapters[state.chapter]));
       openingAudio.play('complete');
       button('Continue exploring',()=>enterGame(state));
       return;
@@ -802,7 +828,8 @@ function finishInteraction(before,next,selection) {
   }
   if (state.dialogue) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
-      before.difficulty!==state.difficulty || before.conversations!==state.conversations || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
+      before.difficulty!==state.difficulty || before.conversations!==state.conversations ||
+      before.woodland!==state.woodland || ['woodland-berry','woodland-spiritstone'].includes(before.dialogue?.next) || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
       (Object.hasOwn(springCheckpoints,before.dialogue?.next)||['spring-report','treasure',caveTreasure].includes(before.dialogue?.next)) || ['rest','bedtime'].includes(before.dialogue?.choice)&&selection===0 || before.dialogue?.next==='recovery-finished')) save('auto');
   renderDialogue();
 }
@@ -1162,6 +1189,7 @@ function frame(now) {
   }
   stageFinale(map,current,cast,effect,beat);
   stageBedtime(current,cast,beat);
+  stageWoodlandDialogue(map,current,cast,dialogueElapsed,reducedMotion.matches);
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
     enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches);
@@ -1191,7 +1219,7 @@ function rememberMovementKeys(){
 function beginRegularEncounter(encounter,restore){
   if(comparisonPage||settings.encounterIntroduction==='classic'||reducedMotion.matches)
     return startBattle(encounter,undefined,undefined,restore);
-  const map=activeMaps[state.mapId];
+  const map=mapForState(state,activeMaps);
   const plan=planEncounterIntro(encounter,map,state,explorationView(map,state.mapId,state.x,state.y),id=>!!approachImages[id]);
   if(!plan)return startBattle(encounter,undefined,undefined,restore);
   rememberMovementKeys();
@@ -1229,7 +1257,7 @@ function mountBattle({battle,rng,guardId,encounterId},restore,resume) {
       save:(snapshot,expected)=>{
         const game={...state,playtime:playtime.snapshot()};
         const raw=encodeBattleContinuation({game,guardId,encounterId,...snapshot});
-        decodeBattleContinuation(raw,data);
+        decodeBattleContinuation(raw,data,saveOptions);
         return battleStore.save(raw,expected);
       },
       quit:title,
@@ -1242,7 +1270,8 @@ function mountBattle({battle,rng,guardId,encounterId},restore,resume) {
       if(next.dialogue?.checkpoint)save('auto',next.dialogue.checkpoint);
       else if(!next.dialogue)save('auto',next);
       if (battle.outcome==='defeat'&&!next.dialogue) inform('You wake fully recovered at your resting place. Your progress is safe.');
-      if (guardId&&battle.outcome==='victory') inform('The boar shakes off the shadow and trots away.');
+      if (guardId&&battle.outcome==='victory') inform(edition?'The boar retreats from the clearing.':
+        'The boar shakes off the shadow and trots away.');
     }});
 }
 try {
@@ -1263,7 +1292,8 @@ try {
       approachImages[id]=image;
     }).catch(()=>{ /* Optional art. The battle can start immediately. */ });
   }
-  data=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records]));
+  data=dataForEdition(Object.fromEntries(
+    ['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records])),edition);
   try {
     const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
     settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};

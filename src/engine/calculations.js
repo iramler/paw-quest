@@ -32,16 +32,18 @@ export function damage(atk,def,multiplier,balance,rng,criticalImmune=false){
 export function heal(current,max,fraction){
  return Math.min(max,current+Math.ceil(max*fraction));
 }
-export function upgradeAmount(character,stat,tier,balance){
- if(!['hp','mp',character.primaryStat].includes(stat)) throw new RangeError('Invalid upgrade stat');
+export function upgradeAmount(character,stat,tier,balance,{anyStat=false}={}){
+ const supported=anyStat?Object.hasOwn(balance.growth,stat)&&Object.hasOwn(balance.upgrades,stat):
+  ['hp','mp',character.primaryStat].includes(stat);
+ if(!supported)throw new RangeError('Invalid upgrade stat');
  const index=['minor','regular','major'].indexOf(tier);
  if(index<0) throw new RangeError('Invalid upgrade tier');
  return balance.upgrades[stat][index];
 }
 
 // Apply an acquired permanent reward without mutating the incoming character.
-export function applyUpgrade(actor,character,stat,tier,balance){
- const amount=upgradeAmount(character,stat,tier,balance),next=structuredClone(actor);
+export function applyUpgrade(actor,character,stat,tier,balance,options){
+ const amount=upgradeAmount(character,stat,tier,balance,options),next=structuredClone(actor);
  next.bonuses??={};next.bonuses[stat]=(next.bonuses[stat]??0)+amount;
  next.stats=deriveStats(character,next.level,balance,next.bonuses);
  if(stat==='hp'||stat==='mp')next[stat]=Math.min(next.stats[stat],next[stat]+amount);
