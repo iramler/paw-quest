@@ -282,3 +282,30 @@ Otherwise:
 **Henry:** Might even visit him sometime.
 
 Persist after chapter completion. Track Henry's initial and post-rescue conversations separately, and branch on actual Robert consultation. No additional quest, reward or mandatory interaction. Guard party-dependent lines if party composition changes in later chapters. Exact placement and map prop artwork pending. No runtime changes.
+
+
+## Displaced gatherers
+
+George: beaver, existing beaver sprite, practical and frustrated by disrupted work. Martha: chipmunk, existing generic chipmunk sprite, thoughtful and concerned about changes in the woodland. Neither receives a dedicated dialogue portrait. Both remain at the encampment throughout Chapter 1, including after purification and chapter completion. All interactions are optional, brief and repeatable, with no quests or rewards.
+
+### George — before purification
+
+**George:** I've been gathering in these woods for years. Never had to abandon my usual gathering spots before.
+
+**George:** I'm grateful the rangers are letting us stay here, but I'll be glad when I can get back to work.
+
+### George — after purification
+
+**George:** Things seem to be settling down a little. Hopefully I'll be back to gathering soon!
+
+### Martha — before purification
+
+**Martha:** It's not just the monsters that worry me. Something about the woodland itself feels different lately.
+
+**Martha:** I can't quite put my finger on it.
+
+### Martha — after purification
+
+**Martha:** The woodland seems a little brighter now. Perhaps things are finally starting to improve.
+
+Exact placement and selection of existing beaver sprite variant remain pending. No runtime changes.
