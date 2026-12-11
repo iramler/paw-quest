@@ -206,4 +206,3 @@ export function woodlandObjective(state) {
   return hasFlag(state,'rangers')?'Search the woodland for the missing Flying Wibble.':
     'Ask the rangers at their encampment for help finding the missing Flying Wibble.';
 }
-

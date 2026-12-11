@@ -1,4 +1,5 @@
-{
+// Terrain rows and coordinates from the detailed map drafts at b10e4ae.
+export default {
   "woodland_entrance": {
     "rows": [
       "########~~~#####################################",
@@ -137,4 +138,4 @@
       [26, 12]
     ]
   }
-}
+};

@@ -14,7 +14,8 @@ export function playtestParty(data,edition){
     const stats=deriveStats(character,1,data.balance,bonuses);
     return {id,definition:id,name:character.name,level:1,xp:0,bonuses,stats,hp:stats.hp,mp:stats.mp};
   });
-  return {...state,quest:'ready',dialogue:null,party,opening:{
+  return {...state,quest:'ready',dialogue:null,party,
+    ...(edition?{treasures:['heartstone']}:{}),opening:{
     ...state.opening,wakeSeen:true,titleSeen:true,heartstone:true,tutorial:'declined',buckCleared:true,
   },followers:[{id:'halo',x:29,y:16}]};
 }

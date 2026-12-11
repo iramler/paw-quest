@@ -1,4 +1,4 @@
-import layouts from './woodland-phase1-layouts.json' with {type:'json'};
+import layouts from './woodland-phase1-layouts.js';
 
 export const woodlandEdition='woodland-redesign';
 export const entranceId='woodland_entrance';

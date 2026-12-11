@@ -8,7 +8,7 @@ const movement={
   'rock-return':{halo:'formation'},
   'reflection-float':{halo:{dx:-1.15,dy:.05,altitude:.18,facing:'down',fly:true,reflection:true}},
   'reflection-approach':{lyra:{dx:-.16,facing:'left',reflection:true}},
-  'reflection-tilt':{halo:{tilt:.20}},
+  'reflection-tilt':{halo:{tilt:0,sway:.22}},
   'reflection-lean':{lyra:{dx:-.27,facing:'left',crouching:true}},
   'reflection-downstream':{halo:{facing:'down',tilt:0}},
   'reflection-droop':{halo:{altitude:.02}},
@@ -67,9 +67,10 @@ export function stageWoodlandDialogue(map,state,cast,elapsed,reduced) {
     const t=reduced?1:Math.min(1,Math.max(0,elapsed/stepMs));
     const progress=t*t*(3-2*t);
     const moving=t<1&&(from.x!==to.x||from.y!==to.y);
+    const sway=movement[dialogue.lines[dialogue.page][2]]?.[actor]?.sway??0;
     cast[index]={...to,x:lerp(from.x,to.x,progress),y:lerp(from.y,to.y,progress),
       altitude:lerp(from.altitude??0,to.altitude??0,progress),
-      tilt:lerp(from.tilt??0,to.tilt??0,progress),moving,
+      tilt:lerp(from.tilt??0,to.tilt??0,progress)+Math.sin(2*Math.PI*t)*sway,moving,
       walkElapsed:moving?elapsed:undefined};
   }
 }
