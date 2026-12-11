@@ -109,6 +109,79 @@ def inspection_saves(page):
 
     print("Desktop: oak and rock inspection history survives autosave, manual reload, and JSON export/import",flush=True)
 
+def walk(page, key, steps=1):
+    for _ in range(steps):
+        page.keyboard.press(key)
+        page.wait_for_timeout(230)
+
+def journal(page, objective):
+    page.locator('#menu').click()
+    btn(page,'Journal').click()
+    expect(page.locator('#panel')).to_contain_text(objective)
+    page.keyboard.press('Escape')
+    page.keyboard.press('Escape')
+    expect(page.locator('#panel')).to_be_hidden()
+
+def ranger_camp(page):
+    launch(page,'/chapter1/')
+    fixture(page,NORMAL,'entrance',['woodland_entrance',46,12,'right'])
+    launch(page,'/chapter1/')
+    btn(page,'Continue').click()
+    journal(page,'Ask the rangers at their encampment')
+    walk(page,'ArrowRight')
+    expect(page.locator('#location')).to_have_text('Ranger Encampment')
+    arrival=storage(page,NORMAL)['game']
+    assert arrival['woodland']['flags']==[]
+    walk(page,'ArrowRight',6)
+    walk(page,'ArrowUp')
+    expect(page.locator('#prompt')).to_have_text('Robert')
+    page.keyboard.press('z')
+    expect(page.locator('#speaker')).to_have_text('Robert')
+    expect(page.locator('#portrait')).to_be_hidden()
+    assert storage(page,NORMAL)['game']['woodland']['flags']==[]
+    assert any("Gaunt" in line for line in drain(page))
+    consulted=storage(page,NORMAL)['game']
+    assert consulted['woodland']['flags']==['rangers']
+    for key in ('encounter','checkpoint','party','springs'):
+        assert consulted[key]==arrival[key]
+    journal(page,'Find Gaunt’s cave and ask him about the missing Flying Wibble.')
+
+    page.locator('#menu').click()
+    btn(page,'Save').click()
+    btn(page,'Save to Slot 3').click()
+    with page.expect_download() as event:
+        btn(page,'Export Slot 3').click()
+    exported=event.value.path().read_text()
+
+    launch(page,'/chapter1/')
+    btn(page,'Continue').click()
+    page.keyboard.press('z')
+    assert len(drain(page))==2
+    walk(page,'ArrowLeft',7)
+    expect(page.locator('#location')).to_have_text('Woodland Entrance')
+    outside=storage(page,NORMAL)['game']
+    assert outside['encounter']==arrival['encounter']
+    assert outside['woodland']['flags']==['rangers']
+
+    launch(page,'/chapter1/')
+    btn(page,'Load').click()
+    btn(page,'Load Slot 3').click()
+    expect(page.locator('#location')).to_have_text('Ranger Encampment')
+    page.locator('#menu').click()
+    btn(page,'Load').click()
+    set_source(page,exported)
+    expect(page.locator('#notice')).to_contain_text('Save imported')
+    journal(page,'Find Gaunt’s cave and ask him about the missing Flying Wibble.')
+
+    launch(page,'/chapter1/?dev=1')
+    btn(page,'Playtest tools').click()
+    btn(page,'Camp after purification').click()
+    expect(page.locator('#prompt')).to_have_text('Robert')
+    page.keyboard.press('z')
+    assert any('keeping Angel in his cave' in line for line in drain(page))
+    capture(page,'ranger-encampment')
+    print("Desktop: T2 both ways, Robert’s real consultation and journal, safe encounter state, three save paths and post-purification report",flush=True)
+
 def desktop(browser, errors):
     page=browser.new_page(viewport={"width":1280,"height":720})
     monitor(page, errors)
@@ -131,6 +204,7 @@ def desktop(browser, errors):
     expect(page.locator('#notice')).to_contain_text("different Paw Quest version")
 
     inspection_saves(page)
+    ranger_camp(page)
 
     launch(page,"/chapter1/?dev=1")
     btn(page,"Playtest tools").click()
@@ -244,7 +318,20 @@ def mobile(browser,errors):
     assert any('flies over' in text for text in drain(page,touch=True))
     page.locator(".touch-left [data-dir='up']").tap()
     expect(page.locator('#prompt')).to_be_hidden()
-    print("Mobile landscape touch: move, interact, harvest and save; stage and advance the fallen-tree scene",flush=True)
+    fixture(page,DEV,'camp-before',['ranger_encampment',14,12,'right'])
+    launch(page,'/chapter1/?dev=1')
+    btn(page,'Continue').tap()
+    expect(page.locator('#prompt')).to_have_text('Campfire')
+    page.locator('#confirm').tap()
+    assert drain(page,touch=True)==['A small campfire provides warmth and a comfortable place for the gatherers to rest.']
+    fixture(page,DEV,'camp-before',['ranger_encampment',13,22,'down'])
+    launch(page,'/chapter1/?dev=1')
+    btn(page,'Continue').tap()
+    page.locator(".touch-left [data-dir='down']").tap()
+    assert any('Gathering Grounds' in line for line in drain(page,touch=True))
+    page.locator(".touch-left [data-dir='up']").tap()
+    expect(page.locator('#prompt')).to_be_hidden()
+    print("Mobile landscape touch: move, interact, harvest and save; stage the fallen-tree scene, inspect the campfire, and retreat from T5",flush=True)
     page.close()
 
 def controller(browser,errors):
@@ -273,7 +360,19 @@ def controller(browser,errors):
     expect(page.locator('#prompt')).to_be_hidden()
     press(3)
     expect(btn(page,'Save')).to_be_visible()
-    print("Simulated standard controller: A interaction and advance, D-pad movement, and Y menu",flush=True)
+    fixture(page,DEV,'henry-before')
+    launch(page,'/chapter1/?dev=1')
+    btn(page,'Continue').click()
+    expect(page.locator('#prompt')).to_have_text('Henry')
+    press(0)
+    press(0)
+    expect(page.locator('#line')).to_have_text('Excuse me. Are you Henry?')
+    press(0)
+    expect(page.locator('#speaker')).to_have_text('Henry')
+    expect(page.locator('#portrait')).to_be_hidden()
+    assert any('speak with him' in line for line in drain(page))
+    assert storage(page,DEV)['game']['woodland']['flags']==['henry-first']
+    print("Simulated standard controller: A interaction and advance, D-pad movement, Y menu, and Henry’s optional conversation",flush=True)
     page.close()
 
 if __name__ == "__main__":
