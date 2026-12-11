@@ -1,0 +1,612 @@
+{
+  "status": "Approved design baseline, December 11, 2026; subject to playtesting; not production",
+  "regional_source": "woodland_regional_blueprint_draft3.json",
+  "zone": {
+    "id": "7",
+    "name": "Deep Woodland",
+    "width": 50,
+    "height": 42,
+    "encounters": true,
+    "zone": "woodland",
+    "elevation_levels": 1
+  },
+  "encoding": {
+    "#": "forest barrier",
+    "g": "grass",
+    "p": "main trail",
+    "s": "secondary trail",
+    "x": "solid interaction footprint"
+  },
+  "rows": [
+    "####p#############################################",
+    "##ggpppg##########################################",
+    "###gggpg################g#########################",
+    "###gggpgg###########ggggggggg###########g#########",
+    "####ggpgg#########ggggggggggggg######ggggggg######",
+    "####ggpppp########ggggggxxggggggggg###ggggggg#####",
+    "#####ggggp#######gggggggsgggg#gggg#####gggggg#####",
+    "#####ggggpp#######ggsssssggg###gggg###gggggggg####",
+    "######ggggpsssssggggsgggggggg#gggggggggg###gg#####",
+    "######ggggppgggssssssgggggggg###gggggggg###gg#####",
+    "#########ggpgg####################################",
+    "########gggppppp#######ggg######ggggggggggggg#####",
+    "########gggggggpgg#####ggg#####gggggggggggg#######",
+    "########ggg#gggpggg####ggg####gggggg###gggg#######",
+    "########gg###ggppppppppggg####ggggg#####ggg#######",
+    "########gg###gggggggggpggg###ggggggg###ggggggg####",
+    "########gg###gggggggggpggg###ggggggggggggggggg####",
+    "########ggg#ggggggggggpppppppppppgggggggggggggggg#",
+    "########ggggggggsgggggggggg#ggggpgggppppggggggggg#",
+    "########ggggggggsg###ggggg###gggpppppggpppppggpppp",
+    "########ggggggggsg###gggggg#gggggggggggggggppppgg#",
+    "########ggggggggsg###gggggggggggsggggg###gggggggg#",
+    "#########gggggggsggggggg#######gsgggg#############",
+    "#########gg###ggsggggggg#######gsgggg#############",
+    "#########gg###ggsgggggg########gsggg##############",
+    "#########gg###ggsgggg#########ggsgg###############",
+    "#######gggggggggs#############ggsgg###############",
+    "######ggggggggggs############gggsg################",
+    "#####gggg###sssss############gggs#################",
+    "#####gggg###gggsg###########gggss#################",
+    "####ggggg###gggsgggggggggggggggs##################",
+    "#####ggggggggggsggggg###ggggggss##################",
+    "#####ggggggggggssssssssssssssss###################",
+    "######gggggggggx#######ggggggg####################",
+    "#######ggggggg####################################",
+    "##########g#######################################",
+    "##################################################",
+    "##################################################",
+    "##################################################",
+    "##################################################",
+    "##################################################",
+    "##################################################"
+  ],
+  "transitions": [
+    {
+      "id": "T9",
+      "local": [
+        4,
+        0
+      ],
+      "destination_zone": "4",
+      "destination_local": [
+        26,
+        37
+      ]
+    },
+    {
+      "id": "T10",
+      "local": [
+        49,
+        19
+      ],
+      "destination_zone": "8",
+      "destination_local": [
+        0,
+        19
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "C2",
+      "name": "Damaged trees",
+      "kind": "inspection",
+      "tiles": [
+        [
+          24,
+          5
+        ],
+        [
+          25,
+          5
+        ]
+      ],
+      "approach": [
+        24,
+        6
+      ]
+    },
+    {
+      "id": "B12",
+      "name": "Berry bush",
+      "kind": "berry",
+      "tiles": [
+        [
+          15,
+          33
+        ]
+      ],
+      "approach": [
+        15,
+        32
+      ]
+    }
+  ],
+  "trigger": {
+    "id": "deep-woodland-unease",
+    "tiles": [
+      [
+        9,
+        10
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        11,
+        10
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        13,
+        10
+      ]
+    ],
+    "mode": "on-enter",
+    "completion_flags": [
+      "deep-woodland-first",
+      "deep-woodland-return"
+    ],
+    "staging_positions_provisional": {
+      "north": [
+        10,
+        9
+      ],
+      "south": [
+        11,
+        11
+      ]
+    },
+    "encounter_policy": "pending: preserve encounter credit and defer encounter until stable exploration after scene"
+  },
+  "music": {
+    "before": "Beneath the Canopy — Light Corruption (pending creation)",
+    "after": "Beneath the Canopy"
+  },
+  "validation": {
+    "walkable": 780,
+    "reachable": 780,
+    "shortest_route_steps": 64,
+    "trigger_bypass_possible": false,
+    "accessible_interactions": 2,
+    "southern_loop_route_steps": 21,
+    "southern_loop_route_definition": "(16,18) to (32,21), excluding central crosslink x17–31 y18–21",
+    "interior_tree_clusters_added": 12,
+    "main_trail_connected": true,
+    "unintended_boundary_exits": 0
+  },
+  "notes": [
+    "Northern clearing accessible before trigger; row 10 throat and northern side trail modify blueprint locally.",
+    "T10 destination local coordinate is derived from regional global anchor; verify against future detailed foothills map.",
+    "No elevation mechanics, no NPCs, no spring or enhancement stone.",
+    "Decorative rocky transition and corruption gradient are presentation only.",
+    "Draft 2: widened irregular trigger passage, added interior forest islands, curved northern and eastern trails. Decorative landmarks do not define collision; final art footprints require implementation review. Southern loop validation explicitly excludes the central crosslink."
+  ],
+  "interior_tree_clusters": [
+    [
+      [
+        29,
+        6
+      ],
+      [
+        28,
+        7
+      ],
+      [
+        29,
+        7
+      ],
+      [
+        30,
+        7
+      ],
+      [
+        29,
+        8
+      ]
+    ],
+    [
+      [
+        35,
+        5
+      ],
+      [
+        36,
+        5
+      ],
+      [
+        37,
+        5
+      ],
+      [
+        34,
+        6
+      ],
+      [
+        35,
+        6
+      ],
+      [
+        36,
+        6
+      ],
+      [
+        37,
+        6
+      ],
+      [
+        38,
+        6
+      ],
+      [
+        35,
+        7
+      ],
+      [
+        36,
+        7
+      ],
+      [
+        37,
+        7
+      ]
+    ],
+    [
+      [
+        40,
+        8
+      ],
+      [
+        41,
+        8
+      ],
+      [
+        42,
+        8
+      ],
+      [
+        40,
+        9
+      ],
+      [
+        41,
+        9
+      ],
+      [
+        42,
+        9
+      ]
+    ],
+    [
+      [
+        36,
+        13
+      ],
+      [
+        37,
+        13
+      ],
+      [
+        38,
+        13
+      ],
+      [
+        35,
+        14
+      ],
+      [
+        36,
+        14
+      ],
+      [
+        37,
+        14
+      ],
+      [
+        38,
+        14
+      ],
+      [
+        39,
+        14
+      ],
+      [
+        36,
+        15
+      ],
+      [
+        37,
+        15
+      ],
+      [
+        38,
+        15
+      ]
+    ],
+    [
+      [
+        43,
+        12
+      ],
+      [
+        44,
+        12
+      ],
+      [
+        45,
+        12
+      ],
+      [
+        43,
+        13
+      ],
+      [
+        44,
+        13
+      ],
+      [
+        45,
+        13
+      ],
+      [
+        43,
+        14
+      ],
+      [
+        44,
+        14
+      ],
+      [
+        45,
+        14
+      ]
+    ],
+    [
+      [
+        11,
+        13
+      ],
+      [
+        10,
+        14
+      ],
+      [
+        11,
+        14
+      ],
+      [
+        12,
+        14
+      ],
+      [
+        10,
+        15
+      ],
+      [
+        11,
+        15
+      ],
+      [
+        12,
+        15
+      ],
+      [
+        10,
+        16
+      ],
+      [
+        11,
+        16
+      ],
+      [
+        12,
+        16
+      ],
+      [
+        11,
+        17
+      ]
+    ],
+    [
+      [
+        18,
+        19
+      ],
+      [
+        19,
+        19
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        18,
+        20
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        18,
+        21
+      ],
+      [
+        19,
+        21
+      ],
+      [
+        20,
+        21
+      ]
+    ],
+    [
+      [
+        27,
+        18
+      ],
+      [
+        26,
+        19
+      ],
+      [
+        27,
+        19
+      ],
+      [
+        28,
+        19
+      ],
+      [
+        27,
+        20
+      ]
+    ],
+    [
+      [
+        38,
+        21
+      ],
+      [
+        39,
+        21
+      ],
+      [
+        40,
+        21
+      ]
+    ],
+    [
+      [
+        11,
+        23
+      ],
+      [
+        12,
+        23
+      ],
+      [
+        13,
+        23
+      ],
+      [
+        11,
+        24
+      ],
+      [
+        12,
+        24
+      ],
+      [
+        13,
+        24
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        12,
+        25
+      ],
+      [
+        13,
+        25
+      ]
+    ],
+    [
+      [
+        9,
+        28
+      ],
+      [
+        10,
+        28
+      ],
+      [
+        11,
+        28
+      ],
+      [
+        9,
+        29
+      ],
+      [
+        10,
+        29
+      ],
+      [
+        11,
+        29
+      ],
+      [
+        9,
+        30
+      ],
+      [
+        10,
+        30
+      ],
+      [
+        11,
+        30
+      ]
+    ],
+    [
+      [
+        21,
+        31
+      ],
+      [
+        22,
+        31
+      ],
+      [
+        23,
+        31
+      ]
+    ]
+  ],
+  "decorative_landmarks": [
+    {
+      "id": "ancient-root",
+      "name": "Ancient root arch",
+      "xy": [
+        13,
+        13
+      ],
+      "kind": "exposed roots",
+      "collision": false
+    },
+    {
+      "id": "moss-boulder",
+      "name": "Mossy boulder cluster",
+      "xy": [
+        9,
+        28
+      ],
+      "kind": "rock cluster",
+      "collision": false
+    },
+    {
+      "id": "rocky-approach",
+      "name": "Rocky eastern approach",
+      "xy": [
+        45,
+        17
+      ],
+      "kind": "rock cluster",
+      "collision": false
+    }
+  ]
+}
