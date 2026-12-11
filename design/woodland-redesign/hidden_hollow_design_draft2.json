@@ -1,0 +1,309 @@
+{
+  "status": "Approved design baseline, December 11, 2026; subject to playtesting; not production",
+  "regional_source": "woodland_regional_blueprint_draft3.json",
+  "zone": {
+    "id": "5",
+    "name": "Hidden Hollow",
+    "width": 22,
+    "height": 18,
+    "encounters": false,
+    "zone": "woodland"
+  },
+  "encoding": {
+    "#": "forest barrier",
+    "g": "grass",
+    "p": "main trail",
+    "s": "secondary trail",
+    "~": "spring pool, solid on all difficulties",
+    "x": "solid object"
+  },
+  "rows": [
+    "###########p##########",
+    "##########gpg#########",
+    "#########gpg##########",
+    "########gpg###########",
+    "########gpg###########",
+    "#########gpg##########",
+    "##########gpg#########",
+    "###########gpg########",
+    "###########gpg########",
+    "#######ggggsgggg######",
+    "#####gggssssgggggg####",
+    "#####ggxsggggggggg####",
+    "####ggggssggggggggg###",
+    "#####ggggg~~~ggggg####",
+    "#####gggg~~~~~gggg####",
+    "#######gggg~~~gg######",
+    "######################",
+    "######################"
+  ],
+  "transitions": [
+    {
+      "id": "T7",
+      "local": [
+        11,
+        0
+      ],
+      "destination_zone": "4",
+      "destination_local": [
+        11,
+        37
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "B11",
+      "name": "Berry bush",
+      "kind": "berry",
+      "tiles": [
+        [
+          7,
+          11
+        ]
+      ],
+      "approach": [
+        8,
+        11
+      ]
+    },
+    {
+      "id": "S1",
+      "name": "Recovery spring",
+      "kind": "spring",
+      "tiles": [
+        [
+          10,
+          13
+        ],
+        [
+          11,
+          13
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          13,
+          15
+        ]
+      ],
+      "approach": [
+        10,
+        12
+      ],
+      "checkpoint": [
+        10,
+        12
+      ]
+    },
+    {
+      "id": "F2",
+      "name": "Friendship clearing",
+      "kind": "scene",
+      "tile": [
+        14,
+        11
+      ],
+      "approach": [
+        14,
+        11
+      ],
+      "trigger_tiles": [
+        [
+          11,
+          8
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          13,
+          8
+        ]
+      ],
+      "staging_tiles": [
+        [
+          13,
+          10
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          15,
+          10
+        ],
+        [
+          16,
+          10
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          15,
+          11
+        ],
+        [
+          16,
+          11
+        ],
+        [
+          13,
+          12
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          15,
+          12
+        ],
+        [
+          16,
+          12
+        ]
+      ]
+    }
+  ],
+  "trigger": {
+    "id": "hidden-hollow-friendship",
+    "tiles": [
+      [
+        11,
+        8
+      ],
+      [
+        12,
+        8
+      ],
+      [
+        13,
+        8
+      ]
+    ],
+    "mode": "on-enter",
+    "conditions": "Eligible pre-purification or post-rescue scene; separate persistent completion flags; required companions present",
+    "staging_tiles": [
+      [
+        13,
+        10
+      ],
+      [
+        14,
+        10
+      ],
+      [
+        15,
+        10
+      ],
+      [
+        16,
+        10
+      ],
+      [
+        13,
+        11
+      ],
+      [
+        14,
+        11
+      ],
+      [
+        15,
+        11
+      ],
+      [
+        16,
+        11
+      ],
+      [
+        13,
+        12
+      ],
+      [
+        14,
+        12
+      ],
+      [
+        15,
+        12
+      ],
+      [
+        16,
+        12
+      ]
+    ]
+  },
+  "validation": {
+    "walkable": 98,
+    "reachable": 98,
+    "unintended_boundary_exits": 0,
+    "all_approaches_reachable": true,
+    "trigger_unavoidable_to_clearing": true
+  },
+  "notes": [
+    "Winding three-tile corridor; fixed T7 center boundary entrance.",
+    "Spring stays solid even on Hard.",
+    "All travel safe, same woodland encounter accounting.",
+    "Trigger invisible outside developer mode. Repeat narration via deliberate clearing inspection.",
+    "Stage actors visually without changing saved positions; ensure spring and scene independent.",
+    "Trigger starts on movement entry, not load; scripted walk to staging area may be used, with stable legal position committed at scene end. Spring footprint remains solid on all difficulties."
+  ],
+  "decorative_shore_rocks": [
+    [
+      9,
+      13
+    ],
+    [
+      13,
+      13
+    ],
+    [
+      10,
+      15
+    ],
+    [
+      14,
+      14
+    ]
+  ]
+}
