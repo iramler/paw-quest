@@ -1,0 +1,279 @@
+{
+  "status": "Approved design baseline, December 11, 2026; subject to playtesting; not production",
+  "regional_source": "woodland_regional_blueprint_draft3.json",
+  "zone": {
+    "id": "6",
+    "name": "Beaver Workshop",
+    "width": 24,
+    "height": 24,
+    "encounters": false,
+    "zone": "woodland"
+  },
+  "encoding": {
+    "#": "forest barrier",
+    "g": "grass",
+    "p": "main trail",
+    "s": "secondary trail",
+    "~": "river barrier",
+    "=": "walkable completed deck",
+    "b": "solid unfinished bridge frame",
+    "i": "inaccessible opposite bank (nonwalkable)",
+    "x": "solid object"
+  },
+  "rows": [
+    "########################",
+    "########################",
+    "########################",
+    "#~~~~~~~~###############",
+    "~~~~~~~~~~~#############",
+    "~~~~~~~~~~~~~~~#########",
+    "~~###ggg~~~~~~~~########",
+    "#####ggggg~~~~~~~#######",
+    "#####ggxgxxxgg~~~#######",
+    "######gxsggggg~~~#######",
+    "######ggsggggg~~~#######",
+    "####ggggsggxgx~~~~######",
+    "#gggggggsgggggg=b~iiiii#",
+    "pppppgggppppppp=b~iiiii#",
+    "#gggpppppgsgggg=b~iiiii#",
+    "####gxxgggsggxx~~~######",
+    "#####xxgggssgxx~~~~#####",
+    "######gggggxxx##~~~~####",
+    "########gggg#####~~~~###",
+    "#########ggg######~~~###",
+    "##################~~~~~#",
+    "###################~~~~~",
+    "####################~~~~",
+    "######################~~"
+  ],
+  "transitions": [
+    {
+      "id": "T8",
+      "local": [
+        0,
+        13
+      ],
+      "destination_zone": "4",
+      "destination_local": [
+        39,
+        13
+      ]
+    },
+    {
+      "id": "T12",
+      "local": [
+        23,
+        13
+      ],
+      "destination_zone": "future region",
+      "enabled": false
+    }
+  ],
+  "objects": [
+    {
+      "id": "BEA",
+      "name": "Beaver",
+      "kind": "npc",
+      "tiles": [
+        [
+          11,
+          11
+        ]
+      ],
+      "approach": [
+        11,
+        12
+      ],
+      "sprite": "beaver-a"
+    },
+    {
+      "id": "OTH",
+      "name": "Other Beaver",
+      "kind": "npc",
+      "tiles": [
+        [
+          13,
+          11
+        ]
+      ],
+      "approach": [
+        13,
+        12
+      ],
+      "sprite": "beaver-b"
+    },
+    {
+      "id": "BENCH",
+      "name": "Workbench",
+      "kind": "scenery",
+      "tiles": [
+        [
+          9,
+          8
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "approach": [
+        10,
+        9
+      ]
+    },
+    {
+      "id": "LOGS",
+      "name": "Timber pile",
+      "kind": "scenery",
+      "tiles": [
+        [
+          5,
+          15
+        ],
+        [
+          6,
+          15
+        ],
+        [
+          5,
+          16
+        ],
+        [
+          6,
+          16
+        ]
+      ]
+    },
+    {
+      "id": "PLANKS",
+      "name": "Stacked planks",
+      "kind": "scenery",
+      "tiles": [
+        [
+          11,
+          17
+        ],
+        [
+          12,
+          17
+        ],
+        [
+          13,
+          17
+        ]
+      ]
+    },
+    {
+      "id": "TOOLS",
+      "name": "Tool rack",
+      "kind": "scenery",
+      "tiles": [
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          9
+        ]
+      ]
+    },
+    {
+      "id": "FRAME",
+      "name": "Bridge components",
+      "kind": "scenery",
+      "tiles": [
+        [
+          13,
+          15
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          13,
+          16
+        ],
+        [
+          14,
+          16
+        ]
+      ]
+    },
+    {
+      "id": "X1",
+      "name": "Unfinished bridge",
+      "kind": "inspection",
+      "tiles": [
+        [
+          15,
+          12
+        ],
+        [
+          15,
+          13
+        ],
+        [
+          15,
+          14
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          13
+        ],
+        [
+          16,
+          14
+        ]
+      ],
+      "approach": [
+        14,
+        13
+      ],
+      "solid_tiles": [
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          13
+        ],
+        [
+          16,
+          14
+        ]
+      ],
+      "narration": "A partially constructed bridge stretches out over the river. It looks like there's still quite a bit of work to be done."
+    }
+  ],
+  "validation": {
+    "walkable_tiles": 107,
+    "reachable_tiles": 107,
+    "accessible_interactions": 3,
+    "boundary_exits": [
+      [
+        0,
+        13
+      ]
+    ],
+    "entrance_to_bridge_steps": 14,
+    "future_route_accessible": false
+  },
+  "notes": [
+    "Entire map monster-free; no healing, berries, treasure or quests. Preserve woodland encounter and recovery accounting.",
+    "Only Beaver, Other Beaver and unfinished bridge interactable.",
+    "Southern work yard expands provisional regional grass footprint; opposite bank reserved and inaccessible.",
+    "Bridge deck ends at x15, exposed frame x16, open water x17. Future exit disabled.",
+    "Draft 2: irregular forest boundary, gently bending main trail, exposed bridge joists and posts in preview. All object footprints and transitions unchanged."
+  ]
+}
