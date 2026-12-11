@@ -4,7 +4,7 @@
 
 Check out `implementation/woodland-phase-1` and run `npm run dev` with Node 22 or later. Open [Chapter 1](http://127.0.0.1:8080/chapter1/) for a normal run, [Chapter 1 playtest tools](http://127.0.0.1:8080/chapter1/?dev=1) for quest fixtures, or [Willowbrook](http://127.0.0.1:8080/willowbrook/) for comparison.
 
-The intended GitHub Pages path is `/paw-quest/chapter1/`. The phase is on a review branch. It can run from a static HTTP server with the repository root as the document root.
+The intended GitHub Pages path is `/paw-quest/chapter1/`. The phase is on a review branch. It can run from a static HTTP server with the repository root as the document root. The public Willowbrook URL returns HTTP 200 and the proposed Chapter 1 URL currently returns HTTP 404.
 
 | Try | What to check |
 | --- | --- |
@@ -28,8 +28,8 @@ Ranger and post-rescue states are available via **Playtest tools** on the develo
 | `src/data/woodland-phase1-layouts.js`, `src/data/woodland-phase1.js` | Detailed map terrain, exact source exit and object coordinates, encounter eligibility, and state-dependent collision. Arrivals land one step inside the paired exit so players can immediately reverse direction. |
 | `src/data/woodland-phase1-dialogue.js`, `src/engine/woodland-phase1.js` | Approved dialogue and state branches, standard foraging, enhancement awards and persistent inspection history. First visits with missing required companions use approved repeat narration or a short fallback. |
 | `src/engine/willowbrook.js`, `src/engine/woodland.js`, `src/engine/battle-continuation.js`, `src/engine/calculations.js`, `src/data/stat-enhancements.js` | Edition-aware quest routing, save validation, encounter counters, suspension and permanent bonuses. Berry and stone use the established party stats and checkpoint systems. Future stone types can register a supported stat and tier when approved. |
-| `src/ui/willowbrook.js`, `src/ui/willowbrook-art.js`, `src/ui/woodland-phase1-art.js`, `src/ui/woodland-staging.js`, `src/ui/stat-enhancement-art.js`, `src/ui/encounter-intro.js` | Shared input and exploration UI, provisional terrain and props, scripted poses and reflected sprites, enhancement effects and safe-area approach staging. Scripted movement affects display poses and keeps the saved tiles and formation authoritative. |
-| `src/ui/playtest-tools.js`, `src/ui/woodland-playtest.js`, `tests/woodland-phase1.test.js` | Quest fixtures, development travel, edition/suspension tests, reachability checks and progression regression coverage. |
+| `src/ui/willowbrook.js`, `src/ui/willowbrook-art.js`, `src/ui/mode-d-ground.js`, `src/ui/woodland-phase1-art.js`, `src/ui/woodland-staging.js`, `src/ui/stat-enhancement-art.js`, `src/ui/encounter-intro.js` | Shared input and exploration UI, provisional terrain and props, scripted poses and reflected sprites, enhancement effects and safe-area approach staging. Scripted movement affects display poses and keeps the saved tiles and formation authoritative. |
+| `src/ui/playtest-tools.js`, `src/ui/woodland-playtest.js`, `tests/woodland-phase1.test.js`, `tools/check-woodland-phase1.py` | Quest fixtures, development travel, edition/suspension tests, reachability checks and progression regression coverage. |
 
 ### Map boundaries and provisional encounter pacing
 
@@ -52,6 +52,13 @@ The unfinished destinations show an exit message and allow immediate retreat. La
 - Mary treats completed warnings from the Trail Keeper or Grayson, or the ranger consultation fixture, as equivalent knowledge of unusual behavior. Her first-meeting fallback introduces the Spiritstone with “I found a Spiritstone in a clearing nearby.” When the guard survives she adds “A particularly strong monster is still near the stone. Be careful if you go that way.” The explanation of the stone and safe-to-collect reminder reuse approved lines. Subsequent reward visits reuse her approved closing wish.
 - A first post-rescue interaction with the oak, warm rock, or fallen tree uses approved repeat narration. For the reflection the fallback is “The brook flows quietly past the bank.” The medicinal herb interaction uses “Medicinal herbs grow near the brook.” Post-rescue conversations with missing companions use compatible portions of the approved dialogue. A Trail Keeper first met after rescue comments on the woodland without implying an earlier conversation.
 - The older beat described the boar shaking off its shadow. The newer purification limits require Radiant Blade for purification, so defeating the Phase 1 guard instead displays “The boar retreats from the clearing.” No individual combat attributes change with purification. Spiritstone remains the working name pending final enhancement terminology and artwork.
+
+## Validation
+
+- The pre-change baseline passed 214 tests. `npm test` passes 227 tests with Phase 1.
+- The existing seeded simulation ran 60 scenarios with 1,000 trials per scenario at seed 42. Its output matches the baseline byte for byte.
+- `python tools/check-woodland-phase1.py` passed in Chromium against the local server. It covers both entry points, compatible and incompatible JSON imports, manual saves and autosaves, scripted flight, the reflection scene, boar suspension in IndexedDB and the single-use resume, Spiritstone persistence, landscape virtual touch and simulated standard controller input. Run this with the server already running and Python Playwright with Chromium installed. Set `PAW_QUEST_CAPTURE` to a directory to inspect the optional screenshots.
+- `python tools/check-battle-suspension.py` passed on the original Willowbrook route, including desktop, landscape touch, and simulated controller at Gaunt.
 
 ## Next implementation phase
 

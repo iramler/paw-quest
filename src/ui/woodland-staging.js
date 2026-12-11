@@ -71,6 +71,6 @@ export function stageWoodlandDialogue(map,state,cast,elapsed,reduced) {
     cast[index]={...to,x:lerp(from.x,to.x,progress),y:lerp(from.y,to.y,progress),
       altitude:lerp(from.altitude??0,to.altitude??0,progress),
       tilt:lerp(from.tilt??0,to.tilt??0,progress)+Math.sin(2*Math.PI*t)*sway,moving,
-      walkElapsed:moving?elapsed:undefined};
+      walkElapsed:moving?elapsed:null};
   }
 }

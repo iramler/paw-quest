@@ -290,6 +290,7 @@ test('scripted flight stages Halo over solid terrain while preserving collision 
   const cast=[{id:'lyra',x:17,y:21,facing:'down'},{id:'halo',x:17,y:21,facing:'down'}];
   stageWoodlandDialogue(mapForState(crossing),crossing,cast,240,false);
   assert.ok(cast[1].altitude>0);
+  assert.equal(cast[0].walkElapsed,null,'stationary Lyra uses her idle sprite frame');
   assert.equal(cast[1].y,22);
   assert.equal(walkable(mapForState(crossing),17,22),false);
   assert.equal(walkVillage(crossing,'down'),crossing);

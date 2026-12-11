@@ -65,6 +65,11 @@ function fillField(ctx,width,height,palette) {
   ctx.fillStyle=wash;
   ctx.fillRect(0,0,width,height);
 }
+export function drawModeDWoodlandSurface(ctx,tiles,tile) {
+  fillField(ctx,tiles[0].length*tile,tiles.length*tile,forest);
+  surface(ctx,tiles,tile,forest);
+}
+
 function lines(ctx,paths,tile,offset=.5) {
   const trail=new Path2D();
   for (const [start,...stops] of paths) {
