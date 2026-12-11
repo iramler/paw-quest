@@ -1,5 +1,7 @@
 # Chapter 1 woodland redesign · Phase 2
 
+For the full outdoor route, see the [Phase 3 playtesting guide](woodland-phase-3-implementation.md).
+
 The Chapter 1 preview now connects six woodland maps. A normal adventure can travel from Willowbrook Village through Robert’s consultation to Gathering Grounds, Hidden Hollow and Beaver Workshop. The playable route reaches the Deep Woodland development boundary. Gaunt’s redesigned route, Rocky Foothills and the region beyond the unfinished bridge remain in design.
 
 ## Playtesting guide

@@ -160,10 +160,9 @@ def expand_desktop(browser,errors):
     go(page,'hidden_hollow',[10,12],[11,0])
     go(page,'gathering_grounds',[11,36],[26,36])
     page.keyboard.press('ArrowDown')
-    expect(page.locator('#line')).to_contain_text('Deep Woodland')
-    drain(page)
+    expect(page.locator('#location')).to_have_text('Deep Woodland')
     page.keyboard.press('ArrowUp')
-    expect(page.locator('#prompt')).to_be_hidden()
+    expect(page.locator('#location')).to_have_text('Gathering Grounds')
 
     launch(page,'/willowbrook/')
     expect(btn(page,'Continue')).to_be_visible()
@@ -171,7 +170,7 @@ def expand_desktop(browser,errors):
     btn(page,'Load').click()
     set_source(page,exported)
     expect(page.locator('#notice')).to_contain_text('different Paw Quest version')
-    print('Desktop: T1, Robert, three new maps, locked scripted walk, JSON, spring reuse and Deep Woodland boundary',flush=True)
+    print('Desktop: T1, Robert, three new maps, locked scripted walk, JSON, spring reuse and T9 round trip',flush=True)
     page.close()
 
 

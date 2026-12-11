@@ -118,12 +118,7 @@ test('T4 through T8 work both ways and preserve woodland accounting',()=>{
   }
 });
 
-test('Deep Woodland remains a safe boundary and only completed deck is walkable at the workshop',()=>{
-  const start=placed(gatheringId,[26,36,'down']);
-  const blocked=walkVillage(start,'down');
-  assert.match(text(blocked),/Deep Woodland/);
-  assert.deepEqual(position(blocked),position(start));
-  assert.deepEqual(position(walkVillage(finish(blocked),'up')),[gatheringId,26,35]);
+test('only completed deck is walkable at the workshop',()=>{
   for(const fixture of ['workshop-first','workshop-purified-known','workshop-complete']){
     const state=placed(workshopId,[14,13,'right'],fixture);
     assert.equal(text(interact(state)),maps[workshopId].inspections[0].narration);
