@@ -152,5 +152,69 @@ If Spiritstone uncollected and miniboss still undefeated:
 
 Miniboss remains full strength after purification; reduced aggression affects regular encounter frequency, not individual stats. Temporary Shadow-Touched Boar, eventual mechanically identical replacement. Spiritstone +2 maximum MP Halo, no extra NPC reward.
 
+## Approved additional conditional states
+
+### Miniboss defeated, Spiritstone uncollected (before rescue)
+
+**Mary:** I see that troublesome monster is gone. Was that your doing?
+
+**Lyra:** It was!
+
+**Mary:** Well done, both of you! Don't forget to take that Spiritstone. I'm sure it'll come in handy.
+
+Defeating the miniboss and collecting the stone are separate actions. Stone remains visible until collected; use the existing Heartstone-style magical absorption animation.
+
+### First meeting after collecting Spiritstone (before rescue)
+
+Use the standard first conversation through the conditional exchange about monster behavior, then replace the remaining lines with:
+
+**Mary:** There was even a particularly nasty monster near a Spiritstone I discovered in a clearing nearby.
+
+**Lyra:** Oh! We defeated that monster! Halo absorbed the Spiritstone.
+
+**Mary:** Did you really? Well done, both of you!
+
+**Lyra:** We make a pretty good team!
+
+*Mary smiles.*
+
+**Mary:** So I see! I hope that little bit of extra magic helps you find your missing friend.
+
+### First meeting after purification
+
+*Mary is gathering medicinal herbs near the brook.*
+
+**Mary:** Oh, hello there! My goodness, what unusual little companions you have!
+
+**Lyra:** Hi! I'm Lyra, and these are my friends, Halo and Angel. They're Flying Wibbles!
+
+*Halo and Angel give cheerful wibbles.*
+
+**Mary:** Flying Wibbles! I've never seen one before.
+
+**Lyra:** What are you gathering?
+
+**Mary:** Medicinal herbs, mostly. The monsters have been unusually aggressive lately, but things seem to be getting a little better.
+
+**Lyra:** That's good to hear!
+
+**Mary:** Indeed. It's nice to be able to enjoy the woodland again, even if I still need to be careful.
+
+Branch by Spiritstone status: undefeated miniboss — introduce Spiritstone and warn about stronger monster; defeated miniboss but stone uncollected — introduce stone and encourage collection; collected — no additional discussion. Do not assume Mary knows about rescue or previously introduced the stone. Exact branch wording is not yet approved.
+
+### Repeat after purification (persists after chapter completion)
+
+**Mary:** It's nice to see the woodland becoming a little more peaceful again. I hope it lasts.
+
+If miniboss undefeated:
+
+**Mary:** Remember to be careful around that clearing. That monster is still there.
+
+If miniboss defeated and stone uncollected:
+
+**Mary:** Don't forget about the Spiritstone in that clearing. It should be safe to collect now.
+
+If Spiritstone collected: no additional dialogue.
+
 ## Outstanding edge cases
-First meeting after rescue or after collecting stone; miniboss defeated but stone uncollected; repeat post-rescue interactions; first environmental inspections after rescue and changed party composition. Exact fallback wording pending. Persist first-scene and NPC interaction flags. Friendship scenes must balance brief playfulness with the rescue mission; show actions where feasible. No runtime changes.
+First meeting before rescue after defeating miniboss but before collecting stone should combine appropriate introduction and reminder without assuming prior conversation. First reunion after purification with miniboss defeated but stone uncollected should use safe-to-collect reminder rather than monster warning. Exact wording for these combinations, repeat pre-rescue after collection, and first environmental inspections after rescue or changed party composition remains pending. Persist first-scene and NPC interaction flags. Friendship scenes must balance brief playfulness with the rescue mission; show actions where feasible. No runtime changes.
