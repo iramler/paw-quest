@@ -5,6 +5,7 @@ import {
   awardEnhancement,canCollectSpiritstone,finishWoodlandDialogue,interactWoodland,
   readWoodlandProgress,stopAtWoodlandBoundary,woodlandTarget,
 } from './woodland-phase1.js';
+import {enterProximityEvent} from './proximity-events.js';
 import {readPlaytime} from './playtime.js';
 import {temporaryActor} from './temporary-party.js';
 import {beginGauntConfrontation,commitPurification,finaleDialogue,markRecoverySeen,reportedToElder,showRecoveryCheckpoint,welcomeAngel} from './chapter-finale.js';
@@ -188,6 +189,7 @@ function ordinaryDialogue(before,after,target) {
 }
 
 export function interactVillage(state, data, activeMaps = mapsForEdition(state.edition), selection) {
+  if(state.scriptedEvent)return state;
   if (state.chapterTitle) return {...state,chapterTitle:false,opening:{...state.opening,titleSeen:true}};
   if (state.dialogue) {
     const {lines,page,next} = state.dialogue;
@@ -396,7 +398,7 @@ function beginInteraction(state,data,activeMaps,target) {
 }
 export function walkVillage(state, direction, activeMaps = mapsForEdition(state.edition)) {
   const [dx,dy]=directions[direction]??[0,0];
-  if (state.dialogue||state.chapterTitle) return state;
+  if (state.dialogue||state.chapterTitle||state.scriptedEvent) return state;
   if (state.mapId==='village'&&woodlandOpen(state)&&state.x+dx===46&&state.y+dy===14) {
     const redesigned=state.edition===woodlandEdition;
     const y=redesigned?17:13;
@@ -417,7 +419,7 @@ export function walkVillage(state, direction, activeMaps = mapsForEdition(state.
       return ordinaryDialogue(moved,beginInteraction(moved,null,activeMaps,buck),buck);
     }
   }
-  return boundaryFeedback(state,moved,map,state.x+dx,state.y+dy);
+  return enterProximityEvent(state,boundaryFeedback(state,moved,map,state.x+dx,state.y+dy),current);
 }
 
 function boundaryFeedback(before,moved,map,x,y) {
@@ -428,7 +430,7 @@ function boundaryFeedback(before,moved,map,x,y) {
 }
 
 export function serializeSave(state) {
-  if (state.dialogue||state.chapterTitle||state.startGaunt) throw new Error('Finish the scene before saving.');
+  if (state.dialogue||state.chapterTitle||state.startGaunt||state.scriptedEvent) throw new Error('Finish the scene before saving.');
   const {dialogue, ...game} = state;
   return JSON.stringify({format:'paw-quest',version:1,...(state.edition?{edition:state.edition}:{}),game});
 }
@@ -445,7 +447,7 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
   const redesigned=edition===woodlandEdition;
   let s = save.game;
   if(redesigned){
-    if(!s?.opening)throw new Error('Save is missing progress data.');
+    if(!s?.opening||Object.hasOwn(s,'scriptedEvent'))throw new Error('Save is missing progress data.');
     s={...s,woodland:readWoodlandProgress(s.woodland)};
   }
   if (s && !s.opening) {
