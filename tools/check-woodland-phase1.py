@@ -68,6 +68,47 @@ def set_source(page,raw):
     page.locator('input[type=file]').set_input_files(
       {'name':'game.json','mimeType':'application/json','buffer':raw.encode()})
 
+def inspection_saves(page):
+    landmarks = [
+        (1, "ancient-oak", [19,7,'up'], "The enormous oak towers over the surrounding trees."),
+        (2, "sun-rock", [33,19,'down'], "The warm rock looks particularly inviting."),
+    ]
+    for slot, flag, coordinate, repeat in landmarks:
+        launch(page,"/chapter1/")
+        fixture(page,NORMAL,'entrance',['woodland_entrance',*coordinate])
+        launch(page,"/chapter1/")
+        btn(page,"Continue").click()
+        page.keyboard.press('z')
+        assert len(drain(page))>1
+        assert storage(page,NORMAL)['game']['woodland']['flags']==[flag]
+
+        launch(page,"/chapter1/")
+        btn(page,"Continue").click()
+        page.keyboard.press('z')
+        assert drain(page)==[repeat]
+
+        page.locator('#menu').click()
+        btn(page,'Save').click()
+        btn(page,f'Save to Slot {slot}').click()
+        assert storage(page,f'paw-quest.chapter1.save.{slot}')['game']['woodland']['flags']==[flag]
+        with page.expect_download() as event:
+            btn(page,f'Export Slot {slot}').click()
+        exported=event.value.path().read_text()
+
+        launch(page,"/chapter1/")
+        btn(page,"Load").click()
+        btn(page,f'Load Slot {slot}').click()
+        page.keyboard.press('z')
+        assert drain(page)==[repeat]
+        page.locator('#menu').click()
+        btn(page,"Load").click()
+        set_source(page,exported)
+        expect(page.locator('#notice')).to_contain_text("Save imported")
+        page.keyboard.press('z')
+        assert drain(page)==[repeat]
+
+    print("Desktop: oak and rock inspection history survives autosave, manual reload, and JSON export/import",flush=True)
+
 def desktop(browser, errors):
     page=browser.new_page(viewport={"width":1280,"height":720})
     monitor(page, errors)
@@ -88,6 +129,8 @@ def desktop(browser, errors):
     btn(page,"Load").click()
     set_source(page,fresh)
     expect(page.locator('#notice')).to_contain_text("different Paw Quest version")
+
+    inspection_saves(page)
 
     launch(page,"/chapter1/?dev=1")
     btn(page,"Playtest tools").click()

@@ -6,6 +6,7 @@ import {boarGuard,brooksideId,entranceId,woodlandEdition} from '../src/data/wood
 import {decodeBattleContinuation,encodeBattleContinuation} from '../src/engine/battle-continuation.js';
 import {directions,walkable} from '../src/engine/exploration.js';
 import {findTarget,interactVillage,mapForState,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
+import {woodlandLines} from '../src/data/woodland-phase1-dialogue.js';
 import {woodlandObjective} from '../src/engine/woodland-phase1.js';
 import {beginEncounter,finishEncounter,recordTravel} from '../src/engine/woodland.js';
 import {createBattleSession} from '../src/ui/battle-session.js';
@@ -77,6 +78,58 @@ test('manual, automatic, development and battle keys are isolated and portable s
   assert.deepEqual(roundTrip(newState).playtime,newState.playtime);
   assert.throws(()=>parseSave(redesigned,legacyData),/different Paw Quest version/);
   assert.throws(()=>parseSave(original,data,{edition}),/different Paw Quest version/);
+});
+
+for(const [id,repeat] of [
+  ['ancient-oak',woodlandLines.oakRepeat],
+  ['sun-rock',woodlandLines.rockRepeat],
+]){
+  test(id+' history loads and restores only the approved repeat narration',()=>{
+    const state=face(ready(),id);
+    const inspection=advance(state);
+    assert.ok(inspection.dialogue.lines.length>1);
+    assert.deepEqual(inspection.woodland.flags,[]);
+    const seen=finish(inspection);
+    assert.deepEqual(seen.woodland.flags,[id]);
+    const loaded=roundTrip(seen);
+    assert.deepEqual(loaded.woodland,seen.woodland);
+    const response=advance(loaded);
+    assert.deepEqual(response.dialogue.lines,repeat);
+    assert.deepEqual(finish(response).woodland,seen.woodland);
+  });
+}
+
+test('woodland loading validates inspection aliases narrowly and rejects unknown or duplicate history',()=>{
+  const saved=JSON.parse(serializeSave(ready()));
+  for(const flags of [['ancient-oak','sun-rock'],['oak','rock']]){
+    saved.game.woodland.flags=flags;
+    const restored=parseSave(JSON.stringify(saved),data,{edition});
+    assert.deepEqual(restored.woodland.flags,['ancient-oak','sun-rock']);
+    assert.deepEqual(roundTrip(restored).woodland,restored.woodland);
+  }
+  for(const flags of [['other-landmark'],['oak','ancient-oak'],['sun-rock','sun-rock'],[null]]){
+    saved.game.woodland.flags=flags;
+    assert.throws(()=>parseSave(JSON.stringify(saved),data,{edition}),/Invalid woodland progress/);
+  }
+});
+
+test('Reflection Scene, fallen tree and woodland conversation histories round-trip through real interactions',()=>{
+  let state=ready();
+  for(const [mapId,targets] of [
+    [entranceId,['trail-keeper','grayson']],
+    [brooksideId,['reflection','fallen-tree','mary']],
+  ]){
+    for(const target of targets){
+      state=face(placeWoodlandPlaytest(state,mapId),target);
+      state=roundTrip(finish(advance(state)));
+    }
+  }
+  assert.deepEqual(state.woodland.flags,[
+    'trail-first','grayson-woodland','reflection','fallen-tree','mary-first','mary-spiritstone',
+  ]);
+  assert.equal(findTarget(face(state,'reflection')),undefined);
+  assert.deepEqual(advance(face(state,'fallen-tree')).dialogue.lines,[[null,'Moss and tiny mushrooms cover the fallen tree.']]);
+  assert.deepEqual(advance(face(state,'mary')).dialogue.lines,woodlandLines.maryRepeat);
 });
 
 test('detailed geography connects both routes and leaves only the optional clearing behind the guard',()=>{

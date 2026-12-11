@@ -15,19 +15,24 @@ const mark=(state,...flags)=>{
   return added.length?{...state,woodland:{...state.woodland,flags:[...state.woodland.flags,...added]}}:state;
 };
 
+const inspectionKinds=new Set(['oak','rock','scene','tree']);
+const inspectionIds=Object.values(phaseOneMaps).flatMap(map=>
+  [...map.npcs,...map.scenes].filter(point=>inspectionKinds.has(point.kind)).map(point=>point.id));
 const knownFlags=new Set([
   'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-village',
-  'mary-first','mary-purified','mary-reward','mary-spiritstone','oak','rock','reflection','fallen-tree','rangers',
+  'mary-first','mary-purified','mary-reward','mary-spiritstone','rangers',...inspectionIds,
 ]);
+const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
 const berryIds=new Set(Object.values(phaseOneMaps).flatMap(map=>
   map.npcs.filter(point=>point.kind==='berry').map(point=>point.id)));
 
 export function readWoodlandProgress(progress) {
   const valid=(items,allowed)=>Array.isArray(items)&&new Set(items).size===items.length&&items.every(id=>allowed.has(id));
-  if(!progress||!valid(progress.flags,knownFlags)||!valid(progress.harvested,berryIds)){
+  const flags=Array.isArray(progress?.flags)?progress.flags.map(id=>inspectionAliases.get(id)??id):null;
+  if(!valid(flags,knownFlags)||!valid(progress?.harvested,berryIds)){
     throw new Error('Invalid woodland progress.');
   }
-  return {flags:progress.flags,harvested:progress.harvested};
+  return {flags,harvested:progress.harvested};
 }
 
 export function awardEnhancement(state,id,data) {
