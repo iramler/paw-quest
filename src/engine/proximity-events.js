@@ -33,8 +33,8 @@ export function advanceExplorationEvent(state,map) {
   const {scriptedEvent:running,...stable}=state;
   if(!running)return state;
   const event=map.events?.find(event=>event.id===running.id);
-  const variant=event?.variants.find(variant=>variant.id===running.scene);
-  if(!variant||state.mapId!==running.mapId||!variant.eligible(stable)||locked(stable))return stable;
+  const variant=eligibleEventVariant(stable,event);
+  if(variant?.id!==running.scene||state.mapId!==running.mapId||locked(stable))return stable;
   if(running.index===running.steps.length){
     return {...stable,dialogue:{
       lines:variant.lines,page:0,next:null,
