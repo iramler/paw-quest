@@ -1,4 +1,4 @@
-import {maps} from '../data/willowbrook.js';
+import {mapsForEdition} from '../data/game-editions.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
 import {parseSave} from './willowbrook.js';
@@ -21,7 +21,7 @@ export function encodeBattleContinuation(snapshot) {
   return JSON.stringify({format,version,id,payload,checksum:checksum(payload)});
 }
 
-export function decodeBattleContinuation(raw,data) {
+export function decodeBattleContinuation(raw,data,{edition}={}) {
   const envelope=JSON.parse(raw);
   if(envelope?.format!==format||envelope.version!==version||
       typeof envelope.id!=='string'||!envelope.id||
@@ -29,8 +29,8 @@ export function decodeBattleContinuation(raw,data) {
     throw new Error('Invalid or incompatible suspended battle.');
   }
   const {game,guardId,encounterId,battle,selection,rngState,marked}=JSON.parse(envelope.payload);
-  const parsed=parseSave(JSON.stringify({format:'paw-quest',version:1,game}),data,{battleContinuation:true});
-  const map=maps[parsed.mapId];
+  const parsed=parseSave(JSON.stringify({format:'paw-quest',version:1,edition:game.edition,game}),data,{battleContinuation:true,edition});
+  const map=mapsForEdition(edition)[parsed.mapId];
   const boss=!!battle.bossStory;
   const guard=map.npcs.some(npc=>npc.id===guardId&&npc.guard);
   const encounter=boss?data.encounters.gaunt:guard?data.encounters[guardId]:undefined;

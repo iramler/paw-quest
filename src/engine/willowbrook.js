@@ -1,3 +1,10 @@
+import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
+import {entranceId,phaseOneMapForState,villageGrayson,woodlandEdition} from '../data/woodland-phase1.js';
+import {woodlandLines} from '../data/woodland-phase1-dialogue.js';
+import {
+  awardEnhancement,canCollectSpiritstone,finishWoodlandDialogue,interactWoodland,
+  readWoodlandProgress,stopAtWoodlandBoundary,woodlandTarget,
+} from './woodland-phase1.js';
 import {readPlaytime} from './playtime.js';
 import {temporaryActor} from './temporary-party.js';
 import {beginGauntConfrontation,commitPurification,finaleDialogue,markRecoverySeen,reportedToElder,showRecoveryCheckpoint,welcomeAngel} from './chapter-finale.js';
@@ -26,7 +33,7 @@ export const objectives = {
   ready:'Find Gaunt in his cave beyond the woodland trail.',
 };
 export const people = Object.fromEntries([
-  ['lyra','Lyra'],['halo','Halo'],['gaunt','Gaunt'],['angel','Angel'],['unknown','???'],['notification',''],
+  ['lyra','Lyra'],['halo','Halo'],['gaunt','Gaunt'],['angel','Angel'],['unknown','???'],['notification',''],['grayson','Grayson'],['mary','Mary'],['trail-keeper','Trail Keeper'],
   ...['home','elder','village'].flatMap(id=>maps[id].npcs.filter(npc=>!npc.object).map(npc=>[npc.id,npc.name])),
 ]);
 function hero(id, data, xp = 0, level = 1) {
@@ -35,10 +42,11 @@ function hero(id, data, xp = 0, level = 1) {
   return {id,definition:id,name:character.name,level,xp,bonuses:{},stats,hp:stats.hp,mp:stats.mp};
 }
 const home = {mapId:'home',x:3,y:3};
-export function newGame(data, difficulty = 'normal') {
+export function newGame(data, difficulty = 'normal', edition) {
   if (!Object.hasOwn(difficulties, difficulty)) throw new Error('Invalid difficulty');
   return {
     ...startExploration(maps,home.mapId,home.x,home.y),
+    ...(edition===woodlandEdition?{edition,woodland:{flags:[],harvested:[]}}:{}),
     checkpoint:{...home},difficulty,quest:'opening',party:[hero('lyra',data)],
     treasures:[],scriptedDefeats:[],bestiary:[],springs:{},
     encounter:{zone:null,steps:0,threshold:null},chapter:1,playtime:readPlaytime(),
@@ -50,12 +58,17 @@ export function changeDifficulty(state, difficulty) {
   if (state.mapId !== 'home' || !Object.hasOwn(difficulties,difficulty)) return state;
   return {...state,difficulty,checkpoint:{...home}};
 }
-export function mapForState(state, activeMaps=maps) {
-  if(state.mapId==='village')return villageMap(state,activeMaps.village);
+export function mapForState(state, activeMaps=mapsForEdition(state.edition)) {
+  if(state.mapId==='village'){
+    const village=villageMap(state,activeMaps.village);
+    return village.redesignVillage&&state.radiantUnlocked?
+      {...village,npcs:[...village.npcs,villageGrayson]}:village;
+  }
   if(state.mapId==='gaunt_room')return gauntRoomMap(state);
-  return activeMaps[state.mapId];
+  const map=activeMaps[state.mapId];
+  return map?.redesign?phaseOneMapForState(state,map):map;
 }
-export function findTarget(state, activeMaps = maps) {
+export function findTarget(state, activeMaps = mapsForEdition(state.edition)) {
   const [dx,dy] = directions[state.facing];
   const map=mapForState(state,activeMaps);
   // Furniture can span several collision tiles around a single anchor.
@@ -67,8 +80,9 @@ export function findTarget(state, activeMaps = maps) {
     ?? (state.mapId==='foothills' && map.doors.find(d=>d.map==='cave_outer'&&d.x===x&&d.y===y)
       ? {id:'cave_entrance',name:'Gaunt’s Cave'} : undefined)
     ?? (state.mapId==='village' && woodlandOpen(state) && x===46 && y===14
-      ? {id:'exit',name:'Woodland trail'} : undefined);
+      ? {id:'exit',name:state.edition===woodlandEdition?'Woodland Entrance':'Woodland trail'} : undefined);
   if(target||map.doors.some(door=>door.x===x&&door.y===y))return target;
+  if(map.redesign)return woodlandTarget(state,map,x,y);
   return (inspections[state.mapId]??[]).find(item=>
     item.tiles?item.tiles.some(([tx,ty])=>tx===x&&ty===y):
       x>=item.x&&x<item.x+item.area[0]&&y>=item.y&&y<item.y+item.area[1]);
@@ -172,7 +186,7 @@ function ordinaryDialogue(before,after,target) {
   return {...after,dialogue:{...dialogue,memory:actor+':'+context}};
 }
 
-export function interactVillage(state, data, activeMaps = maps, selection) {
+export function interactVillage(state, data, activeMaps = mapsForEdition(state.edition), selection) {
   if (state.chapterTitle) return {...state,chapterTitle:false,opening:{...state.opening,titleSeen:true}};
   if (state.dialogue) {
     const {lines,page,next} = state.dialogue;
@@ -180,8 +194,14 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
       let advanced={...state,dialogue:{...state.dialogue,page:page+1}};
       const reward=enhancementCue(lines[page+1][2]);
       if (reward?.id==='heartstone' && reward.phase==='award' && state.quest==='escort' && !state.opening.heartstone) {
-        const lyra=applyUpgrade(state.party[0],data.characters[reward.recipient],reward.stat,reward.tier,data.balance);
+        if(state.edition===woodlandEdition)advanced=awardEnhancement(advanced,'heartstone',data);
+        const lyra=state.edition===woodlandEdition?advanced.party[0]:
+          applyUpgrade(state.party[0],data.characters[reward.recipient],reward.stat,reward.tier,data.balance);
         advanced={...advanced,party:[lyra,hero('halo',data,lyra.xp,lyra.level)],opening:{...state.opening,heartstone:true}};
+      }
+      if (reward?.id==='spiritstone' && reward.phase==='award' &&
+          next==='woodland-spiritstone' && canCollectSpiritstone(state)) {
+        advanced=awardEnhancement(advanced,'spiritstone',data);
       }
       if (reward?.id===caveTreasure && reward.phase==='award' && next===caveTreasure && !state.treasures.includes(caveTreasure)) {
         const {recipient,stat,tier}=reward;
@@ -198,6 +218,7 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
       return {...selected,dialogue:{...selected.dialogue,memory}};
     }
     const closed = rememberConversation({...state,dialogue:null},state.dialogue);
+    if(state.dialogue.woodlandFlags)return finishWoodlandDialogue(closed,state.dialogue);
     if (next === 'purification') return commitPurification(closed,data,state.dialogue.captiveResources);
     if (next === 'elder-reported') return {...closed,finale:'homecoming'};
     if (next === 'parents-greeted') return {...closed,finale:'bedtime'};
@@ -220,6 +241,10 @@ export function interactVillage(state, data, activeMaps = maps, selection) {
     return next ? {...closed,quest:next} : closed;
   }
   const target = findTarget(state,activeMaps);
+  if(state.edition===woodlandEdition&&target){
+    const woodland=interactWoodland(state,target);
+    if(woodland)return woodland;
+  }
   return ordinaryDialogue(state, beginInteraction(state,data,activeMaps,target),target);
 }
 function beginInteraction(state,data,activeMaps,target) {
@@ -229,7 +254,15 @@ function beginInteraction(state,data,activeMaps,target) {
     if (state.radiantUnlocked&&!reportedToElder(state)) return finaleDialogue(state,'elder','elder-reported');
     if (reportedToElder(state)) return finaleDialogue(state,'elderAfter');
     if (state.quest==='opening') return play(state,'assignment','looking');
-    if (state.quest==='escort') return cue(state,[...scripts.rescue,...scripts.heartstone,...scripts.tutorialPrompt],null,'tutorial');
+    if (state.quest==='escort') {
+      const redesigned=state.edition===woodlandEdition;
+      const rescue=redesigned?[
+        ...scripts.rescue.slice(0,26),
+        ['elder','The rangers know these woods well. Ask them at their encampment if they can help you find Halo’s friend.'],
+        ...scripts.rescue.slice(37),
+      ]:scripts.rescue;
+      return cue(state,[...rescue,...(redesigned?woodlandLines.heartstone:scripts.heartstone),...scripts.tutorialPrompt],null,'tutorial');
+    }
     if (state.quest==='ready') return say(state,'elder','Would you like an adventuring reminder?',null,'mentor');
     return cue(state,scripts.assignment.filter(([speaker])=>speaker==='elder').slice(-1));
   }
@@ -259,6 +292,8 @@ function beginInteraction(state,data,activeMaps,target) {
     const script={opening:'buckBefore',looking:'buckLooking',tipped:'buckLooking',escort:'buckEscort'};
     return play(state,script[state.quest]);
   }
+  if (id==='sign'&&state.edition===woodlandEdition)
+    return say(state,'','East: Woodland Entrance. West: Willowbrook Village square.');
   if (id==='exit'||id==='cave_entrance') return walkVillage(state,state.facing,activeMaps);
   if (id==='thimble') return state.quest==='opening' ? play(state,'thimbleBefore') : play(state,'thimble',null,'hat');
   if (id==='finn'||id==='poppy') {
@@ -354,14 +389,18 @@ function beginInteraction(state,data,activeMaps,target) {
   }
   return flavor[id] ? say(state,people[id] ? id : target.name,flavor[id]) : state;
 }
-export function walkVillage(state, direction, activeMaps = maps) {
+export function walkVillage(state, direction, activeMaps = mapsForEdition(state.edition)) {
   const [dx,dy]=directions[direction]??[0,0];
   if (state.dialogue||state.chapterTitle) return state;
   if (state.mapId==='village'&&woodlandOpen(state)&&state.x+dx===46&&state.y+dy===14) {
-    return {...state,mapId:'lower',x:1,y:13,facing:direction,steps:state.steps+1,
-      followers:state.followers.map(follower=>({...follower,x:1,y:13}))};
+    const redesigned=state.edition===woodlandEdition;
+    const y=redesigned?17:13;
+    return {...state,mapId:redesigned?entranceId:'lower',x:1,y,facing:direction,steps:state.steps+1,
+      followers:state.followers.map(follower=>({...follower,x:1,y}))};
   }
   const current=mapForState(state,activeMaps);
+  const boundary=current.boundaries?.find(point=>point.x===state.x+dx&&point.y===state.y+dy);
+  if(boundary)return stopAtWoodlandBoundary(state,boundary,direction);
   const currentMaps=current===activeMaps[state.mapId]?activeMaps:{...activeMaps,[state.mapId]:current};
   const moved=welcomeAngel(state,step(state,direction,currentMaps));
   if(state.mapId==='home'&&moved.mapId==='village'&&!state.opening.titleSeen)return {...moved,chapterTitle:true};
@@ -386,15 +425,24 @@ function boundaryFeedback(before,moved,map,x,y) {
 export function serializeSave(state) {
   if (state.dialogue||state.chapterTitle||state.startGaunt) throw new Error('Finish the scene before saving.');
   const {dialogue, ...game} = state;
-  return JSON.stringify({format:'paw-quest',version:1,game});
+  return JSON.stringify({format:'paw-quest',version:1,...(state.edition?{edition:state.edition}:{}),game});
 }
 function validPosition(map, x, y, defeats) {
   return walkable({...map,npcs:map.npcs.filter(n=>!n.roam&&(!n.guard||!defeats?.includes?.(n.id)))},x,y);
 }
-export function parseSave(text, data, {battleContinuation=false}={}) {
+export function parseSave(text, data, {battleContinuation=false,edition}={}) {
   const save = JSON.parse(text);
   if (save?.format !== 'paw-quest' || save.version !== 1) throw new Error('Unsupported Paw Quest save version.');
+  if(!saveEditionMatches(save.edition,edition)||!saveEditionMatches(save.game?.edition,edition)){
+    throw new Error('This save belongs to a different Paw Quest version.');
+  }
+  const maps=mapsForEdition(edition);
+  const redesigned=edition===woodlandEdition;
   let s = save.game;
+  if(redesigned){
+    if(!s?.opening)throw new Error('Save is missing progress data.');
+    s={...s,woodland:readWoodlandProgress(s.woodland)};
+  }
   if (s && !s.opening) {
     const ready=s.quest==='ready';
     s={...s,opening:{wakeSeen:true,titleSeen:true,dinner:0,tutorial:ready?'legacy':null,...(ready?{heartstone:true}:{})}};
@@ -489,7 +537,7 @@ export function parseSave(text, data, {battleContinuation=false}={}) {
         member.xp < cumulativeXp(member.level,data.balance) ||
         (member.level < max && member.xp >= cumulativeXp(member.level+1,data.balance)) ||
         !member.bonuses || !Object.entries(member.bonuses).every(([key,value]) =>
-          ['hp','mp','atk','def','spd'].includes(key) && Number.isSafeInteger(value) && value >= 0) ||
+          (redesigned?Object.hasOwn(data.balance.growth,key):['hp','mp','atk','def','spd'].includes(key)) && Number.isSafeInteger(value) && value >= 0) ||
         (temporary.includes(id)&&(Object.keys(member.bonuses).length||member.level!==s.party[0].level||member.xp!==s.party[0].xp)) ||
         (id === 'lyra' && s.quest === 'ready' && !(member.bonuses.hp >= 5))) {
       throw new Error('Invalid party progression in save.');
@@ -501,6 +549,10 @@ export function parseSave(text, data, {battleContinuation=false}={}) {
     }
     return {...base,stats,bonuses:member.bonuses,hp:member.hp,mp:member.mp};
   });
+  if(redesigned&&s.treasures.includes('spiritstone')&&
+      (!s.scriptedDefeats.includes('guard_boar')||(party[1]?.bonuses.mp??0)<2)){
+    throw new Error('Invalid Spiritstone progression.');
+  }
   const followerIds=s.quest==='escort'||s.quest==='ready' ? ['halo'] : [];
   followerIds.push(...temporary);
   const map=mapForState(s);

@@ -1,0 +1,58 @@
+# Chapter 1 woodland redesign · Phase 1
+
+## Run the preview
+
+Check out `implementation/woodland-phase-1` and run `npm run dev` with Node 22 or later. Open [Chapter 1](http://127.0.0.1:8080/chapter1/) for a normal run, [Chapter 1 playtest tools](http://127.0.0.1:8080/chapter1/?dev=1) for quest fixtures, or [Willowbrook](http://127.0.0.1:8080/willowbrook/) for comparison.
+
+The intended GitHub Pages path is `/paw-quest/chapter1/`. The phase is on a review branch. It can run from a static HTTP server with the repository root as the document root.
+
+| Try | What to check |
+| --- | --- |
+| New Game | Visit Whiskerpaw, talk to Hazel, and check the rustling bush. Bring Halo to Whiskerpaw for the Heartstone and tutorial, then speak to Buck to leave the village. |
+| Woodland Entrance | From the village take the east exit. Visit the Trail Keeper in the west, cross both bridges, and inspect the oak, sign, and sun-warmed rock. Talk to Grayson east of the main bridge. Harvest three bushes along the northern loop, meadow, and southeastern branch. |
+| Brookside Trail | Take either south exit from the Entrance. Speak with Mary by the herbs. Follow the east bank north of the stepping stones and interact at the Reflection Scene prompt. Inspect the fallen tree on the western bank. Cross the stepping stones normally and look for four more bushes. |
+| Optional clearing | Choose **Before fighting the optional miniboss** in the playtest tools, or follow the rocky path south on the Brookside west bank. Interact with the boar. Its battle is scripted. Win, walk into the clearing, and interact with the stone separately. Try the stone scene both with and without Mary's introduction. |
+| Post-purification | Choose **After Gaunt’s purification**. Revisit Brookside and the guarded clearing, then return to the village for Hazel and Grayson. **After Chapter 1 completion** starts in the village with Angel and the completed journal. |
+| Persistence | Save through the menu, cross a map boundary, reload, and revisit a picked bush or collected stone. Export a JSON save and import it in the same edition. Try both directions of cross-edition import. Suspend a battle from Battle Settings and resume from the title. |
+| Other inputs | In the existing landscape interface, use keyboard or mouse, a controller, or the virtual touch pad to move, interact and advance dialogue. Reduced motion skips the staging interpolation while retaining the same scene pages. |
+
+Ranger and post-rescue states are available via **Playtest tools** on the development title or game menu. These fixtures reset the selected playtest adventure. The level field defaults to 5 at the title. Development saves, imports and suspended battles are isolated from normal adventures. The full route to Gaunt remains dependent on the unfinished regions.
+
+## Integration and implementation
+
+[PR #97](https://github.com/iramler/paw-quest/pull/97) owns the approved design archive. Phase 1 starts from `main` at `fd2cdaf`, which includes the single-use battle suspension from PR #96 and the public development journal from PR #98. The implementation copies the runtime geometry and authored dialogue from the reviewed design head `b10e4ae`. The detailed map files override the regional draft where a local detail differs. The design PR can be reviewed independently.
+
+| Files | Role |
+| --- | --- |
+| `chapter1/index.html`, `src/data/game-editions.js` | Second entry point and edition-specific maps, names and storage keys. Both entry points share the same game module and committed assets. The original keys and portable save format remain compatible with existing saves. Redesigned JSON and suspended-battle payloads carry an edition marker. Player accessibility and audio preferences use the shared settings. |
+| `src/data/woodland-phase1-layouts.json`, `src/data/woodland-phase1.js` | Detailed map terrain, exact source exit and object coordinates, encounter eligibility, and state-dependent collision. Arrivals land one step inside the paired exit so players can immediately reverse direction. |
+| `src/data/woodland-phase1-dialogue.js`, `src/engine/woodland-phase1.js` | Approved dialogue and state branches, standard foraging, enhancement awards and persistent inspection history. First visits with missing required companions use approved repeat narration or a short fallback. |
+| `src/engine/willowbrook.js`, `src/engine/woodland.js`, `src/engine/battle-continuation.js`, `src/engine/calculations.js`, `src/data/stat-enhancements.js` | Edition-aware quest routing, save validation, encounter counters, suspension and permanent bonuses. Berry and stone use the established party stats and checkpoint systems. Future stone types can register a supported stat and tier when approved. |
+| `src/ui/willowbrook.js`, `src/ui/willowbrook-art.js`, `src/ui/woodland-phase1-art.js`, `src/ui/woodland-staging.js`, `src/ui/stat-enhancement-art.js`, `src/ui/encounter-intro.js` | Shared input and exploration UI, provisional terrain and props, scripted poses and reflected sprites, enhancement effects and safe-area approach staging. Scripted movement affects display poses and keeps the saved tiles and formation authoritative. |
+| `src/ui/playtest-tools.js`, `src/ui/woodland-playtest.js`, `tests/woodland-phase1.test.js` | Quest fixtures, development travel, edition/suspension tests, reachability checks and progression regression coverage. |
+
+### Map boundaries and provisional encounter pacing
+
+| Connection | Source anchor | Phase 1 behavior |
+| --- | --- | --- |
+| T1 | Entrance (0, 17) | Willowbrook Village |
+| T2 | Entrance (47, 12) | Ranger Encampment boundary |
+| T3 | Entrance (25, 33), Brookside (25, 0) | Central connection |
+| T4 | Entrance (47, 30) | Gathering Grounds boundary |
+| T13 | Entrance (43, 33), Brookside (43, 0) | Eastern connection |
+| T6 | Brookside (47, 20) | Gathering Grounds boundary |
+
+The unfinished destinations show an exit message and allow immediate retreat. Later transitions remain in the regional blueprint. The 99 walkable west-side Entrance tiles and bridge decks preserve the current encounter counter. Both maps share the woodland region. Entrance uses the original Lower Woodland table and Brookside uses the original Middle Woodland table, with half-step credit on trail tiles and the original encounter modifiers of 0.84 before purification and 0.5 afterward. This is a provisional tuning baseline. The tests reach 718 Entrance tiles before Grayson moves, 583 Brookside tiles with the guard, and 629 after the guard. Brookside's designed optional area accounts for the 46-tile difference. These maps provide no recovery springs.
+
+### Provisional assets and creative decisions
+
+- Terrain, stream banks, bridge decks, stepping stones, foraging berries, herbs, and the stone and reflections use Canvas art. The oak, woodland sign, warm rock, and fallen trunk use existing committed illustrations at map-specific scales. Final art and scene choreography remain open.
+- Grayson stands one tile north of Hazel in the village as an implementation choice. His woodland and village interaction flags are independent. The scripted Shadow-Touched Boar and regular Shadow-Touched Squirrel and Songbird retain their combat records and existing art pending approved replacements.
+- Whiskerpaw's instruction to ask the rangers required provisional wording. His older direction to find Gaunt first conflicts with the newer ranger-first progression. The redesign replaces it with “The rangers know these woods well. Ask them at their encampment if they can help you find Halo’s friend.”
+- Mary treats completed warnings from the Trail Keeper or Grayson, or the ranger consultation fixture, as equivalent knowledge of unusual behavior. Her first-meeting fallback introduces the Spiritstone with “I found a Spiritstone in a clearing nearby.” When the guard survives she adds “A particularly strong monster is still near the stone. Be careful if you go that way.” The explanation of the stone and safe-to-collect reminder reuse approved lines. Subsequent reward visits reuse her approved closing wish.
+- A first post-rescue interaction with the oak, warm rock, or fallen tree uses approved repeat narration. For the reflection the fallback is “The brook flows quietly past the bank.” The medicinal herb interaction uses “Medicinal herbs grow near the brook.” Post-rescue conversations with missing companions use compatible portions of the approved dialogue. A Trail Keeper first met after rescue comments on the woodland without implying an earlier conversation.
+- The older beat described the boar shaking off its shadow. The newer purification limits require Radiant Blade for purification, so defeating the Phase 1 guard instead displays “The boar retreats from the clearing.” No individual combat attributes change with purification. Spiritstone remains the working name pending final enhancement terminology and artwork.
+
+## Next implementation phase
+
+Build the Ranger Encampment and Gathering Grounds together once their detailed maps are approved. Connect T2, T4 and T6 and implement the initial consultation so one normal play route reaches the next chapter checkpoint. Then test that route for encounter spacing and recovery before extending it through the woodland to the cave.

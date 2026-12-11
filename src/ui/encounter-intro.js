@@ -17,7 +17,7 @@ export function planEncounterIntro(encounter,map,party,view,available) {
   let best=null;
   const clear=(x,y)=>{
     const tx=Math.round(x), ty=Math.round(y);
-    return walkable(map,tx,ty)&&map.tiles[ty][tx]!=='d'&&
+    return walkable(map,tx,ty)&&!map.safe?.(tx,ty)&&map.tiles[ty][tx]!=='d'&&
       !friends.some(f=>Math.hypot(f.x-x,f.y-y)<.73)&&
       !solids.some(p=>x+.5>p.x+.15*p.w&&x+.5<p.x+.85*p.w&&
         y+.8>p.y+p.h*.63&&y+.8<p.y+p.h+.06);

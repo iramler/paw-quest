@@ -1,3 +1,4 @@
+import {drawWoodlandGround,drawWoodlandProp,drawWoodlandReflections,woodlandProps} from './woodland-phase1-art.js';
 import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone} from './mode-d-ground.js';
 import {paintPurification} from './chapter-finale-art.js';
 import {gauntArtUrl} from './gaunt-art.js';
@@ -249,15 +250,20 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   }
   function actor(pose,now) {
     const {id,x,y,facing,moving,walkElapsed,crouching=false,tilt=0,glassesOn=false,art:override,sprite}=pose;
-    ctx.beginPath();
-    ctx.ellipse((x+.5)*tile,(y+.84)*tile,tile*.28,tile*.105,0,0,2*Math.PI);
-    if (storybook) {
-      const shade=ctx.createRadialGradient((x+.5)*tile,(y+.84)*tile,0,(x+.5)*tile,(y+.84)*tile,tile*.28);
-      shade.addColorStop(0,'#30281f58');
-      shade.addColorStop(1,'#30281f16');
-      ctx.fillStyle=shade;
-    } else ctx.fillStyle='#30281f46';
-    ctx.fill();
+    const altitude=pose.altitude??0;
+    if(!pose.reflectionOnly){
+      const shadowScale=Math.max(.48,1-altitude*.29);
+      ctx.beginPath();
+      ctx.ellipse((x+.5)*tile,(y+.84)*tile,tile*.28*shadowScale,tile*.105*shadowScale,0,0,2*Math.PI);
+      if(!storybook||altitude)ctx.fillStyle=altitude?'#30281f32':'#30281f46';
+      else {
+        const shade=ctx.createRadialGradient((x+.5)*tile,(y+.84)*tile,0,(x+.5)*tile,(y+.84)*tile,tile*.28);
+        shade.addColorStop(0,'#30281f58');
+        shade.addColorStop(1,'#30281f16');
+        ctx.fillStyle=shade;
+      }
+      ctx.fill();
+    }
     if (id==='lyra') {
       const {image,manifest}=lyra;
       const [column,row]=walkCell(manifest,facing,walkElapsed);
@@ -282,8 +288,11 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
           (x+.5)*tile-w*distressScale/2,(y+.89)*tile+hover*scale+react-6*scale,w*distressScale,h*distressScale);
         return;
       }
+      const center=(x+.5)*tile, base=(y+.89-altitude)*tile+hover*scale+react;
+      if(tilt){ctx.save();ctx.translate(center,base);ctx.rotate(tilt);ctx.translate(-center,-base);}
       ctx.drawImage(image,sequence[phase]*frameWidth,directions.indexOf(facing)*frameHeight,frameWidth,frameHeight,
-        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile+hover*scale+react,frameWidth*scale,frameHeight*scale);
+        center-frameWidth*scale/2,base,frameWidth*scale,frameHeight*scale);
+      if(tilt)ctx.restore();
       return;
     }
     if (id==='gaunt') {
@@ -408,7 +417,10 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     const effect=state.dialogue?.lines[state.dialogue.page][2];
     const cleared=state.mapId==='gaunt_room'&&(state.radiantUnlocked||
       state.dialogue?.lines.slice(0,state.dialogue.page+1).some(line=>line[2]==='gaunt-cleansed'));
-    if (modeD) modeDField(map,state.mapId,cleared);
+    if(map.redesign){
+      drawWoodlandGround(ctx,map,state,tile);
+      drawWoodlandReflections(ctx,map,cast,actor,now,tile);
+    } else if (modeD) modeDField(map,state.mapId,cleared);
     else if (state.mapId==='village'&&smooth) {
       if (!villageGround) {
         villageGround=document.createElement('canvas');
@@ -426,11 +438,14 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     else interior(map);
     if(state.mapId==='village'&&!reduced)paintBrookFlow(map,now,c);
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
-    const depth = [...environmentDetails,...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84}))];
+    const details=map.redesign?woodlandProps(map):environmentDetails;
+    const depth = [...details,...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84+(a.altitude??0)}))];
     depth.sort((a,b)=>a.depth-b.depth);
     for (const item of depth) {
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
-      if (item.approach) {
+      if(item.woodlandProp){
+        drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile);
+      } else if (item.approach) {
         paintEncounterApproach(ctx,item.approach,item.image,tile);
       } else if (item.id) {
         ctx.imageSmoothingEnabled=smooth&&!modeD;

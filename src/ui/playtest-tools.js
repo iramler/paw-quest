@@ -7,8 +7,8 @@ export const playtestDestinations={
   foothills:[1,8], cave_outer:[1,10], cave_central:[1,11], cave_treasure_room:[7,14], cave_deep:[1,9], gaunt_room:[1,8],
 };
 
-export function playtestParty(data){
-  const state=newGame(data);
+export function playtestParty(data,edition){
+  const state=newGame(data,'normal',edition);
   const party=['lyra','halo'].map(id=>{
     const character=data.characters[id], bonuses=id==='lyra'?{hp:5}:{};
     const stats=deriveStats(character,1,data.balance,bonuses);

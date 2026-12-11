@@ -1,0 +1,77 @@
+import layouts from './woodland-phase1-layouts.json' with {type:'json'};
+
+export const woodlandEdition='woodland-redesign';
+export const entranceId='woodland_entrance';
+export const brooksideId='brookside_trail';
+export const boarGuard='guard_boar';
+
+const content={
+  [entranceId]:{
+    N1:['trail-keeper','npc','trail-keeper'], N2:['grayson','npc','gray-rabbit'],
+    L1:['ancient-oak','oak'], L2:['woodland-sign','sign'], L3:['sun-rock','rock'],
+  },
+  [brooksideId]:{
+    N2:['mary','npc','chipmunk'], F1:['reflection','scene'], L1:['fallen-tree','tree'],
+    M1:[boarGuard,'guard'], U1:['spiritstone','stone'],
+  },
+};
+const names={
+  'trail-keeper':'Trail Keeper', grayson:'Grayson', 'woodland-sign':'Crossroads sign',
+  [boarGuard]:'Shadow-Touched Boar', spiritstone:'Glowing stone',
+};
+const connections={
+  [entranceId]:{
+    T1:['village',45,14], T3:[brooksideId,25,1], T13:[brooksideId,43,1],
+    T2:['Ranger Encampment'], T4:['Gathering Grounds'],
+  },
+  [brooksideId]:{
+    T3:[entranceId,25,32], T13:[entranceId,43,32], T6:['Gathering Grounds'],
+  },
+};
+const xyKey=(x,y)=>x+','+y;
+const regionNames={[entranceId]:'Woodland Entrance',[brooksideId]:'Brookside Trail'};
+
+function makeMap(id,layout) {
+  const safeTiles=new Set(layout.safe_tiles?.map(([x,y])=>xyKey(x,y)));
+  const doors=[], boundaries=[];
+  for(const {id:link,xy,local} of layout.transitions){
+    const [x,y]=xy??local;
+    const [destination,toX,toY]=connections[id][link];
+    if(toX===undefined)boundaries.push({id:link,x,y,name:destination});
+    else doors.push({id:link,x,y,map:destination,toX,toY});
+  }
+  const points=layout.objects.map(item=>{
+    const [key,kind,sprite]=content[id][item.id]??[item.id,'berry'];
+    const [x,y]=item.tile??item.solid_xy;
+    const name=kind==='berry'?'Berry bush':names[key]??item.name;
+    return {id:key,kind,name,x,y,sprite,interactionTile:item.approach??item.approach_xy,
+      object:kind!=='npc'&&kind!=='guard',guard:kind==='guard',
+      ...(kind==='guard'?{art:'guard-boar'}:{}),facing:'down'};
+  });
+  const terrain=layout.rows;
+  // Interactables carry their own collision so relocation and collection can open a tile.
+  const tileTypes={o:'g',p:'.','=':'.',s:'.',X:'g','~':'~'};
+  const tiles=terrain.map(row=>Array.from(row,tile=>tileTypes[tile]??'#').join(''));
+  return {
+    name:regionNames[id],tiles,terrain,art:[],doors,boundaries,zone:'woodland',
+    region:id===entranceId?'lower':'middle',redesign:true,
+    npcs:points.filter(point=>point.kind!=='scene'),
+    scenes:points.filter(point=>point.kind==='scene'),
+    herbs:layout.decorative_herbs??[],
+    safe:(x,y)=>safeTiles.has(xyKey(x,y)),
+    mainTrail:terrain.map(row=>Array.from(row,tile=>tile==='p')),
+    mainTrailCredit:2,
+  };
+}
+
+export const phaseOneMaps=Object.fromEntries(Object.entries(layouts).map(([id,layout])=>[id,makeMap(id,layout)]));
+export const villageGrayson={id:'grayson',kind:'npc',name:'Grayson',sprite:'gray-rabbit',x:24,y:21,facing:'down'};
+
+export function phaseOneMapForState(state,map) {
+  if(!map.redesign)return map;
+  const npcs=map.npcs.filter(point=>
+    !(point.id==='grayson'&&state.radiantUnlocked)&&
+    !(point.guard&&state.scriptedDefeats?.includes(point.id))&&
+    !(point.id==='spiritstone'&&state.treasures?.includes(point.id)));
+  return {...map,npcs};
+}
