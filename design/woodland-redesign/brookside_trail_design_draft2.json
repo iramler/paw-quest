@@ -1,0 +1,299 @@
+{
+  "status": "Provisionally approved working baseline, December 10, 2026; subject to playable testing; not production",
+  "regional_source": "woodland_regional_blueprint_draft3.json",
+  "zone": {
+    "id": "2",
+    "name": "Brookside Trail",
+    "x": 0,
+    "y": 34,
+    "width": 48,
+    "height": 42,
+    "encounters": true,
+    "tier": "outer"
+  },
+  "encoding": {
+    "#": "forest barrier",
+    "o": "walkable grass",
+    "p": "walkable trail",
+    "~": "water",
+    "=": "bridge",
+    "s": "stepping stone",
+    "r": "rock barrier",
+    "t": "fallen trunk",
+    "X": "solid interactable"
+  },
+  "rows": [
+    "#########################p#################p####",
+    "#######################oopoo#############oppo###",
+    "#######################oopoo#############opoo###",
+    "#######################oopoo############oopo####",
+    "#################~~~###o===~~~~~~~~~####oppo####",
+    "#################~~~~~~~===~~~~~~~~~~~~~===o####",
+    "#################~~~~~~~===~~~~~~~~~~~~~===~~~~#",
+    "#################~~~~~~~~poo#######~~~~====~~~~~",
+    "#################~~~~##oopoo###########opp~~~~~~",
+    "##################~~~##ooppp##########oopo####~~",
+    "##################~~~##pppop##########oopo######",
+    "##################~~~~opoXopo########ppppo######",
+    "###################~==ppoooppo#######poooo######",
+    "################opp===oooooopXo###ooppooooo#####",
+    "##############ooopo===~ooooopppppppppooooooo####",
+    "############oopppppp=~~~###ooooooooopoooooooo###",
+    "###########ooopoooopo~~~####oooooooopoooooooo###",
+    "###########ooppoooopo~~~~####oooooooppppoooooo##",
+    "###########oopXoopppo#~~~~####oooooopoopooooooo#",
+    "###########oopooopooooo~~~#####ooooopooppppppoo#",
+    "###########oopooopooooo~~~######oooopooooooopppp",
+    "###########oopooopooooo~~~######oooopoooooooooo#",
+    "###########oopotttttoo~~~~######oooppoooooooooo#",
+    "##########ooopoooooooo~~~#######oopp############",
+    "##########ooopppppppoo~~~#######oop#############",
+    "##########oooopoooopoo~~~######ooop#############",
+    "##########oooopoooopoo~~~ooo###ooop#############",
+    "#########ooXoppoooopp~~~~pooo##ooop#############",
+    "########ooooopoooooop~~~opooooooopp#############",
+    "########rrroopooooopp~~~#pppooooopooo###########",
+    "#######rooorrpr#roop~~~~ooopooooopooo###########",
+    "######ooooooppoo#oopsssppppppoooppXooo##########",
+    "#######ooooopooorooo~~~ooooppppppoooo###########",
+    "#######ooooXpooo#oo~~~~###ooooooooooo###########",
+    "########ooooooooroo~~~######ooooooo#############",
+    "#########oooooooroo~~~#########o################",
+    "##########r#rr#r#oo~~~##########################",
+    "###################~~~##########################",
+    "##################~~~~##########################",
+    "##################~~~###########################",
+    "##################~~~###########################",
+    "##################~~~###########################"
+  ],
+  "transitions": [
+    {
+      "id": "T3",
+      "local": [
+        25,
+        0
+      ],
+      "destination": "Woodland Entrance"
+    },
+    {
+      "id": "T13",
+      "local": [
+        43,
+        0
+      ],
+      "destination": "Woodland Entrance"
+    },
+    {
+      "id": "T6",
+      "local": [
+        47,
+        20
+      ],
+      "destination": "Gathering Grounds"
+    }
+  ],
+  "objects": [
+    {
+      "id": "N2",
+      "name": "Mary",
+      "kind": "npc",
+      "tile": [
+        25,
+        11
+      ],
+      "approach": [
+        25,
+        10
+      ]
+    },
+    {
+      "id": "B04",
+      "name": "Berry bush 1",
+      "kind": "berry",
+      "tile": [
+        14,
+        18
+      ],
+      "approach": [
+        15,
+        18
+      ]
+    },
+    {
+      "id": "B05",
+      "name": "Berry bush 2",
+      "kind": "berry",
+      "tile": [
+        29,
+        13
+      ],
+      "approach": [
+        28,
+        13
+      ]
+    },
+    {
+      "id": "B06",
+      "name": "Berry bush 3",
+      "kind": "berry",
+      "tile": [
+        11,
+        27
+      ],
+      "approach": [
+        12,
+        27
+      ]
+    },
+    {
+      "id": "B07",
+      "name": "Berry bush 4",
+      "kind": "berry",
+      "tile": [
+        34,
+        31
+      ],
+      "approach": [
+        33,
+        31
+      ]
+    },
+    {
+      "id": "F1",
+      "name": "Reflection scene",
+      "kind": "scene",
+      "tile": [
+        25,
+        27
+      ],
+      "approach": [
+        25,
+        27
+      ]
+    },
+    {
+      "id": "L1",
+      "name": "Fallen tree",
+      "kind": "tree",
+      "tile": [
+        17,
+        22
+      ],
+      "approach": [
+        17,
+        21
+      ],
+      "footprint": [
+        [
+          15,
+          22
+        ],
+        [
+          16,
+          22
+        ],
+        [
+          17,
+          22
+        ],
+        [
+          18,
+          22
+        ],
+        [
+          19,
+          22
+        ]
+      ]
+    },
+    {
+      "id": "M1",
+      "name": "Miniboss (temporary boar)",
+      "kind": "guard",
+      "tile": [
+        13,
+        30
+      ],
+      "approach": [
+        13,
+        29
+      ]
+    },
+    {
+      "id": "U1",
+      "name": "Spiritstone (+2 MP Halo)",
+      "kind": "stone",
+      "tile": [
+        11,
+        33
+      ],
+      "approach": [
+        12,
+        33
+      ]
+    }
+  ],
+  "decorative_herbs": [
+    [
+      23,
+      10
+    ],
+    [
+      24,
+      12
+    ],
+    [
+      26,
+      12
+    ]
+  ],
+  "guard_collision": {
+    "tile": [
+      13,
+      30
+    ],
+    "blocked_until_defeated": true
+  },
+  "validation": {
+    "walkable_after_guard": 629,
+    "reachable_before_guard": 583,
+    "guarded_tiles_including_guard": 46,
+    "reachable_after_guard": 629,
+    "all_exits_reachable_before_guard": true,
+    "all_nonstone_approaches_reachable_before_guard": true,
+    "stone_reachable_only_after_guard": true,
+    "exit_distances": {
+      "T3": {
+        "T13": 46,
+        "T6": 42
+      },
+      "T13": {
+        "T3": 46,
+        "T6": 28
+      },
+      "T6": {
+        "T3": 42,
+        "T13": 28
+      }
+    },
+    "approach_distances_from_T3": {
+      "N2": 10,
+      "B04": 28,
+      "B05": 16,
+      "B06": 40,
+      "B07": 39,
+      "F1": 43,
+      "L1": 29,
+      "M1": 41,
+      "U1": 46
+    }
+  },
+  "notes": [
+    "All regular walkable tiles encounter eligible; no recovery spring.",
+    "Bridge groups retained; southern bridge converted to stepping stones.",
+    "Reflection scene triggers once; fallen tree collision permanent; scripted Halo flight only.",
+    "Miniboss uses existing Shadow-Touched Boar as placeholder; no flee; stone separate collection.",
+    "Final terrain art and cutscene staging pending.",
+    "Draft 2: reflection pocket on east bank north of stepping stones; irregular mixed rock and forest enclosure; single-file stepping stones; curved trail rendering is decorative."
+  ]
+}
