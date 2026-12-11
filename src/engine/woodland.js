@@ -49,7 +49,7 @@ export function recordTravel(previous,next,data) {
   }
   const map=maps[next.mapId];
   const region=map.region;
-  if (!region||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
+  if (next.scriptedEvent||!region||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
     return {state:next,encounter:null};
   const table=data.encounters[region];
   let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table,next.radiantUnlocked?encounterPace.afterGaunt:encounterPace.beforeGaunt) : next.encounter;

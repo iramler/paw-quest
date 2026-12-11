@@ -1,9 +1,11 @@
 import layouts from './woodland-phase1-layouts.js';
+import expansion from './woodland-phase2-layouts.js';
 
 export const woodlandEdition='woodland-redesign';
 export const entranceId='woodland_entrance';
 export const brooksideId='brookside_trail';
 export const encampmentId='ranger_encampment';
+export const gatheringId='gathering_grounds';
 export const boarGuard='guard_boar';
 
 const content={
@@ -15,6 +17,7 @@ const content={
     N2:['mary','npc','chipmunk'], F1:['reflection','scene'], L1:['fallen-tree','tree'],
     M1:[boarGuard,'guard'], U1:['spiritstone','stone'],
   },
+  [gatheringId]:{C1:['gathering-station','station'],S1:['gathering-north-sign','sign'],S2:['gathering-south-sign','sign']},
   [encampmentId]:{
     ROB:['robert','npc'], HEN:['henry','npc'], GEO:['george','npc'], MAR:['martha','npc'],
     FIRE:['campfire','campfire'], MAP:['camp-map-table','map-table'], SIGN:['camp-sign','sign'],
@@ -27,20 +30,24 @@ const names={
 const connections={
   [entranceId]:{
     T1:['village',45,14], T3:[brooksideId,25,1], T13:[brooksideId,43,1],
-    T2:[encampmentId,1,12], T4:['Gathering Grounds'],
+    T2:[encampmentId,1,12], T4:[gatheringId,1,6],
   },
   [brooksideId]:{
-    T3:[entranceId,25,32], T13:[entranceId,43,32], T6:['Gathering Grounds'],
+    T3:[entranceId,25,32], T13:[entranceId,43,32], T6:[gatheringId,1,30],
   },
   [encampmentId]:{
-    T2:[entranceId,46,12], T5:['Gathering Grounds'],
+    T2:[entranceId,46,12], T5:[gatheringId,13,1],
+  },
+  [gatheringId]:{
+    T4:[entranceId,46,30], T5:[encampmentId,13,22], T6:[brooksideId,46,20],
+    T7:['Hidden Hollow'], T8:['Beaver Workshop'], T9:['Deep Woodland'],
   },
 };
 const xyKey=(x,y)=>x+','+y;
 const regionNames={
   [entranceId]:'Woodland Entrance',[brooksideId]:'Brookside Trail',[encampmentId]:'Ranger Encampment',
 };
-const encounterRegions={[entranceId]:'lower',[brooksideId]:'middle'};
+const encounterRegions={[entranceId]:'lower',[brooksideId]:'middle',[gatheringId]:'middle'};
 const isScenery=point=>point.kind==='tent'||point.kind==='crate';
 
 function makeMap(id,layout) {
@@ -59,6 +66,7 @@ function makeMap(id,layout) {
     return {id:key,kind,name,x,y,sprite,interactionTile:item.approach??item.approach_xy,
       object:kind!=='npc'&&kind!=='guard',guard:kind==='guard',
       ...(item.tiles?{footprint:item.tiles}:{}),
+      ...(item.directions?{directions:item.directions}:{}),
       ...(kind==='guard'?{art:'guard-boar'}:{}),facing:'down'};
   });
   const terrain=layout.rows;
@@ -66,19 +74,22 @@ function makeMap(id,layout) {
   const tileTypes={o:'g',g:'g',p:'.','=':'.',s:'.',X:'g','~':'~'};
   const tiles=terrain.map(row=>Array.from(row,tile=>tileTypes[tile]??'#').join(''));
   return {
-    name:regionNames[id],tiles,terrain,art:[],doors,boundaries,zone:'woodland',
+    name:layout.zone?.name??regionNames[id],tiles,terrain,art:[],doors,boundaries,zone:'woodland',
     region:encounterRegions[id],redesign:true,
     npcs:points.filter(point=>point.kind!=='scene'&&!isScenery(point)),
     scenery:points.filter(isScenery),
     scenes:points.filter(point=>point.kind==='scene'),
     herbs:layout.decorative_herbs??[],
+    secondaryTrails:!!layout.zone,
+    plants:layout.gathering_clearings?.flatMap(({decorations},index)=>
+      decorations.map(([x,y])=>({x,y,kind:['herbs','mushrooms','flowers'][index]})))??[],
     safe:(x,y)=>id===encampmentId?'.g'.includes(tiles[y]?.[x]??'#'):safeTiles.has(xyKey(x,y)),
     mainTrail:terrain.map(row=>Array.from(row,tile=>tile==='p')),
     mainTrailCredit:2,
   };
 }
 
-export const phaseOneMaps=Object.fromEntries(Object.entries(layouts).map(([id,layout])=>[id,makeMap(id,layout)]));
+export const phaseOneMaps=Object.fromEntries(Object.entries({...layouts,...expansion}).map(([id,layout])=>[id,makeMap(id,layout)]));
 export const villageGrayson={id:'grayson',kind:'npc',name:'Grayson',sprite:'gray-rabbit',x:24,y:21,facing:'down'};
 
 export function phaseOneMapForState(state,map) {

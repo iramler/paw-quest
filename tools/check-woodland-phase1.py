@@ -141,7 +141,7 @@ def ranger_camp(page):
     assert storage(page,NORMAL)['game']['woodland']['flags']==[]
     assert any("Gaunt" in line for line in drain(page))
     consulted=storage(page,NORMAL)['game']
-    assert consulted['woodland']['flags']==['rangers']
+    assert consulted['woodland']['flags']==['rangers','displaced-gatherers']
     for key in ('encounter','checkpoint','party','springs'):
         assert consulted[key]==arrival[key]
     journal(page,'Find Gaunt’s cave and ask him about the missing Flying Wibble.')
@@ -161,7 +161,7 @@ def ranger_camp(page):
     expect(page.locator('#location')).to_have_text('Woodland Entrance')
     outside=storage(page,NORMAL)['game']
     assert outside['encounter']==arrival['encounter']
-    assert outside['woodland']['flags']==['rangers']
+    assert outside['woodland']['flags']==['rangers','displaced-gatherers']
 
     launch(page,'/chapter1/')
     btn(page,'Load').click()
@@ -327,21 +327,14 @@ def mobile(browser,errors):
     fixture(page,DEV,'camp-before',['ranger_encampment',13,22,'down'])
     launch(page,'/chapter1/?dev=1')
     btn(page,'Continue').tap()
-    prompt=page.locator('#prompt')
-    expect(prompt).to_be_visible()
-    expect(prompt).to_have_text('Gathering Grounds')
+    expect(page.locator('#location')).to_have_text('Ranger Encampment')
     page.locator(".touch-left [data-dir='down']").tap()
-    expect(page.locator('#dialogue')).to_be_visible()
-    assert any('Gathering Grounds' in line for line in drain(page,touch=True))
-    expect(prompt).to_be_visible()
+    expect(page.locator('#location')).to_have_text('Gathering Grounds')
     page.locator(".touch-left [data-dir='up']").tap()
-    expect(prompt).to_be_hidden()
-    page.locator(".touch-right [data-action='menu']").tap()
-    btn(page,'Save').tap()
-    btn(page,'Save to Slot 2').tap()
-    saved=storage(page,'paw-quest.chapter1.dev.save.2')['game']
-    assert (saved['x'],saved['y'])==(13,21)
-    print("Mobile landscape touch: move, interact, harvest and save; stage the fallen-tree scene, inspect the campfire, and retreat from T5",flush=True)
+    expect(page.locator('#location')).to_have_text('Ranger Encampment')
+    saved=storage(page,DEV)['game']
+    assert (saved['x'],saved['y'])==(13,22)
+    print("Mobile landscape touch: move, interact, harvest and save; stage the fallen-tree scene, inspect the campfire, and travel through T5",flush=True)
     page.close()
 
 def controller(browser,errors):

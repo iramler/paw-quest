@@ -65,7 +65,7 @@ function paintGround(ground,map,tile) {
   stroke(ground,trail,'#bca775',tile*1.08);
   stroke(ground,trail,'#d3bb86',tile*.97);
 
-  const river=traceEdges(terrain,tile,kind=>kind==='~'||kind==='s'||kind==='=');
+  const river=traceEdges(terrain,tile,kind=>kind==='~'||kind==='='||kind==='s'&&!map.secondaryTrails);
   const water=ground.createLinearGradient(0,0,width,height);
   water.addColorStop(0,'#3f8593');
   water.addColorStop(.7,'#519a9b');
@@ -97,7 +97,7 @@ function paintGround(ground,map,tile) {
       ground.quadraticCurveTo(cx,cy+offset-tile*.10,cx+tile*.26,cy+offset);
       ground.stroke();
     }
-    if(kind==='s'){
+    if(kind==='s'&&!map.secondaryTrails){
       ellipse(ground,cx,cy+tile*.08,tile*.37,tile*.29,'#3e7276');
       ellipse(ground,cx,cy,tile*.33,tile*.23,'#aeb19c');
       ellipse(ground,cx-tile*.08,cy-tile*.05,tile*.18,tile*.10,'#d0cdb5');
@@ -142,6 +142,7 @@ export function woodlandDecorations(map) {
     const w=1.6+(key(x,y)%3)*.18;
     props.push({art:'oak',x:x+(1-w)/2,y:y-1.25,w,h:2.11,depth:y+.85});
   }
+  for(const point of map.plants)props.push({...point,depth:point.y+.72,woodlandProp:point});
   for(const [x,y] of map.herbs)props.push({x,y,depth:y+.8,woodlandProp:{kind:'herbs'}});
   for(const boundary of map.boundaries)props.push({
     x:boundary.x,y:boundary.y,depth:boundary.y+.8,woodlandProp:{kind:'boundary'},
@@ -157,6 +158,7 @@ export function woodlandProps(map) {
     const {x,y,kind}=point;
     if(kind==='oak')props.push({art:'oak',x:x-1.15,y:y-2.25,w:3.3,h:3.1,depth:y+.88});
     else if(kind==='sign')props.push({art:'sign',x:x-.10,y:y-.31,w:1.20,h:1.17,depth:y+.88});
+    else if(kind==='station')props.push({x,y,w:3,h:2,depth:y+1.86,woodlandProp:point});
     else if(kind==='tent')props.push({x,y,w:3,h:3,depth:y+2.86,woodlandProp:point});
     else if(kind==='map-table')props.push({x,y,w:2,h:1,depth:y+.85,woodlandProp:point});
     else if(kind==='rock')props.push({art:'crag',x:x-.31,y:y-.37,w:1.62,h:1.23,depth:y+.87});
@@ -251,9 +253,46 @@ function drawCrate(ctx,x,y,tile) {
   ctx.restore();
 }
 
+function drawGatheringStation(ctx,x,y,tile) {
+  ctx.save();
+  ctx.translate(x*tile,y*tile);
+  ctx.scale(tile,tile);
+  ellipse(ctx,1.48,1.48,1.42,.28,'#26362846');
+  for(const [left,top,w] of [[.22,.25,2.4],[1.36,1.38,1.37]]){
+    ctx.fillStyle='#63472f';
+    ctx.fillRect(left+.13,top+.18,.10,.41);
+    ctx.fillRect(left+w-.23,top+.18,.10,.41);
+    drawPanel(ctx,[[left,top+.24],[left+.12,top],[left+w-.06,top],[left+w,top+.24]],'#b18657');
+    ctx.fillStyle='#835f42';ctx.fillRect(left,top+.24,w,.13);
+  }
+  for(const [cx,cy,rotation] of [[.63,1.17,0],[1.01,1.64,-.38]]){
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation);
+    ellipse(ctx,0,.10,.26,.17,'#916439');
+    ellipse(ctx,0,0,.27,.15,'#cd9c56');
+    ellipse(ctx,0,-.01,.22,.10,'#785437');
+    ctx.strokeStyle='#e1b975';ctx.lineWidth=.024;
+    for(const y of [0,.07,.13]){ctx.beginPath();ctx.moveTo(-.21,y);ctx.lineTo(.21,y);ctx.stroke();}
+    ctx.restore();
+  }
+  for(const [cx,cy] of [[1.82,.37],[2.20,.30],[1.20,1.57]]){
+    for(let n=0;n<3;n++)ellipse(ctx,cx+n*.09,cy-n*.035,.14,.053,n%2?'#83a15d':'#607c48');
+    ellipse(ctx,cx+.09,cy-.045,.038,.075,'#c7af80');
+  }
+  ctx.restore();
+}
+
 export function drawWoodlandProp(ctx,point,x,y,state,tile) {
   const cx=(x+.5)*tile,cy=(y+.61)*tile;
-  if(point.kind==='tent'){
+  if(point.kind==='station'){
+    drawGatheringStation(ctx,x,y,tile);
+  } else if(point.kind==='mushrooms'||point.kind==='flowers'){
+    const mushroom=point.kind==='mushrooms';
+    for(const [dx,dy] of [[-.18,.09],[.12,-.10],[.23,.13]]){
+      const px=cx+dx*tile,py=cy+dy*tile;
+      ellipse(ctx,px,py,tile*.037,tile*.11,mushroom?'#cfbf99':'#4a7547');
+      ellipse(ctx,px,py-tile*.08,tile*(mushroom?.11:.055),tile*.052,mushroom?'#b07b53':'#eee1a9');
+    }
+  } else if(point.kind==='tent'){
     drawTent(ctx,x,y,tile,point.id==='TENT1'||point.id==='TENT2');
   } else if(point.kind==='crate'){
     drawCrate(ctx,x,y,tile);
