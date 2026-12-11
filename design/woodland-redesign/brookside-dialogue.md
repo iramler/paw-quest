@@ -218,3 +218,32 @@ If Spiritstone collected: no additional dialogue.
 
 ## Outstanding edge cases
 First meeting before rescue after defeating miniboss but before collecting stone should combine appropriate introduction and reminder without assuming prior conversation. First reunion after purification with miniboss defeated but stone uncollected should use safe-to-collect reminder rather than monster warning. Exact wording for these combinations, repeat pre-rescue after collection, and first environmental inspections after rescue or changed party composition remains pending. Persist first-scene and NPC interaction flags. Friendship scenes must balance brief playfulness with the rescue mission; show actions where feasible. No runtime changes.
+
+
+## Approved Spiritstone discovery scene
+
+Available after the visible optional miniboss is defeated. Collecting the stone is a separate interaction, once only. Preserve availability after Gaunt's purification.
+
+*Lyra examines the gently glowing stone.*
+
+If Lyra has learned about Spiritstones from Mary:
+
+**Lyra:** This must be the Spiritstone Mary told us about!
+
+Otherwise:
+
+**Lyra:** This looks like one of those magical stones Elder Whiskerpaw told me about!
+
+Both branches:
+
+*Halo floats closer to the stone, examining it curiously.*
+
+**Lyra:** You seem interested in this one, Halo. Go ahead!
+
+*Halo approaches the stone. It glows brightly before dissolving into tiny particles of light that surround Halo.*
+
+**Halo:** Wibble!
+
+**Notification:** Spiritstone received! Halo's maximum MP increased by 2.
+
+Reuse the Heartstone enhancement animation and celebratory sound with distinct stone color and particle effect (art details pending). Persist stone collection separately from miniboss defeat. Check actual knowledge of Spiritstones, not merely whether Mary was met. Notification introduces stone name and effect to players who have not learned them previously. Halo's interest establishes magical affinity. No runtime changes.
