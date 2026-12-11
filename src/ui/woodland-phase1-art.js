@@ -1,6 +1,6 @@
 import {springAppearance} from '../engine/woodland.js';
 import {eligibleEventVariant} from '../engine/proximity-events.js';
-import {directions} from '../engine/exploration.js';
+import {scriptedStep} from '../engine/scripted-movement.js';
 import {drawModeDWoodlandSurface} from './mode-d-ground.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
@@ -68,7 +68,7 @@ function paintGround(ground,map,tile,dry) {
   stroke(ground,trail,'#bca775',tile*1.08);
   stroke(ground,trail,'#d3bb86',tile*.97);
 
-  const river=traceEdges(terrain,tile,kind=>kind==='~'||kind==='='||kind==='s'&&!map.secondaryTrails);
+  const river=traceEdges(terrain,tile,kind=>kind==='~'||kind==='b'||kind==='='||kind==='s'&&!map.secondaryTrails);
   const water=ground.createLinearGradient(0,0,width,height);
   water.addColorStop(0,dry?'#969087':'#3f8593');
   water.addColorStop(.7,dry?'#888579':'#519a9b');
@@ -105,6 +105,17 @@ function paintGround(ground,map,tile,dry) {
       ellipse(ground,cx,cy+tile*.08,tile*.37,tile*.29,'#3e7276');
       ellipse(ground,cx,cy,tile*.33,tile*.23,'#aeb19c');
       ellipse(ground,cx-tile*.08,cy-tile*.05,tile*.18,tile*.10,'#d0cdb5');
+    }
+    if(kind==='b'){
+      for(const offset of [.25,.69]){
+        ground.fillStyle='#78583e';
+        ground.fillRect(x*tile,(y+offset)*tile,tile*.88,tile*.11);
+        ellipse(ground,(x+.84)*tile,(y+offset)*tile,tile*.069,tile*.08,'#ae895d');
+      }
+    }
+    if(kind==='i'){
+      ellipse(ground,cx,cy,tile*.60,tile*.50,'#789b76');
+      if(seed%3===0)ellipse(ground,cx-tile*.15,cy+tile*.17,tile*.27,tile*.15,'#557c59');
     }
     if(kind==='='){
       ground.fillStyle='#8d6345';
@@ -173,6 +184,8 @@ export function woodlandProps(map) {
     const {x,y,kind}=point;
     if(kind==='oak')props.push({art:'oak',x:x-1.15,y:y-2.25,w:3.3,h:3.1,depth:y+.88});
     else if(kind==='sign')props.push({art:'sign',x:x-.10,y:y-.31,w:1.20,h:1.17,depth:y+.88});
+    else if(kind==='timber')props.push({art:'fallen-log',x,y:y-.18,w:2,h:1.95,depth:y+1.70});
+    else if(point.decorative)props.push({x,y,w:3,h:2,depth:y+.86,woodlandProp:point});
     else if(kind==='station')props.push({x,y,w:3,h:2,depth:y+1.86,woodlandProp:point});
     else if(kind==='tent')props.push({x,y,w:3,h:3,depth:y+2.86,woodlandProp:point});
     else if(kind==='map-table')props.push({x,y,w:2,h:1,depth:y+.85,woodlandProp:point});
@@ -296,9 +309,43 @@ function drawGatheringStation(ctx,x,y,tile) {
   ctx.restore();
 }
 
+function drawWorkshopProp(ctx,kind,x,y,tile) {
+  ctx.save();
+  ctx.translate(x*tile,y*tile);
+  ctx.scale(tile,tile);
+  if(kind==='workbench'||kind==='tool-rack'){
+    const width=kind==='workbench'?2.76:.76;
+    ellipse(ctx,width/2,.78,width*.51,.15,'#26362850');
+    ctx.fillStyle='#6b4b34';
+    for(const leg of [.16,width-.26])ctx.fillRect(leg,.35,.13,.46);
+    drawPanel(ctx,[[.03,.41],[.21,.14],[width-.14,.14],[width,.41]],'#ae8050');
+    ctx.fillStyle='#775537';ctx.fillRect(.03,.41,width-.03,.11);
+    ctx.strokeStyle='#56605d';ctx.lineWidth=.047;
+    for(const offset of [.29,.48,width-.28]){
+      ctx.beginPath();ctx.moveTo(offset,.24);ctx.lineTo(offset+.15,.35);ctx.stroke();
+    }
+  } else {
+    const frame=kind==='bridge-components';
+    const width=frame?1.80:2.68;
+    ellipse(ctx,width*.52,.80,width*.51,.22,'#26362855');
+    for(let n=0;n<3;n++){
+      const top=.33+n*.15;
+      drawPanel(ctx,[[.08,top],[width,top-.08],[width,top+.06],[.08,top+.14]],n%2?'#b58c60':'#9d734d');
+    }
+    if(frame){
+      ctx.fillStyle='#846344';
+      ctx.fillRect(.27,.15,.13,1.16);
+      ctx.fillRect(1.51,.15,.13,1.16);
+    }
+  }
+  ctx.restore();
+}
+
 export function drawWoodlandProp(ctx,point,x,y,state,tile) {
   const cx=(x+.5)*tile,cy=(y+.61)*tile;
-  if(point.kind==='moss-rock'){
+  if(point.decorative){
+    drawWorkshopProp(ctx,point.kind,x,y,tile);
+  } else if(point.kind==='moss-rock'){
     ellipse(ctx,cx,cy,tile*.39,tile*.24,'#6d7765');
     ellipse(ctx,cx-tile*.05,cy-tile*.08,tile*.28,tile*.12,'#889c63');
   } else if(point.kind==='station'){
@@ -401,11 +448,13 @@ export function drawWoodlandDiagnostics(ctx,map,state,tile) {
   }
   const event=state.scriptedEvent;
   if(event){
-    const coordinates=new Map([['lyra',[state.x,state.y]],...state.followers.map(f=>[f.id,[f.x,f.y]])]);
-    for(const {actor,direction} of event.steps.slice(event.index)){
-      const [x,y]=coordinates.get(actor),[dx,dy]=directions[direction];
-      coordinates.set(actor,[x+dx,y+dy]);
-      ellipse(ctx,(x+dx+.5)*tile,(y+dy+.5)*tile,2,2,actor==='lyra'?'#fff0a3':'#bce8ff');
+    let projected=state;
+    for(const instruction of event.steps.slice(event.index)){
+      projected=scriptedStep(projected,map,instruction);
+      if(!projected)break;
+      const actor=instruction.actor;
+      const point=actor==='lyra'?projected:projected.followers.find(f=>f.id===actor);
+      ellipse(ctx,(point.x+.5)*tile,(point.y+.5)*tile,2,2,actor==='lyra'?'#fff0a3':'#bce8ff');
     }
   }
   ctx.restore();

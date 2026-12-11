@@ -1,5 +1,5 @@
 import {mapsForEdition} from '../data/game-editions.js';
-import {boarGuard,brooksideId,encampmentId,entranceId,gatheringId,hollowId,hollowSpring,woodlandEdition} from '../data/woodland-phase1.js';
+import {boarGuard,brooksideId,encampmentId,entranceId,gatheringId,hollowId,hollowSpring,woodlandEdition,workshopId} from '../data/woodland-phase1.js';
 import {recruit} from '../engine/exploration.js';
 import {recruitTemporary} from '../engine/temporary-party.js';
 import {newGame} from '../engine/willowbrook.js';
@@ -8,7 +8,7 @@ import {levelPlaytestParty,playtestParty} from './playtest-tools.js';
 
 export const woodlandDestinations={
   home:[3,3,'down'], village:[25,22,'left'], elder:[6,3,'up'],
-  [entranceId]:[1,17,'right'], [brooksideId]:[25,1,'down'], [encampmentId]:[1,12,'right'], [gatheringId]:[13,1,'down'], [hollowId]:[11,1,'down'],
+  [entranceId]:[1,17,'right'], [brooksideId]:[25,1,'down'], [encampmentId]:[1,12,'right'], [gatheringId]:[13,1,'down'], [hollowId]:[11,1,'down'], [workshopId]:[1,13,'right'],
 };
 export const woodlandPlaytestStates=[
   ['opening','Before meeting Whiskerpaw'],
@@ -33,6 +33,12 @@ export const woodlandPlaytestStates=[
   ['hollow-spring-depleted','Hidden Hollow spring · Normal depleted'],
   ['hollow-spring-easy','Hidden Hollow spring · Easy'],
   ['hollow-spring-hard','Hidden Hollow spring · Hard'],
+  ['workshop-first','Beaver Workshop before meeting the builders'],
+  ['workshop-one','Beaver Workshop after meeting Beaver'],
+  ['workshop-both','Beaver Workshop after meeting both builders'],
+  ['workshop-purified-known','Beaver Workshop after purification with prior acquaintance'],
+  ['workshop-purified-new','Beaver Workshop after purification without prior acquaintance'],
+  ['workshop-complete','Beaver Workshop after Chapter 1 completion'],
   ['guard','Before fighting the optional miniboss'],
   ['guard-cleared','After defeating the optional miniboss'],
   ['stone-collected','After collecting the Spiritstone'],
@@ -41,7 +47,14 @@ export const woodlandPlaytestStates=[
 ];
 
 const hollowApproach=[12,7,'down'], springApproach=[10,12,'down'];
+const workshopApproach=[11,12,'up'];
 const fixtures={
+  'workshop-first':{mapId:workshopId,position:workshopApproach},
+  'workshop-one':{mapId:workshopId,position:[13,12,'up'],history:['beaver-a-met']},
+  'workshop-both':{mapId:workshopId,position:workshopApproach,history:['beaver-a-met','beaver-b-met']},
+  'workshop-purified-known':{mapId:workshopId,position:workshopApproach,purified:true,history:['beaver-b-met']},
+  'workshop-purified-new':{mapId:workshopId,position:workshopApproach,purified:true},
+  'workshop-complete':{mapId:workshopId,position:workshopApproach,purified:true,complete:true,history:['beaver-workshop-reunion']},
   'hollow-first':{mapId:hollowId,position:hollowApproach},
   'hollow-seen':{mapId:hollowId,position:hollowApproach,history:['hollow-friendship']},
   'hollow-known':{mapId:hollowId,position:hollowApproach,purified:true,history:['hollow-friendship']},

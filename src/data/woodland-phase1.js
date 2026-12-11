@@ -8,6 +8,7 @@ export const brooksideId='brookside_trail';
 export const encampmentId='ranger_encampment';
 export const gatheringId='gathering_grounds';
 export const hollowId='hidden_hollow';
+export const workshopId='beaver_workshop';
 export const hollowSpring='hollow_spring';
 export const boarGuard='guard_boar';
 
@@ -19,6 +20,11 @@ const content={
   [brooksideId]:{
     N2:['mary','npc','chipmunk'], F1:['reflection','scene'], L1:['fallen-tree','tree'],
     M1:[boarGuard,'guard'], U1:['spiritstone','stone'],
+  },
+  [workshopId]:{
+    BEA:['beaver-a','npc'], OTH:['beaver-b','npc'], BENCH:['workbench','workbench'],
+    LOGS:['timber','timber'], PLANKS:['planks','planks'], TOOLS:['tool-rack','tool-rack'],
+    FRAME:['bridge-components','bridge-components'], X1:['unfinished-bridge','inspection'],
   },
   [hollowId]:{S1:[hollowSpring,'spring'],F2:['hollow-clearing','clearing']},
   [gatheringId]:{C1:['gathering-station','station'],S1:['gathering-north-sign','sign'],S2:['gathering-south-sign','sign']},
@@ -44,22 +50,24 @@ const connections={
   },
   [gatheringId]:{
     T4:[entranceId,46,30], T5:[encampmentId,13,22], T6:[brooksideId,46,20],
-    T7:[hollowId,11,1], T8:['Beaver Workshop'], T9:['Deep Woodland'],
+    T7:[hollowId,11,1], T8:[workshopId,1,13], T9:['Deep Woodland'],
   },
   [hollowId]:{T7:[gatheringId,11,36]},
+  [workshopId]:{T8:[gatheringId,38,13]},
 };
 const xyKey=(x,y)=>x+','+y;
 const regionNames={
   [entranceId]:'Woodland Entrance',[brooksideId]:'Brookside Trail',[encampmentId]:'Ranger Encampment',
 };
 const encounterRegions={[entranceId]:'lower',[brooksideId]:'middle',[gatheringId]:'middle'};
-const isScenery=point=>point.kind==='tent'||point.kind==='crate';
+const isScenery=point=>point.kind==='tent'||point.kind==='crate'||point.decorative;
 const isInspection=point=>point.kind==='clearing'||point.kind==='inspection';
 
 function makeMap(id,layout) {
   const safeTiles=new Set(layout.safe_tiles?.map(([x,y])=>xyKey(x,y)));
   const doors=[], boundaries=[];
-  for(const {id:link,xy,local} of layout.transitions){
+  for(const {id:link,xy,local,enabled=true} of layout.transitions){
+    if(!enabled)continue;
     const [x,y]=xy??local;
     const [destination,toX,toY]=connections[id][link];
     if(toX===undefined)boundaries.push({id:link,x,y,name:destination});
@@ -73,6 +81,8 @@ function makeMap(id,layout) {
       object:kind!=='npc'&&kind!=='guard',guard:kind==='guard',
       ...(item.tiles?{footprint:item.tiles}:{}),
       ...(item.directions?{directions:item.directions}:{}),
+      ...(item.kind==='scenery'?{decorative:true}:{}),
+      ...(item.narration?{narration:item.narration}:{}),
       ...(item.checkpoint?{checkpoint:{mapId:id,x:item.checkpoint[0],y:item.checkpoint[1]}}:{}),
       ...(kind==='guard'?{art:'guard-boar'}:{}),facing:'down'};
   });

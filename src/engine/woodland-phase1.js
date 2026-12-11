@@ -3,6 +3,7 @@ import {enhancementCue} from '../data/stat-enhancements.js';
 import {narrate} from '../data/dialogue.js';
 import {woodlandLines as lines} from '../data/woodland-phase1-dialogue.js';
 import {startExplorationEvent} from './proximity-events.js';
+import workshopLines from '../data/beaver-workshop-dialogue.js';
 import hollowLines from '../data/hidden-hollow-dialogue.js';
 import gatheringLines from '../data/gathering-grounds-dialogue.js';
 import {rangerLines} from '../data/ranger-encampment-dialogue.js';
@@ -27,7 +28,7 @@ const eventFlags=Object.values(phaseOneMaps).flatMap(map=>
 const knownFlags=new Set([
   'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-village',
   'mary-first','mary-purified','mary-reward','mary-spiritstone',
-  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified',...inspectionIds,...eventFlags,
+  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','beaver-a-met','beaver-b-met','beaver-workshop-reunion',...inspectionIds,...eventFlags,
 ]);
 const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
 const berryIds=new Set(Object.values(phaseOneMaps).flatMap(map=>
@@ -209,10 +210,27 @@ function gatheringStation(state,target) {
   return show(state,script,{flags:[target.id]});
 }
 
+function beaverDialogue(state,target) {
+  const firstBeaver=target.id==='beaver-a';
+  const meeting=target.id+'-met';
+  if(state.radiantUnlocked){
+    if(hasFlag(state,'beaver-workshop-reunion')||!hasFollower(state,'halo')||!hasFollower(state,'angel')){
+      return show(state,firstBeaver?workshopLines.beaverAfter:workshopLines.otherBeaverAfter,{dismissible:true});
+    }
+    const known=hasFlag(state,'beaver-a-met')||hasFlag(state,'beaver-b-met');
+    return show(state,known?workshopLines.beaverSharedKnown:workshopLines.beaverSharedNew,
+      {flags:['beaver-workshop-reunion']});
+  }
+  return hasFlag(state,meeting)?
+    show(state,firstBeaver?workshopLines.beaverRepeat:workshopLines.otherBeaverRepeat,{dismissible:true}):
+    show(state,firstBeaver?workshopLines.beaverFirst:workshopLines.otherBeaverFirst,{flags:[meeting]});
+}
+
 export function interactWoodland(state,target,map) {
   if(target.id==='hazel')return hazel(state);
   if(target.id==='grayson')return grayson(state);
   if(target.id==='trail-keeper')return trailKeeper(state);
+  if(target.id==='beaver-a'||target.id==='beaver-b')return beaverDialogue(state,target);
   if(target.id==='mary')return mary(state);
   if(target.id==='robert')return robert(state);
   if(target.id==='henry')return henry(state);
@@ -226,6 +244,7 @@ export function interactWoodland(state,target,map) {
   if(target.id==='camp-map-table')return show(state,rangerLines.mapTable,{dismissible:true});
   if(target.id==='camp-sign')return show(state,rangerLines.campSign,{dismissible:true});
   switch(target.kind){
+    case 'inspection': return show(state,[narrate(target.narration)],{dismissible:true});
     case 'clearing': {
       const staged=startExplorationEvent(state,map,map.events[0]);
       return staged!==state?staged:show(state,state.radiantUnlocked?
