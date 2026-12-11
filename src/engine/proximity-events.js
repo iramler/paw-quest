@@ -3,10 +3,14 @@ import {planScriptedMovement,scriptedStep} from './scripted-movement.js';
 const contains=(tiles,state)=>tiles.some(([x,y])=>state.x===x&&state.y===y);
 const locked=state=>state.scriptedEvent||state.dialogue||state.chapterTitle||state.startGaunt;
 
+export function eligibleEventVariant(state,event) {
+  return event?.variants.find(candidate=>
+    (!candidate.completionFlag||!state.woodland?.flags.includes(candidate.completionFlag))&&candidate.eligible(state));
+}
+
 export function startExplorationEvent(state,map,event) {
-  if(locked(state)||!event)return state;
-  const variant=event.variants.find(candidate=>
-    (!candidate.completionFlag||!state.woodland.flags.includes(candidate.completionFlag))&&candidate.eligible(state));
+  if(locked(state))return state;
+  const variant=eligibleEventVariant(state,event);
   if(!variant)return state;
   const steps=planScriptedMovement(state,map,variant.staging??[]);
   if(!steps)return state;

@@ -1,9 +1,12 @@
+import {springAppearance} from '../engine/woodland.js';
+import {eligibleEventVariant} from '../engine/proximity-events.js';
+import {directions} from '../engine/exploration.js';
 import {drawModeDWoodlandSurface} from './mode-d-ground.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
 const isTrail=tile=>'p=s'.includes(tile??'#');
 const paths=[[1,0],[0,1]];
-const groundCache=new WeakMap();
+const groundCache=new WeakMap(), dryGroundCache=new WeakMap();
 
 function ellipse(ctx,x,y,w,h,color) {
   ctx.fillStyle=color;
@@ -34,7 +37,7 @@ function stroke(ctx,path,color,width) {
   ctx.stroke(path);
 }
 
-function paintGround(ground,map,tile) {
+function paintGround(ground,map,tile,dry) {
   const {terrain}=map;
   const width=terrain[0].length*tile,height=terrain.length*tile;
   drawModeDWoodlandSurface(ground,terrain,tile);
@@ -67,14 +70,14 @@ function paintGround(ground,map,tile) {
 
   const river=traceEdges(terrain,tile,kind=>kind==='~'||kind==='='||kind==='s'&&!map.secondaryTrails);
   const water=ground.createLinearGradient(0,0,width,height);
-  water.addColorStop(0,'#3f8593');
-  water.addColorStop(.7,'#519a9b');
-  water.addColorStop(1,'#76ada2');
+  water.addColorStop(0,dry?'#969087':'#3f8593');
+  water.addColorStop(.7,dry?'#888579':'#519a9b');
+  water.addColorStop(1,dry?'#b8a683':'#76ada2');
   stroke(ground,river.edge,'#768c5d',tile*.47);
   stroke(ground,river.edge,'#acaa79',tile*.28);
   ground.fillStyle=water;
   ground.fill(river.fill);
-  stroke(ground,river.edge,'#afd0ae99',tile*.09);
+  stroke(ground,river.edge,dry?'#d2bd9266':'#afd0ae99',tile*.09);
 
   for(const [y,row] of terrain.entries())for(const [x,kind] of Array.from(row).entries()){
     const seed=key(x,y), cx=(x+.5)*tile,cy=(y+.5)*tile;
@@ -88,7 +91,7 @@ function paintGround(ground,map,tile) {
       ellipse(ground,cx-tile*.04,cy-tile*.02,tile*.43,tile*.33,'#858975');
       ellipse(ground,cx-tile*.10,cy-tile*.14,tile*.24,tile*.13,'#acaa8b');
     }
-    if(kind==='~'&&seed%4<2){
+    if(kind==='~'&&seed%4<2&&!dry){
       const offset=(seed%9-4)*tile*.065;
       ground.strokeStyle='#afe0c58f';
       ground.lineWidth=.8;
@@ -97,6 +100,7 @@ function paintGround(ground,map,tile) {
       ground.quadraticCurveTo(cx,cy+offset-tile*.10,cx+tile*.26,cy+offset);
       ground.stroke();
     }
+    if(kind==='~'&&dry&&seed%3!==0)ellipse(ground,cx,cy,tile*.17,tile*.11,'#b3ac9a');
     if(kind==='s'&&!map.secondaryTrails){
       ellipse(ground,cx,cy+tile*.08,tile*.37,tile*.29,'#3e7276');
       ellipse(ground,cx,cy,tile*.33,tile*.23,'#aeb19c');
@@ -116,8 +120,11 @@ function paintGround(ground,map,tile) {
   }
 }
 
-export function drawWoodlandGround(ctx,map,state,tile) {
-  let canvas=groundCache.get(map.terrain);
+export function drawWoodlandGround(ctx,map,state,tile,now,reduced) {
+  const appearance=map.spring&&springAppearance(state,map.spring.id);
+  const dry=appearance==='spring-dry';
+  const cache=dry?dryGroundCache:groundCache;
+  let canvas=cache.get(map.terrain);
   if(!canvas){
     const density=2;
     canvas=document.createElement('canvas');
@@ -125,12 +132,19 @@ export function drawWoodlandGround(ctx,map,state,tile) {
     canvas.height=map.tiles.length*tile*density;
     const ground=canvas.getContext('2d');
     ground.scale(density,density);
-    paintGround(ground,map,tile);
-    groundCache.set(map.terrain,canvas);
+    paintGround(ground,map,tile,dry);
+    cache.set(map.terrain,canvas);
   }
   ctx.drawImage(canvas,0,0,canvas.width/2,canvas.height/2);
   ctx.fillStyle=state.radiantUnlocked?'#2c365509':'#2c36551e';
   ctx.fillRect(0,0,canvas.width/2,canvas.height/2);
+  if(appearance==='spring'){
+    for(const [index,[x,y]] of map.spring.footprint.entries()){
+      if(index%3!==1)continue;
+      const alpha=reduced?.5:.35+Math.sin(now/520+index)*.22;
+      ellipse(ctx,(x+.46)*tile,(y+.49)*tile,tile*.045,tile*.08,'rgba(223,255,222,'+alpha+')');
+    }
+  }
 }
 
 const decorations=new WeakMap();
@@ -142,6 +156,7 @@ export function woodlandDecorations(map) {
     const w=1.6+(key(x,y)%3)*.18;
     props.push({art:'oak',x:x+(1-w)/2,y:y-1.25,w,h:2.11,depth:y+.85});
   }
+  if(map.spring)props.push({art:'oak',x:15.26,y:7.4,w:2.55,h:2.65,depth:10.05});
   for(const point of map.plants)props.push({...point,depth:point.y+.72,woodlandProp:point});
   for(const [x,y] of map.herbs)props.push({x,y,depth:y+.8,woodlandProp:{kind:'herbs'}});
   for(const boundary of map.boundaries)props.push({
@@ -154,7 +169,7 @@ export function woodlandDecorations(map) {
 export function woodlandProps(map) {
   const props=[...woodlandDecorations(map)];
   for(const point of [...map.npcs,...map.scenery]){
-    if(!point.object)continue;
+    if(!point.object||point.kind==='spring')continue;
     const {x,y,kind}=point;
     if(kind==='oak')props.push({art:'oak',x:x-1.15,y:y-2.25,w:3.3,h:3.1,depth:y+.88});
     else if(kind==='sign')props.push({art:'sign',x:x-.10,y:y-.31,w:1.20,h:1.17,depth:y+.88});
@@ -283,7 +298,10 @@ function drawGatheringStation(ctx,x,y,tile) {
 
 export function drawWoodlandProp(ctx,point,x,y,state,tile) {
   const cx=(x+.5)*tile,cy=(y+.61)*tile;
-  if(point.kind==='station'){
+  if(point.kind==='moss-rock'){
+    ellipse(ctx,cx,cy,tile*.39,tile*.24,'#6d7765');
+    ellipse(ctx,cx-tile*.05,cy-tile*.08,tile*.28,tile*.12,'#889c63');
+  } else if(point.kind==='station'){
     drawGatheringStation(ctx,x,y,tile);
   } else if(point.kind==='mushrooms'||point.kind==='flowers'){
     const mushroom=point.kind==='mushrooms';
@@ -365,6 +383,30 @@ export function drawWoodlandReflections(ctx,map,cast,drawActor,now,tile) {
     const x=actor.id==='lyra'?actor.x-.59:actor.x;
     drawActor({...actor,x,reflectionOnly:true},now);
     ctx.restore();
+  }
+  ctx.restore();
+}
+
+export function drawWoodlandDiagnostics(ctx,map,state,tile) {
+  if(!map.events.length)return;
+  ctx.save();
+  ctx.font='7px sans-serif';
+  for(const event of map.events){
+    const active=eligibleEventVariant(state,event);
+    ctx.fillStyle=active?'#ffe29366':'#b8cee653';
+    for(const [x,y] of event.tiles)ctx.fillRect(x*tile,y*tile,tile,tile);
+    const [x,y]=event.tiles[0];
+    ctx.fillStyle='#ffffdf';
+    ctx.fillText(active?.id??'inactive',(x+.12)*tile,(y+.36)*tile);
+  }
+  const event=state.scriptedEvent;
+  if(event){
+    const coordinates=new Map([['lyra',[state.x,state.y]],...state.followers.map(f=>[f.id,[f.x,f.y]])]);
+    for(const {actor,direction} of event.steps.slice(event.index)){
+      const [x,y]=coordinates.get(actor),[dx,dy]=directions[direction];
+      coordinates.set(actor,[x+dx,y+dy]);
+      ellipse(ctx,(x+dx+.5)*tile,(y+dy+.5)*tile,2,2,actor==='lyra'?'#fff0a3':'#bce8ff');
+    }
   }
   ctx.restore();
 }

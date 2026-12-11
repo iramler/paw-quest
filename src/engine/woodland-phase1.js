@@ -2,6 +2,8 @@ import {applyUpgrade} from './calculations.js';
 import {enhancementCue} from '../data/stat-enhancements.js';
 import {narrate} from '../data/dialogue.js';
 import {woodlandLines as lines} from '../data/woodland-phase1-dialogue.js';
+import {startExplorationEvent} from './proximity-events.js';
+import hollowLines from '../data/hidden-hollow-dialogue.js';
 import gatheringLines from '../data/gathering-grounds-dialogue.js';
 import {rangerLines} from '../data/ranger-encampment-dialogue.js';
 import {boarGuard,brooksideId,entranceId,phaseOneMaps} from '../data/woodland-phase1.js';
@@ -20,10 +22,12 @@ const mark=(state,...flags)=>{
 const inspectionKinds=new Set(['oak','rock','scene','tree','station']);
 const inspectionIds=Object.values(phaseOneMaps).flatMap(map=>
   [...map.npcs,...map.scenes].filter(point=>inspectionKinds.has(point.kind)).map(point=>point.id));
+const eventFlags=Object.values(phaseOneMaps).flatMap(map=>
+  map.events.flatMap(event=>event.variants.flatMap(variant=>variant.completionFlag?[variant.completionFlag]:[])));
 const knownFlags=new Set([
   'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-village',
   'mary-first','mary-purified','mary-reward','mary-spiritstone',
-  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified',...inspectionIds,
+  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified',...inspectionIds,...eventFlags,
 ]);
 const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
 const berryIds=new Set(Object.values(phaseOneMaps).flatMap(map=>
@@ -68,6 +72,10 @@ export function woodlandTarget(state,map,x,y) {
   if(boundary)return {...boundary,kind:'boundary'};
   const herb=map.herbs.find(([hx,hy])=>hx===x&&hy===y);
   if(herb)return {id:'herbs',kind:'herbs',name:'Medicinal herbs'};
+  const inspection=map.inspections.find(point=>
+    point.kind==='clearing'?(state.x===point.x&&state.y===point.y||x===point.x&&y===point.y):
+      point.footprint?.some(([tx,ty])=>tx===x&&ty===y));
+  if(inspection)return inspection;
   if(map.terrain[y]?.[x]==='t')return map.npcs.find(point=>point.kind==='tree');
   return map.scenes.find(scene=>!hasFlag(state,scene.id)&&
     state.x===scene.x&&state.y===scene.y);
@@ -201,7 +209,7 @@ function gatheringStation(state,target) {
   return show(state,script,{flags:[target.id]});
 }
 
-export function interactWoodland(state,target) {
+export function interactWoodland(state,target,map) {
   if(target.id==='hazel')return hazel(state);
   if(target.id==='grayson')return grayson(state);
   if(target.id==='trail-keeper')return trailKeeper(state);
@@ -218,6 +226,11 @@ export function interactWoodland(state,target) {
   if(target.id==='camp-map-table')return show(state,rangerLines.mapTable,{dismissible:true});
   if(target.id==='camp-sign')return show(state,rangerLines.campSign,{dismissible:true});
   switch(target.kind){
+    case 'clearing': {
+      const staged=startExplorationEvent(state,map,map.events[0]);
+      return staged!==state?staged:show(state,state.radiantUnlocked?
+        hollowLines.hollowRepeatPurified:hollowLines.hollowRepeat,{dismissible:true});
+    }
     case 'station': return gatheringStation(state,target);
     case 'boundary': return stopAtWoodlandBoundary(state,target,state.facing);
     case 'herbs': return show(state,[narrate('Medicinal herbs grow near the brook.')],{dismissible:true});

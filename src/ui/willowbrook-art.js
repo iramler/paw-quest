@@ -1,4 +1,4 @@
-import {drawWoodlandGround,drawWoodlandProp,drawWoodlandReflections,woodlandProps} from './woodland-phase1-art.js';
+import {drawWoodlandDiagnostics,drawWoodlandGround,drawWoodlandProp,drawWoodlandReflections,woodlandProps} from './woodland-phase1-art.js';
 import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone} from './mode-d-ground.js';
 import {paintPurification} from './chapter-finale-art.js';
 import {gauntArtUrl} from './gaunt-art.js';
@@ -402,7 +402,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     }
     ctx.restore();
   }
-  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false) {
+  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false,diagnostics=false) {
     const c=explorationView(map,state.mapId,x,y);
     const {zoom,width:w,height:h}=c;
     ctx.setTransform(1,0,0,1,0,0);
@@ -418,7 +418,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     const cleared=state.mapId==='gaunt_room'&&(state.radiantUnlocked||
       state.dialogue?.lines.slice(0,state.dialogue.page+1).some(line=>line[2]==='gaunt-cleansed'));
     if(map.redesign){
-      drawWoodlandGround(ctx,map,state,tile);
+      drawWoodlandGround(ctx,map,state,tile,now,reduced);
       drawWoodlandReflections(ctx,map,cast,actor,now,tile);
     } else if (modeD) modeDField(map,state.mapId,cleared);
     else if (state.mapId==='village'&&smooth) {
@@ -440,6 +440,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
     const details=map.redesign?woodlandProps(map):environmentDetails;
     const depth = [...details,...map.art.filter(item=>!item.ground),...cast.map(a=>({...a,depth:a.y+.84+(a.altitude??0)}))];
+    if(diagnostics&&map.redesign)drawWoodlandDiagnostics(ctx,map,state,tile);
     depth.sort((a,b)=>a.depth-b.depth);
     for (const item of depth) {
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;

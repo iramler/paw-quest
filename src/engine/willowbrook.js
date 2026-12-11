@@ -1,5 +1,5 @@
 import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
-import {entranceId,phaseOneMapForState,villageGrayson,woodlandEdition} from '../data/woodland-phase1.js';
+import {entranceId,hollowSpring,phaseOneMapForState,villageGrayson,woodlandEdition} from '../data/woodland-phase1.js';
 import {woodlandLines} from '../data/woodland-phase1-dialogue.js';
 import {
   awardEnhancement,canCollectSpiritstone,finishWoodlandDialogue,interactWoodland,
@@ -235,6 +235,7 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
     if (Object.hasOwn(springCheckpoints,next)) {
       const restored=recoverAtSpring(closed,next);
       if(restored===closed)return closed;
+      if(next===hollowSpring)return cue(restored,[['notification','Recovery checkpoint updated.']],'spring-report');
       return cue(restored,restored.party.map((hero,i)=>['',hero.name+' restored '+(hero.hp-closed.party[i].hp)+' HP and '+(hero.mp-closed.party[i].mp)+' MP.']),
         'spring-report');
     }
@@ -245,7 +246,7 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
   }
   const target = findTarget(state,activeMaps);
   if(state.edition===woodlandEdition&&target){
-    const woodland=interactWoodland(state,target);
+    const woodland=interactWoodland(state,target,mapForState(state,activeMaps));
     if(woodland)return woodland;
   }
   return ordinaryDialogue(state, beginInteraction(state,data,activeMaps,target),target);
@@ -372,6 +373,13 @@ function beginInteraction(state,data,activeMaps,target) {
   if (id==='gaunt_confrontation'||id==='captive_angel') return beginGauntConfrontation(state);
   if (Object.hasOwn(springCheckpoints,id)) {
     const appearance=springAppearance(state,id);
+    if(id===hollowSpring){
+      if(appearance==='spring-dry')return cue(state,[narrate('The spring has dried up. Only a few damp stones remain.')]);
+      if(appearance==='spring-used')return cue(state,[narrate("The spring's restorative properties have been temporarily depleted.")]);
+      const text=state.difficulty==='easy'?"The spring's refreshing waters fully restore the party's HP and MP.":
+        "The spring's refreshing waters restore some of the party's HP and MP.";
+      return cue(state,[narrate(text)],id);
+    }
     if (appearance==='spring-dry') return say(state,'','The spring has dried up.');
     if (appearance==='spring-used') return say(state,'',id===caveSpring?'The spring will recover when you leave the cave and return.':'The spring will recover when you leave the woods and return.');
     return say(state,'','Cool water slips between the stones. As you rest beside it, your strength returns. This is your new resting place.',id);

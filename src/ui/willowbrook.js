@@ -827,7 +827,7 @@ function finishInteraction(before,next,selection) {
     }
     save('auto',{...state,dialogue:null});
   }
-  if (state.dialogue) clearMovement();
+  if (state.dialogue||state.scriptedEvent) clearMovement();
   if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
       before.difficulty!==state.difficulty || before.conversations!==state.conversations ||
       before.woodland!==state.woodland || ['woodland-berry','woodland-spiritstone'].includes(before.dialogue?.next) || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
@@ -1118,6 +1118,7 @@ function frame(now) {
       } else {
         walkStarted=null;
       }
+      if(state.scriptedEvent)delay=movementDelay('walk');
       if (state.dialogue||state.scriptedEvent) {clearMovement();renderDialogue();}
     }
   }
@@ -1194,8 +1195,10 @@ function frame(now) {
     if (progress===1 || scene!=='play' || state.dialogue) walkStarted=null;
     const openingWalk=effect==='wake'&&beat<1;
     const look=effect==='look-mirror'?'up':state.facing;
+    const resting=state.dialogue?.lines.slice(0,state.dialogue.page+1)
+      .filter(line=>line[2]==='hollow-rest'||line[2]==='hollow-rise').at(-1)?.[2]==='hollow-rest';
     cast.push({id:'lyra',x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
-      crouching:effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
+      crouching:resting||effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }
   if(pendingApproach){
     const {plan,elapsed}=pendingApproach;
@@ -1207,7 +1210,7 @@ function frame(now) {
   stageWoodlandDialogue(map,current,cast,dialogueElapsed,reducedMotion.matches);
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
-    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches);
+    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches,devMode);
   if(storyTransition) {
     const progress=Math.min(1,Math.max(0,(now-storyTransition.start)/400));
     const cue=storyTransition.before.dialogue.next==='chapter-finish'?'ending-fade':'recovery-fade';

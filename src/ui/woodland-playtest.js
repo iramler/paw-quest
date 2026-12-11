@@ -1,5 +1,5 @@
 import {mapsForEdition} from '../data/game-editions.js';
-import {boarGuard,brooksideId,encampmentId,entranceId,gatheringId,woodlandEdition} from '../data/woodland-phase1.js';
+import {boarGuard,brooksideId,encampmentId,entranceId,gatheringId,hollowId,hollowSpring,woodlandEdition} from '../data/woodland-phase1.js';
 import {recruit} from '../engine/exploration.js';
 import {recruitTemporary} from '../engine/temporary-party.js';
 import {newGame} from '../engine/willowbrook.js';
@@ -8,7 +8,7 @@ import {levelPlaytestParty,playtestParty} from './playtest-tools.js';
 
 export const woodlandDestinations={
   home:[3,3,'down'], village:[25,22,'left'], elder:[6,3,'up'],
-  [entranceId]:[1,17,'right'], [brooksideId]:[25,1,'down'], [encampmentId]:[1,12,'right'], [gatheringId]:[13,1,'down'],
+  [entranceId]:[1,17,'right'], [brooksideId]:[25,1,'down'], [encampmentId]:[1,12,'right'], [gatheringId]:[13,1,'down'], [hollowId]:[11,1,'down'],
 };
 export const woodlandPlaytestStates=[
   ['opening','Before meeting Whiskerpaw'],
@@ -24,6 +24,15 @@ export const woodlandPlaytestStates=[
   ['gathering-unknown','Gathering station before learning about the gatherers'],
   ['gathering-known','Gathering station after learning about the gatherers'],
   ['gathering-purified','Gathering station after purification'],
+  ['hollow-first','Hidden Hollow before the friendship scene'],
+  ['hollow-seen','Hidden Hollow after the friendship scene'],
+  ['hollow-known','Hidden Hollow reunion after a prior visit'],
+  ['hollow-new','Hidden Hollow first visit after purification'],
+  ['hollow-returned','Hidden Hollow after the reunion'],
+  ['hollow-spring-normal','Hidden Hollow spring · Normal available'],
+  ['hollow-spring-depleted','Hidden Hollow spring · Normal depleted'],
+  ['hollow-spring-easy','Hidden Hollow spring · Easy'],
+  ['hollow-spring-hard','Hidden Hollow spring · Hard'],
   ['guard','Before fighting the optional miniboss'],
   ['guard-cleared','After defeating the optional miniboss'],
   ['stone-collected','After collecting the Spiritstone'],
@@ -31,7 +40,17 @@ export const woodlandPlaytestStates=[
   ['complete','After Chapter 1 completion'],
 ];
 
+const hollowApproach=[12,7,'down'], springApproach=[10,12,'down'];
 const fixtures={
+  'hollow-first':{mapId:hollowId,position:hollowApproach},
+  'hollow-seen':{mapId:hollowId,position:hollowApproach,history:['hollow-friendship']},
+  'hollow-known':{mapId:hollowId,position:hollowApproach,purified:true,history:['hollow-friendship']},
+  'hollow-new':{mapId:hollowId,position:hollowApproach,purified:true},
+  'hollow-returned':{mapId:hollowId,position:hollowApproach,purified:true,history:['hollow-reunion']},
+  'hollow-spring-normal':{mapId:hollowId,position:springApproach,spring:'normal'},
+  'hollow-spring-depleted':{mapId:hollowId,position:springApproach,spring:'normal',depleted:true},
+  'hollow-spring-easy':{mapId:hollowId,position:springApproach,spring:'easy'},
+  'hollow-spring-hard':{mapId:hollowId,position:springApproach,spring:'hard'},
   'gathering-unknown':{mapId:gatheringId,position:[34,13,'up'],consulted:false},
   'gathering-known':{mapId:gatheringId,position:[34,13,'up'],consulted:false,history:['displaced-gatherers']},
   'gathering-purified':{mapId:gatheringId,position:[34,13,'up'],purified:true},
@@ -75,7 +94,12 @@ export function woodlandPlaytestFixture(data,key,level=5) {
     state=recruitTemporary({...state,radiantUnlocked:true,finale:complete?'complete':'escort'},'angel',data);
   }
   if(complete)state={...state,playtime:{totalMs:0,completedChapters:{1:0}}};
-  if(fixture)return placeWoodlandPlaytest(state,fixture.mapId??encampmentId,fixture.position);
+  if(fixture){
+    const placed=placeWoodlandPlaytest(state,fixture.mapId??encampmentId,fixture.position);
+    if(!fixture.spring)return placed;
+    return {...placed,difficulty:fixture.spring,springs:fixture.depleted?{[hollowSpring]:true}:{},
+      party:placed.party.map(actor=>({...actor,hp:Math.ceil(actor.stats.hp*.25),mp:0}))};
+  }
   if(complete)return placeWoodlandPlaytest(state,'village');
   if(key==='guard')return placeWoodlandPlaytest(state,brooksideId,[13,29,'down']);
   if(key==='guard-cleared'||key==='stone-collected')return placeWoodlandPlaytest(state,brooksideId,[12,33,'left']);
