@@ -3,7 +3,7 @@ Approved December 10, 2026. Redesigned Chapter 1 only.
 
 Robert: male goat, existing generic goat sprite, no portrait. Experienced, composed, thoughtful, compassionate ranger leader. Longtime acquaintance of Gaunt. Gaunt is elderly, solitary and sometimes ornery but never normally cruel. Robert does not know about the corruption or captivity before Lyra reports it.
 
-Henry: Buck's younger brother, deer, reserved, observant, dependable, prefers woodland solitude, brief purposeful speech and dry humor. Tracking, navigation and woodland ecology expertise. Distinct variation of Buck sprite; no dedicated portrait. Henry's own dialogue pending.
+Henry: Buck's younger brother, deer, reserved, observant, dependable, prefers woodland solitude, brief purposeful speech and dry humor. Tracking, navigation and woodland ecology expertise. Use the exact existing Buck sprite without recoloring or clothing changes; no dedicated dialogue portrait. Henry interactions are optional.
 
 ## Buck farewell addition
 Mandatory farewell before woodland departure:
@@ -135,3 +135,150 @@ First conversation mandatory. Update journal to find Gaunt's cave and ask him ab
 **Robert:** It'll be good to hear him complaining again.
 
 Persist repeat after chapter completion. Actual visit may occur between chapters; no new quest required. No runtime changes.
+
+
+## Henry — first interaction before rescue
+
+*Henry is examining a map of the woodland.*
+
+**Lyra:** Excuse me. Are you Henry?
+
+**Henry:** I am.
+
+**Lyra:** I'm Lyra, from Willowbrook Village. Your brother asked me to say hello.
+
+*Henry looks up from his map.*
+
+**Henry:** Ah, Buck. How's he doing?
+
+**Lyra:** He's doing well. He wishes you'd visit more often, though.
+
+*Henry shrugs.*
+
+**Henry:** Well, he knows where to find me.
+
+*Henry returns his attention to the map.*
+
+**Henry:** So, what brings you out here, Lyra?
+
+If Lyra has not consulted Robert:
+
+**Lyra:** Halo and I are looking for a missing Flying Wibble. Have you seen one?
+
+*Henry examines Halo.*
+
+**Henry:** Can't say I have. Robert might know something, though. You should speak with him.
+
+If Lyra has consulted Robert:
+
+**Lyra:** We're looking for Halo's missing friend. Robert suggested we visit Gaunt.
+
+**Henry:** Gaunt, eh? Haven't seen him in a while. Knows these woods better than I do, though.
+
+Both branches:
+
+**Henry:** Keep your eyes and ears open out there. The woodland's changing.
+
+**Lyra:** Changing?
+
+**Henry:** Fewer monsters in their usual habitats. More of them along the trails. Something's disturbing them.
+
+*Henry looks toward the woodland.*
+
+**Henry:** Haven't figured out what yet.
+
+**Lyra:** We'll be careful. Thanks, Henry!
+
+**Henry:** Safe travels.
+
+## Henry — repeat before rescue
+
+**Henry:** Watch the trails ahead. The farther into the woodland you go, the more trouble you're likely to find.
+
+If Robert not consulted:
+
+**Henry:** Speak with Robert before you head out. He might be able to help.
+
+Otherwise:
+
+**Henry:** Good luck finding your friend.
+
+## Henry — first after purification, previously met
+
+**Henry:** You've made it back. Find your missing friend?
+
+**Lyra:** We did! This is Angel.
+
+**Angel:** Wibble!
+
+**Henry:** Good.
+
+*Henry examines the two Flying Wibbles.*
+
+**Henry:** Noticed something interesting on my patrol earlier. Some of the monsters are returning to their usual habitats.
+
+**Lyra:** It might have something to do with what happened to Gaunt.
+
+*Lyra briefly explains what happened in the cave.*
+
+*Henry listens thoughtfully.*
+
+**Henry:** Strange business. Never heard of anything quite like it.
+
+**Henry:** Still, you did well. Both of you.
+
+**Lyra:** Thanks, Henry!
+
+**Henry:** Buck will be proud.
+
+## Henry — first after purification, not previously met
+
+*Henry is examining a map of the woodland.*
+
+**Lyra:** Excuse me. Are you Henry?
+
+**Henry:** I am.
+
+**Lyra:** I'm Lyra, from Willowbrook Village. Your brother asked me to say hello.
+
+**Henry:** Ah, Buck. How's he doing?
+
+**Lyra:** He's doing well. He wishes you'd visit more often, though.
+
+*Henry shrugs.*
+
+**Henry:** Well, he knows where to find me.
+
+*Henry notices Halo and Angel.*
+
+**Henry:** Interesting companions you've got there.
+
+**Lyra:** This is Halo, and this is Angel. We just rescued Angel from Gaunt's cave.
+
+**Henry:** Rescued? What happened?
+
+*Lyra briefly explains what happened in the cave.*
+
+**Henry:** That might explain why some of the monsters are returning to their usual habitats.
+
+*Henry studies his map thoughtfully.*
+
+**Henry:** Strange business. Never heard of anything quite like it.
+
+**Henry:** Still, you did well.
+
+**Lyra:** Thanks, Henry!
+
+**Henry:** Buck will be proud.
+
+## Henry — repeat after purification
+
+**Henry:** Things are looking a little better out there. Still keeping a close eye on the woodland, though.
+
+**Henry:** If you see Buck, tell him I'm doing fine.
+
+*Henry pauses.*
+
+**Henry:** Might even visit him sometime.
+
+Persist after chapter completion. Track Henry's initial and post-rescue conversations separately, and branch on actual Robert consultation. No additional quest, reward or mandatory interaction. Guard party-dependent lines if party composition changes in later chapters. Exact placement and map prop artwork pending. No runtime changes.
