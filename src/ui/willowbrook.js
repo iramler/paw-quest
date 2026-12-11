@@ -226,12 +226,12 @@ function enterGame(nextState) {
   renderDialogue();
 }
 let autoStatusAt=-Infinity, autoStatusTimer;
-function timedSave(snapshot) {
-  return serializeSave({...snapshot,playtime:playtime.snapshot()});
+function timedSave(snapshot,clockSnapshot=playtime.snapshot()) {
+  return serializeSave({...snapshot,playtime:clockSnapshot});
 }
-function save(slot,snapshot=state,{quiet=false}={}) {
+function save(slot,snapshot=state,{quiet=false,clockSnapshot}={}) {
   try {
-    const envelope=JSON.parse(timedSave(snapshot));
+    const envelope=JSON.parse(timedSave(snapshot,clockSnapshot));
     envelope.savedAt=new Date().toISOString();
     if(devMode)envelope.development=true;
     localStorage.setItem(saveKey(slot),JSON.stringify(envelope));
@@ -805,15 +805,15 @@ function finishInteraction(before,next,selection) {
     return;
   }
   if (!state.dialogue&&before.finale!==state.finale) {
-    if(state.finale==='complete')playtime.complete(state.chapter);
+    const completion=state.finale==='complete'?playtime.snapshot({completeChapter:state.chapter}):undefined;
     syncMusic();
-    save('auto');
-    if (state.finale==='complete') {
+    save('auto',state,{clockSnapshot:completion});
+    if (completion) {
       show('chapter-complete');
       const title=document.createElement('h1');
       title.textContent='Chapter 1 Complete';
       panel.append(title);
-      line('Completed in '+formatPlaytime(playtime.snapshot().completedChapters[state.chapter]));
+      line('Completed in '+formatPlaytime(completion.completedChapters[state.chapter]));
       openingAudio.play('complete');
       button('Continue exploring',()=>enterGame(state));
       return;

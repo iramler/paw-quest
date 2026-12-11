@@ -203,6 +203,6 @@ export function woodlandObjective(state) {
   if(state.quest==='looking')return 'Find someone in Willowbrook Village who needs help.';
   if(state.quest==='tipped')return 'Investigate the rustling bush by Hazel’s house in southwest Willowbrook Village.';
   if(state.quest!=='ready')return null;
-  return hasFlag(state,'rangers')?'Search the woodland for the missing Flying Wibble.':
+  return hasFlag(state,'rangers')?'Find Gaunt’s cave and ask him about the missing Flying Wibble.':
     'Ask the rangers at their encampment for help finding the missing Flying Wibble.';
 }

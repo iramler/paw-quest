@@ -6,6 +6,7 @@ import {boarGuard,brooksideId,entranceId,woodlandEdition} from '../src/data/wood
 import {decodeBattleContinuation,encodeBattleContinuation} from '../src/engine/battle-continuation.js';
 import {directions,walkable} from '../src/engine/exploration.js';
 import {findTarget,interactVillage,mapForState,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
+import {woodlandObjective} from '../src/engine/woodland-phase1.js';
 import {beginEncounter,finishEncounter,recordTravel} from '../src/engine/woodland.js';
 import {createBattleSession} from '../src/ui/battle-session.js';
 import {playtestParty} from '../src/ui/playtest-tools.js';
@@ -202,6 +203,15 @@ test('Hazel’s opening dialogue preserves bush gating and the redesigned Hearts
   assert.equal(joined.party[0].stats.hp,escorted.party[0].stats.hp+5);
   assert.deepEqual(joined.treasures,['heartstone']);
   assert.equal(joined.checkpoint.mapId,'home');
+  const buck={...placeWoodlandPlaytest(joined,'village'),x:45,y:14,facing:'right'};
+  assert.equal(walkVillage(buck,'right').mapId,'village');
+  const farewell=advance(buck);
+  assert.match(dialogueText(farewell),/say hello to Robert and my brother Henry/);
+  assert.equal(farewell.dialogue.lines.at(-1)[2],'buck-step');
+  assert.equal(walkVillage(finish(farewell),'right').mapId,entranceId);
+  const legacy={...playtestParty(legacyData),mapId:'village',x:45,y:14,facing:'right',
+    opening:{...buck.opening,buckCleared:false}};
+  assert.doesNotMatch(dialogueText(interactVillage(legacy,legacyData)),/Robert/);
 });
 
 test('Grayson moves regardless of prior contact and both village introductions remain available',()=>{
@@ -332,6 +342,8 @@ test('all developer states produce valid portable saves and are fresh on each se
   const first=woodlandPlaytestFixture(data,'stone-collected');
   const second=woodlandPlaytestFixture(data,'stone-collected');
   assert.notEqual(first.woodland,second.woodland);
+  assert.match(woodlandObjective(woodlandPlaytestFixture(data,'entrance')),/Ask the rangers/);
+  assert.match(woodlandObjective(woodlandPlaytestFixture(data,'rangers')),/Find Gaunt’s cave/);
   assert.equal(first.treasures.includes('spiritstone'),true);
   assert.equal(woodlandPlaytestFixture(data,'purified').treasures.includes('spiritstone'),false);
 });

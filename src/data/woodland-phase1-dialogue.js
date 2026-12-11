@@ -257,6 +257,13 @@ export const woodlandLines={
     ["halo", "Wibble!"],
     ["notification", "Spiritstone received! Halo's maximum MP increased by 2.", "upgrade:spiritstone:award"],
   ],
+  // Buck's farewell was approved in ranger-dialogue.md at d23f1e6.
+  buckFarewell:[
+    ["buck", "When you reach the ranger encampment, say hello to Robert and my brother Henry for me, will you?"],
+    ["lyra", "Of course!"],
+    ["buck", "I don't see Henry nearly as often as I'd like. I sometimes think he'd rather talk to the trees than come visit me!"],
+    [null, "Buck chuckles."],
+  ],
   heartstone:[
     ["elder", "Before you go, Lyra, I have something for you."],
     [null, "Whiskerpaw holds out a small, gently glowing stone.", "upgrade:heartstone:present"],

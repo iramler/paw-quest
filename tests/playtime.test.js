@@ -59,3 +59,14 @@ test('legacy saves begin at zero and large playtimes use unbounded hour digits',
   assert.throws(()=>readPlaytime({totalMs:123,completedChapters:{1:124}}),/Invalid playtime/);
   assert.throws(()=>readPlaytime({totalMs:-1,completedChapters:{}}),/Invalid playtime/);
 });
+
+test('chapter completion and its first save use the same clock sample',()=>{
+  let now=0;
+  const clock=createPlaytimeClock({now:()=>now++});
+  clock.setActive(true);
+  const completion=clock.snapshot({completeChapter:1});
+  assert.equal(completion.totalMs,completion.completedChapters[1]);
+  const later=clock.snapshot();
+  assert.ok(later.totalMs>completion.totalMs);
+  assert.equal(later.completedChapters[1],completion.totalMs);
+});

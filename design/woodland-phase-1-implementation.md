@@ -20,16 +20,16 @@ Ranger and post-rescue states are available via **Playtest tools** on the develo
 
 ## Integration and implementation
 
-[PR #97](https://github.com/iramler/paw-quest/pull/97) owns the approved design archive. Phase 1 starts from `main` at `fd2cdaf`, which includes the single-use battle suspension from PR #96 and the public development journal from PR #98. The implementation copies the runtime geometry and authored dialogue from the reviewed design head `b10e4ae`. The detailed map files override the regional draft where a local detail differs. The design PR can be reviewed independently.
+[PR #97](https://github.com/iramler/paw-quest/pull/97) owns the approved design archive. Phase 1 starts from `main` at `fd2cdaf`, which includes the single-use battle suspension from PR #96 and the public development journal from PR #98. The implementation uses the reviewed geometry and authored dialogue at `b10e4ae`, plus Buck’s mandatory farewell addition and the post-consultation journal objective from `d23f1e6`. The detailed map files override the regional draft where a local detail differs. The design PR can be reviewed independently.
 
 | Files | Role |
 | --- | --- |
 | `chapter1/index.html`, `src/data/game-editions.js` | Second entry point and edition-specific maps, names and storage keys. Both entry points share the same game module and committed assets. The original keys and portable save format remain compatible with existing saves. Redesigned JSON and suspended-battle payloads carry an edition marker. Player accessibility and audio preferences use the shared settings. |
 | `src/data/woodland-phase1-layouts.js`, `src/data/woodland-phase1.js` | Detailed map terrain, exact source exit and object coordinates, encounter eligibility, and state-dependent collision. Arrivals land one step inside the paired exit so players can immediately reverse direction. |
 | `src/data/woodland-phase1-dialogue.js`, `src/engine/woodland-phase1.js` | Approved dialogue and state branches, standard foraging, enhancement awards and persistent inspection history. First visits with missing required companions use approved repeat narration or a short fallback. |
-| `src/engine/willowbrook.js`, `src/engine/woodland.js`, `src/engine/battle-continuation.js`, `src/engine/calculations.js`, `src/data/stat-enhancements.js` | Edition-aware quest routing, save validation, encounter counters, suspension and permanent bonuses. Berry and stone use the established party stats and checkpoint systems. Future stone types can register a supported stat and tier when approved. |
+| `src/engine/willowbrook.js`, `src/engine/woodland.js`, `src/engine/battle-continuation.js`, `src/engine/calculations.js`, `src/engine/playtime.js`, `src/data/stat-enhancements.js` | Edition-aware quest routing, save validation, encounter counters, suspension and permanent bonuses. Berry and stone use the established party stats and checkpoint systems. Future stone types can register a supported stat and tier when approved. The first chapter-completion autosave records both playtime values from the same clock sample. |
 | `src/ui/willowbrook.js`, `src/ui/willowbrook-art.js`, `src/ui/mode-d-ground.js`, `src/ui/woodland-phase1-art.js`, `src/ui/woodland-staging.js`, `src/ui/stat-enhancement-art.js`, `src/ui/encounter-intro.js` | Shared input and exploration UI, provisional terrain and props, scripted poses and reflected sprites, enhancement effects and safe-area approach staging. Scripted movement affects display poses and keeps the saved tiles and formation authoritative. |
-| `src/ui/playtest-tools.js`, `src/ui/woodland-playtest.js`, `tests/woodland-phase1.test.js`, `tools/check-woodland-phase1.py` | Quest fixtures, development travel, edition/suspension tests, reachability checks and progression regression coverage. |
+| `src/ui/playtest-tools.js`, `src/ui/woodland-playtest.js`, `tests/woodland-phase1.test.js`, `tests/playtime.test.js`, `tools/check-woodland-phase1.py` | Quest fixtures, development travel, edition/suspension tests, reachability checks and progression regression coverage. |
 
 ### Map boundaries and provisional encounter pacing
 
@@ -55,7 +55,7 @@ The unfinished destinations show an exit message and allow immediate retreat. La
 
 ## Validation
 
-- The pre-change baseline passed 214 tests. `npm test` passes 227 tests with Phase 1.
+- The pre-change baseline passed 214 tests. `npm test` passes 228 tests with Phase 1.
 - The existing seeded simulation ran 60 scenarios with 1,000 trials per scenario at seed 42. Its output matches the baseline byte for byte.
 - `python tools/check-woodland-phase1.py` passed in Chromium against the local server. It covers both entry points, compatible and incompatible JSON imports, manual saves and autosaves, scripted flight, the reflection scene, boar suspension in IndexedDB and the single-use resume, Spiritstone persistence, landscape virtual touch and simulated standard controller input. Run this with the server already running and Python Playwright with Chromium installed. Set `PAW_QUEST_CAPTURE` to a directory to inspect the optional screenshots.
 - `python tools/check-battle-suspension.py` passed on the original Willowbrook route, including desktop, landscape touch, and simulated controller at Gaunt.

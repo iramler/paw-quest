@@ -286,9 +286,13 @@ function beginInteraction(state,data,activeMaps,target) {
   }
   if (id==='bush') return state.quest === 'tipped' ? play(state,'discovery','escort') : state;
   if (id==='buck') {
-    if (state.quest==='ready') return woodlandOpen(state)
-      ? cue(state,scripts.buckReady.slice(0,-1))
-      : play(state,'buckReady','buck-cleared');
+    if (state.quest==='ready') {
+      if(woodlandOpen(state))return cue(state,scripts.buckReady.slice(0,-1));
+      if(state.edition===woodlandEdition)return cue(state,[
+        ...scripts.buckReady.slice(0,-1),...woodlandLines.buckFarewell,scripts.buckReady.at(-1),
+      ],'buck-cleared');
+      return play(state,'buckReady','buck-cleared');
+    }
     const script={opening:'buckBefore',looking:'buckLooking',tipped:'buckLooking',escort:'buckEscort'};
     return play(state,script[state.quest]);
   }
