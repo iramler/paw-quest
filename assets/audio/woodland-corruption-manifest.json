@@ -1,0 +1,39 @@
+{
+  "source": "assets_audio_forest_beneath_the_canopy.mp3",
+  "sample_rate": 44100,
+  "channels": 2,
+  "decoded_duration_seconds": 104.25714285714285,
+  "variants": [
+    {
+      "level": "light",
+      "delay_modulation_seconds": 0.0014,
+      "modulation_hz": 0.4,
+      "lowpass_hz": 8500,
+      "modulated_layer_mix": 0.07,
+      "echo_mix": 0.055,
+      "sideband_mix": 0.035,
+      "saturation_drive": 1.15
+    },
+    {
+      "level": "medium",
+      "delay_modulation_seconds": 0.0038,
+      "modulation_hz": 0.57,
+      "lowpass_hz": 4800,
+      "modulated_layer_mix": 0.16,
+      "echo_mix": 0.12,
+      "sideband_mix": 0.085,
+      "saturation_drive": 1.65
+    },
+    {
+      "level": "high",
+      "delay_modulation_seconds": 0.0075,
+      "modulation_hz": 0.73,
+      "lowpass_hz": 2800,
+      "modulated_layer_mix": 0.29,
+      "echo_mix": 0.22,
+      "sideband_mix": 0.16,
+      "saturation_drive": 2.6
+    }
+  ],
+  "notes": "Original tempo and decoded sample count preserved. Parameters newly selected; prior cave processing settings not recovered. Audition and in-game loop/crossfade verification pending."
+}

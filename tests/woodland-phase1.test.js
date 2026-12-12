@@ -164,7 +164,7 @@ test('detailed geography connects both routes and leaves only the optional clear
   assert.ok(reach(cleared,[43,0]).has(12,33));
 });
 
-test('all built exits work and each unfinished exit lets the player turn back',()=>{
+test('the first three woodland maps retain their original exits and round trips',()=>{
   const setup=(mapId,x,y)=>({...ready(mapId),x,y});
   for(const [x,y,back] of [[25,32,1],[43,32,1]]){
     const south=walkVillage(setup(entranceId,x,y),'down');
@@ -185,12 +185,7 @@ test('all built exits work and each unfinished exit lets the player turn back',(
     const returned=walkVillage(entered,'left');
     assert.deepEqual([returned.mapId,returned.x,returned.y],[mapId,46,y]);
   }
-  const atBoundary=setup(gatheringId,26,36);
-  const stopped=walkVillage(atBoundary,'down');
-  assert.match(dialogueText(stopped),/Deep Woodland.*playable area/);
-  assert.equal(stopped.steps,atBoundary.steps);
-  assert.deepEqual([stopped.mapId,stopped.x,stopped.y],[gatheringId,26,36]);
-  assert.equal(walkVillage(finish(stopped),'up').y,35);
+
 });
 
 test('western safe steps and same-zone transitions keep the current encounter counter',()=>{

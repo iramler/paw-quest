@@ -3,6 +3,7 @@ import {hollowId,hollowSpring,phaseOneMaps} from '../data/woodland-phase1.js';
 import {mapsForEdition} from '../data/game-editions.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
+import {placeAt} from './elevation.js';
 import {applyUpgrade, heal} from './calculations.js';
 
 export const springId='trail_spring';
@@ -51,7 +52,7 @@ export function recordTravel(previous,next,data) {
   }
   const map=maps[next.mapId];
   const region=map.region;
-  if (next.scriptedEvent||!region||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
+  if (!region||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
     return {state:next,encounter:null};
   const table=data.encounters[region];
   let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table,next.radiantUnlocked?encounterPace.afterGaunt:encounterPace.beforeGaunt) : next.encounter;
@@ -63,11 +64,22 @@ export function recordTravel(previous,next,data) {
   counter={...counter,steps:counter.steps+Math.floor(ticks/4),
     ...(trailQuarter||counter.trailQuarter!==undefined?{trailQuarter}:{})};
   if (counter.steps<counter.threshold) return {state:{...next,encounter:counter},encounter:null};
+  if(next.scriptedEvent)return {state:{...next,encounter:{...counter,deferred:region}},encounter:null};
+  return rollTravelEncounter(next,counter,table);
+}
+
+function rollTravelEncounter(state,counter,table) {
   const [random,rolled]=nextRoll(counter);
   return {
-    state:{...next,encounter:rolled},
+    state:{...state,encounter:rolled},
     encounter:{enemies:sampleGroup(table.groups,random),scripted:false},
   };
+}
+
+export function releaseDeferredEncounter(state,data) {
+  if(state.scriptedEvent||state.dialogue||!state.encounter.deferred)return {state,encounter:null};
+  const {deferred,...counter}=state.encounter;
+  return rollTravelEncounter(state,counter,data.encounters[deferred]);
 }
 
 export function beginEncounter(state,encounter,data,{bossStory=false}={}) {
@@ -97,12 +109,13 @@ export function finishEncounter(state,battle,guardId) {
   };
   if (battle.outcome!=='defeat') return next;
   const checkpoint=state.difficulty==='hard'?home:state.checkpoint;
-  return {
+  const destination=maps[checkpoint.mapId];
+  return placeAt(destination,{
     ...next,...checkpoint,checkpoint,springs:{},facing:'down',
     encounter:emptyCounter(maps[checkpoint.mapId].zone??null,state.encounter.seed),
-    followers:next.followers.map(follower=>({...follower,x:checkpoint.x,y:checkpoint.y})),
+    followers:next.followers.map(follower=>placeAt(destination,follower,checkpoint.x,checkpoint.y)),
     party:next.party.map(hero=>({...hero,hp:hero.stats.hp,mp:hero.stats.mp})),
-  };
+  },checkpoint.x,checkpoint.y);
 }
 export function recoverAtSpring(state,id=springId) {
   if (!Object.hasOwn(springCheckpoints,id)||id===hollowSpring&&state.mapId!==hollowId||springAppearance(state,id)!=='spring') return state;

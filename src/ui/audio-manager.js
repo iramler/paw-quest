@@ -101,8 +101,8 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
         fade=null;
         release(drop);
       }
-      // Cave arrangements share elapsed time. Use the most recently heard cave
-      // mix when coming back from an override. A new boss attempt starts fresh.
+      // Synchronized exploration arrangements share elapsed time, including
+      // when returning from an override. A new boss attempt starts fresh.
       const saved=track.syncGroup&&!track.bpm
         ? [...positions].reverse().find(([other])=>tracks[other].syncGroup===track.syncGroup)?.[1]
         : positions.get(id);

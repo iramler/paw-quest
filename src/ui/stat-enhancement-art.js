@@ -27,7 +27,7 @@ export function drawEnhancement(ctx,frame,cast,tile) {
   if (!active) return;
   const recipient=cast.find(actor=>actor.id===frame.recipient);
   const hand=frame.phase==='present'&&recipient?Math.sign(recipient.x-active.x)*.24:0;
-  const x=(active.x+.5+hand)*tile,y=(active.y+.24-(active.altitude??0))*tile;
+  const x=(active.x+.5+hand)*tile,y=(active.y+.24-(active.altitude??0)-(active.lift??0))*tile;
   const p=frame.progress;
   ctx.save();
   if (p<.3) {

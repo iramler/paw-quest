@@ -1,5 +1,6 @@
 import {mapsForEdition} from '../data/game-editions.js';
-import {boarGuard,brooksideId,encampmentId,entranceId,gatheringId,hollowId,hollowSpring,woodlandEdition,workshopId} from '../data/woodland-phase1.js';
+import {beetleGuard,boarGuard,brooksideId,deepWoodlandId,encampmentId,entranceId,gatheringId,hollowId,hollowSpring,rockyFoothillsId,woodlandEdition,workshopId} from '../data/woodland-phase1.js';
+import {placeAt} from '../engine/elevation.js';
 import {recruit} from '../engine/exploration.js';
 import {recruitTemporary} from '../engine/temporary-party.js';
 import {newGame} from '../engine/willowbrook.js';
@@ -7,6 +8,7 @@ import {awardEnhancement} from '../engine/woodland-phase1.js';
 import {levelPlaytestParty,playtestParty} from './playtest-tools.js';
 
 export const woodlandDestinations={
+  [deepWoodlandId]:[4,1,'down'], [rockyFoothillsId]:[1,19,'right'], cave_outer:[1,10,'right'],
   home:[3,3,'down'], village:[25,22,'left'], elder:[6,3,'up'],
   [entranceId]:[1,17,'right'], [brooksideId]:[25,1,'down'], [encampmentId]:[1,12,'right'], [gatheringId]:[13,1,'down'], [hollowId]:[11,1,'down'], [workshopId]:[1,13,'right'],
 };
@@ -42,6 +44,23 @@ export const woodlandPlaytestStates=[
   ['guard','Before fighting the optional miniboss'],
   ['guard-cleared','After defeating the optional miniboss'],
   ['stone-collected','After collecting the Spiritstone'],
+  ['deep-first','Deep Woodland first passage'],
+  ['deep-return','Deep Woodland after purification'],
+  ['deep-damaged','Deep Woodland damaged trees'],
+  ['billy-first','Meet Billy in the lower foothills'],
+  ['billy-bridge','Meet Billy after talking to the beavers'],
+  ['billy-return','Meet Billy again after purification'],
+  ['foothills-slope','Rocky Foothills northern slope'],
+  ['foothills-southern','Rocky Foothills southern ascent'],
+  ['foothills-upper','Rocky Foothills upper slope'],
+  ['overlook-first','Scenic overlook first visit'],
+  ['overlook-return','Scenic overlook return after purification'],
+  ['overlook-new','Scenic overlook first visit after purification'],
+  ['beetle-nest','Beetle Nest before battle'],
+  ['nest-victory','Mightstone after defeating the Beetle Nest'],
+  ['nest-repeat','Quartz ledge after collecting the Mightstone'],
+  ['cave-locked','Cave gate before consulting Robert'],
+  ['cave-return','Cave exit with Angel after purification'],
   ['purified','After Gaunt’s purification'],
   ['complete','After Chapter 1 completion'],
 ];
@@ -49,6 +68,23 @@ export const woodlandPlaytestStates=[
 const hollowApproach=[12,7,'down'], springApproach=[10,12,'down'];
 const workshopApproach=[11,12,'up'];
 const fixtures={
+  'deep-first':{mapId:deepWoodlandId,position:[11,9,'down']},
+  'deep-return':{mapId:deepWoodlandId,position:[11,11,'up'],purified:true,history:['deep-woodland-first']},
+  'deep-damaged':{mapId:deepWoodlandId,position:[24,6,'up']},
+  'billy-first':{mapId:rockyFoothillsId,position:[11,19,'up']},
+  'billy-bridge':{mapId:rockyFoothillsId,position:[11,19,'up'],history:['beaver-a-met']},
+  'billy-return':{mapId:rockyFoothillsId,position:[11,19,'up'],purified:true,history:['billy-first']},
+  'foothills-slope':{mapId:rockyFoothillsId,position:[14,10,'right']},
+  'foothills-southern':{mapId:rockyFoothillsId,position:[14,34,'right']},
+  'foothills-upper':{mapId:rockyFoothillsId,position:[28,25,'right']},
+  'overlook-first':{mapId:rockyFoothillsId,position:[34,29,'down']},
+  'overlook-return':{mapId:rockyFoothillsId,position:[34,29,'down'],purified:true,history:['scenic-overlook']},
+  'overlook-new':{mapId:rockyFoothillsId,position:[34,29,'down'],purified:true},
+  'beetle-nest':{mapId:rockyFoothillsId,position:[18,35,'down']},
+  'nest-victory':{mapId:rockyFoothillsId,position:[18,38,'down'],nestDefeated:true},
+  'nest-repeat':{mapId:rockyFoothillsId,position:[18,38,'down'],nestDefeated:true,mightstone:true},
+  'cave-locked':{mapId:rockyFoothillsId,position:[36,28,'right'],consulted:false},
+  'cave-return':{mapId:'cave_outer',position:[1,10,'left'],purified:true,history:['deep-woodland-first']},
   'workshop-first':{mapId:workshopId,position:workshopApproach},
   'workshop-one':{mapId:workshopId,position:[13,12,'up'],history:['beaver-a-met']},
   'workshop-both':{mapId:workshopId,position:workshopApproach,history:['beaver-a-met','beaver-b-met']},
@@ -80,12 +116,12 @@ const fixtures={
 
 export function placeWoodlandPlaytest(state,mapId,position=woodlandDestinations[mapId]) {
   const [x,y,facing]=position;
-  const zone=mapsForEdition(woodlandEdition)[mapId].zone??null;
-  return {...state,mapId,x,y,facing,dialogue:null,chapterTitle:false,
-    followers:state.followers.map(follower=>({...follower,x,y})),
+  const map=mapsForEdition(woodlandEdition)[mapId],zone=map.zone??null;
+  return placeAt(map,{...state,mapId,facing,dialogue:null,chapterTitle:false,
+    followers:state.followers.map(follower=>placeAt(map,follower,x,y)),
     encounter:{zone,seed:state.encounter.seed,steps:0,threshold:null},
     springs:zone===state.encounter.zone?state.springs:{},
-  };
+  },x,y);
 }
 
 export function woodlandPlaytestFixture(data,key,level=5) {
@@ -102,6 +138,8 @@ export function woodlandPlaytestFixture(data,key,level=5) {
   const flags=[...(consulted?['rangers']:[]),...(fixture?.history??[])];
   state={...state,woodland:{...state.woodland,flags}};
   if(key==='guard-cleared'||key==='stone-collected')state={...state,scriptedDefeats:[boarGuard]};
+  if(fixture?.nestDefeated)state={...state,scriptedDefeats:[beetleGuard]};
+  if(fixture?.mightstone)state=awardEnhancement(state,'mightstone',data);
   if(key==='stone-collected')state=awardEnhancement(state,'spiritstone',data);
   if(key==='purified'||complete||fixture?.purified){
     state=recruitTemporary({...state,radiantUnlocked:true,finale:complete?'complete':'escort'},'angel',data);

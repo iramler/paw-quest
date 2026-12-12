@@ -1,4 +1,4 @@
-import {directions,walkable} from './exploration.js';
+import {canStep,directions,walkable} from './exploration.js';
 
 const key=(x,y)=>x+','+y;
 
@@ -26,7 +26,7 @@ export function findRoute(map,start,destinations,{blocked=()=>false}={}) {
     }
     for(const [direction,[dx,dy]] of Object.entries(directions)){
       const nx=x+dx, ny=y+dy, next=key(nx,ny);
-      if(!canEnter(nx,ny)||cost+1>=(costs.get(next)??Infinity))continue;
+      if(!canStep(map,node,nx,ny)||blocked(nx,ny)||cost+1>=(costs.get(next)??Infinity))continue;
       costs.set(next,cost+1);
       open.push({x:nx,y:ny,cost:cost+1,estimate:distance(nx,ny),direction,parent:node});
     }

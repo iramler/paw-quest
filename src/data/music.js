@@ -1,13 +1,20 @@
+import {deepWoodlandId,rockyFoothillsId,woodlandEdition} from './woodland-phase1.js';
+
 // Only approved gameplay recordings belong in this manifest.
 const track = (filename,options) => ({
   url:new URL('../../assets/audio/'+filename+'.mp3',import.meta.url).href,
   ...options,
 });
 export const titleMusic='title';
+const woodlandTrack=(variant='')=>track('forest_beneath_the_canopy'+variant,{syncGroup:'woodland_canopy',gapless:true});
 export const musicTracks = {
   [titleMusic]:track('title_small_paws_great_adventures'),
   willowbrook:track('willowbrook_a_place_called_home'),
   forest:track('forest_beneath_the_canopy'),
+  woodland_original:woodlandTrack(),
+  woodland_light:woodlandTrack('_corruption_light'),
+  woodland_medium:woodlandTrack('_corruption_medium'),
+  woodland_high:woodlandTrack('_corruption_high'),
   cave:track('cave_secrets_of_the_deep',{syncGroup:'gaunts_cave'}),
   gaunt:track('cave_secrets_of_the_deep_medium',{syncGroup:'gaunts_cave'}),
 };
@@ -24,6 +31,11 @@ export function explorationMusic(state,map) {
   // can pass the live battle result, or its saved completion, to this selector.
   if (state.mapId==='gaunt_room' || map?.musicRegion==='gaunt_room') {
     return state.radiantUnlocked===true ? 'cave' : 'gaunt';
+  }
+  if(state.edition===woodlandEdition&&map?.zone==='woodland'){
+    if(!state.radiantUnlocked&&state.mapId===deepWoodlandId)return 'woodland_light';
+    if(!state.radiantUnlocked&&state.mapId===rockyFoothillsId)return 'woodland_medium';
+    return 'woodland_original';
   }
   return locationMusic[state.mapId]??environmentMusic[map?.musicRegion??map?.zone]??null;
 }
