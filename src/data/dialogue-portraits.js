@@ -48,3 +48,11 @@ export function resolveDialoguePortrait([speaker,,,portrait],{purified=false}={}
   const asset=id=>new URL(`../../assets/dialogue/${character}/${id}.png`,import.meta.url).href;
   return {character,expression,url:asset(expression),fallbackURL:asset(fallback)};
 }
+
+export function celebratoryDialoguePortrait(character) {
+  const set=dialoguePortraitSets[character];
+  if(!set)return;
+  const expression=['happy','delighted','proud_approving','warm_proud','excited','friendly_amused','amused']
+    .find(value=>set.expressions.includes(value));
+  if(expression)return resolveDialoguePortrait([character,,, {expression}]).url;
+}

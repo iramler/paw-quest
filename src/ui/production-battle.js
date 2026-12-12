@@ -492,7 +492,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
             syncNarration();
             syncTools();
             fighters();
-            results=showBattleResults(resultsBox,{start:initial,state,data,finish,audio:resultsAudio,reduced,
+            results=showBattleResults(resultsBox,{start:initial,state,data,finish,audio:resultsAudio,reduced,edition,
               manualDetails:()=>reduced()||preferences().textSize!=='standard'});
           } else if(session.phase==='playback'){fighters();syncNarration();}
           else render(true);

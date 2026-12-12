@@ -42,6 +42,7 @@ import {setupFullscreen} from './fullscreen.js';
 import {bindVirtualGamepad} from './virtual-gamepad.js';
 import {createPainter,explorationView} from './willowbrook-art.js';
 import {adjustPadControl,readGamepad} from './gamepad.js';
+import {dialoguePortraitSets,resolveDialoguePortrait} from '../data/dialogue-portraits.js';
 import {characterPortrait} from './character-portrait.js';
 import {recordTravel,releaseDeferredEncounter,beginEncounter,springCheckpoints} from '../engine/woodland.js';
 import {chapter1Monsters} from '../data/chapter1-monsters.js';
@@ -190,7 +191,7 @@ function heading(text,back) {
   panel.append(header);
 }
 function menuChoices() {
-  return [...panel.querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox],[type=range])')];
+  return [...panel.querySelectorAll('button:not(:disabled),[data-menu-scroll],select:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox],[type=range])')];
 }
 function firstMenuChoice(choices) {
   return choices.find(choice=>!choice.closest('header'))??choices[0];
@@ -200,6 +201,7 @@ function show(mode) {
   if(mode!=='party-detail')partyDetail=undefined;
   if (mode==='battle') comparison?.setOpen(false);
   panel.dataset.mode=mode;
+  panel.classList.remove('landscape-party');
   byId('movement').hidden=true;
   byId('touch-movement').disabled=true;
   if(mode!=='battle')panel.setAttribute('aria-label','Game menu');
@@ -551,7 +553,8 @@ function showParty(focusId){
   }
 }
 
-function showPartyDetail(id){
+function showPartyDetail(id,focus){
+  if(edition)return showLandscapePartyDetail(id,focus);
   show('party-detail');
   partyDetail=id;
   const member=state.party.find(hero=>hero.id===id);
@@ -588,10 +591,102 @@ function showPartyDetail(id){
   line(upgrades.join(', ')||'No permanent upgrades yet.');
 }
 
+function showLandscapePartyDetail(id,focus) {
+  const member=state.party.find(hero=>hero.id===id);
+  if(!member)return;
+  show('party-detail');
+  panel.classList.add('landscape-party');
+  partyDetail=id;
+  heading(member.name,()=>showParty(id));
+  if(state.party.length>1){
+    const navigation=document.createElement('div');
+    navigation.className='party-switch';
+    panel.firstElementChild.insertBefore(navigation,panel.firstElementChild.lastElementChild);
+    const previous=button('‹',()=>switchPartyDetail(-1),navigation);
+    const next=button('›',()=>switchPartyDetail(1),navigation);
+    previous.setAttribute('aria-label','Previous character');
+    next.setAttribute('aria-label','Next character');
+    if(focus)(focus<0?previous:next).focus({preventScroll:true});
+  }
+
+  const layout=document.createElement('div');
+  layout.className='party-landscape';
+  panel.append(layout);
+  const artwork=document.createElement('div');
+  artwork.className='party-artwork';
+  layout.append(artwork);
+  const image=document.createElement('img');
+  image.alt='';
+  artwork.append(image);
+  const set=dialoguePortraitSets[id];
+  if(set){
+    const expressions=[set.fallback,...set.expressions.filter(value=>value!==set.fallback)];
+    let index=0;
+    const picker=document.createElement('div');
+    picker.className='portrait-picker';
+    artwork.append(picker);
+    const label=document.createElement('span');
+    label.setAttribute('aria-live','polite');
+    function select(offset){
+      index=(index+offset+expressions.length)%expressions.length;
+      const expression=expressions[index];
+      image.src=resolveDialoguePortrait([id,,, {expression}]).url;
+      label.textContent=titleCase(expression);
+    }
+    button('‹',()=>select(-1),picker).setAttribute('aria-label','Previous expression');
+    picker.append(label);
+    button('›',()=>select(1),picker).setAttribute('aria-label','Next expression');
+    select(0);
+  } else {
+    const fallback=characterPortrait(id);
+    if(fallback)image.src=fallback;
+    else image.hidden=true;
+  }
+  function column(label){
+    const area=document.createElement('section');
+    area.tabIndex=0;
+    area.dataset.menuScroll='';
+    area.setAttribute('aria-label',label);
+    layout.append(area);
+    return area;
+  }
+  const stats=column('Statistics and progression');
+  const cap=Math.min(data.balance.chapterCap,data.balance.globalCap);
+  const prior=cumulativeXp(member.level,data.balance);
+  const end=cumulativeXp(Math.min(member.level+1,cap),data.balance);
+  line('Level '+member.level,stats).className='party-section-label';
+  partyMeter('HP',member.hp,member.stats.hp,stats);
+  partyMeter('MP',member.mp,member.stats.mp,stats);
+  partyMeter('XP',member.xp-prior,end-prior,stats);
+  const listing=document.createElement('dl');
+  listing.className='party-stat-list';
+  for(const [name,key] of [['Attack','atk'],['Defense','def'],['Speed','spd']]){
+    const term=document.createElement('dt'),value=document.createElement('dd');
+    term.textContent=name;
+    value.textContent=member.stats[key];
+    listing.append(term,value);
+  }
+  stats.append(listing);
+  line('Permanent upgrades',stats).className='party-section-label';
+  const upgrades=Object.entries(member.bonuses).map(([stat,value])=>'+'+value+' '+stat.toUpperCase());
+  line(upgrades.join(', ')||'No permanent upgrades yet.',stats);
+
+  const learned=column('Learned abilities');
+  line('Learned abilities',learned).className='party-section-label';
+  const abilities=(data.characters[id]?.skills??[]).filter(skill=>data.skills[skill].level<=member.level);
+  for(const ability of abilities){
+    const skill=data.skills[ability];
+    line(titleCase(ability)+' · '+skill.mp+' MP · '+specialDescription(ability,skill),learned);
+  }
+  const radiant=state.radiantUnlocked&&['lyra','halo'].includes(id);
+  if(radiant)line('Radiant Blade · 3 MP each · A combined strike that heals the party.',learned);
+  if(!abilities.length&&!radiant)line('No learned abilities yet.',learned);
+}
+
 function switchPartyDetail(offset){
   const index=state.party.findIndex(member=>member.id===partyDetail);
   if(index<0)return;
-  showPartyDetail(state.party[(index+offset+state.party.length)%state.party.length].id);
+  showPartyDetail(state.party[(index+offset+state.party.length)%state.party.length].id,offset);
 }
 
 function showRecentBattle(){
@@ -934,13 +1029,17 @@ function padMenu(direction) {
   const current=document.activeElement;
   const index=options.indexOf(current);
   if (index>=0&&adjustPadControl(current,direction)) return;
-  if(scene==='party-detail'&&['up','down'].includes(direction)&&panel.scrollHeight>panel.clientHeight){
+  if(current.dataset.menuScroll!==undefined&&['up','down'].includes(direction)&&current.scrollHeight>current.clientHeight){
+    current.scrollBy(0,direction==='up'?-46:46);
+    return;
+  }
+  if(scene==='party-detail'&&!edition&&['up','down'].includes(direction)&&panel.scrollHeight>panel.clientHeight){
     panel.scrollBy(0,direction==='up'?-46:46);
     return;
   }
   if (direction==='confirm') {
     const control=options[index]??firstMenuChoice(options);
-    if(!adjustPadControl(control,direction))control.click();
+    if(control.dataset.menuScroll===undefined&&!adjustPadControl(control,direction))control.click();
     return;
   }
   const horizontal=direction==='left'||direction==='right';
@@ -1100,6 +1199,11 @@ function handleKey(event) {
     if (k==='z'||k==='Enter') {event.preventDefault();if(!event.repeat)padMenu('confirm');return;}
   }
   if (event.target.matches('select,input') && !['Escape','Tab'].includes(k)) return;
+  if(edition&&['party-detail','journal'].includes(scene)&&(controls[k]||k==='z')){
+    event.preventDefault();
+    if(k!=='z'||!event.repeat)padMenu(controls[k]??'confirm');
+    return;
+  }
   if (scene!=='play' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','z'].includes(k)) {
     const options=[...panel.querySelectorAll('button:not(:disabled)')];
     if (!options.length) return;
