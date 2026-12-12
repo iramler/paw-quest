@@ -22,7 +22,7 @@ export function chooseEnemyAction(actor,opponents,data,rng){
 }
 function clearEffects(a){delete a.entangled;delete a.modifiers;delete a.defendMultiplier;}
 
-export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,radiantUnlocked=false,bossStory=false}={}){
+export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,allowFlee=false,radiantUnlocked=false,bossStory=false}={}){
  if(!Object.hasOwn(data.balance.flee,difficulty))throw new RangeError('Invalid difficulty');
  if(!heroes.length||heroes.length>5||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
  const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={},hp,mp})=>{
@@ -40,7 +40,7 @@ export function startPartyBattle(data,heroes,enemies,{difficulty='normal',script
   const name=(bossStory&&id==='angel'?'Captive Wibble':def.name)+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
   return {id:'enemy_'+i,definition:id,name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
  });
- return {party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive Wibble.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
+ return {party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive Wibble.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,...(allowFlee&&!boss?{allowFlee:true}:{}),fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
 }
 export function availableSkills(actor,data){
  return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
@@ -59,12 +59,13 @@ export function radiantRestrictions(state,data) {
  });
 }
 export const canRadiant=(state,data)=>radiantRestrictions(state,data).length===0;
+export const canFlee=state=>!state.boss&&(!state.scripted||state.allowFlee===true);
 export function fleeChance(state,data){
- if(state.scripted||state.outcome!=='active')return 0;
+ if(!canFlee(state)||state.outcome!=='active')return 0;
  const rates=data.balance.flee[state.difficulty??'normal'];return rates[Math.min(state.fleeAttempts??0,rates.length-1)];
 }
 export function attemptFlee(previous,data,rng,events){
- if(previous.outcome!=='active'||previous.scripted)throw new Error('Cannot flee');
+ if(previous.outcome!=='active'||!canFlee(previous))throw new Error('Cannot flee');
  const state=structuredClone(previous),chance=fleeChance(state,data);
  state.fleeAttempts=(state.fleeAttempts??0)+1;
  if(chance===1||rng()<chance){

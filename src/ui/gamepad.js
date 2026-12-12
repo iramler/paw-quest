@@ -13,3 +13,30 @@ export function readGamepad(pads) {
   }
   return {index:pad.index,direction,confirm:pressed(0),cancel:pressed(1),menu:pressed(9)};
 }
+
+// A synthetic click does not open native select pickers or change a slider.
+export function adjustPadControl(control,action) {
+  if (!control || !['confirm','left','right'].includes(action)) return false;
+  const step=action==='left'?-1:1;
+  if(control.tagName==='SELECT'){
+    const options=Array.from(control.options);
+    for(let offset=1;offset<=options.length;offset++){
+      const index=(control.selectedIndex+offset*step+options.length)%options.length;
+      if(options[index].disabled||options[index].closest('optgroup')?.disabled)continue;
+      if(index!==control.selectedIndex){
+        control.selectedIndex=index;
+        control.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      break;
+    }
+    return true;
+  }
+  if(control.type==='range'){
+    if(action==='confirm'&&control.valueAsNumber===Number(control.max))control.value=control.min;
+    else if(step<0)control.stepDown();
+    else control.stepUp();
+    control.dispatchEvent(new Event('input',{bubbles:true}));
+    return true;
+  }
+  return false;
+}

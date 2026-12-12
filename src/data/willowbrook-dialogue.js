@@ -3,7 +3,7 @@ import {narrate,speak} from './dialogue.js';
 
 export const scripts = {
   wake: [
-    narrate("Lyra wakes, climbs out of bed and stretches.", "wake"),
+    narrate("Lyra wakes, climbs out of bed, and stretches.", "wake"),
     speak("lyra", "I wonder what adventures I'll have today!", "excited"),
     narrate("Lyra glances toward her mirror.", "look-mirror"),
     speak("lyra", "Maybe I should decide how challenging I want my adventure to be.", "confused"),
@@ -145,7 +145,7 @@ export const scripts = {
   ],
   foxNo: [
     narrate("Heather tilts her head and looks at Lyra with pleading eyes.", "poppy-plead"),
-    ["poppy", "Are you sure?"],
+    ["poppy", "But couldn't there be two dragons?"],
   ],
   foxStraighten: [
     narrate("Heather briefly straightens her head.", "poppy-straighten"),
@@ -330,7 +330,7 @@ export const scripts = {
     ["elder", "You can train by battling monsters in the woods. Knocking them out earns experience. Once you've gained enough experience, you'll reach a new level."],
     speak("lyra", "And I'll get stronger?", "confused"),
     narrate("Whiskerpaw nods."),
-    speak("elder", "Precisely! You'll become stronger, tougher and faster. You may even learn new Abilities.", "warm_proud"),
+    speak("elder", "Precisely! You'll become stronger, tougher, and faster. You may even learn new Abilities.", "warm_proud"),
     narrate("Lyra looks down at Halo."),
     speak("lyra", "And Halo will get stronger too?", "confused"),
     speak("elder", "Of course! You're adventuring together, after all.", "warm_proud"),

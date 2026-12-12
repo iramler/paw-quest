@@ -203,7 +203,8 @@ test('Thimble branches without reward and the foxes repeat No until Yes',()=>{
   assert.equal(dragon.dialogue.lines,scripts.foxes);
   for (let i=0;i<3;i++) {
     const repeat=act(dragon,1);
-    assert.deepEqual(repeat.dialogue.lines,i===0?scripts.foxNo:[...scripts.foxStraighten,...scripts.foxNo]);
+    const originalPersuasion=[scripts.foxNo[0],['poppy','Are you sure?']];
+    assert.deepEqual(repeat.dialogue.lines,i===0?originalPersuasion:[...scripts.foxStraighten,...originalPersuasion]);
     dragon=advance(repeat);
     assert.deepEqual(dialogueChoices(dragon.dialogue),['Yes','No']);
     assert.equal(act(dragon),dragon);

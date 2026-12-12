@@ -2,7 +2,7 @@ import {chapter1Monsters} from './chapter1-monsters.js';
 import {maps} from './willowbrook.js';
 import {redesignedCaveId} from './gaunt-cave.js';
 import {redesignedCave} from './gaunt-cave-redesign.js';
-import {beetleGuard,phaseOneMaps,rockyFoothillsId,woodlandEdition} from './woodland-phase1.js';
+import {beetleGuard,boarGuard,phaseOneMaps,rockyFoothillsId,woodlandEdition} from './woodland-phase1.js';
 
 const redesignedMaps={
   home:maps.home,
@@ -31,6 +31,8 @@ export function dataForEdition(data,edition) {
   const names=Object.fromEntries(Object.entries(chapter1Monsters).map(([id,{name,description}])=>
     [id,{...data.enemies[id],name,description}]));
   const nest=phaseOneMaps[rockyFoothillsId].npcs.find(point=>point.id===beetleGuard);
-  return {...data,encounters:{...data.encounters,[beetleGuard]:{enemies:nest.enemies,scripted:true}},
+  return {...data,encounters:{...data.encounters,
+    [boarGuard]:{...data.encounters[boarGuard],allowFlee:true},
+    [beetleGuard]:{enemies:nest.enemies,scripted:true,allowFlee:true}},
     enemies:{...data.enemies,...names}};
 }

@@ -52,7 +52,10 @@ test('the redesigned bestiary names all nine while preserving baseline mechanica
     assert.equal(data.enemies[id].description,asset.description);
     assert.ok(asset.description.length>0);
   }
-  for(const [id,encounter] of Object.entries(original.encounters))assert.equal(data.encounters[id],encounter);
+  for(const [id,encounter] of Object.entries(original.encounters)){
+    if(id===boarGuard)assert.deepEqual(data.encounters[id],{...encounter,allowFlee:true});
+    else assert.equal(data.encounters[id],encounter);
+  }
   assert.deepEqual(data.encounters[beetleGuard].enemies,['iron_beetle','cave_beetle','cave_beetle','cave_beetle','cave_beetle']);
 });
 
@@ -96,7 +99,8 @@ test('old ordinary and guard continuations resume with correct display names, RN
     assert.equal(restored.battle.foes[0].name,guardId?'Stumpcrusher':'Green Blob A');
     if(!guardId)assert.equal(restored.battle.foes[1].name,'Green Blob B');
     assert.equal(restored.battle.log[0],restored.battle.foes[0].name+' attacks Lyra.');
-    const mechanicalBattle=({log,foes,...state})=>({...state,foes:foes.map(mechanics)});
+    assert.equal(restored.battle.allowFlee,guardId?true:undefined);
+    const mechanicalBattle=({log,foes,allowFlee,...state})=>({...state,foes:foes.map(mechanics)});
     assert.deepEqual(mechanicalBattle(restored.battle),mechanicalBattle(battle));
     assert.deepEqual(restored.selection,JSON.parse(JSON.stringify(snapshot.selection)));
     assert.equal(restored.rng.snapshot(),snapshot.rngState);

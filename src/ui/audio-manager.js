@@ -12,12 +12,13 @@ export function audioPreferences(saved={}) {
 
 export function createAudioManager({tracks,backend,now=()=>performance.now(),fadeMs=1500,onBlocked=()=>{}}) {
   let exploration=null, enabled=false, hidden=false, generation=0, fade=null;
-  let settings=audioDefaults;
+  let settings=audioDefaults, duckGain=1, duckToken;
   const voices=new Map(), positions=new Map(), overrides=new Map();
-  const unavailable=new Set();
+  const unavailable=new Set(), explorationHolds=new Set();
   const currentOverride=()=>[...overrides.values()].reverse().find(({id})=>!unavailable.has(id));
-  const wanted=()=>currentOverride()?.id??(unavailable.has(exploration)?null:exploration);
-  const level=()=>settings.musicMuted ? 0 : settings.musicVolume/100;
+  const wanted=()=>currentOverride()?.id??(explorationHolds.size||unavailable.has(exploration)?null:exploration);
+  const level=()=>settings.musicMuted?0:settings.musicVolume/100*
+    (settings.effectsMuted||!settings.effectsVolume?1:duckGain);
 
   function release(voice,remember=true) {
     if(remember) {
@@ -25,12 +26,13 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
       positions.set(voice.id,voice.media.position);
     }
     voices.delete(voice.id);
+    voice.media.setVolume(0);
     voice.media.dispose();
   }
   function mix() {
     for (const voice of voices.values()) voice.media.setVolume(voice.weight*level()*(tracks[voice.id].gain??1));
   }
-  function update() {
+  function update(preserve) {
     if (!fade||hidden) return;
     const progress=Math.min(1,Math.max(0,(now()-fade.start)/fade.duration));
     for (const voice of fade.voices) {
@@ -39,20 +41,23 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
     }
     mix();
     if (progress===1) {
-      for (const voice of fade.voices) if (voice.id!==fade.id) release(voice);
+      for (const voice of fade.voices) if (voice.id!==fade.id&&voice.id!==preserve) release(voice);
       fade=null;
     }
   }
-  function transition(id) {
-    if (fade?.id===id || !fade&&voices.size===1&&voices.get(id)?.weight===1) return;
-    update();
-    for (const voice of voices.values()) voice.from=voice.weight;
-    fade={id,start:now(),duration:tracks[id]?.fadeMs??fadeMs,voices:[...voices.values()]};
+  function transition(id,keep) {
+    if ((fade?.id===id&&fade.keep===keep) || (!fade&&voices.size===1&&voices.get(id)?.weight===1)) return;
+    update(id??keep);
+    const outgoing=[...voices.values()].filter(voice=>voice.id!==keep);
+    if(!outgoing.length)return;
+    for (const voice of outgoing) voice.from=voice.weight;
+    fade={id,keep,start:now(),duration:tracks[id]?.fadeMs??fadeMs,voices:outgoing};
   }
   function failedTrack(id) {
     const active=currentOverride();
     unavailable.add(id);
-    if(tracks[id].loop===false&&active?.id===id&&active.onEnded)queueMicrotask(active.onEnded);
+    if(tracks[id].loop===false&&active?.id===id&&active.onEnded)
+      queueMicrotask(()=>{if([...overrides.values()].includes(active))active.onEnded();});
     sync();
   }
   function start(voice) {
@@ -116,7 +121,7 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
         media=backend.create(track.url,startPosition,{
           ...track,
           onEnded:()=>{
-            if(voices.get(id)!==next)return;
+            if(voices.get(id)!==next||wanted()!==id||hidden)return;
             next.ended=true;
             next.playing=false;
             const active=[...overrides.values()].reverse().find(record=>record.id===id);
@@ -132,7 +137,11 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
       mix();
     }
     if (next.playing) transition(id);
-    else start(next);
+    else {
+      // Give a loading combat track no opportunity to keep exploration audible.
+      if(explorationHolds.size&&voices.size>1)transition(null,id);
+      start(next);
+    }
   }
   function unlock() {
     if (hidden) return;
@@ -143,7 +152,25 @@ export function createAudioManager({tracks,backend,now=()=>performance.now(),fad
   }
 
   return {
-    unlock,update,
+    unlock,update:()=>update(),
+    holdExploration() {
+      const token=Symbol();
+      explorationHolds.add(token);
+      sync();
+      return ()=>{if(explorationHolds.delete(token))sync();};
+    },
+    duckMusic(gain) {
+      const token=Symbol();
+      duckToken=token;
+      duckGain=gain;
+      mix();
+      return ()=>{
+        if(duckToken!==token)return;
+        duckToken=undefined;
+        duckGain=1;
+        mix();
+      };
+    },
     restartMusic() {
       voices.get(wanted())?.media.restart();
     },

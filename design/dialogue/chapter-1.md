@@ -8,11 +8,11 @@ The redesigned edition adds an automatic arrival, optional examination of Gaunt�
 
 ## Redesigned woodland monster references
 
-In the redesigned Woodland Entrance, the Trail Keeper’s warning ends, “Even the little Blobs have been causing trouble!” Brookside’s prompt and victory notice refer to Stumpcrusher. Mary’s warning remains species-neutral. Dialogue about Halo and Angel continues to use Flying Wibble. See [the bestiary and narrative copy](../chapter1-monster-refresh-implementation.md#bestiary-and-narrative).
+In the redesigned Woodland Entrance, Halo proudly flutters during the introduction. The Trail Keeper’s warning ends with “Even the little Blobs have been causing trouble!” Lyra thanks the Trail Keeper, who wishes her luck. After the ranger consultation, the Trail Keeper closes with “Then I wish you both the best of luck. The trails get a little rougher deeper in the woods.” Grayson introduces berry harvesting. Brookside’s prompt and victory notice refer to Stumpcrusher. Mary’s warning remains species-neutral. Dialogue about Halo and Angel continues to use Flying Wibble. See [the bestiary and narrative copy](../chapter1-monster-refresh-implementation.md#bestiary-and-narrative).
 
 ## Scene 01 — A New Day
 
-*INT. LYRA'S HOUSE — MORNING. Fade in from black. Gentle morning music; birds chirp. Lyra wakes, climbs out of bed and stretches.*
+*INT. LYRA'S HOUSE — MORNING. Fade in from black. Gentle morning music; birds chirp. Lyra wakes, climbs out of bed, and stretches.*
 
 **Lyra:** I wonder what adventures I'll have today!
 
@@ -285,7 +285,7 @@ Yes:
 No:
 *Heather tilts her head and looks at Lyra with pleading eyes.*
 
-**Heather:** Are you sure?
+**Heather:** But couldn't there be two dragons?
 
 Offer Yes/No again. On No, *Heather briefly straightens her head, then repeats the head tilt, pleading expression and question.* Loop until Yes without frustration. Subtle Dragon Quest reference; do not use “But thou must.”
 
@@ -645,7 +645,7 @@ Both lead to farewell.
 
 *Whiskerpaw nods.*
 
-**Whiskerpaw:** Precisely! You'll become stronger, tougher and faster. You may even learn new Abilities.
+**Whiskerpaw:** Precisely! You'll become stronger, tougher, and faster. You may even learn new Abilities.
 
 *Lyra looks down at Halo.*
 
@@ -764,7 +764,9 @@ First repeats tutorial A–E; second:
 
 No gameplay consequences for skipping; no duplicate Heartstone.
 
-## Approved narrative presentation and implementation requirements
+## Approved narrative presentation
+
+The redesigned preview uses the [Playthrough 2 Phase 1 dialogue revisions](../playtest2-phase1-implementation.md#dialogue-and-signs) for Thimble, Heather, Moss, the Trail Keeper, and Grayson. A saved pre-tutorial hat answer is sufficient to unlock Thimble’s follow-up. The original Willowbrook exchange uses “Are you sure?” when Heather repeats the question. and implementation requirements
 
 Spoken dialogue uses regular text. Narrative actions, expressions and meaningful pauses appear in italics in the dialogue box, in chronological order; action-only pages are allowed. Retain narrative text even when matching sprite animations exist. Do not display technical triggers, conditions, control instructions or implementation notes as narrative. Apply throughout the game, including [scripted battle dialogue](../battle-interface.md#defeat-and-scripted-battles). Preserve understated comedic timing, including no reaction after the quinoa waffle line. Reuse character mannerisms where appropriate (Mom straightens cape, Dad scritches, Lyra head tilts and drooping ears, Whiskerpaw chin strokes and warm chuckles).
 

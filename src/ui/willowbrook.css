@@ -31,6 +31,13 @@ p{margin:.45em 0 .85em}
 #next{margin-left:auto;font-size:1.15em}
 #prompt{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);margin:0;background:#25291fe6;border-radius:6px;padding:.35em .75em;pointer-events:none;font-size:.8rem}
 .keys,#notice{font-size:.8rem;color:#e4d6b7}
+.face-button{display:inline-block;width:1.25em;height:1.25em;vertical-align:middle;border:1px solid currentColor;border-radius:50%;
+  background:radial-gradient(circle at 50% 21%,var(--face-top,#a79a85) 10%,transparent 14%),
+    radial-gradient(circle at 79% 50%,var(--face-right,#a79a85) 10%,transparent 14%),
+    radial-gradient(circle at 50% 79%,var(--face-bottom,#a79a85) 10%,transparent 14%),
+    radial-gradient(circle at 21% 50%,var(--face-left,#a79a85) 10%,transparent 14%)}
+.face-button.bottom{--face-bottom:#fff3ca}
+.face-button.right{--face-right:#fff3ca}
 .rotate,.touch{display:none}
 /* Only the virtual buttons and the non-interactive canvas own touch gestures. */
 .touch,.touch button,#world{
@@ -133,6 +140,7 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
 .dialogue-portrait:is([data-character=halo],[data-character=angel]) img{
   width:min(100%,calc(var(--dialogue-portrait-height) * 304 / 378));height:auto;aspect-ratio:304/378;object-fit:cover;
 }
+#line{white-space:pre-line}
 #next{min-width:44px}
 .dialogue-close-icon{display:none}
 .dialogue-controls:not(:has(button:not([hidden]))){display:none}

@@ -94,7 +94,7 @@ export function createBattleSound(synth) {
       if(!c.sound&&!c.event)return;
       const channel=c.sound==='stormBed'?'bed':'action';
       const seconds=Math.max(.12,(c.end-c.time)/1000/speed);
-      synth.play(c,{channel,seconds,gain:c.event==='critical'?.55:1});
+      synth.play(c,{channel,seconds});
     },
     menu(event,now=performance.now()){
       if(now-(last.get(event)??-Infinity)<85)return;

@@ -74,7 +74,7 @@ const regionNames={
   [entranceId]:'Woodland Entrance',[brooksideId]:'Brookside Trail',[encampmentId]:'Ranger Encampment',
 };
 const encounterRegions={[entranceId]:'lower',[brooksideId]:'middle',[gatheringId]:'middle',[deepWoodlandId]:'upper',[rockyFoothillsId]:'upper'};
-const isScenery=point=>point.kind==='tent'||point.kind==='crate'||point.decorative;
+const isScenery=point=>point.decorative||point.kind==='tent'||point.kind==='crate';
 const isInspection=point=>['clearing','inspection','damaged-trees','overlook'].includes(point.kind);
 
 function makeMap(id,layout) {
@@ -95,7 +95,7 @@ function makeMap(id,layout) {
       object:kind!=='npc'&&kind!=='guard',guard:kind==='guard',
       ...(item.tiles?{footprint:item.tiles}:{}),
       ...(item.directions?{directions:item.directions}:{}),
-      ...(item.kind==='scenery'?{decorative:true}:{}),
+      ...(item.kind==='scenery'||item.decorative?{decorative:true}:{}),
       ...(item.narration?{narration:item.narration}:{}),
       ...(item.checkpoint?{checkpoint:{mapId:id,x:item.checkpoint[0],y:item.checkpoint[1]}}:{}),
       ...(key===boarGuard?{art:'guard-boar'}:{}),...(item.enemies?{enemies:item.enemies}:{}),facing:'down'};

@@ -56,7 +56,7 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
     throw new Error('The suspended encounter does not match this adventure.');
   }
   const initial=startPartyBattle(data,parsed.party,group,{
-    difficulty:parsed.difficulty,bossStory:boss,scripted:!!encounter,radiantUnlocked:parsed.radiantUnlocked,
+    difficulty:parsed.difficulty,bossStory:boss,scripted:!!encounter,allowFlee:encounter?.allowFlee,radiantUnlocked:parsed.radiantUnlocked,
   });
   const matches=(actors,base)=>actors.length===base.length&&actors.every((actor,i)=>
     actor.id===base[i].id&&actor.definition===base[i].definition&&
@@ -86,7 +86,10 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
     throw new Error('The suspended battle is missing command or combatant data.');
   }
   const presented=edition===woodlandEdition?restoreMonsterNames(battle,initial):battle;
-  return {game:migrated?parsed:game,guardId,encounterId,battle:presented,initial,selection,marked,rng:createRng(rngState),
+  // Encounter rules come from the current edition, including old suspensions.
+  const {allowFlee:storedPolicy,...restored}=presented;
+  if(initial.allowFlee)restored.allowFlee=true;
+  return {game:migrated?parsed:game,guardId,encounterId,battle:restored,initial,selection,marked,rng:createRng(rngState),
     ...(inheritedRegion?{legacyCaveRegion:inheritedRegion}:{})};
 }
 

@@ -38,7 +38,7 @@ The Trail Keeper says, “Be careful, though. The monsters have been unusually a
 
 ## Combat and saves
 
-The redesigned edition overlays names and descriptions on established enemy records. Stats, abilities, damage formulas, effects, AI, encounter weights, XP, difficulty, progression and RNG use the same records and rules. Brookside retains its persistent no-flee guard and Spiritstone for Halo’s +2 maximum MP. The Beetle Nest retains one Iron Beetle and four Cave Beetles and the +2 ATK Mightstone. Direct travel can still leave the party underprepared for Gaunt. The redesigned cave keeps its Phase 4 pacing.
+The redesigned edition overlays names and descriptions on established enemy records. Stats, abilities, damage formulas, effects, AI, encounter weights, XP, difficulty, progression and RNG use the same records and rules. Brookside retains its persistent guard and Spiritstone for Halo’s +2 maximum MP. The no-flee policy in place during the refresh was superseded by [Playthrough 2 Phase 1](playtest2-phase1-implementation.md#combat). The Beetle Nest retains one Iron Beetle and four Cave Beetles and the +2 ATK Mightstone. Direct travel can still leave the party underprepared for Gaunt. The redesigned cave keeps its Phase 4 pacing.
 
 Existing IDs preserve discovery, defeats, observed abilities and stat disclosure after 20 defeats. A private redesigned continuation refreshes combatant names and their log mentions after validating the encounter. Duplicate suffixes, target slots, command selection, RNG and single-use consumption are preserved. Manual slots, autosaves and JSON use the existing format and edition and developer namespaces.
 

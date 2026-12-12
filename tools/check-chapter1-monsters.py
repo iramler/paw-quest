@@ -168,7 +168,7 @@ def desktop(browser,errors):
     page.wait_for_timeout(100)
     page.keyboard.press('Enter')
     titles(page,['Stumpcrusher'])
-    expect(battles['commands'](page).get_by_role('button',name='Flee')).to_have_attribute('aria-disabled','true')
+    expect(battles['commands'](page).get_by_role('button',name='Flee')).to_be_enabled()
     wait_art(page,['Stumpcrusher'])
     capture(page,'stumpcrusher-battle')
     demonstrate(page,'Reckless Charge')

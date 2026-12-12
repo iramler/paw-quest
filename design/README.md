@@ -20,6 +20,10 @@ Consolidated 2026-11-28 from project conversations. Public repository explicitly
 - [Unresolved decisions](unresolved-decisions.md)
 - [Decision log and sources](decision-log.md)
 
+## Writing convention
+
+Use the Oxford comma before the final conjunction in a series of three or more items. Apply this to dialogue, narration, interface copy, and design documentation. Preserve intentional pauses and the established voice of each character.
+
 ## Status convention
 
 Use the [project status definitions](../ROADMAP.md#status-conventions) throughout. Approved working defaults remain subject to playtesting. Provisional art or details are Proposed when they await a decision. Historical records may retain the wording in use at the time. Use the [open register](unresolved-decisions.md) for current questions and [Development](../DEVELOPMENT.md#maintaining-the-project-record) for maintenance.

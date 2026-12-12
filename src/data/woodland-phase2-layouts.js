@@ -55,8 +55,8 @@ export default {
       {"id": "B09", "name": "Berry bush", "kind": "berry", "tiles": [[29, 9]], "approach": [30, 9]},
       {"id": "B10", "name": "Berry bush", "kind": "berry", "tiles": [[30, 30]], "approach": [29, 30]},
       {"id": "C1", "name": "Abandoned gathering station", "kind": "station", "tiles": [[33, 11], [34, 11], [35, 11], [33, 12], [34, 12], [35, 12]], "approach": [34, 13], "components": ["workbench", "bench", "two wicker baskets (one overturned)", "herb bundles"]},
-      {"id": "S1", "name": "Northern crossroads sign", "kind": "sign", "tiles": [[12, 8]], "approach": [13, 8], "directions": ["North — Ranger Encampment", "West — Woodland Entrance", "East and south — Deep Woodland / Beaver Workshop"]},
-      {"id": "S2", "name": "Southern crossroads sign", "kind": "sign", "tiles": [[27, 27]], "approach": [26, 27], "directions": ["North — Ranger Encampment / Beaver Workshop", "West — Brookside Trail", "South — Deep Woodland"]},
+      {"id": "S1", "name": "Northern crossroads sign", "kind": "sign", "tiles": [[12, 8]], "approach": [13, 8], "directions": ["North — Ranger Encampment", "West — Woodland Entrance", "East — Beaver Workshop", "South — Deep Woodland"]},
+      {"id": "S2", "name": "Southern crossroads sign", "kind": "sign", "tiles": [[27, 27]], "approach": [26, 27], "directions": ["North — Ranger Encampment", "Northeast — Beaver Workshop", "West — Brookside Trail", "South — Deep Woodland"]},
     ],
     gathering_clearings:[
       {"name": "Herb clearing", "center": [8, 23], "decorations": [[6, 21], [7, 21], [8, 21], [6, 22], [7, 22], [8, 23], [6, 24], [7, 24]]},
