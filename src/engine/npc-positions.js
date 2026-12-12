@@ -16,7 +16,7 @@ export function validateNpcPositions(state,maps) {
   if(!isRecord(state.npcPositions))throw new Error('Invalid NPC positions.');
   for(const [mapId,positions] of Object.entries(state.npcPositions)){
     const map=Object.hasOwn(maps,mapId)&&maps[mapId];
-    if(!map?.redesign||!isRecord(positions))throw new Error('Invalid NPC positions.');
+    if(!(map?.redesign||map?.scriptedResidents)||!isRecord(positions))throw new Error('Invalid NPC positions.');
     const active=mapWithNpcPositions({...state,mapId},map);
     for(const [id,position] of Object.entries(positions)){
       if(!isRecord(position)||Object.keys(position).some(key=>!['x','y','elevation'].includes(key))||

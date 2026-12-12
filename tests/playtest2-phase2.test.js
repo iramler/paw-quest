@@ -30,3 +30,85 @@ test('journal discloses optional quests only after discovery and records complet
   assert.deepEqual(complete.active,[]);
   assert.deepEqual(complete.completed.map(({id})=>id),['halo','rescue','escort','report','home','bedtime','spiritstone','beetles']);
 });
+
+import {readFileSync} from 'node:fs';
+import {dataForEdition,mapsForEdition} from '../src/data/game-editions.js';
+import {woodlandEdition} from '../src/data/woodland-phase1.js';
+import {advanceExplorationEvent} from '../src/engine/proximity-events.js';
+import {beginBuckPractice} from '../src/engine/buck-practice.js';
+import {finishBuckPractice,interactVillage,mapForState,newGame,parseSave,serializeSave} from '../src/engine/willowbrook.js';
+
+const records=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map(key=>
+  [key,JSON.parse(readFileSync(new URL('../src/data/'+key+'.json',import.meta.url))).records]));
+const data=dataForEdition(records,woodlandEdition);
+const maps=mapsForEdition(woodlandEdition);
+const advance=(state,choice)=>interactVillage(state,data,maps,choice);
+const finishPages=state=>{
+  for(let remaining=100;state.dialogue&&remaining;remaining--)state=advance(state);
+  assert.equal(state.dialogue,null);
+  return state;
+};
+const saveRoundTrip=state=>parseSave(serializeSave(state),data,{edition:woodlandEdition});
+function tutorialChoice() {
+  let state={...newGame(data,'normal',woodlandEdition),mapId:'elder',dialogue:null,x:6,y:3,facing:'up',quest:'escort',
+    opening:{wakeSeen:true,titleSeen:true,dinner:0,tutorial:null,buckCleared:false}};
+  state=advance(state);
+  while(state.dialogue.page<state.dialogue.lines.length-1)state=advance(state);
+  return state;
+}
+
+test('Whiskerpaw walks around occupied tiles, keeps his position, and allows skipping',()=>{
+  const offered=tutorialChoice();
+  const skipped=finishPages(advance(offered,1));
+  assert.equal(skipped.quest,'ready');
+  assert.equal(skipped.opening.tutorial,'declined');
+  assert.equal(skipped.npcPositions,undefined);
+  let walking=advance(offered,0);
+  assert.ok(walking.scriptedEvent.steps.length>=2);
+  while(walking.scriptedEvent){
+    walking=advanceExplorationEvent(walking,mapForState(walking));
+    const elder=mapForState(walking).npcs.find(({id})=>id==='elder');
+    assert.notDeepEqual([elder.x,elder.y],[offered.x,offered.y]);
+  }
+  assert.match(walking.dialogue.lines[0][1],/settles comfortably into his chair/);
+  const done=finishPages(walking);
+  assert.equal(done.quest,'ready');
+  assert.deepEqual(saveRoundTrip(done).npcPositions,done.npcPositions);
+});
+
+test('Buck offers optional practice and every outcome continues with the existing departure gate',()=>{
+  const ready=finishPages(advance(tutorialChoice(),1));
+  let state=advance({...ready,mapId:'village',x:45,y:14,facing:'right'});
+  while(state.dialogue.page<state.dialogue.lines.length-1)state=advance(state);
+  assert.equal(state.dialogue.choice,'buck-practice');
+  assert.ok(finishPages(advance(state,1)).opening.buckCleared);
+  const started=finishPages(advance(state,0));
+  assert.equal(started.startBuckPractice,true);
+  const {startBuckPractice,...before}=started;
+  const depleted={...before,party:before.party.map(member=>({...member,hp:1,mp:0}))};
+  const {battle}=beginBuckPractice(depleted,data);
+  assert.equal(battle.foes[0].name,'Buck');
+  assert.equal(data.enemies[battle.foes[0].definition].xp,0);
+  assert.equal(battle.allowFlee,undefined);
+  assert.ok(battle.party.every(member=>member.hp===member.stats.hp));
+  for(const outcome of ['victory','defeat','stopped']){
+    const done=finishPages(finishBuckPractice(depleted,outcome));
+    assert.deepEqual(done.party,depleted.party);
+    assert.deepEqual(done.encounter,depleted.encounter);
+    assert.deepEqual(done.bestiary,depleted.bestiary);
+    assert.deepEqual(done.checkpoint,depleted.checkpoint);
+    assert.equal(done.opening.buckCleared,true);
+  }
+});
+
+test('redesigned recruitment tree changes collision while an old save on its new tile loads',()=>{
+  const legacy=mapsForEdition().village;
+  assert.equal(legacy.tiles[26][22],'#');
+  assert.equal(maps.village.tiles[26][22],'g');
+  assert.equal(maps.village.tiles[29][22],'#');
+  const game={...newGame(data,'normal',woodlandEdition),mapId:'village',dialogue:null,opening:{wakeSeen:true,titleSeen:true,dinner:0,tutorial:null,buckCleared:false},x:22,y:29};
+  const recovered=saveRoundTrip(game);
+  assert.notDeepEqual([recovered.x,recovered.y],[22,29]);
+  assert.equal(recovered.quest,'opening');
+  assert.equal(maps.village.art.find(prop=>prop.haloBush).haloBush,true);
+});

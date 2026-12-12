@@ -172,7 +172,7 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
   }));
 }
 
-export function renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,result,abilityLabel='Special',autoAttack=false}) {
+export function renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,result,abilityLabel='Special',autoAttack=false,endPractice}) {
   function actionButton(label, activate, {disabled=false, detail, cls, ariaLabel}={}) {
     const button=node('button',cls,label);
     button.type='button';
@@ -202,6 +202,10 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
   if(phase==='command') {
     heading(actorName(active));
     for(const [id,label] of [['attack','Attack'],['special',abilityLabel],[session.defenseCommand,titleCase(session.defenseCommand)],['flee','Flee']]) {
+      if(id==='flee'&&endPractice){
+        add('End Practice',endPractice).dataset.command='end-practice';
+        continue;
+      }
       const reason=id==='special'?(session.specials().length?'':'No learned abilities'):session.blocked(id);
       const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
       add(label,activate,{disabled:reason,detail:reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')}).dataset.command=id;

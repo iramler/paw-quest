@@ -254,6 +254,28 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     stamp('threshold',map.doors[0].x,h-.48,1,.48);
     if (w===15) surface('wall',6.1,1,.76,2);
   }
+  function chair(item) {
+    ctx.save();
+    ctx.translate(item.x*tile,item.y*tile);
+    ctx.scale(item.w*tile,item.h*tile);
+    function wood(x,y,width,height,radius,color){
+      ctx.beginPath();
+      ctx.roundRect(x,y,width,height,radius);
+      ctx.fillStyle=color;
+      ctx.fill();
+      ctx.strokeStyle='#442c24';
+      ctx.lineWidth=.045;
+      ctx.stroke();
+    }
+    wood(.12,.51,.15,.46,.035,'#775136');
+    wood(.73,.51,.15,.46,.035,'#775136');
+    wood(.10,.04,.80,.65,.15,'#986541');
+    wood(.24,.13,.52,.49,.13,'#85584a');
+    wood(.08,.61,.84,.19,.05,'#b47a4c');
+    wood(.03,.51,.21,.16,.04,'#996742');
+    wood(.76,.51,.21,.16,.04,'#996742');
+    ctx.restore();
+  }
   function actor(pose,now) {
     const {id,x,y,facing,moving,walkElapsed,crouching=false,tilt=0,glassesOn=false,art:override,sprite}=pose;
     const altitude=pose.altitude??0;
@@ -486,6 +508,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile);
       } else if(item.art?.startsWith('cave-')&&['cave-shrine','cave-ledge','cave-supplies'].includes(item.art)){
         paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
+      } else if(item.art==='elder-chair'){
+        chair(item);
       } else if(item.beetle){
         const h=tile*(item.big?1.12:.89),w=h*item.beetle.width/item.beetle.height;
         ctx.drawImage(item.beetle,(item.x+.5)*tile-w/2,(item.y+.92)*tile-h,w,h);
@@ -508,7 +532,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
             ctx.fillRect((item.x+x)*tile,(item.y+y-offset*.08)*tile,2,2);
           }
         }
-        if (item.haloBush && state.quest==='tipped' && state.dialogue?.next!=='escort') {
+        if (!map.redesignVillage && item.haloBush && state.quest==='tipped' && state.dialogue?.next!=='escort') {
           const y=(item.y-.22+Math.sin(now/210)*.09)*tile;
           ctx.fillStyle='#42322c';
           ctx.fillRect((item.x+.86)*tile,y,7,10);

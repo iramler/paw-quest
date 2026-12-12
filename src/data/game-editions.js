@@ -1,3 +1,4 @@
+import {buckPracticeId,buckPracticeOpponent,redesignedCottage,redesignedVillage} from './willowbrook-remediation.js';
 import {chapter1Monsters} from './chapter1-monsters.js';
 import {maps} from './willowbrook.js';
 import {redesignedCaveId} from './gaunt-cave.js';
@@ -6,8 +7,8 @@ import {beetleGuard,boarGuard,phaseOneMaps,rockyFoothillsId,woodlandEdition} fro
 
 const redesignedMaps={
   home:maps.home,
-  elder:maps.elder,
-  village:{...maps.village,name:'Willowbrook Village',redesignVillage:true},
+  elder:redesignedCottage(maps.elder),
+  village:redesignedVillage(maps.village),
   ...phaseOneMaps,
   [redesignedCaveId]:redesignedCave,
 };
@@ -34,5 +35,5 @@ export function dataForEdition(data,edition) {
   return {...data,encounters:{...data.encounters,
     [boarGuard]:{...data.encounters[boarGuard],allowFlee:true},
     [beetleGuard]:{enemies:nest.enemies,scripted:true,allowFlee:true}},
-    enemies:{...data.enemies,...names}};
+    enemies:{...data.enemies,...names,[buckPracticeId]:buckPracticeOpponent}};
 }

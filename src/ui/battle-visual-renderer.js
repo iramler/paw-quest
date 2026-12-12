@@ -1,3 +1,7 @@
+import {buckPracticeId} from '../data/willowbrook-remediation.js';
+import {woodlandEdition} from '../data/woodland-phase1.js';
+import {npcSpriteUrl,npcSpriteFrame} from './npc-sprite-art.js';
+import {npcSprites} from '../data/npc-sprites.js';
 import {approvedMonster,loadEnemySprite} from './enemy-art.js';
 import {characterAsset,loadCharacterSheet} from './sprite-sheet.js';
 import {actingCombatants,animationScene,lyraPose} from './battle-animation.js';
@@ -19,6 +23,7 @@ const sprites = {
   shadow_touched_boar:['../../assets/trail/shadow_touched_boar.webp',1.15],
   cave_beetle:[provisional('beetle'),.96],
   iron_beetle:[provisional('beetle'),1.12],
+  [buckPracticeId]:[npcSpriteUrl('buck'),.84],
   tibbons:['../../assets/willowbrook-pixel/raccoon.webp',.78,true],
   silkena:[provisional('silkena'),1],
   spruce:[provisional('spruce'),1.22],
@@ -32,7 +37,8 @@ const loadImage = async path => {
 };
 
 export async function createBattleRenderer(canvas,{production=false,edition}={}) {
-  const assets=Object.entries(sprites).filter(([id])=>!production||!['tibbons','silkena','spruce'].includes(id));
+  const assets=Object.entries(sprites).filter(([id])=>id===buckPracticeId?edition===woodlandEdition:
+    !production||!['tibbons','silkena','spruce'].includes(id));
   const extraNames={powerReady:'power_slash_ready',powerStrike:'power_slash_strike',raise:'raise'};
   const [lyra,halo,angel,gauntImages,optional,...images]=await Promise.all([
     loadCharacterSheet('lyra','battle','battle.png'),
@@ -40,7 +46,16 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
     loadCharacterSheet('angel','battle','battle.png',{manifestCharacter:'halo'}),
     Promise.all(gauntBattlePoses.map(pose=>loadImage(gauntArtUrl('battle',pose)))),
     Promise.allSettled(Object.values(extraNames).map(name=>loadImage(characterAsset('lyra','battle/'+name+'.png')))),
-    ...assets.map(([id,[path]])=>approvedMonster(id,edition)?loadEnemySprite(id,edition):loadImage(path)),
+    ...assets.map(async ([id,[path]])=>{
+      if(approvedMonster(id,edition))return loadEnemySprite(id,edition);
+      const image=await loadImage(path);
+      if(id!==buckPracticeId)return image;
+      const frame=npcSpriteFrame(npcSprites.buck,'left');
+      const crop=document.createElement('canvas');
+      [crop.width,crop.height]=frame.slice(2);
+      crop.getContext('2d').drawImage(image,...frame,0,0,crop.width,crop.height);
+      return crop;
+    }),
   ]);
   const standalone=Object.fromEntries(Object.keys(extraNames).map((key,i)=>[key,optional[i].value]));
   const art=Object.fromEntries(assets.map(([id],index)=>[id,images[index]]));

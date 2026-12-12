@@ -64,7 +64,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   dialogHeader.append(dialogTitle,close);
   dialog.append(dialogHeader,body);
   root.append(dialog);
-  let session, initial, layout, marked, title, endBattle, results, lastTick, returnFocus, paused, intro, previewExit;
+  let session, initial, layout, marked, title, endBattle, results, lastTick, returnFocus, paused, intro, previewExit, practice;
   let suspension, suspensionBusy=false, restoreLocked=false;
 
   const actorName=id=>[...session.state.foes,...session.state.party].find(actor=>actor.id===id)?.name??'';
@@ -109,7 +109,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     syncTools();
     if(intro>0||results){commandBox.replaceChildren();return;}
     renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,
-      result:()=>{},abilityLabel:'Abilities',autoAttack:true});
+      result:()=>{},abilityLabel:'Abilities',autoAttack:!practice,endPractice:practice?stopPractice:undefined});
     if(focus&&!dialog.open)focusCommands();
   }
   function focusCommands() {
@@ -404,6 +404,12 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     resumeExplorationMusic?.();
     resumeExplorationMusic=undefined;
   }
+  function stopPractice() {
+    const complete=endBattle;
+    closeBattle();
+    resultsAudio.stop();
+    complete({outcome:'stopped'});
+  }
   function finish() {
     const result={...session.state, observations:Object.fromEntries(session.state.foes
       .filter(foe=>foe.definition!=='angel').map(foe=>[foe.definition,session.observedSkills(foe)]))};
@@ -414,7 +420,8 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     resultsAudio.stop();
   }
   return {
-    start({battle,rng,region,name,remembered,remember,finish,exitPreview,music,purified,suspendBattle,resume}) {
+    start({battle,rng,region,name,remembered,remember,finish,exitPreview,music,purified,suspendBattle,resume,practice:practiceMode=false}) {
+      practice=practiceMode;
       session=createBattleSession({data,battle,rng,remembered,remember,announce:true,resume:resume?.selection});
       initial=resume?.initial??battle;
       suspension=suspendBattle;
@@ -428,7 +435,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       title=name;
       endBattle=finish;
       results=null;
-      intro=resume||reduced()?0:1450;
+      intro=practice||resume||reduced()?0:1450;
       marked=resume?.marked??(session.phase==='target'?session.targets()[0]?.id:null);
       lastTick=undefined;
       paused=false;
@@ -485,14 +492,14 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
             // Keep the last action on-screen until the animation clock settles.
             sounds.cancelAction();
             const {state}=session;
-            if(['victory','defeat'].includes(state.outcome))resultsAudio.play(state.outcome);
+            if(!practice&&['victory','defeat'].includes(state.outcome))resultsAudio.play(state.outcome);
             if(state.bossStory&&state.outcome==='victory'&&state.radiantUnlocked)onPurified?.();
             stopBattleMusic();
             commandBox.replaceChildren();
             syncNarration();
             syncTools();
             fighters();
-            results=showBattleResults(resultsBox,{start:initial,state,data,finish,audio:resultsAudio,reduced,edition,
+            results=showBattleResults(resultsBox,{start:initial,state,data,finish,audio:resultsAudio,reduced,edition,practice,
               manualDetails:()=>reduced()||preferences().textSize!=='standard'});
           } else if(session.phase==='playback'){fighters();syncNarration();}
           else render(true);

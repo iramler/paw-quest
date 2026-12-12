@@ -1,5 +1,6 @@
 import {elevationLift} from './elevation-art.js';
 import {beetleGuard} from '../data/woodland-phase1.js';
+import {beginBuckPractice} from '../engine/buck-practice.js';
 import {advanceExplorationEvent} from '../engine/proximity-events.js';
 import {dataForEdition,mapsForEdition,progressionKey} from '../data/game-editions.js';
 import {boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
@@ -31,7 +32,7 @@ import {createDialoguePortrait,preloadDialoguePortraits} from './dialogue-portra
 import {buckAside} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 import {
-  difficulties, objectives, people, newGame, dialogueChoices, findTarget,
+  difficulties, objectives, people, newGame, dialogueChoices, findTarget, finishBuckPractice,
   interactVillage, walkVillage, mapForState, serializeSave, parseSave, canCancelDialogue, cancelVillageDialogue,
 } from '../engine/willowbrook.js';
 import {musicTracks,battleMusicTracks,encounterMusicTracks,chapterSceneTracks,explorationMusic,titleMusic,encounterSoundtrack} from '../data/music.js';
@@ -995,6 +996,12 @@ function finishInteraction(before,next,selection) {
     return;
   }
   if (state===before) return;
+  if(state.startBuckPractice){
+    const {startBuckPractice,...ready}=state;
+    state=ready;
+    mountBattle({...beginBuckPractice(ready,data),practice:true});
+    return;
+  }
   if(state.startGuard){
     const {startGuard,...ready}=state;
     state=ready;
@@ -1380,7 +1387,7 @@ function frame(now) {
     const gesture=dialogueGestures[effect]===n.id||leap ? Math.sin(beat*Math.PI)*(leap ? .3 : .11) : 0;
     const tilt=n.id==='poppy'&&!reducedMotion.matches
       ? pleading?(effect==='poppy-plead'?beat:1)*.21:effect==='poppy-straighten' ? .21*(1-beat):0 : 0;
-    const pose=residentPose(n,ambientElapsed,ambientActive);
+    const pose=current.npcPositions?.[current.mapId]?.[n.id]?n:residentPose(n,ambientElapsed,ambientActive);
     const facing=n.id==='hazel'&&effect==='hazel-bush'?'right':faces?reverse[state.facing]:pose.facing;
     const relocated=current.npcPositions?.[current.mapId]?.[n.id];
     if(relocated&&previous?.mapId===current.mapId){
@@ -1481,7 +1488,7 @@ function startBattle(encounter,guardId,options,restore) {
   const encounterId=encounter.soundtrack??(options?.bossStory?'gaunt':guardId);
   mountBattle({...begun,guardId,encounterId},restore);
 }
-function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion},restore,resume) {
+function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion,practice=false},restore,resume) {
   battlePadArmed=false;
   show('battle');
   panel.hidden=true;
@@ -1490,14 +1497,14 @@ function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion},restore,r
     restore();
   });
   const region=activeMaps[state.mapId].zone===caveZone?'cave':'woodland';
-  productionBattle.start({battle,rng,region,resume,music:comparisonPage?undefined:encounterSoundtrack(region,encounterId),
+  productionBattle.start({battle,rng,region,resume,practice,music:comparisonPage||practice?undefined:encounterSoundtrack(region,encounterId),
     purified:()=>audio.setExploration(explorationMusic({...state,radiantUnlocked:true},activeMaps[state.mapId])),
-    name:battle.bossStory?'Gaunt’s chamber':guardId===beetleGuard?'Beetle Nest':guardId?'Guarded clearing':maps[state.mapId].name,
-    remembered:state.lastSpecials,remember:(actor,skill)=>{
+    name:practice?'Practice with Buck':battle.bossStory?'Gaunt’s chamber':guardId===beetleGuard?'Beetle Nest':guardId?'Guarded clearing':maps[state.mapId].name,
+    remembered:state.lastSpecials,remember:practice?undefined:(actor,skill)=>{
       state={...state,lastSpecials:{...state.lastSpecials,[actor]:skill}};
     },
     exitPreview,
-    suspendBattle:!exitPreview&&!comparisonPage&&{
+    suspendBattle:!practice&&!exitPreview&&!comparisonPage&&{
       read:readBattleContinuation,
       save:(snapshot,expected)=>{
         const game={...state,playtime:playtime.snapshot()};
@@ -1509,6 +1516,7 @@ function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion},restore,r
     },
     finish:battle=>{
       if(exitPreview){exitPreview();return;}
+      if(practice){enterGame(finishBuckPractice(state,battle.outcome));return;}
       recentBattle=battle.log;
       const next=finishStoryBattle(state,battle,guardId);
       enterGame(next);
