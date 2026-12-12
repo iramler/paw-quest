@@ -46,7 +46,7 @@ export function battleFormation(state, art, field) {
   const visualUnit = Math.min(wide?150:115,height*.33,width*.164);
   const top = ground.top+2;
   const bottom = ground.bottom-4;
-  const place = (actors, side, left, right) => {
+  const place = (actors, side, left, right, maxSize=visualUnit) => {
     const enemy = side==='enemy';
     if(!enemy&&actors.length<=2) {
       right=Math.min(right,left+visualUnit*(actors.length===1?1.48:1.78));
@@ -72,7 +72,7 @@ export function battleFormation(state, art, field) {
         return {
           actor,shape,
           info:enemy?informationHeight(actor.name,Math.max(12,labelWidth-(height<420?4:8)),fontSize,measure):3,
-          above:(shape.height+shape.float)*visualUnit,
+          above:(shape.height+shape.float+(shape.headroom??0))*visualUnit,
         };
       });
       return {items,labelWidth};
@@ -86,11 +86,15 @@ export function battleFormation(state, art, field) {
       (columns[i]-2*drift-4)/(Math.max(...lane.map(a=>art[a.definition].width))*visualUnit)));
     // Fit the visible artwork and its information at the largest common
     // side scale. Only the first actor may extend above the standing region.
-    let low=0,high=Math.min(1,widthLimit);
-    for(let i=0;i<10;i++){
-      const mid=(low+high)/2;
-      if(metrics.every(({items})=>packed(items,mid).slack>=5))low=mid;
-      else high=mid;
+    let low=0,high=Math.min(maxSize/visualUnit,widthLimit);
+    if(maxSize!==visualUnit&&metrics.every(({items})=>packed(items,high).slack>=5)){
+      low=high;
+    } else {
+      for(let i=0;i<10;i++){
+        const mid=(low+high)/2;
+        if(metrics.every(({items})=>packed(items,mid).slack>=5))low=mid;
+        else high=mid;
+      }
     }
     const size=visualUnit*Math.max(low,.09);
     const packs=metrics.map(({items})=>packed(items,size/visualUnit));
@@ -119,7 +123,12 @@ export function battleFormation(state, art, field) {
   const playableHalf = Math.min(middle, height*.90+menuWidth/2);
   const left = Math.max(sideInset,ground.left,middle-playableHalf);
   const right = Math.min(width-sideInset,ground.right,middle+playableHalf);
-  const enemies=place(state.foes,'enemy',left,middle-menuWidth/2-margin);
-  const party=place(state.party,'party',middle+menuWidth/2+margin,right);
+  const enemyEdge=middle-menuWidth/2-margin,partyEdge=middle+menuWidth/2+margin;
+  let enemies=place(state.foes,'enemy',left,enemyEdge);
+  let party=place(state.party,'party',partyEdge,right);
+  if(field.sharedScale&&enemies[0].size!==party[0].size){
+    if(enemies[0].size>party[0].size)enemies=place(state.foes,'enemy',left,enemyEdge,party[0].size);
+    else party=place(state.party,'party',partyEdge,right,enemies[0].size);
+  }
   return {ground,spots:[...enemies,...party].sort((a,b)=>a.y-b.y)};
 }

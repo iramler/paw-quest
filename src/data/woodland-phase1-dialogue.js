@@ -8,7 +8,7 @@ export const woodlandLines={
     [null, "Halo proudly flutters in place."],
     ["lyra", "Elder Whiskerpaw thought the rangers might be able to help us. Do you know where we can find them?"],
     ["trail-keeper", "Of course! Follow the main trail across the bridge. There's a sign at the crossroads that'll point you toward their encampment."],
-    ["trail-keeper", "Be careful, though. The monsters have been unusually aggressive lately. Even the little Wibbles have been causing trouble!"],
+    ["trail-keeper", "Be careful, though. The monsters have been unusually aggressive lately. Even the little Blobs have been causing trouble!"],
     [null, "Halo tilts slightly to one side."],
     ["trail-keeper", "Oh! Not you, little one."],
     ["halo", "Wibble!"],

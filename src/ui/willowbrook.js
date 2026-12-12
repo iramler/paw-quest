@@ -44,7 +44,8 @@ import {createPainter,explorationView} from './willowbrook-art.js';
 import {readGamepad} from './gamepad.js';
 import {characterPortrait} from './character-portrait.js';
 import {recordTravel,releaseDeferredEncounter,beginEncounter,springCheckpoints} from '../engine/woodland.js';
-import {enemySprite} from './enemy-art.js';
+import {chapter1Monsters} from '../data/chapter1-monsters.js';
+import {approvedMonster,enemySprite,loadEnemySprite} from './enemy-art.js';
 import {specialDescription,titleCase} from './battle-session.js';
 import {battleSpeed,battleSpeeds} from './battle-interface-view.js';
 import {createProductionBattle} from './production-battle.js';
@@ -488,8 +489,17 @@ function submenu(entry) {
       const foe=data.enemies[record.id];
       if(!foe||record.id==='angel')continue;
       const listing=row(), art=document.createElement('img');
-      art.className='bestiary-sprite';art.src=enemySprite(record.id);art.alt='';
-      if(record.defeated)listing.append(art);
+      art.className='bestiary-sprite';art.src=enemySprite(record.id,edition);art.alt='';
+      if(record.defeated){
+        listing.append(art);
+        if(approvedMonster(record.id,edition)){
+          loadEnemySprite(record.id,edition).then(crop=>{
+            crop.className='bestiary-sprite';
+            crop.setAttribute('aria-hidden','true');
+            art.replaceWith(crop);
+          }).catch(()=>{ /* The approved full sprite remains visible. */ });
+        }
+      }
       line(foe.name+' · Seen '+record.seen+' · Defeated '+record.defeated,listing);
       const {description,observed,stats,remaining}=bestiaryDisclosure(record,foe);
       if(description)line(description);
@@ -590,7 +600,7 @@ function showRecentBattle(){
   renderHistory(panel.appendChild(document.createElement('section')),recentBattle);
 }
 
-function playtestMenu(){
+function playtestMenu(previewLevel){
   const fromTitle=!state;
   show('playtest');
   heading('Playtest tools',fromTitle?title:backToMenu);
@@ -598,7 +608,7 @@ function playtestMenu(){
   const form=row();
   const label=document.createElement('label'), level=document.createElement('input');
   level.type='number';level.min=1;level.max=Math.min(data.balance.chapterCap,data.balance.globalCap);
-  level.value=state?.party[0].level??(edition?5:1);
+  level.value=Number.isInteger(previewLevel)?previewLevel:(state?.party[0].level??(edition?5:1));
   label.append('Party level ',level);
   form.append(label);
   const current=()=>state?.quest==='ready'?state:playtestParty(data,edition);
@@ -630,6 +640,7 @@ function playtestMenu(){
       const original=state&&(state.quest==='ready'||!maps[id].zone)?state:current();
       enterGame(placeWoodlandPlaytest(original,id));
     });
+    chapter1MonsterPreviews(level);
     return;
   }
   encounterPreviewControls();
@@ -643,6 +654,28 @@ function playtestMenu(){
     enterGame(placePlaytestParty(next,map));
   });
 }
+function chapter1MonsterPreviews(level) {
+  const groups=Object.entries(chapter1Monsters).map(([id,{name}])=>[name,[id]]);
+  groups.push(
+    ['Blob pair',['green_slime','amber_slime']],
+    ['Bramble pair',['green_bramble','autumn_bramble']],
+    ['Beetle pair',['cave_beetle','iron_beetle']],
+    ['Sporeling and Buzzbloom',['shadow_touched_squirrel','shadow_touched_songbird']],
+    ['Wide formation',['shadow_touched_boar','green_slime','amber_slime','green_bramble']],
+  );
+  for(const [name,enemies] of groups)button('Preview '+name,()=>{
+    const resume=state,clock=playtime.snapshot(),selectedLevel=level.valueAsNumber;
+    const fixture=woodlandPlaytestFixture(data,'entrance',selectedLevel);
+    enterGame(placeWoodlandPlaytest({...fixture,encounter:{...fixture.encounter,seed:42}},
+      'woodland_entrance',[22,17,'right']));
+    beginRegularEncounter({enemies,scripted:false},()=>{
+      if(resume)loadGame({...resume,playtime:clock});
+      else title();
+      playtestMenu(selectedLevel);
+    });
+  });
+}
+
 function encounterPreviewControls(){
   const controls=row();
   controls.append(encounterSetting('encounterIntroduction',settings,changePreferences));
@@ -1252,7 +1285,8 @@ function frame(now) {
   if(pendingApproach){
     const {plan,elapsed}=pendingApproach;
     const pose=encounterPose(plan,elapsed);
-    cast.push({x:pose.x,y:pose.y,approach:pose,image:approachImages[plan.enemy]});
+    cast.push({x:pose.x,y:pose.y,approach:pose,image:approachImages[plan.enemy],
+      facesLeft:approvedMonster(plan.enemy,edition)?.facesLeft});
   }
   stageFinale(map,current,cast,effect,beat);
   stageCaveCry(current,cast,beat);
@@ -1338,7 +1372,7 @@ function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion},restore,r
       if(next.dialogue?.checkpoint)save('auto',next.dialogue.checkpoint);
       else if(!next.dialogue)save('auto',next);
       if (battle.outcome==='defeat'&&!next.dialogue) inform('You wake fully recovered at your resting place. Your progress is safe.');
-      if (guardId&&battle.outcome==='victory') inform(guardId===beetleGuard?'The remaining beetles retreat into the rocks.':edition?'The boar retreats from the clearing.':
+      if (guardId&&battle.outcome==='victory') inform(guardId===beetleGuard?'The remaining beetles retreat into the rocks.':edition?'The Stumpcrusher retreats from the clearing.':
         'The boar shakes off the shadow and trots away.');
     }});
 }
@@ -1356,7 +1390,7 @@ try {
   ]);
   painter=art;
   if(!comparisonPage){
-    for(const id of Object.keys(encounterIntros))decodeImage(enemySprite(id)).then(image=>{
+    for(const id of Object.keys(encounterIntros))loadEnemySprite(id,edition).then(image=>{
       approachImages[id]=image;
     }).catch(()=>{ /* Optional art. The battle can start immediately. */ });
   }
@@ -1367,7 +1401,7 @@ try {
     settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
   updateAccessibility();
-  productionBattle=await createProductionBattle(battleRoot,{data,audio,sounds:battleSounds,
+  productionBattle=await createProductionBattle(battleRoot,{data,edition,audio,sounds:battleSounds,
     preferences:()=>settings,changePreferences,reduced:()=>reducedMotion.matches,
     fullscreen:()=>byId('fullscreen').click()});
   audio.setPreferences(settings);

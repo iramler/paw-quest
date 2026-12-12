@@ -254,8 +254,8 @@ def desktop(browser, errors):
 
     launch(page,"/chapter1/?dev=1")
     btn(page,"Playtest tools").click()
-    btn(page,"Before fighting the optional miniboss").click()
-    expect(page.locator('#prompt')).to_have_text('Shadow-Touched Boar')
+    btn(page,"Before fighting Stumpcrusher").click()
+    expect(page.locator('#prompt')).to_have_text('Stumpcrusher')
     page.keyboard.press('z')
     expect(btn(page,'Attack')).to_be_visible()
     page.locator('#battle-settings').click()
@@ -271,10 +271,10 @@ def desktop(browser, errors):
     expect(btn(page,'Attack')).to_be_visible()
     launch(page,'/chapter1/?dev=1')
     expect(btn(page,'Resume Adventure')).to_have_count(0)
-    print("Desktop: redesigned boar suspension persisted in real IndexedDB, namespace isolation, single-use resume",flush=True)
+    print("Desktop: Stumpcrusher suspension persisted in real IndexedDB, namespace isolation, single-use resume",flush=True)
 
     btn(page,'Playtest tools').click()
-    btn(page,'After defeating the optional miniboss').click()
+    btn(page,'After defeating Stumpcrusher').click()
     expect(page.locator('#prompt')).to_have_text('Glowing stone')
     page.keyboard.press('z')
     pages=drain(page)

@@ -1,3 +1,4 @@
+import {chapter1Monsters} from '../data/chapter1-monsters.js';
 import {caveMaps,isGauntBattleMap,redesignedCaveId} from '../data/gaunt-cave.js';
 import {caveAreaAt} from '../data/gaunt-cave-redesign.js';
 import {woodlandEdition} from '../data/woodland-phase1.js';
@@ -84,6 +85,25 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
         entry[1].every(id=>isSkill(id)||id==='wibble'||id==='heal'))) {
     throw new Error('The suspended battle is missing command or combatant data.');
   }
-  return {game:migrated?parsed:game,guardId,encounterId,battle,initial,selection,marked,rng:createRng(rngState),
+  const presented=edition===woodlandEdition?restoreMonsterNames(battle,initial):battle;
+  return {game:migrated?parsed:game,guardId,encounterId,battle:presented,initial,selection,marked,rng:createRng(rngState),
     ...(inheritedRegion?{legacyCaveRegion:inheritedRegion}:{})};
+}
+
+function restoreMonsterNames(battle,initial) {
+  const names=new Map();
+  const foes=battle.foes.map((actor,index)=>{
+    const expected=initial.foes[index].name;
+    if(!Object.hasOwn(chapter1Monsters,actor.definition)||actor.name===expected)return actor;
+    names.set(actor.name,expected);
+    return {...actor,name:expected};
+  });
+  if(!names.size)return battle;
+  const log=battle.log.map(line=>{
+    for(const [oldName,name] of names){
+      if(typeof oldName==='string'&&oldName)line=line.replaceAll(oldName,name);
+    }
+    return line;
+  });
+  return {...battle,foes,log};
 }

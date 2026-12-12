@@ -2,6 +2,24 @@
 
 Source: full Monsters & Bestiary conversation, 2026-11-27; consolidated 2026-11-28. See [combat](combat-and-progression.md) for numerical engine defaults and [artwork](artwork-and-interface.md) for later approved visuals.
 
+## Redesigned Chapter 1 bestiary
+
+Animals are intelligent inhabitants. Sporelings, Buzzblooms and Stumpcrushers are ordinary woodland monsters. Regional corruption can make them more aggressive. Green and Amber Blobs are gelatinous monsters. Halo and Angel belong to the separate, intelligent magical species called Wibbles. Cave Beetles and Iron Beetles naturally bear crystals. The ancient network remains unexplained.
+
+| Original Willowbrook | Redesigned Chapter 1 |
+|---|---|
+| Green Slime | Green Blob |
+| Amber Slime | Amber Blob |
+| Shadow-Touched Squirrel | Sporeling |
+| Shadow-Touched Songbird | Buzzbloom |
+| Shadow-Touched Boar | Stumpcrusher |
+| Green Bramble, Autumn Bramble | Same identities with approved new sprites |
+| Cave Beetle, Iron Beetle | Same identities with distinct approved crystal-bearing sprites |
+
+Brookside’s Stumpcrusher guards the Spiritstone, which grants Halo +2 maximum MP. Rocky Foothills’ Beetle Nest contains one Iron Beetle and four Cave Beetles and guards the Mightstone. The redesigned cave has no routine encounters. The bestiary records each species under its existing internal key, presents artwork after a defeat, and reveals numerical statistics after 20 defeats. See the [approved asset archive](approved-assets/monsters/chapter1/README.md) and the [redesigned bestiary descriptions and visuals](chapter1-monster-refresh-implementation.md).
+
+The earlier roster and descriptive concepts below document the original Willowbrook edition and historical working balance proposals.
+
 ## Approved framework
 
 Three narrative origins: naturally hostile, corrupted animals, intentional antagonists. Defeated corrupted animals are rescued, not killed; all three tiers are rescuable and award normal XP and bestiary credit. Naming: Shadow-Touched (1), Corrupted (2), Shadowbound (3). Severity increases from influence to control to near-total takeover. Shared family sprites/animations with palette swaps; no fixed variant count; generally stronger later variants with role-based exceptions. Unique boss art allowed. No spiders; bats, rabbits, mushrooms and other candidate families not selected for Chapter 1.

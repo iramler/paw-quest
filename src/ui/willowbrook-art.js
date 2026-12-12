@@ -1,6 +1,6 @@
 import {drawElevationDiagnostics,elevationLift} from './elevation-art.js';
-import {beetleGuard} from '../data/woodland-phase1.js';
-import {enemySprite} from './enemy-art.js';
+import {beetleGuard,boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
+import {loadEnemySprite} from './enemy-art.js';
 import {drawWoodlandDiagnostics,drawWoodlandGround,drawWoodlandProp,drawWoodlandReflections,woodlandProps} from './woodland-phase1-art.js';
 import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone} from './mode-d-ground.js';
 import {paintPurification} from './chapter-finale-art.js';
@@ -37,7 +37,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
   const sharedIllustrations=['well','cave-mushrooms','crystals'];
   const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name)&&name!=='fountain')]):[...oldNames,...sharedIllustrations];
-  const [lyra,halo,angel,angelBattle,sprites,npcs,gauntArt,beetles]=await Promise.all([
+  const [lyra,halo,angel,angelBattle,sprites,npcs,gauntArt,woodlandMonsters]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
     loadCharacterSheet('angel','overworld','overworld_walk.png',{manifestCharacter:'halo'}),
@@ -47,11 +47,12 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     })),
     Promise.all(Object.keys(npcSprites).map(async id=>[id,await load(npcSpriteUrl(id))])),
     Promise.all(['corrupted','purified'].map(async id=>[id,await load(gauntArtUrl('overworld',id))])),
-    outdoors?Promise.all(['iron_beetle','cave_beetle'].map(async id=>[id,await load(enemySprite(id))])):[],
+    outdoors?Promise.all(['iron_beetle','cave_beetle','shadow_touched_boar'].map(async id=>
+      [id,await loadEnemySprite(id,woodlandEdition,load)])):[],
   ]);
   const images=Object.fromEntries(sprites);
   const gauntImages=Object.fromEntries(gauntArt);
-  const beetleImages=Object.fromEntries(beetles);
+  const monsterImages=Object.fromEntries(woodlandMonsters);
   const npcImages=Object.fromEntries(npcs);
   ctx.imageSmoothingEnabled=false;
   const textures = modeD?{}:Object.fromEntries(['grass','path','water','floor','wall','rock-floor']
@@ -300,6 +301,12 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       if(tilt)ctx.restore();
       return;
     }
+    if(id===boarGuard&&outdoors){
+      const image=monsterImages.shadow_touched_boar;
+      const h=tile*1.35,w=h*image.width/image.height;
+      ctx.drawImage(image,(x+.5)*tile-w/2,(y+.89)*tile-h,w,h);
+      return;
+    }
     if (id==='gaunt') {
       const image=gauntImages[pose.cleared?'purified':'corrupted'];
       const scale=Math.min(2.9*tile/image.width,2.30*tile/image.height);
@@ -456,7 +463,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       const poses=[[0,.01],[-.75,.87],[.83,.86],[1.48,1.14],[-.82,1.72]];
       for(const [index,[dx,dy]] of poses.entries()){
         const phase=reduced?0:now/360+index*.95;
-        const image=beetleImages[index===0?'iron_beetle':'cave_beetle'];
+        const image=monsterImages[index===0?'iron_beetle':'cave_beetle'];
         if(image)visible.push({beetle:image,x:nest.x+dx+Math.sin(phase)*.14,
           y:nest.y+dy+Math.cos(phase)*.12,depth:nest.y+dy+.85,ground:[nest.x,nest.y],big:index===0});
       }
@@ -483,7 +490,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         const h=tile*(item.big?1.12:.89),w=h*item.beetle.width/item.beetle.height;
         ctx.drawImage(item.beetle,(item.x+.5)*tile-w/2,(item.y+.92)*tile-h,w,h);
       } else if (item.approach) {
-        paintEncounterApproach(ctx,item.approach,item.image,tile);
+        paintEncounterApproach(ctx,item.approach,item.image,tile,item.facesLeft);
       } else if (item.id) {
         ctx.imageSmoothingEnabled=smooth&&!modeD;
         actor(item,now);

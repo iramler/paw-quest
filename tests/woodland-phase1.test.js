@@ -61,7 +61,7 @@ test('both entry points use the same game shell and boot the intended edition',(
     .replace('Loading Chapter 1…','Loading Willowbrook…'),legacy);
   assert.equal(maps.village.name,'Willowbrook Village');
   assert.equal(mapsForEdition().village.name,'Willowbrook');
-  assert.equal(data.enemies.green_slime.name,'Green Wibble');
+  assert.equal(data.enemies.green_slime.name,'Green Blob');
   assert.equal(legacyData.enemies.green_slime.name,'Green Slime');
 });
 
@@ -486,7 +486,7 @@ test('Mary’s dialogue follows knowledge, fight, collection, purification and r
   assert.doesNotMatch(dialogueText(advance(completed)),/keep an eye out/);
 });
 
-test('the unchanged scripted boar and optional stone have distinct persistent progression',()=>{
+test('the scripted Stumpcrusher and optional stone have distinct persistent progression',()=>{
   const original=ready(brooksideId);
   const guarded=face(original,'spiritstone');
   assert.equal(advance(guarded),guarded);

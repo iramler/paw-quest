@@ -1,0 +1,137 @@
+{
+  "status": "approved",
+  "canvas": [
+    512,
+    512
+  ],
+  "mode": "RGBA",
+  "anchor": "visible bottom-center",
+  "enemies": {
+    "green_blob": {
+      "file": "sprites/green_blob.png",
+      "source": "sources/approved_blob_pair.png",
+      "name": "Green Blob",
+      "replaces": "green_slime",
+      "content_box": [
+        57,
+        248,
+        455,
+        496
+      ],
+      "visible_height_percent_of_lyra": 58,
+      "sha256": "f309e5e5afdfebc9558d24462ea8b3e0c34157d3ee3572cacf9305e876705e26"
+    },
+    "amber_blob": {
+      "file": "sprites/amber_blob.png",
+      "source": "sources/approved_blob_pair.png",
+      "name": "Amber Blob",
+      "replaces": "amber_slime",
+      "content_box": [
+        53,
+        248,
+        458,
+        496
+      ],
+      "visible_height_percent_of_lyra": 58,
+      "sha256": "59a9f1f19a88abeddd8d6bc70d8e73f91b08a8e48d7c00861ceaa729a96f30c2"
+    },
+    "sporeling": {
+      "file": "sprites/sporeling.png",
+      "source": "sources/sporeling.png",
+      "name": "Sporeling",
+      "replaces": "shadow_touched_squirrel",
+      "content_box": [
+        81,
+        205,
+        417,
+        484
+      ],
+      "visible_height_percent_of_lyra": 85,
+      "sha256": "4b67300789b7eb387b10788ef165d13edc62e3f67bc5b904efbf5f184e30a7b8"
+    },
+    "buzzbloom": {
+      "file": "sprites/buzzbloom.png",
+      "source": "sources/buzzbloom.png",
+      "name": "Buzzbloom",
+      "replaces": "shadow_touched_songbird",
+      "content_box": [
+        120,
+        232,
+        391,
+        489
+      ],
+      "visible_height_percent_of_lyra": 78,
+      "sha256": "a31fe12135415960bff0a5a578e04f3eec204f69cde993a9e9b93f5281a73218"
+    },
+    "stumpcrusher": {
+      "file": "sprites/stumpcrusher.png",
+      "source": "sources/stumpcrusher.png",
+      "name": "Stumpcrusher",
+      "replaces": "shadow_touched_boar",
+      "content_box": [
+        71,
+        203,
+        441,
+        489
+      ],
+      "visible_height_percent_of_lyra": 112,
+      "sha256": "a132dbf4a466b65313ab0304497ec99a9629aa97f2b4678c4ae858272dc2cac8"
+    },
+    "green_bramble": {
+      "file": "sprites/green_bramble.png",
+      "source": "sources/brambles_approved.png",
+      "name": "Green Bramble",
+      "replaces": "green_bramble",
+      "content_box": [
+        13,
+        12,
+        498,
+        500
+      ],
+      "visible_height_percent_of_lyra": 98,
+      "sha256": "be40a765a5ac5c5c792e4c710173d22d3b749c59ec2288a312a322bddd88895c"
+    },
+    "autumn_bramble": {
+      "file": "sprites/autumn_bramble.png",
+      "source": "sources/brambles_approved.png",
+      "name": "Autumn Bramble",
+      "replaces": "autumn_bramble",
+      "content_box": [
+        12,
+        25,
+        500,
+        500
+      ],
+      "visible_height_percent_of_lyra": 98,
+      "sha256": "156771ca02b58dd8cece4811685ad24e4bb3338872365e71ab8240cf9babeefb"
+    },
+    "cave_beetle": {
+      "file": "sprites/cave_beetle.png",
+      "source": "sources/beetles_approved.png",
+      "name": "Cave Beetle",
+      "replaces": "cave_beetle",
+      "content_box": [
+        16,
+        105,
+        496,
+        496
+      ],
+      "visible_height_percent_of_lyra": 85,
+      "sha256": "279cfb82bafd83f9b0d801bd6e4fbc8b8aa6746b78a6572cac26577b2949565c"
+    },
+    "iron_beetle": {
+      "file": "sprites/iron_beetle.png",
+      "source": "sources/beetles_approved.png",
+      "name": "Iron Beetle",
+      "replaces": "iron_beetle",
+      "content_box": [
+        16,
+        81,
+        496,
+        496
+      ],
+      "visible_height_percent_of_lyra": 85,
+      "sha256": "8991e8fbdd8a905f9419204644e2930d778a88717bd7668bf5795919218d7e49"
+    }
+  }
+}

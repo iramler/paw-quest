@@ -6,6 +6,10 @@ Approved Willowbrook script, 2026-11-30. See [chapter specification](../chapter-
 
 The redesigned edition adds an automatic arrival, optional examination of Gaunt’s belongings, optional first visits to the spring and shrine, and the mandatory distressed wibble in the Final Approach. Crossing into Gaunt’s Chamber begins the established confrontation and battle. The original edition keeps its deliberate confrontation. The approved cave text lives in [Gaunt’s Cave](../woodland-redesign/gaunts-cave.md) and the [ancient shrine](../woodland-redesign/ancient-shrine.md). See the [implemented shrine ordering and flags](../woodland-phase-4-implementation.md#narrative-and-observations). The existing fight, purification, escort, report, homecoming and bedtime scripts follow.
 
+## Redesigned woodland monster references
+
+In the redesigned Woodland Entrance, the Trail Keeper’s warning ends, “Even the little Blobs have been causing trouble!” Brookside’s prompt and victory notice refer to Stumpcrusher. Mary’s warning remains species-neutral. Dialogue about Halo and Angel continues to use Flying Wibble. See [the bestiary and narrative copy](../chapter1-monster-refresh-implementation.md#bestiary-and-narrative).
+
 ## Scene 01 — A New Day
 
 *INT. LYRA'S HOUSE — MORNING. Fade in from black. Gentle morning music; birds chirp. Lyra wakes, climbs out of bed and stretches.*
