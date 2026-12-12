@@ -1,5 +1,8 @@
 # Dynamic encounter introduction prototype
 
+For the redesigned edition, open `/chapter1/?dev=1`, select **Playtest tools**, and choose a named monster or a mixed encounter. The Blob hop, Sporeling dart, Buzzbloom swoop and Stumpcrusher rush reuse the existing approach choreography. The controls and names below describe the original Willowbrook edition.
+
+
 **Status** Available in Chapter 1. Dynamic is the default and **Settings → Encounter Introduction** can switch to Classic. The preference persists in its existing settings namespace.
 
 ## Try it

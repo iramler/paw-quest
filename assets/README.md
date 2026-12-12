@@ -30,3 +30,5 @@ The [Chapter 1 inventory](../design/chapter-1-npc-art.md) covers named NPCs and 
 ## Chapter 1 dialogue portraits
 
 `dialogue/<actor>/<expression>.png` holds the 57 original approved production PNGs. The actor and expression IDs are documented in the [portrait guide](../design/dialogue/chapter-1-portraits.md). The approved source illustrations, original bundle manifests and README files live in `source-art/chapter-1-dialogue/`. Each manifest's `portraits/` entries correspond to the expression ID in the runtime directory, regardless of the original filename. Source sheets and alternative frame samples are outside the runtime loader.
+
+`trail/chapter1/` contains the nine approved regular monster PNGs for the redesigned Chapter 1. The [approved archive](../design/approved-assets/monsters/chapter1/README.md) contains the original illustrations and validation manifest.

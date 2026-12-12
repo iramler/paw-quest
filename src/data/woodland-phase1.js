@@ -47,7 +47,7 @@ const content={
 };
 const names={
   'trail-keeper':'Trail Keeper', grayson:'Grayson', 'woodland-sign':'Crossroads sign',
-  [boarGuard]:'Shadow-Touched Boar', spiritstone:'Glowing stone',
+  [boarGuard]:'Stumpcrusher', spiritstone:'Glowing stone',
 };
 const connections={
   [entranceId]:{

@@ -1,3 +1,4 @@
+import {chapter1Monsters} from './chapter1-monsters.js';
 import {maps} from './willowbrook.js';
 import {redesignedCaveId} from './gaunt-cave.js';
 import {redesignedCave} from './gaunt-cave-redesign.js';
@@ -27,10 +28,9 @@ export function saveEditionMatches(actual,expected) {
 
 export function dataForEdition(data,edition) {
   if(edition!==woodlandEdition)return data;
-  const {green_slime,amber_slime}=data.enemies;
-  const green={...green_slime,name:'Green Wibble'};
-  const amber={...amber_slime,name:'Amber Wibble',description:amber_slime.description.replace('slimes','Wibbles')};
+  const names=Object.fromEntries(Object.entries(chapter1Monsters).map(([id,{name,description}])=>
+    [id,{...data.enemies[id],name,description}]));
   const nest=phaseOneMaps[rockyFoothillsId].npcs.find(point=>point.id===beetleGuard);
   return {...data,encounters:{...data.encounters,[beetleGuard]:{enemies:nest.enemies,scripted:true}},
-    enemies:{...data.enemies,green_slime:green,amber_slime:amber}};
+    enemies:{...data.enemies,...names}};
 }

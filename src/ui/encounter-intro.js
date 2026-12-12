@@ -81,7 +81,7 @@ export function encounterPose(plan,elapsed) {
     dx:dx/length,dy:dy/length,lift,stretch,pitch,dust,alpha:clamp(t*13)};
 }
 
-export function paintEncounterApproach(ctx,pose,image,tile) {
+export function paintEncounterApproach(ctx,pose,image,tile,facesLeft=false) {
   const {x,y,dx,dy,height,alpha,lift,stretch,pitch,dust}=pose;
   const cx=(x+.5)*tile, ground=(y+.84)*tile;
   const width=height*tile*image.width/image.height;
@@ -100,7 +100,7 @@ export function paintEncounterApproach(ctx,pose,image,tile) {
     }
   }
   ctx.translate(cx,ground-lift*tile);
-  ctx.scale(dx<0?-1:1,1);
+  ctx.scale((dx<0)!==facesLeft?-1:1,1);
   ctx.rotate(pitch);
   ctx.scale(1/Math.sqrt(stretch),stretch);
   ctx.drawImage(image,-width/2,-height*tile,width,height*tile);

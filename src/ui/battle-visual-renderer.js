@@ -1,3 +1,4 @@
+import {approvedMonster,loadEnemySprite} from './enemy-art.js';
 import {characterAsset,loadCharacterSheet} from './sprite-sheet.js';
 import {actingCombatants,animationScene,lyraPose} from './battle-animation.js';
 import {drawAnimationEffects,drawPersistentEffects} from './battle-animation-effects.js';
@@ -5,6 +6,8 @@ import {gauntArtUrl,gauntBattlePose,gauntBattlePoses} from './gaunt-art.js';
 import {battleFormation,enemyLabelSize} from './battle-formation.js';
 import {captiveHurtColumn,wibblePose} from './wibble-art.js';
 
+// The idle cell is 128px high, with visible alpha from rows 30 through 115.
+const lyraVisibleBattleHeight=86/128;
 const provisional = id => '../../assets/experimental/battle-visual/'+id+'.webp';
 const sprites = {
   green_slime:['../../assets/trail/green_slime.webp',.70],
@@ -28,7 +31,7 @@ const loadImage = async path => {
   return image;
 };
 
-export async function createBattleRenderer(canvas,{production=false}={}) {
+export async function createBattleRenderer(canvas,{production=false,edition}={}) {
   const assets=Object.entries(sprites).filter(([id])=>!production||!['tibbons','silkena','spruce'].includes(id));
   const extraNames={powerReady:'power_slash_ready',powerStrike:'power_slash_strike',raise:'raise'};
   const [lyra,halo,angel,gauntImages,optional,...images]=await Promise.all([
@@ -37,7 +40,7 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
     loadCharacterSheet('angel','battle','battle.png',{manifestCharacter:'halo'}),
     Promise.all(gauntBattlePoses.map(pose=>loadImage(gauntArtUrl('battle',pose)))),
     Promise.allSettled(Object.values(extraNames).map(name=>loadImage(characterAsset('lyra','battle/'+name+'.png')))),
-    ...assets.map(([, [path]])=>loadImage(path)),
+    ...assets.map(([id,[path]])=>approvedMonster(id,edition)?loadEnemySprite(id,edition):loadImage(path)),
   ]);
   const standalone=Object.fromEntries(Object.keys(extraNames).map((key,i)=>[key,optional[i].value]));
   const art=Object.fromEntries(assets.map(([id],index)=>[id,images[index]]));
@@ -49,8 +52,14 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
     gaunt:{width:1.42,height:1.21,float:.11,boss:true},
   };
   for (const [id,image] of Object.entries(art)) {
-    const width=sprites[id][1]*.77;
-    shapes[id]={width,height:width*image.height/image.width,float:0};
+    const approved=approvedMonster(id,edition);
+    const legacyWidth=sprites[id][1]*.77;
+    const height=approved?lyraVisibleBattleHeight*approved.visible_height_percent_of_lyra/100:
+      legacyWidth*image.height/image.width;
+    const hover=approved?.id==='buzzbloom';
+    const hop=['green_blob','amber_blob','sporeling'].includes(approved?.id);
+    shapes[id]={width:approved?height*image.width/image.height:legacyWidth,
+      height,float:hover?.20:0,headroom:hover?.17:hop?.13:0};
   }
   const ctx=canvas.getContext('2d');
   let width=0,height=0,dpr=1;
@@ -103,14 +112,18 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
       const hurt=contact&&hitIds.has(spot.id);
       const emphatic=['power','storm','radiant'].includes(phase?.kind);
       const recoil=hurt&&!reduced?Math.sin(since/300*Math.PI)*Math.min(emphatic?22:12,spot.size*.22):0;
+      const monster=approvedMonster(actor.definition,edition);
       const react=!reduced&&(actor.definition==='angel'&&sceneCue==='captive-wibble' ||
         actor.definition==='gaunt'&&sceneCue==='gaunt-stirs' || actor.id==='halo'&&sceneCue==='purify-charge');
-      const hovering=!reduced&&actor.definition==='gaunt'&&actor.hp&&!acting.has(actor.id);
+      const hovering=!reduced&&(actor.definition==='gaunt'||monster?.id==='buzzbloom')&&actor.hp&&!acting.has(actor.id);
       const bob=react?Math.sin(now/95)*Math.min(4,spot.size*.06):
         hovering?Math.sin(now/390)*Math.min(3,spot.size*.04):0;
       const hop=phase?.kind==='ordinary'&&frame.action.actor===spot.id&&!reduced
         ?Math.sin(Math.min(1,t/660)*Math.PI)*Math.min(13,spot.size*.19):0;
-      return {spot,actor,view:{...view,y:view.y+bob,x:view.x+(spot.side==='party'?1:-1)*(recoil-hop)},
+      const striking=monster&&phase?.kind==='enemy-strike'&&acting.has(actor.id)&&!reduced;
+      const jump=striking?Math.sin(Math.PI*Math.min(1,t/phase.duration))*
+        spot.size*shapes[actor.definition].headroom:0;
+      return {spot,actor,jump,view:{...view,y:view.y+bob,x:view.x+(spot.side==='party'?1:-1)*(recoil-hop)},
         hurt,fade:!actor.hp&&!actor.collapsed&&spot.side==='enemy'?Math.max(0,1-since/440):1};
     }).sort((a,b)=>a.view.y-b.view.y);
     if(staged.ghosts?.length){
@@ -121,7 +134,7 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
         ctx.restore();
       });
     }
-    for(const {spot,actor,view,hurt,fade} of entries){
+    for(const {spot,actor,view,hurt,fade,jump} of entries){
       const scriptedResponse=actor.definition==='gaunt'&&frame?.action?.actor===actor.id&&frame.action.narration?.includes('enraged');
       if(!actor.hp&&spot.side==='enemy'&&!actor.collapsed&&!scriptedResponse&&(!frame?.fallen?.includes(actor.id)||fade<=0))continue;
       ctx.save();
@@ -145,12 +158,13 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
         ctx.translate(view.x,view.y-spot.offset);
         ctx.drawImage(image,-image.width*scale/2,-image.height*scale,image.width*scale,image.height*scale);
       } else {
-        const image=art[actor.definition], flip=sprites[actor.definition][2];
+        const image=art[actor.definition];
+        const flip=approvedMonster(actor.definition,edition)?.facesLeft??sprites[actor.definition][2];
         ctx.globalAlpha*=actor.hp||actor.collapsed?1:.54;
-        ctx.translate(view.x,view.y-spot.offset);
+        ctx.translate(view.x,view.y-spot.offset-jump);
         if(flip)ctx.scale(-1,1);
         if(!actor.hp&&(spot.side==='party'||actor.collapsed))ctx.rotate(-.30);
-        if(production&&actor.definition==='iron_beetle')ctx.filter='saturate(.5) brightness(.8)';
+        if(production&&actor.definition==='iron_beetle'&&!approvedMonster(actor.definition,edition))ctx.filter='saturate(.5) brightness(.8)';
         ctx.drawImage(image,-spot.w/2,-spot.h,spot.w,spot.h);
       }
       ctx.restore();
@@ -209,7 +223,8 @@ export async function createBattleRenderer(canvas,{production=false}={}) {
     layout(battle,field) {
       ctx.save();
       ctx.font='750 '+(enemyLabelSize(field.width,field.height)*(field.textScale??1))+'px system-ui';
-      const layout=battleFormation(battle,shapes,{...field,measureLabel:text=>ctx.measureText(text).width});
+      const layout=battleFormation(battle,shapes,{...field,sharedScale:!battle.boss&&
+        battle.foes.some(actor=>approvedMonster(actor.definition,edition)),measureLabel:text=>ctx.measureText(text).width});
       ctx.restore();
       return layout;
     },

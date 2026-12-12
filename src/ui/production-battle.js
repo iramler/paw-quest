@@ -16,7 +16,7 @@ import {
 
 const directions={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
 
-export async function createProductionBattle(root,{data,audio,sounds,preferences,changePreferences,reduced,fullscreen}) {
+export async function createProductionBattle(root,{data,edition,audio,sounds,preferences,changePreferences,reduced,fullscreen}) {
   mountBattleInterface(root,{tools:`
     <button id="inspect" class="panel icon" type="button" aria-label="Inspect combatants" title="Inspect combatants">ⓘ</button>
     <button id="battle-settings" class="panel" type="button">Settings</button>
@@ -25,7 +25,7 @@ export async function createProductionBattle(root,{data,audio,sounds,preferences
   const get=id=>root.querySelector('#'+id);
   const toolbar=get('toolbar'), commandBox=get('commands'), partyBox=get('party'), fighterBox=get('fighters'), narration=get('narration');
   get('speed').remove();
-  const renderer=await createBattleRenderer(get('stage').querySelector('canvas'),{production:true});
+  const renderer=await createBattleRenderer(get('stage').querySelector('canvas'),{production:true,edition});
   const resultsAudio=createBattleResultsAudio(audio);
   const battleTracks=new Map();
   let soundtrack, onPurified;
