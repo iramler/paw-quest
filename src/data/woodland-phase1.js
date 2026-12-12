@@ -18,6 +18,7 @@ export const beetleGuard='beetle_nest';
 export const mightstone='mightstone';
 export const hollowSpring='hollow_spring';
 export const boarGuard='guard_boar';
+export const fallenTree='fallen-tree';
 
 const content={
   [deepWoodlandId]:{C2:['damaged-trees','damaged-trees']},
@@ -30,7 +31,7 @@ const content={
     L1:['ancient-oak','oak'], L2:['woodland-sign','sign'], L3:['sun-rock','rock'],
   },
   [brooksideId]:{
-    N2:['mary','npc','chipmunk'], F1:['reflection','scene'], L1:['fallen-tree','tree'],
+    N2:['mary','npc','chipmunk'], F1:['reflection','scene'], L1:[fallenTree,'tree'],
     M1:[boarGuard,'guard'], U1:['spiritstone','stone'],
   },
   [workshopId]:{
@@ -93,7 +94,7 @@ function makeMap(id,layout) {
     const name=kind==='berry'?'Berry bush':names[key]??item.name;
     return {id:key,kind,name,x,y,sprite,interactionTile:item.approach??item.approach_xy,
       object:kind!=='npc'&&kind!=='guard',guard:kind==='guard',
-      ...(item.tiles?{footprint:item.tiles}:{}),
+      ...(item.footprint||item.tiles?{footprint:item.footprint??item.tiles}:{}),
       ...(item.directions?{directions:item.directions}:{}),
       ...(item.kind==='scenery'||item.decorative?{decorative:true}:{}),
       ...(item.narration?{narration:item.narration}:{}),
@@ -104,7 +105,8 @@ function makeMap(id,layout) {
   // Interactables carry their own collision so relocation and collection can open a tile.
   const tileTypes={o:'g',g:'g',p:'.','=':'.',s:'.',X:'g','~':'~'};
   if(id===deepWoodlandId||id===rockyFoothillsId)tileTypes.x='g';
-  const solid=new Set(points.filter(point=>['damaged-trees','overlook'].includes(point.kind))
+  const tree=points.find(point=>point.id===fallenTree);
+  const solid=new Set(points.filter(point=>['damaged-trees','overlook','tree'].includes(point.kind))
     .flatMap(point=>(point.footprint??[[point.x,point.y]]).map(([x,y])=>xyKey(x,y))));
   const tiles=terrain.map((row,y)=>Array.from(row,(tile,x)=>
     solid.has(xyKey(x,y))?'#':tileTypes[tile]??'#').join(''));
@@ -127,6 +129,7 @@ function makeMap(id,layout) {
     ...(id===deepWoodlandId||id===rockyFoothillsId?{outdoorRegion:id}:{}),
     name:layout.zone?.name??regionNames[id],tiles,terrain,art:[],doors,boundaries,zone:'woodland',
     region,redesign:true,
+    ...(tree?{fallenTree:tree}:{}),
     npcs:points.filter(point=>point.kind!=='scene'&&!isScenery(point)&&!isInspection(point)),
     scenery:points.filter(isScenery),
     inspections:points.filter(isInspection),
@@ -147,9 +150,18 @@ export const villageGrayson={id:'grayson',kind:'npc',name:'Grayson',sprite:'gray
 
 export function phaseOneMapForState(state,map) {
   if(!map.redesign)return map;
+  const tree=map.fallenTree;
+  const cleared=tree&&(state.woodland?.flags.includes(fallenTree)||
+    state.scriptedDefeats?.includes(boarGuard)||state.radiantUnlocked);
   const npcs=map.npcs.filter(point=>
+    !(cleared&&point.id===fallenTree)&&
     !(point.id==='grayson'&&state.radiantUnlocked)&&
     !(point.guard&&state.scriptedDefeats?.includes(point.id))&&
     !(point.id==='spiritstone'&&state.treasures?.includes(point.id)));
-  return {...map,npcs};
+  if(!cleared)return {...map,npcs};
+  const tiles=[...map.tiles];
+  for(const [x,y] of tree.footprint){
+    tiles[y]=tiles[y].slice(0,x)+(map.terrain[y][x]==='p'?'.':'g')+tiles[y].slice(x+1);
+  }
+  return {...map,npcs,tiles,fallenTreeCleared:true};
 }

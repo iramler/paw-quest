@@ -1,5 +1,5 @@
 import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
-import {beetleGuard,deepWoodlandId,entranceId,hollowSpring,mightstone,rockyFoothillsId,phaseOneMapForState,villageGrayson,woodlandEdition} from '../data/woodland-phase1.js';
+import {beetleGuard,brooksideId,deepWoodlandId,entranceId,hollowSpring,mightstone,rockyFoothillsId,phaseOneMapForState,villageGrayson,woodlandEdition} from '../data/woodland-phase1.js';
 import {woodlandLines} from '../data/woodland-phase1-dialogue.js';
 import {
   awardEnhancement,canCollectMightstone,canCollectSpiritstone,finishWoodlandDialogue,interactWoodland,
@@ -590,6 +590,13 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
     const available=Object.values(directions).map(([dx,dy])=>[s.x+dx,s.y+dy])
       .find(([x,y])=>walkable(map,x,y)&&!map.doors.some(door=>door.x===x&&door.y===y));
     if(available)s={...s,x:available[0],y:available[1]};
+  }
+  // The old west-bank bypass and the bank at the other end of the trunk
+  // used to allow standing on either side of the blocked trail.
+  if(redesigned&&s?.mapId===brooksideId&&s.y===22&&[11,12,13,14,20,21].includes(s.x)){
+    const map=mapForState(s);
+    const free=[23,21].find(y=>walkable(map,s.x,y));
+    if(free!==undefined)s={...s,y:free};
   }
   if(s&&(maps[s.mapId]?.zone===caveZone||s.mapId==='foothills')){
     const map=mapForState(s);

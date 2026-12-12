@@ -1444,7 +1444,7 @@ function frame(now) {
   stageWoodlandDialogue(map,current,cast,dialogueElapsed,reducedMotion.matches);
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
-    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches,devMode);
+    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches,devMode,false,dialogueElapsed);
   if(storyTransition) {
     const progress=Math.min(1,Math.max(0,(now-storyTransition.start)/400));
     const cue=storyTransition.before.dialogue.next==='chapter-finish'?'ending-fade':'recovery-fade';

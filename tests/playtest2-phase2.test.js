@@ -112,3 +112,23 @@ test('redesigned recruitment tree changes collision while an old save on its new
   assert.equal(recovered.quest,'opening');
   assert.equal(maps.village.art.find(prop=>prop.haloBush).haloBush,true);
 });
+
+test('the old bypass stays blocked and existing Stumpcrusher and inspection progress open the trail',()=>{
+  const ready=finishPages(advance(tutorialChoice(),1));
+  const travel={...ready,mapId:'brookside_trail',x:17,y:21,facing:'down',
+    opening:{...ready.opening,buckCleared:true},encounter:{zone:'woodland',steps:0,threshold:null}};
+  const before=mapForState(travel);
+  assert.equal(before.terrain[22][17],'p');
+  assert.match(before.tiles[22].slice(11,22),/^#+$/);
+  const scene=advance(travel);
+  assert.equal(scene.dialogue.woodlandScene.id,'fallenTree');
+  const cleared=saveRoundTrip(finishPages(scene));
+  assert.equal(mapForState(cleared).tiles[22][17],'.');
+  assert.equal(mapForState(cleared).tiles[22][13],'#');
+  const oldBypass=saveRoundTrip({...travel,x:13,y:22});
+  assert.equal(oldBypass.x,13);
+  assert.equal(oldBypass.y,23);
+  const wonAlready=saveRoundTrip({...travel,scriptedDefeats:['guard_boar']});
+  assert.deepEqual(wonAlready.scriptedDefeats,['guard_boar']);
+  assert.equal(mapForState(wonAlready).tiles[22][17],'.');
+});

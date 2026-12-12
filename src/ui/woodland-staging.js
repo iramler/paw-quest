@@ -20,7 +20,30 @@ const movement={
 };
 
 const stepMs=480;
-export const woodlandSceneHold=(effect,reduced)=>!reduced&&movement[effect]?stepMs:0;
+const treeTimings={'tree-cross':1580,'tree-return':820,'tree-slide':620};
+export const woodlandSceneHold=(effect,reduced)=>reduced?0:treeTimings[effect]??(movement[effect]?stepMs:0);
+const fraction=(value,start,end)=>Math.max(0,Math.min(1,(value-start)/(end-start)));
+const ease=value=>value*value*(3-2*value);
+
+export function fallenTreeSlide(elapsed,reduced) {
+  return reduced?1:ease(fraction(elapsed,0,treeTimings['tree-slide']));
+}
+
+function treeFlight(from,to,elapsed,cue,reduced) {
+  if(reduced)return {...to,roll:0,moving:false,walkElapsed:null};
+  const t=fraction(elapsed,0,treeTimings[cue]);
+  const crossing=cue==='tree-cross';
+  const travel=ease(fraction(t,crossing?.21:.10,crossing?.88:.76));
+  const lift=1.92;
+  const ascent=ease(fraction(t,0,crossing?.30:.24));
+  const settle=ease(fraction(t,crossing?.72:.63,1));
+  return {...to,
+    x:lerp(from.x,to.x,travel),y:lerp(from.y,to.y,travel),
+    altitude:lerp(lerp(from.altitude??0,lift,ascent),to.altitude??0,settle),
+    roll:crossing?Math.PI*2*ease(fraction(t,.45,.81)):0,
+    moving:t<1,walkElapsed:t<1?elapsed:null,
+  };
+}
 const lerp=(a,b,t)=>a+(b-a)*t;
 
 function positionOnPath(map,from,to){
@@ -64,10 +87,15 @@ export function stageWoodlandDialogue(map,state,cast,elapsed,reduced) {
       const patch=movement[dialogue.lines[page][2]]?.[actor];
       if(patch)to=resolvePose(map,state,dialogue.woodlandScene,actor,from,patch,formation);
     }
+    const cue=dialogue.lines[dialogue.page][2];
+    if(actor==='halo'&&(cue==='tree-cross'||cue==='tree-return')){
+      cast[index]=treeFlight(from,to,elapsed,cue,reduced);
+      continue;
+    }
     const t=reduced?1:Math.min(1,Math.max(0,elapsed/stepMs));
     const progress=t*t*(3-2*t);
     const moving=t<1&&(from.x!==to.x||from.y!==to.y);
-    const sway=movement[dialogue.lines[dialogue.page][2]]?.[actor]?.sway??0;
+    const sway=movement[cue]?.[actor]?.sway??0;
     cast[index]={...to,x:lerp(from.x,to.x,progress),y:lerp(from.y,to.y,progress),
       altitude:lerp(from.altitude??0,to.altitude??0,progress),
       tilt:lerp(from.tilt??0,to.tilt??0,progress)+Math.sin(2*Math.PI*t)*sway,moving,

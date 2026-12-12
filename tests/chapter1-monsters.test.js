@@ -42,9 +42,9 @@ test('nine distinct approved production sprites resolve by edition and match the
 
 test('the redesigned bestiary names all nine while preserving baseline mechanical records and encounter roles',()=>{
   assert.equal(dataForEdition(original),original);
-  for(const [id,definition] of Object.entries(data.enemies)){
-    assert.deepEqual(mechanics(definition),mechanics(original.enemies[id]));
-    if(!Object.hasOwn(chapter1Monsters,id))assert.equal(definition,original.enemies[id]);
+  for(const [id,definition] of Object.entries(original.enemies)){
+    assert.deepEqual(mechanics(data.enemies[id]),mechanics(definition));
+    if(!Object.hasOwn(chapter1Monsters,id))assert.equal(data.enemies[id],definition);
   }
   const names=['Green Blob','Amber Blob','Sporeling','Buzzbloom','Stumpcrusher','Green Bramble','Autumn Bramble','Cave Beetle','Iron Beetle'];
   for(const [index,[id,asset]] of records.entries()){

@@ -1,3 +1,4 @@
+import {fallenTreeSlide} from './woodland-staging.js';
 import {drawElevationDiagnostics,elevationLift} from './elevation-art.js';
 import {beetleGuard,boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
 import {loadEnemySprite} from './enemy-art.js';
@@ -317,10 +318,14 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         return;
       }
       const center=(x+.5)*tile, base=(y+.89-altitude)*tile+hover*scale+react;
-      if(tilt){ctx.save();ctx.translate(center,base);ctx.rotate(tilt);ctx.translate(-center,-base);}
+      const turn=pose.roll??tilt;
+      if(turn){
+        const pivot=base+(pose.roll?frameHeight*scale*.50:0);
+        ctx.save();ctx.translate(center,pivot);ctx.rotate(turn);ctx.translate(-center,-pivot);
+      }
       ctx.drawImage(image,sequence[phase]*frameWidth,directions.indexOf(facing)*frameHeight,frameWidth,frameHeight,
         center-frameWidth*scale/2,base,frameWidth*scale,frameHeight*scale);
-      if(tilt)ctx.restore();
+      if(turn)ctx.restore();
       return;
     }
     if(id===boarGuard&&outdoors){
@@ -438,7 +443,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     }
     ctx.restore();
   }
-  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false,diagnostics=false,overview=false) {
+  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false,diagnostics=false,overview=false,sceneTime=0) {
     const c=overview?{x:0,y:0,width:map.tiles[0].length,height:map.tiles.length,zoom:view.width/map.tiles[0].length}:
       explorationView(map,state.mapId,x,y);
     const {zoom,width:w,height:h}=c;
@@ -478,7 +483,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       if(item.art==='cave-pool')paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
       else stamp(item.art,item.x,item.y,item.w,item.h);
     }
-    const details=map.redesign?woodlandProps(map):environmentDetails;
+    const slide=effect==='tree-slide'?fallenTreeSlide(sceneTime,reduced):0;
+    const details=map.redesign?woodlandProps(map,slide):environmentDetails;
     const visible=[];
     const nest=map.npcs.find(point=>point.id===beetleGuard);
     if(nest){

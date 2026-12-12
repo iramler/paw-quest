@@ -7,7 +7,7 @@ Base commit `1551674` (PR #104). All gameplay changes target the redesigned Chap
 | Character interface | PT2-040–043, PT2-063 | Implemented, browser verification pending |
 | Journal | PT2-044 | Implemented, browser verification pending |
 | Willowbrook sequences | PT2-025–026, PT2-032–033, PT2-038 | Implemented, browser verification pending |
-| Fallen tree | PT2-068–070 | Pending |
+| Fallen tree | PT2-068–070 | Implemented, browser verification pending |
 | Boundary trails | PT2-039 | Pending |
 
 Resume at the first incomplete milestone. Review this report and the branch history before editing.
@@ -52,3 +52,13 @@ Buck offers one optional spar during the pre-departure conversation. His existin
 The Halo bush keeps its shake and loses its exclamation marker in the redesigned village. One oak moves from (22, 26) to (22, 29) with matching collision. The approved recruitment dialogue, cue, and quest flags still use their existing paths. A legacy save on the new tree or chair tile moves to an adjacent legal tile.
 
 Modified edition map data, village interaction and save parsing, the existing NPC-position validator, exploration presentation, and production combat presentation. All five targeted Phase 2 tests passed.
+
+## Brookside fallen tree
+
+The west-bank bypass paint is removed. The main trail continues under the trunk and resumes on the south side. The illustrated trunk is the only obstacle art and spans five collision tiles between the forest edge and the brook. The other Brookside routes, including the separate southern stepping-stone crossing approached from the east bank, retain their established connections.
+
+Completing the tree interaction rolls the trunk off the trail and opens the five tiles. The existing fallen-tree history flag records clearance. Older saves that already inspected it, defeated Stumpcrusher, or purified Gaunt see the route open. Saves on the former bypass at the obstruction relocate to an adjacent walkable tile on the west bank. Follower positions are validated on load through the existing save parser.
+
+Halo’s crossing lasts 1.58 seconds, with a stationary ascent, a raised crossing, a single spin, and a short settle. Returning to formation lasts 0.82 seconds. Reduced motion uses the staged endpoints without the spin or timed holds. The trunk slide uses a 0.62-second hold. Dialogue now reads “Hmm. The tree is blocking the whole trail,” “Halo rises, sails over the trunk, and does a little spin,” and “Lyra braces against the trunk and rolls it to the side of the trail.” The trunk stays solid until the scene closes.
+
+Modified the Brookside layout and map state, woodland dialogue, scripted staging, world renderer, and legacy position recovery. The 34 targeted Phase 1, Phase 2, and bestiary tests passed.

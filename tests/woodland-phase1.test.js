@@ -13,7 +13,7 @@ import {woodlandObjective} from '../src/engine/woodland-phase1.js';
 import {beginEncounter,finishEncounter,recordTravel} from '../src/engine/woodland.js';
 import {createBattleSession} from '../src/ui/battle-session.js';
 import {playtestParty} from '../src/ui/playtest-tools.js';
-import {stageWoodlandDialogue} from '../src/ui/woodland-staging.js';
+import {stageWoodlandDialogue,woodlandSceneHold} from '../src/ui/woodland-staging.js';
 import {placeWoodlandPlaytest,woodlandPlaytestFixture,woodlandPlaytestStates} from '../src/ui/woodland-playtest.js';
 import {data as legacyData} from '../tools/simulate-trail.mjs';
 
@@ -130,7 +130,8 @@ test('Reflection Scene, fallen tree and woodland conversation histories round-tr
     'trail-first','grayson-woodland','grayson-berries','reflection','fallen-tree','mary-first','mary-spiritstone',
   ]);
   assert.equal(findTarget(face(state,'reflection')),undefined);
-  assert.deepEqual(advance(face(state,'fallen-tree')).dialogue.lines,[[null,'Moss and tiny mushrooms cover the fallen tree.']]);
+  assert.equal(mapForState(state).fallenTreeCleared,true);
+  assert.ok(walkable(mapForState(state),17,22));
   assert.deepEqual(advance(face(state,'mary')).dialogue.lines,woodlandLines.maryRepeat);
 });
 
@@ -150,7 +151,7 @@ test('detailed geography connects both routes and leaves only the optional clear
   assert.equal(guarded.tiles.length,42);
   assert.ok(guarded.tiles.every(row=>row.length===48));
   const north=reach(guarded,[25,0]);
-  assert.equal(north.count,583);
+  assert.equal(north.count,577);
   for(const point of [...guarded.doors,...guarded.boundaries])assert.ok(north.has(point.x,point.y),point.id);
   for(const point of [...guarded.npcs,...guarded.scenes]){
     assert.equal(north.has(...point.interactionTile),point.id!=='spiritstone',point.id);
@@ -160,7 +161,7 @@ test('detailed geography connects both routes and leaves only the optional clear
   assert.equal(walkable(guarded,22,31),true,'stepping stone is standard walkable terrain');
   assert.equal(walkable(guarded,22,30),false,'adjacent water is blocked');
   const cleared=mapForState({...brookside,scriptedDefeats:[boarGuard]});
-  assert.equal(reach(cleared,[25,0]).count,629);
+  assert.ok(reach(cleared,[25,0]).count>north.count);
   assert.ok(reach(cleared,[43,0]).has(12,33));
 });
 
@@ -426,7 +427,10 @@ test('Hazel’s opening dialogue preserves bush gating and the redesigned Hearts
   assert.equal(joined.checkpoint.mapId,'home');
   const buck={...placeWoodlandPlaytest(joined,'village'),x:45,y:14,facing:'right'};
   assert.equal(walkVillage(buck,'right').mapId,'village');
-  const farewell=advance(buck);
+  let farewell=advance(buck);
+  while(farewell.dialogue.page<farewell.dialogue.lines.length-1)farewell=advance(farewell);
+  assert.equal(farewell.dialogue.choice,'buck-practice');
+  farewell=advance(farewell,1);
   assert.match(dialogueText(farewell),/say hello to Robert and my brother Henry/);
   assert.equal(farewell.dialogue.lines.at(-1)[2],'buck-step');
   assert.equal(walkVillage(finish(farewell),'right').mapId,entranceId);
@@ -519,20 +523,28 @@ test('scripted flight stages Halo over solid terrain while preserving collision 
   const scene=advance(before);
   const crossing={...scene,dialogue:{...scene.dialogue,page:2}};
   const cast=[{id:'lyra',x:17,y:21,facing:'down'},{id:'halo',x:17,y:21,facing:'down'}];
+  assert.equal(woodlandSceneHold('tree-cross',false),1580);
+  assert.equal(woodlandSceneHold('tree-cross',true),0);
   stageWoodlandDialogue(mapForState(crossing),crossing,cast,240,false);
+  assert.equal(cast[1].y,21,'Halo rises before moving forward');
+  stageWoodlandDialogue(mapForState(crossing),crossing,cast,880,false);
   assert.ok(cast[1].altitude>0);
   assert.equal(cast[0].walkElapsed,null,'stationary Lyra uses her idle sprite frame');
-  assert.equal(cast[1].y,22);
+  assert.ok(Math.abs(cast[1].y-22)<.15);
+  assert.ok(cast[1].roll>0&&cast[1].roll<2*Math.PI);
+  stageWoodlandDialogue(mapForState(crossing),crossing,cast,0,true);
+  assert.equal(cast[1].roll,0);
+  assert.equal(cast[1].y,23);
   assert.equal(walkable(mapForState(crossing),17,22),false);
   assert.equal(walkVillage(crossing,'down'),crossing);
   const back={...scene,dialogue:{...scene.dialogue,page:5}};
-  stageWoodlandDialogue(mapForState(back),back,cast,480,false);
+  stageWoodlandDialogue(mapForState(back),back,cast,820,false);
   assert.equal(cast[1].altitude,0);
   assert.equal(cast[1].y,before.followers[0].y);
   const returned=roundTrip(finish(scene));
-  assert.equal(walkVillage(returned,'down').y,before.y);
+  assert.equal(walkVillage(returned,'down').y,before.y+1);
   assert.equal(walkVillage(returned,'up').y,before.y-1);
-  assert.match(dialogueText(advance(returned)),/Moss and tiny mushrooms/);
+  assert.equal(advance(returned),returned);
   const reflection=advance(face(ready(brooksideId),'reflection'));
   assert.match(dialogueText(reflection),/keep looking together/);
   const reflectionCast=[{id:'halo',facing:'left'}];

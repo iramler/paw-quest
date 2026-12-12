@@ -188,8 +188,13 @@ export function woodlandDecorations(map) {
   return props;
 }
 
-export function woodlandProps(map) {
+export function woodlandProps(map,treeSlide=0) {
   const props=[...woodlandDecorations(map)];
+  if(map.fallenTree){
+    const slide=map.fallenTreeCleared?1:treeSlide;
+    const x=map.fallenTree.x-4.05*slide, y=map.fallenTree.y+.24*slide;
+    props.push({x,y,depth:y+.83,woodlandProp:{kind:'trunk',roll:-.16*slide}});
+  }
   for(const point of map.inspections.filter(point=>point.kind==='damaged-trees')){
     const {x,y}=point;
     props.push({art:'oak',x:x-.54,y:y-1.63,w:1.85,h:2.57,depth:y+.68});
@@ -206,11 +211,7 @@ export function woodlandProps(map) {
     else if(kind==='tent')props.push({x,y,w:3,h:3,depth:y+2.86,woodlandProp:point});
     else if(kind==='map-table')props.push({x,y,w:2,h:1,depth:y+.85,woodlandProp:point});
     else if(kind==='rock')props.push({art:'crag',x:x-.31,y:y-.37,w:1.62,h:1.23,depth:y+.87});
-    else if(kind==='tree')props.push(
-      {x,y,depth:y+.83,woodlandProp:{kind:'trunk'}},
-      {art:'fallen-log',x:x+.03,y:y-.27,w:2.65,h:1.30,depth:y+.88},
-    );
-    else props.push({x,y,depth:y+.86,woodlandProp:point});
+    else if(kind!=='tree')props.push({x,y,depth:y+.86,woodlandProp:point});
   }
   return props;
 }
@@ -394,7 +395,11 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile) {
     }
     if(picked)ellipse(ctx,cx+tile*.07,cy+tile*.07,tile*.15,tile*.035,'#b7a478');
   } else if(point.kind==='trunk'){
-    const width=4.75*tile;
+    const width=5.25*tile;
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(point.roll);
+    ctx.translate(-cx,-cy);
     ellipse(ctx,cx,cy+tile*.22,width*.5,tile*.20,'#343d2c62');
     for(const [offset,lineWidth,color] of [[0,.61,'#604332'],[-.05,.42,'#805b3f'],[-.14,.13,'#a27a51']]){
       ctx.beginPath();
@@ -408,6 +413,7 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile) {
     for(const [dx,dy] of [[-.9,-.11],[-.32,-.22],[.18,-.13],[1.4,-.12]]){
       ellipse(ctx,cx+dx*tile,cy+dy*tile,tile*.29,tile*.085,'#7a934c');
     }
+    ctx.restore();
   } else if(point.kind==='stone'){
     const dialogue=state.dialogue;
     if(dialogue?.woodlandScene?.id==='spiritstone'&&dialogue.lines.slice(0,dialogue.page+1)
