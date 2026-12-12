@@ -1,0 +1,58 @@
+character,character_id,expression,asset,fallback,native_px,alpha_under_255_pct,mean_Y,center_half_mean_Y,median_hsv_s,left_0_2pct_median_rgb,left_8_10pct_median_rgb,left_edge_strongest_transition_x_px,left_edge_transition_delta_Y,corner_rgb_tl_tr_bl_br
+Lyra,lyra,annoyed,assets/dialogue/lyra/annoyed.png,False,304x396,0.0,0.2664,0.4083,0.5605,#28142b,#281324,7,0.4377,#28142b #28142b #28142b #28142b
+Lyra,lyra,confused,assets/dialogue/lyra/confused.png,False,304x396,0.0,0.2496,0.4235,0.5625,#28142b,#251122,20,-0.3729,#28142b #28142b #28142b #28142b
+Lyra,lyra,determined,assets/dialogue/lyra/determined.png,False,304x396,0.0,0.26,0.3981,0.5588,#28142b,#2a1426,6,0.4401,#28142b #28142b #28142b #28142b
+Lyra,lyra,excited,assets/dialogue/lyra/excited.png,False,304x396,0.0,0.2528,0.4124,0.561,#28142b,#281324,19,-0.5493,#28142b #28142b #28142b #28142b
+Lyra,lyra,happy,assets/dialogue/lyra/happy.png,False,304x396,0.0,0.2547,0.4224,0.561,#28142b,#251122,17,-0.5387,#28142b #28142b #28142b #28142b
+Lyra,lyra,mischievous,assets/dialogue/lyra/mischievous.png,False,304x396,0.0,0.2672,0.4087,0.5647,#281424,#2a1427,19,-0.6364,#28142b #28142b #28142b #28142b
+Lyra,lyra,neutral,assets/dialogue/lyra/neutral.png,True,304x396,0.0,0.2566,0.4136,0.5614,#7f4e19,#2b142a,15,-0.5507,#28142b #28142b #28142b #28142b
+Lyra,lyra,sad,assets/dialogue/lyra/sad.png,False,304x396,0.0,0.2304,0.3836,0.5625,#28142b,#281323,7,0.4003,#28142b #28142b #28142b #28142b
+Lyra,lyra,surprised,assets/dialogue/lyra/surprised.png,False,304x396,0.0,0.2522,0.4263,0.5652,#28142b,#2c1529,18,-0.4912,#28142b #28142b #28142b #28142b
+Lyra,lyra,worried,assets/dialogue/lyra/worried.png,False,304x396,0.0,0.2672,0.4272,0.5591,#281422,#2a1427,17,-0.5002,#28142b #28142b #28142b #28142b
+Halo,halo,concerned,assets/dialogue/halo/concerned.png,False,304x396,0.0,0.1851,0.2253,0.5482,#de8611,#32172e,14,-0.3972,#211525 #211525 #211525 #211525
+Halo,halo,determined,assets/dialogue/halo/determined.png,False,304x396,0.0,0.1824,0.2238,0.5526,#e58512,#31162d,14,-0.4518,#211525 #211525 #211525 #211525
+Halo,halo,excited,assets/dialogue/halo/excited.png,False,304x396,0.0,0.1882,0.2322,0.551,#e28510,#31162d,14,-0.4229,#211525 #211525 #211525 #211525
+Halo,halo,happy,assets/dialogue/halo/happy.png,False,304x396,0.0,0.1876,0.232,0.551,#e18412,#32172e,14,-0.411,#211525 #211525 #211525 #211525
+Halo,halo,neutral,assets/dialogue/halo/neutral.png,True,304x396,0.0,0.1809,0.2258,0.55,#b4640f,#30162d,15,-0.4137,#211525 #211525 #211525 #211525
+Halo,halo,sleepy,assets/dialogue/halo/sleepy.png,False,304x396,0.0,0.1932,0.2336,0.5517,#e48a11,#32172e,14,-0.4101,#211525 #211525 #211525 #211525
+Halo,halo,surprised,assets/dialogue/halo/surprised.png,False,304x396,0.0,0.1859,0.2233,0.5526,#bd6a10,#30162d,15,-0.4437,#211525 #211525 #211525 #211525
+Halo,halo,worried,assets/dialogue/halo/worried.png,False,304x396,0.0,0.186,0.2268,0.5526,#e18312,#30162c,14,-0.4243,#211525 #211525 #211525 #211525
+Angel,angel,concerned,assets/dialogue/angel/concerned.png,False,304x396,0.0,0.2208,0.3468,0.5143,#dc8007,#3d1e33,8,0.4908,#231123 #231123 #231123 #231123
+Angel,angel,determined,assets/dialogue/angel/determined.png,False,304x396,0.0,0.2183,0.3449,0.5143,#e48809,#3b1d31,9,-0.4147,#231123 #231123 #231123 #231123
+Angel,angel,excited,assets/dialogue/angel/excited.png,False,304x396,0.0,0.2254,0.3489,0.5143,#e18608,#3d1e33,9,-0.4506,#231123 #231123 #231123 #231123
+Angel,angel,happy,assets/dialogue/angel/happy.png,False,304x396,0.0,0.2263,0.3564,0.5143,#e08107,#3a1d31,8,0.4844,#231123 #231123 #231123 #231123
+Angel,angel,neutral,assets/dialogue/angel/neutral.png,True,304x396,0.0,0.2176,0.3489,0.5143,#da7708,#3d1e33,9,0.4571,#231123 #231123 #231123 #231123
+Angel,angel,sleepy,assets/dialogue/angel/sleepy.png,False,304x396,0.0,0.2287,0.3614,0.5143,#e38808,#3d1e33,8,0.4484,#231123 #231123 #231123 #231123
+Angel,angel,surprised,assets/dialogue/angel/surprised.png,False,304x396,0.0,0.2214,0.3394,0.5143,#df7c09,#3a1d32,9,0.46,#231123 #231123 #231123 #231123
+Angel,angel,worried,assets/dialogue/angel/worried.png,False,304x396,0.0,0.2219,0.3471,0.5143,#e68808,#3b1d31,14,-0.4843,#231123 #231123 #231123 #231123
+Mom,mother,delighted,assets/dialogue/mother/delighted.png,False,304x396,0.0,0.2143,0.3646,0.5816,#512c25,#3c1c28,8,-0.3793,#301924 #4e2822 #53261f #602c1e
+Mom,mother,neutral,assets/dialogue/mother/neutral.png,True,304x396,0.0,0.2132,0.3732,0.5769,#512c25,#3c1b28,8,-0.3795,#3c2024 #5a2f22 #4b231c #4f1f19
+Mom,mother,serious_firm,assets/dialogue/mother/serious_firm.png,False,304x396,0.0,0.219,0.3814,0.5789,#482625,#3c1c28,8,-0.3793,#714025 #8b5527 #391b17 #4f251a
+Mom,mother,surprised_curious,assets/dialogue/mother/surprised_curious.png,False,304x396,0.0,0.217,0.3775,0.5816,#512c25,#3b1b27,8,-0.3791,#572b1e #8e5628 #3c201a #56251a
+Mom,mother,warm_proud,assets/dialogue/mother/warm_proud.png,False,304x396,0.0,0.2198,0.3898,0.578,#512c25,#3c1b28,8,-0.3796,#381e24 #482223 #532421 #5f2921
+Mom,mother,worried_sad,assets/dialogue/mother/worried_sad.png,False,304x396,0.0,0.2151,0.3693,0.58,#4a2725,#3c1c28,8,-0.3791,#5d3521 #75472e #452118 #58261b
+Dad,father,neutral,assets/dialogue/father/neutral.png,True,304x396,0.0,0.1733,0.2609,0.7123,#522d2c,#411e2e,8,-0.3762,#311925 #371b27 #a4684a #271916
+Dad,father,playful,assets/dialogue/father/playful.png,False,304x396,0.0,0.1688,0.2616,0.6857,#532d30,#482132,8,-0.3738,#311824 #331a27 #d08a5d #bb8158
+Dad,father,serious_firm,assets/dialogue/father/serious_firm.png,False,304x396,0.0,0.1741,0.2688,0.7,#522d2f,#421f2f,8,-0.3749,#311828 #371d2b #c17e54 #483b2c
+Dad,father,surprised_curious,assets/dialogue/father/surprised_curious.png,False,304x396,0.0,0.18,0.2648,0.7103,#522d2e,#452030,8,-0.3755,#311827 #341a29 #cd895c #211a17
+Dad,father,warm_proud,assets/dialogue/father/warm_proud.png,False,304x396,0.0,0.1794,0.2718,0.7244,#522d2c,#421f2d,8,-0.3766,#301924 #361b28 #a66948 #281e19
+Dad,father,worried,assets/dialogue/father/worried.png,False,304x396,0.0,0.1785,0.2689,0.7018,#532d2e,#46202f,8,-0.3754,#311927 #341a28 #b6744d #cf8c5e
+Elder Whiskerpaw,elder,amused,assets/dialogue/elder/amused.png,False,458x493,0.0,0.2361,0.3212,0.551,#f9c359,#cb907e,9,-0.5172,#412231 #412130 #402131 #3f212f
+Elder Whiskerpaw,elder,concerned_serious,assets/dialogue/elder/concerned_serious.png,False,458x506,0.0,0.238,0.3287,0.5556,#f9c25b,#ce927f,9,-0.4729,#422231 #3f212f #3f2130 #3e212f
+Elder Whiskerpaw,elder,neutral,assets/dialogue/elder/neutral.png,True,457x493,0.0,0.2386,0.3228,0.552,#fbc256,#c18576,9,-0.6352,#412231 #422231 #402130 #412130
+Elder Whiskerpaw,elder,surprised,assets/dialogue/elder/surprised.png,False,457x506,0.0,0.2444,0.324,0.5397,#fcc357,#cd9280,9,-0.6736,#412231 #422231 #3d1f2f #3e2030
+Elder Whiskerpaw,elder,thoughtful,assets/dialogue/elder/thoughtful.png,False,456x506,0.0,0.2351,0.3238,0.5408,#fbc55b,#c78a78,8,-0.4832,#422231 #422331 #3e1f2f #3e1f2f
+Elder Whiskerpaw,elder,warm_proud,assets/dialogue/elder/warm_proud.png,False,456x493,0.0,0.2388,0.3378,0.5625,#fbc257,#d19882,8,-0.4433,#422231 #412231 #412230 #402230
+Buck,buck,concerned_serious,assets/dialogue/buck/concerned_serious.png,False,304x396,0.0,0.1115,0.1876,0.5417,#42222a,#30162a,8,-0.3842,#30162a #30162a #30162a #30162a
+Buck,buck,focused_determined,assets/dialogue/buck/focused_determined.png,False,304x396,0.0,0.1114,0.1869,0.5417,#42222a,#30162a,8,-0.3842,#30162a #30162a #30162a #30162a
+Buck,buck,friendly_amused,assets/dialogue/buck/friendly_amused.png,False,304x396,0.0,0.1104,0.1839,0.5417,#42222a,#30162a,8,-0.3842,#30162a #30162a #30162a #30162a
+Buck,buck,neutral,assets/dialogue/buck/neutral.png,True,304x396,0.0,0.1129,0.186,0.5417,#42222a,#30162a,8,-0.3842,#30162a #30162a #30162a #30162a
+Buck,buck,proud_approving,assets/dialogue/buck/proud_approving.png,False,304x396,0.0,0.1171,0.1989,0.5417,#42222a,#30162a,8,-0.3842,#30162a #30162a #30162a #30162a
+Buck,buck,surprised,assets/dialogue/buck/surprised.png,False,304x396,0.0,0.1174,0.2057,0.5417,#42222a,#30162a,8,-0.3842,#30162a #30162a #30162a #30162a
+Corrupted Gaunt,gaunt_corrupted,defensive,assets/dialogue/gaunt_corrupted/defensive.png,True,304x396,0.0,0.1201,0.1549,0.4157,#17080c,#2c1523,12,0.5068,#1d121e #1d121e #1d121e #1d121e
+Corrupted Gaunt,gaunt_corrupted,frantic,assets/dialogue/gaunt_corrupted/frantic.png,False,304x396,0.0,0.1218,0.1575,0.4189,#1b0a0d,#2d1523,13,-0.4632,#1d121e #1d121e #1d121e #1d121e
+Corrupted Gaunt,gaunt_corrupted,pained,assets/dialogue/gaunt_corrupted/pained.png,False,304x396,0.0,0.1106,0.1365,0.41,#1a090d,#2b1422,13,-0.4516,#1d121e #1d121e #1d121e #1d121e
+Purified Gaunt,gaunt_purified,confused,assets/dialogue/gaunt_purified/confused.png,False,304x396,0.0,0.2202,0.2877,0.375,#1e121c,#66476c,13,0.5373,#1e1420 #1e1420 #1e1420 #1e1420
+Purified Gaunt,gaunt_purified,neutral,assets/dialogue/gaunt_purified/neutral.png,True,304x396,0.0,0.2382,0.2903,0.375,#1e121d,#2d1423,15,-0.4357,#1e1420 #1e1420 #1e1420 #1e1420
+Purified Gaunt,gaunt_purified,remorseful,assets/dialogue/gaunt_purified/remorseful.png,False,304x396,0.0,0.2215,0.2487,0.375,#1e111c,#432d4b,13,0.5537,#1e1420 #1e1420 #1e1420 #1e1420
+Purified Gaunt,gaunt_purified,somber,assets/dialogue/gaunt_purified/somber.png,False,304x396,0.0,0.2284,0.2637,0.375,#1e111c,#482e52,13,0.5492,#1e1420 #1e1420 #1e1420 #1e1420
