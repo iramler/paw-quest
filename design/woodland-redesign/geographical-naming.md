@@ -1,0 +1,3 @@
+# Geographical naming
+
+Approved December 10, 2026: rename the settlement to **Willowbrook Village** in the redesigned Chapter 1. The waterway along its western side is **Willow Brook** (two words). Use Willowbrook Village in formal map labels, location titles, signs and journal entries; informal dialogue may still use Willowbrook. Willowbrook Woodland remains the working regional name. Do not assume the woodland streams are the same watercourse until the regional watershed is finalized. Preserve internal map IDs, existing save compatibility where applicable, and the original `/willowbrook/` playable deployment. Apply display-name changes to the redesigned version only; no runtime changes in this design archive.

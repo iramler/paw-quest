@@ -1,0 +1,272 @@
+{
+  "draft": 2,
+  "width": 34,
+  "height": 32,
+  "coordinate_system": "zero-based x,y; origin upper left",
+  "zones": {
+    "#": "wall",
+    "E": "Entrance Cavern",
+    "I": "Inner Cavern",
+    "R": "Recovery Spring",
+    "S": "Shrine Alcove",
+    "F": "Final Approach",
+    "B": "Gaunt’s Chamber"
+  },
+  "grid": [
+    "##################################",
+    "##################################",
+    "#############BBBBBBBBB############",
+    "##########BBBBBBBBBBBBBBB#########",
+    "#########BBBBBBBBBBBBBBBBB########",
+    "#########BBBBBBBBBBBBBBBBBB#######",
+    "##########BBBBBBBBBBBBBBBBB#######",
+    "##########BBBBBBBBBBBBBBB#########",
+    "############BBBBBBBBBBBB##########",
+    "##############BBBBBBBBB###########",
+    "#################BBBBB############",
+    "##################FFF#############",
+    "##################FFF#############",
+    "###RRRR##########FFF##############",
+    "##RRRRRR########FFF###############",
+    "#RRRRRRR#######FFFF########SSSS###",
+    "#RRRRRRR####IIIIIIIIII####SSSSSS##",
+    "##RRRRRR###IIIIIIIIIIII###SSSSSSS#",
+    "###RRRRRR#IIIIIIIIIIIIII##SSSSSSS#",
+    "######RRRRIIIIIIIIIIIIII#SSSSSSS##",
+    "#######RRRRIIIIIIIIIIIIISSSSSS####",
+    "############IIIIIIIIII#SSS########",
+    "#############IIIIIII##############",
+    "#############IIII#################",
+    "############IIII##################",
+    "##########EEEEEEE#################",
+    "########EEEEEEEEEE################",
+    "########EEEEEEEEEE################",
+    "#########EEEEEEEE#################",
+    "##########EEEEEE##################",
+    "###########EEE####################",
+    "###########EEE####################"
+  ],
+  "blocking_objects": {
+    "water": [
+      [
+        3,
+        14
+      ],
+      [
+        4,
+        14
+      ],
+      [
+        3,
+        15
+      ],
+      [
+        4,
+        15
+      ],
+      [
+        5,
+        15
+      ],
+      [
+        3,
+        16
+      ],
+      [
+        4,
+        16
+      ],
+      [
+        5,
+        16
+      ],
+      [
+        4,
+        17
+      ]
+    ],
+    "shrine": [
+      [
+        29,
+        16
+      ],
+      [
+        30,
+        16
+      ],
+      [
+        29,
+        17
+      ],
+      [
+        30,
+        17
+      ]
+    ],
+    "belongings": [
+      [
+        12,
+        17
+      ],
+      [
+        13,
+        17
+      ],
+      [
+        12,
+        18
+      ]
+    ],
+    "ledge": [
+      [
+        14,
+        2
+      ],
+      [
+        15,
+        2
+      ],
+      [
+        16,
+        2
+      ],
+      [
+        17,
+        2
+      ],
+      [
+        18,
+        2
+      ],
+      [
+        19,
+        2
+      ],
+      [
+        20,
+        2
+      ]
+    ],
+    "entrance_props": [
+      [
+        9,
+        27
+      ],
+      [
+        16,
+        26
+      ]
+    ],
+    "rock_formations": [
+      [
+        10,
+        4
+      ],
+      [
+        25,
+        5
+      ],
+      [
+        23,
+        8
+      ],
+      [
+        21,
+        17
+      ],
+      [
+        20,
+        21
+      ],
+      [
+        3,
+        13
+      ],
+      [
+        32,
+        17
+      ],
+      [
+        15,
+        28
+      ]
+    ]
+  },
+  "markers": {
+    "exit": [
+      12,
+      31
+    ],
+    "arrival_scene": [
+      12,
+      28
+    ],
+    "living_area": [
+      13,
+      18
+    ],
+    "spring_scene": [
+      8,
+      19
+    ],
+    "spring_interact": [
+      6,
+      16
+    ],
+    "shrine_scene": [
+      25,
+      20
+    ],
+    "shrine_interact": [
+      28,
+      17
+    ],
+    "angel_cry": [
+      18,
+      13
+    ],
+    "boss_trigger": [
+      19,
+      10
+    ],
+    "gaunt": [
+      17,
+      4
+    ],
+    "angel": [
+      20,
+      5
+    ],
+    "post_gaunt_interact": [
+      17,
+      5
+    ]
+  },
+  "music_before": {
+    "E": "light",
+    "I": "light",
+    "R": "original",
+    "S": "high",
+    "F": "light",
+    "B": "medium"
+  },
+  "music_after": {
+    "E": "original",
+    "I": "original",
+    "R": "original",
+    "S": "light",
+    "F": "original",
+    "B": "original"
+  },
+  "regular_encounters": false,
+  "treasure_chests": false,
+  "elevation_levels": 1,
+  "validation": {
+    "walkable_tiles": 319,
+    "reachable_tiles": 319,
+    "both_branches_reachable_before_cry": true,
+    "cry_cross_section_blocks_boss_access": true,
+    "boss_cross_section_blocks_chamber_access": true
+  },
+  "trigger_note": "Mandatory arrival, cry and boss scenes use full-width passage or zone-entry triggers. Optional spring and shrine scenes use zone entry; markers are staging anchors. Cry cross-section y=13 x=17..19; boss entrance cross-section y=10 x=17..21. Music transitions follow zones with crossfades. No regular encounters in any state."
+}
