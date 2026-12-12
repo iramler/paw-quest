@@ -1,3 +1,4 @@
+import {caveMusicAt} from './gaunt-cave-redesign.js';
 import {deepWoodlandId,rockyFoothillsId,woodlandEdition} from './woodland-phase1.js';
 
 // Only approved gameplay recordings belong in this manifest.
@@ -7,6 +8,7 @@ const track = (filename,options) => ({
 });
 export const titleMusic='title';
 const woodlandTrack=(variant='')=>track('forest_beneath_the_canopy'+variant,{syncGroup:'woodland_canopy',gapless:true});
+const caveTrack=filename=>track(filename,{syncGroup:'redesigned_cave',gapless:true});
 export const musicTracks = {
   [titleMusic]:track('title_small_paws_great_adventures'),
   willowbrook:track('willowbrook_a_place_called_home'),
@@ -17,6 +19,10 @@ export const musicTracks = {
   woodland_high:woodlandTrack('_corruption_high'),
   cave:track('cave_secrets_of_the_deep',{syncGroup:'gaunts_cave'}),
   gaunt:track('cave_secrets_of_the_deep_medium',{syncGroup:'gaunts_cave'}),
+  cave_original:caveTrack('cave_secrets_of_the_deep'),
+  cave_light:caveTrack('cave_secrets_of_the_deep_light'),
+  cave_medium:caveTrack('cave_secrets_of_the_deep_medium'),
+  cave_high:caveTrack('cave_secrets_of_the_deep_high'),
 };
 
 const locationMusic = {
@@ -27,6 +33,10 @@ const environmentMusic = {forest:'forest',cave:'cave',gaunts_cave:'cave',woodlan
 
 export function explorationMusic(state,map) {
   if (!state) return null;
+  if(map?.caveLayout){
+    const variant=caveMusicAt(state.x,state.y,state.radiantUnlocked)??'original';
+    return 'cave_'+variant;
+  }
   // The boss engine exposes radiantUnlocked on purification. The cave room
   // can pass the live battle result, or its saved completion, to this selector.
   if (state.mapId==='gaunt_room' || map?.musicRegion==='gaunt_room') {

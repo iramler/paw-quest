@@ -1,4 +1,5 @@
-import {caveSpring,caveSpringCheckpoint} from '../data/gaunt-cave.js';
+import {caveSpring,caveSpringCheckpoint,redesignedCaveId} from '../data/gaunt-cave.js';
+import {redesignedSpringCheckpoint} from '../data/gaunt-cave-redesign.js';
 import {hollowId,hollowSpring,phaseOneMaps} from '../data/woodland-phase1.js';
 import {mapsForEdition} from '../data/game-editions.js';
 import {startPartyBattle} from './party-battle.js';
@@ -120,8 +121,9 @@ export function finishEncounter(state,battle,guardId) {
 export function recoverAtSpring(state,id=springId) {
   if (!Object.hasOwn(springCheckpoints,id)||id===hollowSpring&&state.mapId!==hollowId||springAppearance(state,id)!=='spring') return state;
   const fraction=state.difficulty==='easy'?1:.5;
+  const checkpoint=id===caveSpring&&state.mapId===redesignedCaveId?redesignedSpringCheckpoint:springCheckpoints[id];
   return {
-    ...state,checkpoint:{...springCheckpoints[id]},
+    ...state,checkpoint:{...checkpoint},
     springs:state.difficulty==='normal'?{...state.springs,[id]:true}:state.springs,
     party:state.party.map(hero=>({...hero,hp:heal(hero.hp,hero.stats.hp,fraction),mp:heal(hero.mp,hero.stats.mp,fraction)})),
   };

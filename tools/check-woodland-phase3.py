@@ -127,12 +127,12 @@ def main_route(browser, errors):
     page.keyboard.press('ArrowRight')
     expect(page.locator('#location')).to_contain_text('Gaunt’s Cave')
     assert storage(page,NORMAL)['game']['encounter']['zone']=='gaunts_cave'
-    page.keyboard.press('ArrowLeft')
+    page.keyboard.press('ArrowDown')
     expect(page.locator('#location')).to_have_text('Rocky Foothills')
     assert storage(page,NORMAL)['game']['elevation']==2
 
     enter(page,'cave-return')
-    page.keyboard.press('ArrowLeft')
+    page.keyboard.press('ArrowDown')
     expect(page.locator('#location')).to_have_text('Rocky Foothills')
     expect_music(page,'forest_beneath_the_canopy.mp3')
     assert 'forest_beneath_the_canopy_corruption_medium.mp3' not in page.evaluate('canopyRequests')

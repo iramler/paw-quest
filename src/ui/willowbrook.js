@@ -17,8 +17,9 @@ import {encounterIntros} from '../data/encounter-intros.js';
 import {encounterPose,planEncounterIntro} from './encounter-intro.js';
 import {decodeImage,observeCanvasResolution} from './canvas-resolution.js';
 import {chapterObjective,finishStoryBattle,reportedToElder} from '../engine/chapter-finale.js';
-import {paintStoryFade,stageBedtime,stageFinale} from './chapter-finale-art.js';
-import {caveTreasure,caveZone} from '../data/gaunt-cave.js';
+import {paintStoryFade,stageBedtime,stageCaveCry,stageFinale} from './chapter-finale-art.js';
+import {caveTreasure,caveZone,redesignedCaveId} from '../data/gaunt-cave.js';
+import {caveAreaAt,caveAreaNames} from '../data/gaunt-cave-redesign.js';
 import {advanceAmbient,discoveryPose,residentPose} from './willowbrook-staging.js';
 import {scripts} from '../data/willowbrook-dialogue.js';
 import {currentDialoguePage} from '../data/dialogue.js';
@@ -124,6 +125,12 @@ const audio=createAudioManager({tracks:{...musicTracks,...encounterMusicTracks,.
 const openingAudio=createOpeningAudio(audio);
 const synth=createBattleSynth(audio);
 const battleSounds=createBattleSound(synth);
+function syncLocation() {
+  const map=activeMaps[state.mapId];
+  const area=map.caveLayout&&caveAreaNames[caveAreaAt(state.x,state.y)];
+  byId('location').textContent=area?map.name+' · '+area:map.name;
+}
+
 function syncMusic() {
   if(!state){
     audio.setExploration(comparisonPage?'willowbrook':titleMusic);
@@ -224,7 +231,7 @@ function enterGame(nextState) {
   scene='play';
   panel.hidden=true;
   byId('chapter-title').hidden=true;
-  byId('location').textContent=maps[state.mapId].name;
+  syncLocation();
   syncMusic();
   renderDialogue();
 }
@@ -602,9 +609,22 @@ function playtestMenu(){
     else enterGame(next);
   },form);
   if(edition){
+    const caveOptions=row(), difficulty=document.createElement('select'), resources=document.createElement('select');
+    for(const [control,title,options] of [
+      [difficulty,'Cave fixture difficulty',[['normal','Normal'],['easy','Easy'],['hard','Hard']]],
+      [resources,'Cave fixture resources',[['full','Full'],['low','25% HP and MP'],['empty','1 HP, 0 MP']]],
+    ]){
+      const label=document.createElement('label');
+      label.append(title+' ',control);
+      for(const [value,text] of options)control.add(new Option(text,value));
+      caveOptions.append(label);
+    }
+    difficulty.value=state?.difficulty??'normal';
     for(const [key,label] of woodlandPlaytestStates)button(label,()=>{
       recentBattle=null;
-      loadGame(woodlandPlaytestFixture(data,key,level.valueAsNumber));
+      loadGame(woodlandPlaytestFixture(data,key,level.valueAsNumber,{
+        difficulty:difficulty.value,resources:resources.value,
+      }));
     });
     for(const id of Object.keys(woodlandDestinations))button('Go to '+maps[id].name,()=>{
       const original=state&&(state.quest==='ready'||!maps[id].zone)?state:current();
@@ -733,7 +753,7 @@ function renderDialogue() {
   const upgrade=enhancementCue(effect);
   if (upgrade) dialogueHold=enhancementDuration(upgrade.phase,reducedMotion.matches);
   if(lastDialogue.woodlandScene)dialogueHold=Math.max(dialogueHold,woodlandSceneHold(effect,reducedMotion.matches));
-  if (['halo-approach','purify-charge','purify-strike','angel-joins'].includes(effect)&&!reducedMotion.matches) dialogueHold=390;
+  if (['halo-approach','purify-charge','purify-strike','angel-joins','cave-cry-check','cave-cry-forward'].includes(effect)&&!reducedMotion.matches) dialogueHold=390;
   if (['buck-step','recovery-dark','recovery-gold','recovery-wake'].includes(effect)&&!reducedMotion.matches)dialogueHold=390;
   if(effect==='recruited'&&state.party.some(hero=>hero.id==='halo'))openingAudio.play('recruit');
   if(upgrade?.phase==='award'&&upgrade.id!=='heartstone') {
@@ -1098,6 +1118,7 @@ function frame(now) {
     walkStarted=state.x!==previous.x||state.y!==previous.y?(walkStarted??now):null;
     started=now;
     delay=state.scriptedEvent?movementDelay('walk'):movementDelay(settings.movement);
+    if(state.mapId===redesignedCaveId){syncLocation();syncMusic();}
     if(!state.scriptedEvent){clearMovement();renderDialogue();}
   }
   if(scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&state.encounter.deferred&&!document.hidden){
@@ -1119,7 +1140,7 @@ function frame(now) {
         walkStarted=null;
         previous=state;
         syncMusic();
-        byId('location').textContent=maps[state.mapId].name;
+        syncLocation();
         if (state.chapterTitle) {
           releaseIntro=chapterSceneTracks.introduction?audio.override(chapterSceneTracks.introduction):undefined;
           byId('chapter-title').hidden=false;
@@ -1129,6 +1150,10 @@ function frame(now) {
         } else save('auto');
       } else if (previous.x!==state.x||previous.y!==state.y) {
         walkStarted??=now;
+        if(state.mapId===redesignedCaveId&&caveAreaAt(previous.x,previous.y)!==caveAreaAt(state.x,state.y)){
+          syncLocation();
+          syncMusic();
+        }
       } else {
         walkStarted=null;
       }
@@ -1230,6 +1255,7 @@ function frame(now) {
     cast.push({x:pose.x,y:pose.y,approach:pose,image:approachImages[plan.enemy]});
   }
   stageFinale(map,current,cast,effect,beat);
+  stageCaveCry(current,cast,beat);
   stageBedtime(current,cast,beat);
   stageWoodlandDialogue(map,current,cast,dialogueElapsed,reducedMotion.matches);
   const reveal=state?.chapterTitle?1:0;
@@ -1278,7 +1304,7 @@ function startBattle(encounter,guardId,options,restore) {
   const encounterId=encounter.soundtrack??(options?.bossStory?'gaunt':guardId);
   mountBattle({...begun,guardId,encounterId},restore);
 }
-function mountBattle({battle,rng,guardId,encounterId},restore,resume) {
+function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion},restore,resume) {
   battlePadArmed=false;
   show('battle');
   panel.hidden=true;
@@ -1298,7 +1324,7 @@ function mountBattle({battle,rng,guardId,encounterId},restore,resume) {
       read:readBattleContinuation,
       save:(snapshot,expected)=>{
         const game={...state,playtime:playtime.snapshot()};
-        const raw=encodeBattleContinuation({game,guardId,encounterId,...snapshot});
+        const raw=encodeBattleContinuation({game,guardId,encounterId,legacyCaveRegion,...snapshot});
         decodeBattleContinuation(raw,data,saveOptions);
         return battleStore.save(raw,expected);
       },

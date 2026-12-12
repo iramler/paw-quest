@@ -40,7 +40,7 @@ The [battle audio specification](battle-audio.md) records the approved result re
 
 The approved Beneath the Canopy — High Corruption recording is registered for future use and has no Chapter 1 assignment. The [woodland corruption manifest](../assets/audio/woodland-corruption-manifest.json) records the supplied masters.
 
-Beyond the Brook and the Light and High Corruption cave arrangements remain in the [reference directory](../assets/audio/reference/), outside runtime selection. Unused title and combat alternatives from the workshop, including Beyond the Familiar, Nimble Courage and Against the Shadows, are reserved for potential future use. They have no assigned chapters or encounters. The approved soundtrack bundle contains the selected five recordings.
+Beyond the Brook remains in the [reference directory](../assets/audio/reference/). The two additional Secrets of the Deep arrangements are assigned to the redesigned cave. The Light master previously had the suffix `_corrupted`. Both masters match the approved recordings byte for byte. Unused title and combat alternatives from the workshop, including Beyond the Familiar, Nimble Courage and Against the Shadows, are reserved for potential future use. They have no assigned chapters or encounters. The approved soundtrack bundle contains the selected five recordings.
 
 Dedicated Chapter 1 introduction music, character motifs, additional exploration effects and expressive wibble sounds remain separate decisions. The first-departure Chapter 1 card continues the environmental track. The existing scripted recruitment, enhancement and encounter cues use the shared effects channel.
 
@@ -49,3 +49,14 @@ Dedicated Chapter 1 introduction music, character motifs, additional exploration
 The five soundtrack tracks are copied byte-for-byte from the approved ZIP. [The audio regression tests](../tests/audio-manager.test.js) record their SHA-256 checksums and test title continuity, encounter routing, boss phase timing, retry, returns and asset failure fallback.
 
 Listen to the title and ordinary battle loop joins, the encounter cue against each arrangement, the main-to-frantic change at different musical positions, and the results-to-exploration mix. Repeat on desktop and a physical phone or tablet with backgrounding and resumption. Browser stream startup, seek precision and native MP3 loop joins can vary by device. Any proposed loop-point or recording change requires listening and review.
+
+## Redesigned cave exploration
+
+| Area | Before purification | After purification |
+|---|---|---|
+| Entrance Cavern, Inner Cavern and Final Approach | [Light](../assets/audio/cave_secrets_of_the_deep_light.mp3) | Original |
+| Shrine Alcove | [High](../assets/audio/cave_secrets_of_the_deep_high.mp3) | Light |
+| Recovery Spring | Original | Original |
+| Gaunt’s Chamber | Medium | Original |
+
+A synchronized Secrets of the Deep group crossfades the four decoded recordings on movement and picks the appropriate zone on reload. The spring retains its Original arrangement. The Gaunt battle and results overrides keep their [established order](battle-audio.md).

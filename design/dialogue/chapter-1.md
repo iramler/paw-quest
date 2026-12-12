@@ -2,6 +2,10 @@
 
 Approved Willowbrook script, 2026-11-30. See [chapter specification](../chapter-1.md). Scenes 01–05 supersede earlier draft opening dialogue and recruitment staging. Later scenes remain draft. Halo and Angel communicate nonverbally through wibbles and movement.
 
+## Redesigned cave sequence
+
+The redesigned edition adds an automatic arrival, optional examination of Gaunt’s belongings, optional first visits to the spring and shrine, and the mandatory distressed wibble in the Final Approach. Crossing into Gaunt’s Chamber begins the established confrontation and battle. The original edition keeps its deliberate confrontation. The approved cave text lives in [Gaunt’s Cave](../woodland-redesign/gaunts-cave.md) and the [ancient shrine](../woodland-redesign/ancient-shrine.md). See the [implemented shrine ordering and flags](../woodland-phase-4-implementation.md#narrative-and-observations). The existing fight, purification, escort, report, homecoming and bedtime scripts follow.
+
 ## Scene 01 — A New Day
 
 *INT. LYRA'S HOUSE — MORNING. Fade in from black. Gentle morning music; birds chirp. Lyra wakes, climbs out of bed and stretches.*

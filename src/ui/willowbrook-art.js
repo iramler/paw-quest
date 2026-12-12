@@ -6,7 +6,7 @@ import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone} fr
 import {paintPurification} from './chapter-finale-art.js';
 import {gauntArtUrl} from './gaunt-art.js';
 import {caveZone} from '../data/gaunt-cave.js';
-import {paintCaveGround} from './cave-art.js';
+import {paintCaveGround,paintRedesignedCave,paintRedesignedCaveProp} from './cave-art.js';
 import {decodeImage,logicalWidth} from './canvas-resolution.js';
 import {drawEnhancement} from './stat-enhancement-art.js';
 import {camera} from '../engine/exploration.js';
@@ -363,9 +363,11 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         drawModeDVillage(ground,map,tile);
       } else if (map.zone) {
         const cavern=map.zone===caveZone;
-        drawModeDZone(ground,map,tile,{cavern,cleansed:cleared});
+        if(map.caveLayout)paintRedesignedCave(ground,map,tile,cleared,drawModeDZone);
+        else drawModeDZone(ground,map,tile,{cavern,cleansed:cleared});
         for(let y=1;y<map.tiles.length-2;y++) for(let x=2;x<map.tiles[y].length-2;x++){
           if(map.tiles[y][x]!=='#'||map.tiles[y+1][x]==='#'||(x*19+y*7)%13>1)continue;
+          if(map.caveLayout&&map.caveLayout[y][x]!=='#')continue;
           if(map.rocky&&x>=24)continue;
           if(map.art.some(prop=>Math.abs(prop.x+prop.w/2-x)<.9&&Math.abs(prop.depth-y)<1.2)) continue;
           const crystal=cavern&&map.corruption>.24&&!cleared&&(x+y)%3!==0;
@@ -421,7 +423,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     ctx.translate(smooth?-c.x*tile:Math.round(-c.x*tile*zoom)/zoom,
       smooth?-c.y*tile:Math.round(-c.y*tile*zoom)/zoom);
     const effect=state.dialogue?.lines[state.dialogue.page][2];
-    const cleared=state.mapId==='gaunt_room'&&(state.radiantUnlocked||
+    const cleared=(map.caveLayout||state.mapId==='gaunt_room')&&(state.radiantUnlocked||
       state.dialogue?.lines.slice(0,state.dialogue.page+1).some(line=>line[2]==='gaunt-cleansed'));
     if(map.redesign){
       drawWoodlandGround(ctx,map,state,tile,now,reduced);
@@ -443,7 +445,10 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     else if(map.zone)woodland(map,cleared);
     else interior(map);
     if(state.mapId==='village'&&!reduced)paintBrookFlow(map,now,c);
-    for (const item of map.art.filter(item=>item.ground)) stamp(item.art,item.x,item.y,item.w,item.h);
+    for(const item of map.art.filter(item=>item.ground)){
+      if(item.art==='cave-pool')paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
+      else stamp(item.art,item.x,item.y,item.w,item.h);
+    }
     const details=map.redesign?woodlandProps(map):environmentDetails;
     const visible=[];
     const nest=map.npcs.find(point=>point.id===beetleGuard);
@@ -472,6 +477,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
       if(item.woodlandProp){
         drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile);
+      } else if(item.art?.startsWith('cave-')&&['cave-shrine','cave-ledge','cave-supplies'].includes(item.art)){
+        paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
       } else if(item.beetle){
         const h=tile*(item.big?1.12:.89),w=h*item.beetle.width/item.beetle.height;
         ctx.drawImage(item.beetle,(item.x+.5)*tile-w/2,(item.y+.92)*tile-h,w,h);

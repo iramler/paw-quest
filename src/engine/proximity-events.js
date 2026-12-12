@@ -40,8 +40,9 @@ export function advanceExplorationEvent(state,map) {
   if(variant?.id!==running.scene||state.mapId!==running.mapId||locked(stable))return stable;
   if(running.index===running.steps.length){
     return {...stable,dialogue:{
-      lines:variant.lines,page:0,next:null,
+      lines:typeof variant.lines==='function'?variant.lines(stable):variant.lines,page:0,next:variant.next??null,
       woodlandFlags:variant.completionFlag?[variant.completionFlag]:[],
+      ...(variant.stateOnComplete?{stateOnComplete:variant.stateOnComplete}:{}),
     }};
   }
   const next=scriptedStep(stable,map,running.steps[running.index]);

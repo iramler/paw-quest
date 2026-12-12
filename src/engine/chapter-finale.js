@@ -1,3 +1,4 @@
+import {isGauntBattleMap} from '../data/gaunt-cave.js';
 import {finaleScenes} from '../data/chapter-finale.js';
 import {recoveryPresentation} from '../data/defeat-recovery.js';
 import {recruitTemporary} from './temporary-party.js';
@@ -44,7 +45,7 @@ export function markRecoverySeen(state,key) {
 }
 
 export function commitPurification(state,data,captiveResources) {
-  if (state.radiantUnlocked||state.mapId!=='gaunt_room'||!state.gauntAttempted) return state;
+  if (state.radiantUnlocked||!isGauntBattleMap(state.mapId)||!state.gauntAttempted) return state;
   return recruitTemporary({...state,radiantUnlocked:true,finale:'escort'},'angel',data,captiveResources);
 }
 
