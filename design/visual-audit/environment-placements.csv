@@ -1,0 +1,414 @@
+id,map,progression,source,x_tile,y_tile,depth_tile,ground_layer,stamp_world_px,alpha_visible_world_px,camera_zoom,visual_anchor,blocked_from_associated_point,interaction_from_point
+bed,home,both sampled states,assets/mode-d/bed.webp,1.06,0.84,3.31,False,49.92×53.41,49.92×53.41,1,bottom-center before tilt,"1,1 2,1 1,2 2,2",
+plant,home,both sampled states,assets/mode-d/plant.webp,4.6,0.8,2.35,False,27.64×37.2,27.64×37.2,1,bottom-center before tilt,"5,1",
+counter,home,both sampled states,assets/mode-d/counter.webp,8.03,0.59,3.15,False,90.06×61.44,90.06×61.44,1,bottom-center before tilt,"8,1 9,1 10,1 11,1 8,2 9,2 10,2 11,2",
+hearth,home,both sampled states,assets/mode-d/hearth.webp,11.85,0.1,3.1,False,51.6×46.78,51.6×46.78,1,bottom-center before tilt,"12,1 13,1 12,2 13,2",
+table,home,both sampled states,assets/mode-d/table.webp,10.03,4.61,6.99,False,59.34×57.12,59.34×57.12,1,bottom-center before tilt,"10,5 11,5 12,5 10,6 11,6 12,6",
+sofa,home,both sampled states,assets/mode-d/sofa.webp,1.25,4.95,7.15,False,81.88×52.8,81.88×52.8,1,bottom-center before tilt,"1,6 2,6 3,6 4,6",
+mirror,home,both sampled states,assets/mode-d/mirror.webp,3.22,0.24,1.56,False,19.44×23.64,19.44×23.64,1,bottom-center before tilt,"3,1",
+books,home,both sampled states,assets/mode-d/books.webp,4.1,0.12,1.86,False,28.32×34.05,28.32×34.05,1,bottom-center before tilt,"4,1",
+blue-rug,home,both sampled states,assets/mode-d/blue-rug.webp,5.85,4.2,7.75,True,81.6×40.8,81.6×40.8,1,bottom-center before tilt,,
+rug,home,both sampled states,assets/mode-d/rug.webp,1.2,3.35,5.05,True,61.92×40.8,61.92×40.8,1,bottom-center before tilt,,
+threshold,home,both sampled states,assets/mode-d/threshold.webp,7,8.45,0,True,24×10.21,24×10.21,1,bottom-center before tilt,,
+books,elder,both sampled states,assets/mode-d/books.webp,0.9,0,2.7,False,53.9×64.8,53.9×64.8,1,bottom-center before tilt,"1,1 2,1",
+portrait,elder,both sampled states,assets/mode-d/portrait.webp,5.7,0.02,1.22,False,27.32×28.8,27.32×28.8,1,bottom-center before tilt,"6,1",
+hearth,elder,both sampled states,assets/mode-d/hearth.webp,9.72,0.02,2.77,False,55.2×50.04,55.2×50.04,1,bottom-center before tilt,"10,1 11,1",
+desk,elder,both sampled states,assets/mode-d/desk.webp,1.2,3.25,5.8,False,79.2×60.33,79.2×60.33,1,bottom-center before tilt,"1,4 2,4 3,4",
+crates,elder,both sampled states,assets/mode-d/crates.webp,9.85,3.55,5.45,False,50.4×38.86,50.4×38.86,1,bottom-center before tilt,"10,4 11,4",
+rug,elder,both sampled states,assets/mode-d/rug.webp,4.25,2.9,5.6,True,98.35×64.8,98.35×64.8,1,bottom-center before tilt,,
+elder-chair,elder,both sampled states,src/ui/willowbrook-art.js::chair,8.99,0.73,2.18,False,23.04×34.8,,1,procedure-local origin,"9,1",Whiskerpaw lesson
+threshold,elder,both sampled states,assets/mode-d/threshold.webp,6,6.45,0,True,24×10.21,24×10.21,1,bottom-center before tilt,,
+well,village,both sampled states,assets/mode-d/well.webp,27.75,12.7,15.8,False,60×65.64,60×65.64,0.72,bottom-center before tilt,,
+lyra-house,village,both sampled states,assets/mode-d/lyra-house.webp,15.75,0.85,7.7,False,160.78×172.8,160.78×172.8,0.72,bottom-center before tilt,,
+elder-house,village,both sampled states,assets/mode-d/elder-house.webp,32.75,0.85,7.7,False,179.81×172.8,179.81×172.8,0.72,bottom-center before tilt,,
+rose-house,village,both sampled states,assets/mode-d/rose-house.webp,15.75,16.85,23.7,False,180×163.01,180×163.01,0.72,bottom-center before tilt,,
+blue-house,village,both sampled states,assets/mode-d/blue-house.webp,35.75,16.85,23.7,False,180×157.88,180×157.88,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,3,0.55,3.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,5,5.55,8.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,2,11.55,14.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,4,18.55,21.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,1,26.55,29.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,13,-0.45,2.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,25,0.55,3.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,29,2.55,5.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,43,0.55,3.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,42,6.55,9.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,13,8.55,11.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,43,9.55,12.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,44,14.55,17.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,13,22.55,25.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,15,26.55,29.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,42,25.55,28.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,44,23.55,26.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,41,8.55,11.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,18,-1.45,1.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,21,-1.45,1.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,31,-0.45,2.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,37,-1.45,1.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,45,2.55,5.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,13,16.55,19.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,21,26.55,29.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,33,26.55,29.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,0,6.55,9.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,1,16.55,19.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,5,24.55,27.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,28,27.55,30.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,46,8.55,11.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,46,15.55,18.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,29,-1.45,1.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+oak,village,both sampled states,assets/mode-d/oak.webp,23,27.55,30.8,False,72×67.97,72×67.97,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,14,6.15,6.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,17,10.15,10.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,23,8.15,8.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,32,9.15,9.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,35,10.15,10.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,22,12.15,12.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,35,17.15,17.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,24,20.15,20.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,31,21.15,21.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,39,25.15,25.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,15,27.15,27.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,32,25.15,25.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,21,28.15,28.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,44,19.15,19.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,39,11.15,11.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,3,17.15,17.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,3,24.15,24.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+flowers,village,both sampled states,assets/mode-d/flowers.webp,6,14.15,14.8,False,24×11.44,24×11.44,0.72,bottom-center before tilt,,
+reeds,village,both sampled states,assets/mode-d/reeds.webp,7,3.9,4.9,False,24×21.08,24×21.08,0.72,bottom-center before tilt,,
+reeds,village,both sampled states,assets/mode-d/reeds.webp,7,12.9,13.9,False,24×21.08,24×21.08,0.72,bottom-center before tilt,,
+reeds,village,both sampled states,assets/mode-d/reeds.webp,7,22.9,23.9,False,24×21.08,24×21.08,0.72,bottom-center before tilt,,
+reeds,village,both sampled states,assets/mode-d/reeds.webp,12,6.9,7.9,False,24×21.08,24×21.08,0.72,bottom-center before tilt,,
+reeds,village,both sampled states,assets/mode-d/reeds.webp,13,16.9,17.9,False,24×21.08,24×21.08,0.72,bottom-center before tilt,,
+reeds,village,both sampled states,assets/mode-d/reeds.webp,12,25.9,26.9,False,24×21.08,24×21.08,0.72,bottom-center before tilt,,
+reeds,village,both sampled states,assets/mode-d/reeds.webp,45,24.9,25.9,False,24×21.08,24×21.08,0.72,bottom-center before tilt,,
+reeds,village,both sampled states,assets/mode-d/reeds.webp,15,21.9,22.9,False,24×21.08,24×21.08,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,12.26,3.16,3.85,False,21.36×11.18,21.36×11.18,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,12.26,7.16,7.85,False,21.36×11.18,21.36×11.18,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,12.26,10.16,10.85,False,21.36×11.18,21.36×11.18,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,7.44,9.25,9.91,False,19.92×10.43,19.92×10.43,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,11.26,14.16,14.85,False,21.36×11.18,21.36×11.18,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,7.44,13.25,13.91,False,19.92×10.43,19.92×10.43,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,11.26,18.16,18.85,False,21.36×11.18,21.36×11.18,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,7.44,17.25,17.91,False,19.92×10.43,19.92×10.43,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,10.26,22.16,22.85,False,21.36×11.18,21.36×11.18,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,7.44,21.25,21.91,False,19.92×10.43,19.92×10.43,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,10.26,26.16,26.85,False,21.36×11.18,21.36×11.18,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,7.44,25.25,25.91,False,19.92×10.43,19.92×10.43,0.72,bottom-center before tilt,,
+bank-rocks,village,both sampled states,assets/mode-d/bank-rocks.webp,11.26,29.16,29.85,False,21.36×11.18,21.36×11.18,0.72,bottom-center before tilt,,
+garden-flower,village,both sampled states,assets/mode-d/garden-flower.webp,33.7,22.1,22.68,False,11.52×11.85,11.52×11.85,0.72,bottom-center before tilt,,
+garden-flower,village,both sampled states,assets/mode-d/garden-flower.webp,34.35,22.1,22.68,False,11.52×11.85,11.52×11.85,0.72,bottom-center before tilt,,
+garden-flower,village,both sampled states,assets/mode-d/garden-flower.webp,33.92,22.65,23.23,False,11.52×11.85,11.52×11.85,0.72,bottom-center before tilt,,
+garden-flower,village,both sampled states,assets/mode-d/garden-flower.webp,34.55,22.65,23.23,False,11.52×11.85,11.52×11.85,0.72,bottom-center before tilt,,
+shrub,village,both sampled states,assets/mode-d/shrub.webp,23.5,23.5,24.85,False,48×32.97,48×32.97,0.72,bottom-center before tilt,,
+canoe,village,both sampled states,src/ui/willowbrook-art.js::stamp(canoe),12.05,27.15,28.48,False,60×32.4,,0.72,procedure-local origin,"13,27 14,27 12,28 13,28",
+sign,village,both sampled states,assets/mode-d/sign.webp,42.9,15.85,16.85,False,27.6×23.47,27.6×23.47,0.72,bottom-center before tilt,,
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,13.7,1.75,3.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"14,3",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,22.7,1.75,3.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"23,3",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,12.7,2.75,4.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"13,4",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,27.7,3.75,5.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"28,5",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,5.7,4.75,6.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"6,6",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,33.7,7.75,9.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"34,9",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,35.7,7.75,9.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"36,9",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,36.7,7.75,9.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"37,9",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,37.7,7.75,9.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"38,9",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,40.7,7.75,9.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"41,9",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,41.7,7.75,9.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"42,9",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,44.7,7.75,9.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"45,9",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,4.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"5,10",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,31.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"32,10",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,15.7,9.75,11.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"16,11",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,17.7,9.75,11.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"18,11",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,30.7,9.75,11.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"31,11",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,46.7,9.75,11.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"47,11",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,13.7,10.75,12.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"14,12",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,25.7,10.75,12.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"26,12",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,26.7,10.75,12.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"27,12",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,0.7,12.75,14.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"1,14",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,1.7,12.75,14.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"2,14",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,41.7,16.75,18.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"42,18",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,42.7,18.75,20.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"43,20",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,36.7,20.75,22.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"37,22",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,37.7,20.75,22.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"38,22",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,43.7,20.75,22.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"44,22",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,35.7,21.75,23.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"36,23",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,28.7,23.75,25.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"29,25",Terrain anchor; see map grid for blocked cells
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,46.7,27.75,29.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"47,29",Terrain anchor; see map grid for blocked cells
+berry,woodland_entrance,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),16,7,7.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"16,7","B01 (16,7); approach [17, 7]"
+berry,woodland_entrance,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),32,19,19.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"32,19","B02 (32,19); approach [32, 18]"
+berry,woodland_entrance,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),39,26,26.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"39,26","B03 (39,26); approach [39, 27]"
+oak,woodland_entrance,both sampled states,assets/mode-d/oak.webp,17.85,3.75,6.88,False,78.81×74.4,78.81×74.4,0.84,bottom-center before tilt,"19,6","ancient-oak (19,6); approach [19, 7]"
+sign,woodland_entrance,both sampled states,assets/mode-d/sign.webp,24.9,15.69,16.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,"25,16","woodland-sign (25,16); approach [25, 17]"
+crag,woodland_entrance,both sampled states,assets/mode-d/crag.webp,32.69,19.63,20.87,False,30.12×29.52,30.12×29.52,0.84,bottom-center before tilt,"33,20","sun-rock (33,20); approach [33, 19]"
+sign,woodland_entrance,both sampled states,assets/mode-d/sign.webp,2.9,14.69,15.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,,"village-trail-sign (3,15); approach [3, 16]"
+sign,woodland_entrance,both sampled states,assets/mode-d/sign.webp,44.9,9.69,10.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,,"ranger-trail-sign (45,10); approach [45, 11]"
+sign,woodland_entrance,both sampled states,assets/mode-d/sign.webp,22.9,30.69,31.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,,"brookside-trail-sign (23,31); approach [24, 31]"
+sign,woodland_entrance,both sampled states,assets/mode-d/sign.webp,44.9,28.69,29.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,,"gathering-trail-sign (45,29); approach [45, 30]"
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,23.7,-1.25,0.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"24,0",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,26.7,-1.25,0.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"27,0",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,41.7,-1.25,0.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"42,0",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,15.7,10.75,12.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"16,12",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,16.7,10.75,12.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"17,12",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,32.7,11.75,13.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"33,13",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,42.7,11.75,13.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"43,13",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,20.7,16.75,18.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"21,18",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,12.7,20.75,22.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"13,22",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,26.7,23.75,25.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"27,25",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,34.7,26.75,28.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"35,28",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,23.7,27.75,29.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"24,29",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,14.7,28.75,30.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"15,30",Terrain anchor; see map grid for blocked cells
+oak,brookside_trail,both sampled states,assets/mode-d/oak.webp,36.7,28.75,30.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"37,30",Terrain anchor; see map grid for blocked cells
+herbs,brookside_trail,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),23,10,10.8,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,brookside_trail,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),24,12,12.8,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,brookside_trail,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),26,12,12.8,False,≈ 14.4×9,,0.84,procedure-local origin,,
+fallen-log,brookside_trail,before,assets/mode-d/fallen-log.webp,14.96,20.605,23.05,False,121.11×58.68,121.11×58.68,0.84,bottom-center before tilt,"15,22 16,22 17,22 18,22 19,22","fallen-tree (15,22 16,22 17,22 18,22 19,22); approach [17, 21]"
+berry,brookside_trail,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),14,18,18.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"14,18","B04 (14,18); approach [15, 18]"
+berry,brookside_trail,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),29,13,13.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"29,13","B05 (29,13); approach [28, 13]"
+berry,brookside_trail,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),11,27,27.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"11,27","B06 (11,27); approach [12, 27]"
+berry,brookside_trail,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),34,31,31.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"34,31","B07 (34,31); approach [33, 31]"
+stone,brookside_trail,before,src/ui/woodland-phase1-art.js::drawWoodlandProp(stone),11,33,33.86,False,18.24 px wide halo; 8.64×12.72 px crystal,,0.84,procedure-local origin,"11,33","spiritstone (11,33); approach [12, 33]"
+fallen-log,brookside_trail,cleared,assets/mode-d/fallen-log.webp,10.71,20.845,23.29,False,121.11×58.68,121.11×58.68,0.84,bottom-center before tilt,,
+oak,ranger_encampment,both sampled states,assets/mode-d/oak.webp,10.7,2.75,4.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"11,4",Terrain anchor; see map grid for blocked cells
+oak,ranger_encampment,both sampled states,assets/mode-d/oak.webp,11.7,2.75,4.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"12,4",Terrain anchor; see map grid for blocked cells
+oak,ranger_encampment,both sampled states,assets/mode-d/oak.webp,13.7,2.75,4.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"14,4",Terrain anchor; see map grid for blocked cells
+oak,ranger_encampment,both sampled states,assets/mode-d/oak.webp,18.7,3.75,5.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"19,5",Terrain anchor; see map grid for blocked cells
+oak,ranger_encampment,both sampled states,assets/mode-d/oak.webp,5.7,4.75,6.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"6,6",Terrain anchor; see map grid for blocked cells
+oak,ranger_encampment,both sampled states,assets/mode-d/oak.webp,19.7,4.75,6.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"20,6",Terrain anchor; see map grid for blocked cells
+oak,ranger_encampment,both sampled states,assets/mode-d/oak.webp,4.7,5.75,7.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"5,7",Terrain anchor; see map grid for blocked cells
+oak,ranger_encampment,both sampled states,assets/mode-d/oak.webp,21.7,6.75,8.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"22,8",Terrain anchor; see map grid for blocked cells
+oak,ranger_encampment,both sampled states,assets/mode-d/oak.webp,22.7,9.75,11.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"23,11",Terrain anchor; see map grid for blocked cells
+campfire,ranger_encampment,both sampled states,src/ui/woodland-phase1-art.js::drawCampfire,15,12,12.86,False,≈ 22×20,,0.84,procedure-local origin,"15,12","campfire (15,12); approach [14, 12]"
+map-table,ranger_encampment,both sampled states,src/ui/woodland-phase1-art.js::drawMapTable,19,10,10.85,False,≈ 45×23,,0.84,procedure-local origin,"19,10 20,10","camp-map-table (19,10 20,10); approach [19, 11]"
+sign,ranger_encampment,both sampled states,assets/mode-d/sign.webp,2.9,9.69,10.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,"3,10","camp-sign (3,10); approach [3, 11]"
+tent,ranger_encampment,both sampled states,src/ui/woodland-phase1-art.js::drawTent,9,6,8.86,False,≈ 70×65,,0.84,procedure-local origin,"9,6 10,6 11,6 9,7 10,7 11,7 9,8 10,8 11,8","TENT1 (9,6 10,6 11,6 9,7 10,7 11,7 9,8 10,8 11,8); approach via target"
+tent,ranger_encampment,both sampled states,src/ui/woodland-phase1-art.js::drawTent,15,6,8.86,False,≈ 70×65,,0.84,procedure-local origin,"15,6 16,6 17,6 15,7 16,7 17,7 15,8 16,8 17,8","TENT2 (15,6 16,6 17,6 15,7 16,7 17,7 15,8 16,8 17,8); approach via target"
+tent,ranger_encampment,both sampled states,src/ui/woodland-phase1-art.js::drawTent,6,14,16.86,False,≈ 70×65,,0.84,procedure-local origin,"6,14 7,14 8,14 6,15 7,15 8,15 6,16 7,16 8,16","TENT3 (6,14 7,14 8,14 6,15 7,15 8,15 6,16 7,16 8,16); approach via target"
+tent,ranger_encampment,both sampled states,src/ui/woodland-phase1-art.js::drawTent,17,14,16.86,False,≈ 70×65,,0.84,procedure-local origin,"17,14 18,14 19,14 17,15 18,15 19,15 17,16 18,16 19,16","TENT4 (17,14 18,14 19,14 17,15 18,15 19,15 17,16 18,16 19,16); approach via target"
+crate,ranger_encampment,both sampled states,src/ui/woodland-phase1-art.js::drawCrate,8,9,9.86,False,≈ 21×22,,0.84,procedure-local origin,"8,9","CR1 (8,9); approach via target"
+crate,ranger_encampment,both sampled states,src/ui/woodland-phase1-art.js::drawCrate,18,8,8.86,False,≈ 21×22,,0.84,procedure-local origin,"18,8","CR2 (18,8); approach via target"
+crate,ranger_encampment,both sampled states,src/ui/woodland-phase1-art.js::drawCrate,9,16,16.86,False,≈ 21×22,,0.84,procedure-local origin,"9,16","CR3 (9,16); approach via target"
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,11.7,-1.25,0.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"12,0",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,14.7,-1.25,0.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"15,0",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,27.7,0.75,2.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"28,2",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,3.7,3.75,5.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"4,5",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,18.7,3.75,5.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"19,5",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,23.7,3.75,5.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"24,5",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,4.7,4.75,6.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"5,6",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,5.7,4.75,6.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"6,6",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,6.7,4.75,6.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"7,6",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,24.7,4.75,6.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"25,6",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,36.7,9.75,11.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"37,11",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,7.7,12.75,14.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"8,14",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,6.7,13.75,15.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"7,15",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,24.7,16.75,18.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"25,18",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,9.7,18.75,20.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"10,20",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,11.7,22.75,24.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"12,24",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,33.7,22.75,24.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"34,24",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,31.7,23.75,25.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"32,25",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,4.7,24.75,26.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"5,26",Terrain anchor; see map grid for blocked cells
+oak,gathering_grounds,both sampled states,assets/mode-d/oak.webp,13.7,25.75,27.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"14,27",Terrain anchor; see map grid for blocked cells
+herbs,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),6,21,21.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),7,21,21.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),8,21,21.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),6,22,22.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),7,22,22.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),8,23,23.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),6,24,24.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),7,24,24.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+mushrooms,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mushrooms),19,21,21.72,False,≈ 14×12,,0.84,procedure-local origin,,
+mushrooms,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mushrooms),20,21,21.72,False,≈ 14×12,,0.84,procedure-local origin,,
+mushrooms,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mushrooms),21,21,21.72,False,≈ 14×12,,0.84,procedure-local origin,,
+mushrooms,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mushrooms),19,22,22.72,False,≈ 14×12,,0.84,procedure-local origin,,
+mushrooms,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mushrooms),20,22,22.72,False,≈ 14×12,,0.84,procedure-local origin,,
+mushrooms,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mushrooms),21,22,22.72,False,≈ 14×12,,0.84,procedure-local origin,,
+mushrooms,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mushrooms),19,23,23.72,False,≈ 14×12,,0.84,procedure-local origin,,
+mushrooms,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mushrooms),20,23,23.72,False,≈ 14×12,,0.84,procedure-local origin,,
+mushrooms,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mushrooms),21,23,23.72,False,≈ 14×12,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),28,31,31.72,False,≈ 13×10,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),29,31,31.72,False,≈ 13×10,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),31,31,31.72,False,≈ 13×10,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),32,31,31.72,False,≈ 13×10,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),33,31,31.72,False,≈ 13×10,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),30,32,32.72,False,≈ 13×10,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),31,32,32.72,False,≈ 13×10,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),32,32,32.72,False,≈ 13×10,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),33,32,32.72,False,≈ 13×10,,0.84,procedure-local origin,,
+woodland-flowers,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),34,32,32.72,False,≈ 13×10,,0.84,procedure-local origin,,
+berry,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),4,22,22.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"4,22","B08 (4,22); approach [5, 22]"
+berry,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),29,9,9.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"29,9","B09 (29,9); approach [30, 9]"
+berry,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),30,30,30.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"30,30","B10 (30,30); approach [29, 30]"
+station,gathering_grounds,both sampled states,src/ui/woodland-phase1-art.js::drawGatheringStation,33,11,12.86,False,≈ 68×46,,0.84,procedure-local origin,"33,11 34,11 35,11 33,12 34,12 35,12","gathering-station (33,11 34,11 35,11 33,12 34,12 35,12); approach [34, 13]"
+sign,gathering_grounds,both sampled states,assets/mode-d/sign.webp,11.9,7.69,8.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,"12,8","gathering-north-sign (12,8); approach [13, 8]"
+sign,gathering_grounds,both sampled states,assets/mode-d/sign.webp,26.9,26.69,27.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,"27,27","gathering-south-sign (27,27); approach [26, 27]"
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,11.7,-1.25,0.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"12,0",Terrain anchor; see map grid for blocked cells
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,10.7,2.75,4.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"11,4",Terrain anchor; see map grid for blocked cells
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,11.7,3.75,5.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"12,5",Terrain anchor; see map grid for blocked cells
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,12.7,4.75,6.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"13,6",Terrain anchor; see map grid for blocked cells
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,7.7,6.75,8.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"8,8",Terrain anchor; see map grid for blocked cells
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,8.7,6.75,8.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"9,8",Terrain anchor; see map grid for blocked cells
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,9.7,6.75,8.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"10,8",Terrain anchor; see map grid for blocked cells
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,13.7,6.75,8.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"14,8",Terrain anchor; see map grid for blocked cells
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,17.7,9.75,11.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"18,11",Terrain anchor; see map grid for blocked cells
+oak,hidden_hollow,both sampled states,assets/mode-d/oak.webp,15.26,7.4,10.05,False,61.2×57.77,61.2×57.77,0.84,bottom-center before tilt,,
+moss-rock,hidden_hollow,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(moss-rock),9,13,13.72,False,18.72×11.52,,0.84,procedure-local origin,,
+moss-rock,hidden_hollow,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(moss-rock),13,13,13.72,False,18.72×11.52,,0.84,procedure-local origin,,
+moss-rock,hidden_hollow,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(moss-rock),10,15,15.72,False,18.72×11.52,,0.84,procedure-local origin,,
+moss-rock,hidden_hollow,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(moss-rock),14,14,14.72,False,18.72×11.52,,0.84,procedure-local origin,,
+woodland-flowers,hidden_hollow,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(flowers),6,11,11.72,False,≈ 13×10,,0.84,procedure-local origin,,
+herbs,hidden_hollow,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),16,12,12.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+herbs,hidden_hollow,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(herbs),8,10,10.72,False,≈ 14.4×9,,0.84,procedure-local origin,,
+berry,hidden_hollow,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),7,11,11.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"7,11","B11 (7,11); approach [8, 11]"
+oak,beaver_workshop,both sampled states,assets/mode-d/oak.webp,3.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"4,10",Terrain anchor; see map grid for blocked cells
+oak,beaver_workshop,both sampled states,assets/mode-d/oak.webp,4.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"5,10",Terrain anchor; see map grid for blocked cells
+oak,beaver_workshop,both sampled states,assets/mode-d/oak.webp,-0.3,10.75,12.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"0,12",Terrain anchor; see map grid for blocked cells
+workbench,beaver_workshop,both sampled states,src/ui/woodland-phase1-art.js::drawWorkshopProp(workbench),9,8,8.86,False,≈ 68×22,,0.84,procedure-local origin,"9,8 10,8 11,8","workbench (9,8 10,8 11,8); approach [10, 9]"
+fallen-log,beaver_workshop,both sampled states,assets/mode-d/fallen-log.webp,5,14.82,16.7,False,48×36.34,48×36.34,0.84,bottom-center before tilt,"5,15 6,15 5,16 6,16","timber (5,15 6,15 5,16 6,16); approach via target"
+planks,beaver_workshop,both sampled states,src/ui/woodland-phase1-art.js::drawWorkshopProp(planks),11,17,17.86,False,≈ 66×20,,0.84,procedure-local origin,"11,17 12,17 13,17","planks (11,17 12,17 13,17); approach via target"
+tool-rack,beaver_workshop,both sampled states,src/ui/woodland-phase1-art.js::drawWorkshopProp(tool-rack),7,8,8.86,False,≈ 19×22,,0.84,procedure-local origin,"7,8 7,9","tool-rack (7,8 7,9); approach via target"
+bridge-components,beaver_workshop,both sampled states,src/ui/woodland-phase1-art.js::drawWorkshopProp(bridge-components),13,15,15.86,False,≈ 44×31,,0.84,procedure-local origin,"13,15 14,15 13,16 14,16","bridge-components (13,15 14,15 13,16 14,16); approach via target"
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,2.7,-1.25,0.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"3,0",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,5.7,-1.25,0.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"6,0",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,27.7,0.75,2.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"28,2",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,17.7,1.75,3.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"18,3",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,40.7,1.75,3.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"41,3",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,41.7,1.75,3.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"42,3",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,9.7,4.75,6.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"10,6",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,14.7,5.75,7.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"15,7",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,27.7,5.75,7.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"28,7",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,29.7,5.75,7.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"30,7",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,7.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"8,10",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,22.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"23,10",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,23.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"24,10",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,24.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"25,10",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,31.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"32,10",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,37.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"38,10",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,42.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"43,10",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,43.7,8.75,10.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"44,10",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,15.7,9.75,11.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"16,11",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,30.7,9.75,11.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"31,11",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,19.7,11.75,13.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"20,13",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,28.7,12.75,14.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"29,14",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,42.7,12.75,14.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"43,14",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,35.7,13.75,15.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"36,15",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,9.7,14.75,16.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"10,16",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,27.7,14.75,16.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"28,16",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,45.7,14.75,16.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"46,16",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,47.7,14.75,16.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"48,16",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,10.7,15.75,17.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"11,17",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,48.7,16.75,18.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"49,18",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,25.7,17.75,19.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"26,19",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,26.7,18.75,20.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"27,20",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,11.7,23.75,25.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"12,25",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,28.7,24.75,26.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"29,26",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,3.7,27.75,29.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"4,29",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,17.7,27.75,29.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"18,29",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,22.7,27.75,29.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"23,29",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,23.7,27.75,29.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"24,29",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,25.7,27.75,29.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"26,29",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,9.7,28.75,30.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"10,30",Terrain anchor; see map grid for blocked cells
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,22.7,29.75,31.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"23,31",Terrain anchor; see map grid for blocked cells
+root-arch,deep_woodland,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(root-arch),13,13,13.72,False,Approx. 33×24 including stroke,,0.84,procedure-local origin,,
+moss-rock,deep_woodland,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(moss-rock),9,28,28.72,False,18.72×11.52,,0.84,procedure-local origin,,
+moss-rock,deep_woodland,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(moss-rock),45,17,17.72,False,18.72×11.52,,0.84,procedure-local origin,,
+oak,deep_woodland,both sampled states,assets/mode-d/oak.webp,23.46,3.37,5.68,False,44.4×41.91,44.4×41.91,0.84,bottom-center before tilt,,
+damaged-trees,deep_woodland,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(damaged-trees),24,5,5.92,False,Approx. 27×25 overlay on oak,,0.84,procedure-local origin,"24,5 25,5","damaged-trees (24,5 25,5); approach [24, 6]"
+berry,deep_woodland,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(berry),15,33,33.86,False,20.16×~16 including shadow; berries ≈ 3×3.2,,0.84,procedure-local origin,"15,33","B12 (15,33); approach [15, 32]"
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,21.7,1.75,3.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"22,3",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,23.7,1.75,3.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"24,3",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,17.7,2.75,4.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"18,4",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,11.7,3.75,5.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"12,5",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,12.7,3.75,5.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"13,5",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,15.7,3.75,5.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"16,5",Terrain anchor; see map grid for blocked cells
+oak,rocky_foothills,both sampled states,assets/mode-d/oak.webp,18.7,3.75,5.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"19,5",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,19.7,4.75,6.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"20,6",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,29.7,5.75,7.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"30,7",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,8.7,6.75,8.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"9,8",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,22.7,6.75,8.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"23,8",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,1.7,14.75,16.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"2,16",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,5.7,14.75,16.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"6,16",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,31.7,15.75,17.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"32,17",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,-0.3,16.75,18.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"0,18",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,17.7,18.75,20.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"18,20",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,26.7,18.75,20.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"27,20",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,11.7,19.75,21.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"12,21",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,25.7,19.75,21.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"26,21",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,12.7,20.75,22.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"13,22",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,23.7,21.75,23.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"24,23",Terrain anchor; see map grid for blocked cells
+oak,rocky_foothills,both sampled states,assets/mode-d/oak.webp,24.7,21.75,23.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"25,23",Terrain anchor; see map grid for blocked cells
+oak,rocky_foothills,both sampled states,assets/mode-d/oak.webp,31.7,22.75,24.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"32,24",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,32.7,22.75,24.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"33,24",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,22.7,24.75,26.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"23,26",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,23.7,25.75,27.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"24,27",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,14.7,26.75,28.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"15,28",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,3.7,27.75,29.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"4,29",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,26.7,29.75,31.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"27,31",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,10.7,30.75,32.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"11,32",Terrain anchor; see map grid for blocked cells
+oak,rocky_foothills,both sampled states,assets/mode-d/oak.webp,11.7,30.75,32.85,False,38.4×36.25,38.4×36.25,0.84,bottom-center before tilt,"12,32",Terrain anchor; see map grid for blocked cells
+crag,rocky_foothills,both sampled states,assets/mode-d/crag.webp,16.7,34.75,36.85,False,38.4×37.63,38.4×37.63,0.84,bottom-center before tilt,"17,36",Terrain anchor; see map grid for blocked cells
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),9,7,7.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),10,7,7.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),9,8,8.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),19,5,5.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),20,5,5.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),20,6,6.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),23,8,8.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),24,8,8.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),24,9,9.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),17,11,11.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),18,11,11.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),18,12,12.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),12,21,21.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),13,21,21.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),13,22,22.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),20,23,23.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),21,23,23.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),23,26,26.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),24,26,26.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),24,27,27.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),20,29,29.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),21,29,29.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),21,30,30.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),26,31,31.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),27,31,31.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),7,33,33.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),8,33,33.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),16,37,37.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),16,38,38.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),22,37,37.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),22,38,38.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),22,39,39.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),33,30,30.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),33,31,31.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),36,30,30.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),36,29,29.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),32,16,16.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+foothills-rock,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(foothills-rock),32,17,17.72,False,≈ 25.7×17.7,,0.84,procedure-local origin,,
+nest-overhang,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(nest-overhang),17,36,36.72,False,≈ 47.7×32.9,,0.84,procedure-local origin,,
+overlook-view,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(overlook-view),34,30,30.72,False,≈ 50×25 including slope marks,,0.84,procedure-local origin,,
+cave-gate,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(cave-gate),37,28,28.72,False,≈ 22.1×52.8,,0.84,procedure-local origin,,
+sign,rocky_foothills,both sampled states,assets/mode-d/sign.webp,7.9,19.69,20.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,"8,20","foothills-lower-sign (8,20); approach [8, 19]"
+sign,rocky_foothills,both sampled states,assets/mode-d/sign.webp,31.9,26.69,27.88,False,28.8×24.49,28.8×24.49,0.84,bottom-center before tilt,"32,27","foothills-upper-sign (32,27); approach [32, 28]"
+mightstone,rocky_foothills,both sampled states,src/ui/woodland-phase1-art.js::drawWoodlandProp(mightstone),18,39,39.86,False,17.28×18 px quartz; 7.68×10.32 px amber crystal,,0.84,procedure-local origin,"18,39","mightstone (18,39); approach [18, 38]"
+crates,gaunts_cave,both sampled states,assets/mode-d/crates.webp,8.78,26.38,28.04,False,30×23.13,30×23.13,0.84,bottom-center before tilt,,
+scree,gaunts_cave,both sampled states,assets/mode-d/scree.webp,15.92,26,26.93,False,27.12×14.02,27.12×14.02,0.84,bottom-center before tilt,,
+cave-ledge,gaunts_cave,both sampled states,src/ui/cave-art.js::paintRedesignedCaveProp(cave-ledge),11.55,15.74,17.99,False,62.4×54 and 177.6×31.68,,0.84,procedure-local origin,,
+crates,gaunts_cave,both sampled states,assets/mode-d/crates.webp,12.82,16.47,17.97,False,26.4×20.36,26.4×20.36,0.84,bottom-center before tilt,,
+cave-supplies,gaunts_cave,both sampled states,src/ui/cave-art.js::paintRedesignedCaveProp(cave-supplies),11.6,17.33,18.98,False,43.92×39.6,,0.84,procedure-local origin,,
+cave-ledge,gaunts_cave,both sampled states,src/ui/cave-art.js::paintRedesignedCaveProp(cave-ledge),13.8,1.7,3.02,False,62.4×54 and 177.6×31.68,,0.84,procedure-local origin,,
+cave-pool,gaunts_cave,both sampled states,src/ui/cave-art.js::paintRedesignedCaveProp(cave-pool),2.88,13.8,14,True,65.52×105.6,,0.84,procedure-local origin,"3,14 4,14 3,15 4,15 5,15 3,16 4,16 5,16 4,17","cave_spring (3,14 4,14 3,15 4,15 5,15 3,16 4,16 5,16 4,17); approach via target"
+cave-shrine,gaunts_cave,both sampled states,src/ui/cave-art.js::paintRedesignedCaveProp(cave-shrine),28.72,15.06,18.16,False,61.2×74.4,,0.84,procedure-local origin,"29,16 30,16 29,17 30,17","cave_shrine (29,16 30,16 29,17 30,17); approach via target"
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,9.81,3.37,5.07,False,33.6×32.93,33.6×32.93,0.84,bottom-center before tilt,,
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,24.81,4.37,6.07,False,33.6×32.93,33.6×32.93,0.84,bottom-center before tilt,,
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,22.81,7.37,9.07,False,33.6×32.93,33.6×32.93,0.84,bottom-center before tilt,,
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,20.81,16.37,18.07,False,33.6×32.93,33.6×32.93,0.84,bottom-center before tilt,,
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,19.81,20.37,22.07,False,33.6×32.93,33.6×32.93,0.84,bottom-center before tilt,,
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,2.81,12.37,14.07,False,33.6×32.93,33.6×32.93,0.84,bottom-center before tilt,,
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,31.81,16.37,18.07,False,33.6×32.93,33.6×32.93,0.84,bottom-center before tilt,,
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,14.81,27.37,29.07,False,33.6×32.93,33.6×32.93,0.84,bottom-center before tilt,,
+fern,gaunts_cave,both sampled states,assets/mode-d/fern.webp,1.55,15.44,16.03,False,19.2×13.73,19.2×13.73,0.84,bottom-center before tilt,,
+fern,gaunts_cave,both sampled states,assets/mode-d/fern.webp,6.21,17.82,18.47,False,19.44×13.9,19.44×13.9,0.84,bottom-center before tilt,,
+scree,gaunts_cave,both sampled states,assets/mode-d/scree.webp,10.11,23.7,24.24,False,19.92×10.3,19.92×10.3,0.84,bottom-center before tilt,,
+scree,gaunts_cave,both sampled states,assets/mode-d/scree.webp,22.4,6.26,6.82,False,19.2×9.92,19.2×9.92,0.84,bottom-center before tilt,,
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,26.86,13.68,14.9,False,30.72×30.11,30.72×30.11,0.84,bottom-center before tilt,"27,14",Terrain anchor; see map grid for blocked cells
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,12.86,14.68,15.9,False,30.72×30.11,30.72×30.11,0.84,bottom-center before tilt,"13,15",Terrain anchor; see map grid for blocked cells
+crag,gaunts_cave,both sampled states,assets/mode-d/crag.webp,25.86,14.68,15.9,False,30.72×30.11,30.72×30.11,0.84,bottom-center before tilt,"26,15",Terrain anchor; see map grid for blocked cells
