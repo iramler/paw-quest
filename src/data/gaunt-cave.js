@@ -94,3 +94,8 @@ const purifiedRoom={...room,npcs:[{...room.npcs[0],name:'Gaunt',x:gauntX,y:gaunt
 export function gauntRoomMap(state) {
   return state.radiantUnlocked?purifiedRoom:room;
 }
+
+// The redesigned edition uses one continuous map with six internal areas.
+export const redesignedCaveId='gaunts_cave';
+export const redesignedCaveArrival=[12,30];
+export const isGauntBattleMap=id=>id==='gaunt_room'||id===redesignedCaveId;

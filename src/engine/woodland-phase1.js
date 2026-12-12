@@ -1,3 +1,4 @@
+import {caveFlags} from '../data/gaunt-cave-redesign.js';
 import {applyUpgrade} from './calculations.js';
 import {enhancementCue} from '../data/stat-enhancements.js';
 import {narrate} from '../data/dialogue.js';
@@ -30,7 +31,7 @@ const eventFlags=Object.values(phaseOneMaps).flatMap(map=>
 const knownFlags=new Set([
   'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-village',
   'mary-first','mary-purified','mary-reward','mary-spiritstone',
-  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','beaver-a-met','beaver-b-met','beaver-workshop-reunion','scenic-overlook-after','billy-first','billy-after','billy-bridge','beetle-nest-seen',...inspectionIds,...eventFlags,
+  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','beaver-a-met','beaver-b-met','beaver-workshop-reunion','scenic-overlook-after','billy-first','billy-after','billy-bridge','beetle-nest-seen',...inspectionIds,...eventFlags,...Object.values(caveFlags),
 ]);
 const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
 const berryIds=new Set(Object.values(phaseOneMaps).flatMap(map=>

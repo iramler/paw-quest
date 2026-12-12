@@ -1,3 +1,4 @@
+import {redesignedCaveArrival,redesignedCaveId} from './gaunt-cave.js';
 import layouts from './woodland-phase1-layouts.js';
 import expansion from './woodland-phase2-layouts.js';
 import outdoors from './woodland-phase3-layouts.js';
@@ -66,7 +67,7 @@ const connections={
   [hollowId]:{T7:[gatheringId,11,36]},
   [workshopId]:{T8:[gatheringId,38,13]},
   [deepWoodlandId]:{T9:[gatheringId,26,36],T10:[rockyFoothillsId,1,19]},
-  [rockyFoothillsId]:{T10:[deepWoodlandId,48,19],T11:['cave_outer',1,10]},
+  [rockyFoothillsId]:{T10:[deepWoodlandId,48,19],T11:[redesignedCaveId,...redesignedCaveArrival]},
 };
 const xyKey=(x,y)=>x+','+y;
 const regionNames={

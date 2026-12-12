@@ -1,5 +1,8 @@
 # Gaunt’s Cave exploration route
 
+This route describes the cave in the original Willowbrook edition and the pre-Phase 4 redesigned preview. For the current redesigned cave, see [Phase 4](woodland-phase-4-implementation.md).
+
+
 **Status: Implemented.** The route links the Rocky Foothills through a single-floor cave to [the production finale](chapter-1-finale.md).
 
 ```mermaid

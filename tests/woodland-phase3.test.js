@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {redesignedCaveArrival,redesignedCaveId} from '../src/data/gaunt-cave.js';
 import {mapsForEdition,dataForEdition} from '../src/data/game-editions.js';
 import {beetleGuard,deepWoodlandId,gatheringId,mightstone,rockyFoothillsId,woodlandEdition as edition} from '../src/data/woodland-phase1.js';
 import approved from '../src/data/woodland-phase3-layouts.js';
@@ -13,7 +14,6 @@ import {advanceExplorationEvent,enterProximityEvent} from '../src/engine/proximi
 import {decodeBattleContinuation,encodeBattleContinuation} from '../src/engine/battle-continuation.js';
 import {fleeChance} from '../src/engine/party-battle.js';
 import {beginEncounter,finishEncounter,recordTravel,releaseDeferredEncounter} from '../src/engine/woodland.js';
-import {commitPurification} from '../src/engine/chapter-finale.js';
 import {dialogueChoices,findTarget,interactVillage,mapForState,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
 import {battleFormation} from '../src/ui/battle-formation.js';
 import {elevationLift} from '../src/ui/elevation-art.js';
@@ -128,7 +128,7 @@ test('a scripted resident traverses a legal slope and becomes a saved collision 
   assert.throws(()=>reload({...state,npcPositions:{[rockyFoothillsId]:{billy:{x:14,y:10,elevation:1}}}}),/Invalid NPC/);
 });
 
-test('T9, T10 and the unchanged cave connect in both directions and Robert is required',()=>{
+test('T9, T10 and T11 connect in both directions and Robert is required',()=>{
   const t9=place(gatheringId,26,36,'down');
   const deep=step(t9,'down').state;
   assert.equal(deep.mapId,deepWoodlandId);
@@ -142,13 +142,13 @@ test('T9, T10 and the unchanged cave connect in both directions and Robert is re
   assert.match(walkVillage(locked,'right').dialogue.lines[0][1],/Ask the rangers/);
   const t11=place(rockyFoothillsId,36,28,'right');
   const cave=step(t11,'right').state;
-  assert.equal(cave.mapId,'cave_outer');
+  assert.equal(cave.mapId,redesignedCaveId);
   assert.equal(cave.elevation,undefined);
-  assert.deepEqual(coords(cave),[1,10]);
+  assert.deepEqual(coords(cave),redesignedCaveArrival);
   assert.equal(cave.encounter.zone,'gaunts_cave');
-  const outside=step(cave,'left').state;
+  const outside=step(cave,'down').state;
   assert.deepEqual([outside.mapId,...coords(outside),outside.elevation],[rockyFoothillsId,36,28,2]);
-  assert.deepEqual(maps.cave_central, mapsForEdition().cave_central);
+  assert.equal(maps.cave_central,undefined);
   assert.equal(mapsForEdition().cave_outer.doors[0].map,'foothills');
 });
 
@@ -269,7 +269,7 @@ test('the five combatants each have a distinct, on-screen target in desktop and 
   }
 });
 
-test('redesign music selects phase-specific arrangements and never assigns High Corruption',()=>{
+test('outdoor redesign music selects phase-specific arrangements and never assigns High Corruption',()=>{
   for(const id of Object.keys(approved)){
     const state={edition,mapId:id};
     const key=id===deepWoodlandId?'woodland_light':'woodland_medium';
@@ -278,9 +278,6 @@ test('redesign music selects phase-specific arrangements and never assigns High 
     assert.equal(musicTracks[key].syncGroup,musicTracks.woodland_original.syncGroup);
   }
   assert.equal(explorationMusic({edition,mapId:gatheringId},maps[gatheringId]),'woodland_original');
-  assert.equal(explorationMusic({edition,mapId:'gaunt_room'},maps.gaunt_room),'gaunt');
-  const purified=commitPurification({...place('gaunt_room',10,8),gauntAttempted:true},data,{hp:1,mp:1});
-  assert.equal(explorationMusic(purified,maps.gaunt_room),'cave');
   assert.equal(musicTracks.woodland_high.gapless,true);
   assert.equal(explorationMusic({mapId:'foothills'},mapsForEdition().foothills),'forest');
 });

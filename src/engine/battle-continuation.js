@@ -1,3 +1,6 @@
+import {caveMaps,isGauntBattleMap,redesignedCaveId} from '../data/gaunt-cave.js';
+import {caveAreaAt} from '../data/gaunt-cave-redesign.js';
+import {woodlandEdition} from '../data/woodland-phase1.js';
 import {mapsForEdition} from '../data/game-editions.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
@@ -28,20 +31,26 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
       typeof envelope.payload!=='string'||checksum(envelope.payload)!==envelope.checksum) {
     throw new Error('Invalid or incompatible suspended battle.');
   }
-  const {game,guardId,encounterId,battle,selection,rngState,marked}=JSON.parse(envelope.payload);
+  const {game,guardId,encounterId,battle,selection,rngState,marked,legacyCaveRegion}=JSON.parse(envelope.payload);
   const parsed=parseSave(JSON.stringify({format:'paw-quest',version:1,edition:game.edition,game}),data,{battleContinuation:true,edition});
   const map=mapsForEdition(edition)[parsed.mapId];
   const boss=!!battle.bossStory;
   const guard=map.npcs.some(npc=>npc.id===guardId&&npc.guard);
   const encounter=boss?data.encounters.gaunt:guard?data.encounters[guardId]:undefined;
+  const migrated=edition===woodlandEdition&&parsed.mapId===redesignedCaveId&&Object.hasOwn(caveMaps,game.mapId);
+  const inheritedRegion=migrated?caveMaps[game.mapId].region:legacyCaveRegion;
+  const region=map.region??inheritedRegion;
   const group=battle.foes.map(actor=>actor.definition);
   const sameGroup=enemies=>group.length===enemies.length&&group.every((id,i)=>id===enemies[i]);
-  if(game.dialogue||game.mapId!==parsed.mapId||game.x!==parsed.x||game.y!==parsed.y||
+  if(game.dialogue||(!migrated&&(game.mapId!==parsed.mapId||game.x!==parsed.x||game.y!==parsed.y))||
+      (legacyCaveRegion!==undefined&&(migrated||boss||guardId||parsed.mapId!==redesignedCaveId||
+        !['cave_outer','cave_deep'].includes(legacyCaveRegion)))||
       !Number.isInteger(game.encounter.seed)||game.encounter.zone!==parsed.encounter.zone||
       battle.difficulty!==parsed.difficulty||
-      (boss&&(parsed.mapId!=='gaunt_room'||!parsed.gauntAttempted||parsed.radiantUnlocked||guardId))||
+      (boss&&(!isGauntBattleMap(parsed.mapId)||!parsed.gauntAttempted||parsed.radiantUnlocked||guardId||
+        parsed.mapId===redesignedCaveId&&caveAreaAt(parsed.x,parsed.y)!=='B'))||
       (guardId&&(!guard||parsed.scriptedDefeats.includes(guardId)))||
-      (encounter?!sameGroup(encounter.enemies):!map.region||!data.encounters[map.region].groups.some(entry=>sameGroup(entry.enemies)))||
+      (encounter?!sameGroup(encounter.enemies):!region||!data.encounters[region].groups.some(entry=>sameGroup(entry.enemies)))||
       encounterId!==(encounter?.soundtrack??(boss?'gaunt':guardId))) {
     throw new Error('The suspended encounter does not match this adventure.');
   }
@@ -75,5 +84,6 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
         entry[1].every(id=>isSkill(id)||id==='wibble'||id==='heal'))) {
     throw new Error('The suspended battle is missing command or combatant data.');
   }
-  return {game,guardId,encounterId,battle,initial,selection,marked,rng:createRng(rngState)};
+  return {game:migrated?parsed:game,guardId,encounterId,battle,initial,selection,marked,rng:createRng(rngState),
+    ...(inheritedRegion?{legacyCaveRegion:inheritedRegion}:{})};
 }

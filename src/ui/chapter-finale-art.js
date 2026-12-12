@@ -84,3 +84,14 @@ export function paintStoryFade(canvas,effect,beat,brightEffects) {
   }
   ctx.restore();
 }
+
+export function stageCaveCry(state,cast,beat) {
+  const {lines,page}=state.dialogue??{};
+  if(lines?.[0][2]!=='cave-cry-listen')return;
+  const halo=cast.find(actor=>actor.id==='halo');
+  if(!halo)return;
+  const shift=page<2?.65:page===2?.65-.5*beat:page<7?.15:page===7?.15*(1-beat):0;
+  halo.y+=shift;
+  halo.facing=page>=2&&page<7&&(page!==2||beat===1)?'down':'up';
+  halo.moving=[2,7].includes(page)&&beat<1;
+}

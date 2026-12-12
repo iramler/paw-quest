@@ -1,5 +1,6 @@
 import {maps} from './willowbrook.js';
-import {caveMaps} from './gaunt-cave.js';
+import {redesignedCaveId} from './gaunt-cave.js';
+import {redesignedCave} from './gaunt-cave-redesign.js';
 import {beetleGuard,phaseOneMaps,rockyFoothillsId,woodlandEdition} from './woodland-phase1.js';
 
 const redesignedMaps={
@@ -7,10 +8,7 @@ const redesignedMaps={
   elder:maps.elder,
   village:{...maps.village,name:'Willowbrook Village',redesignVillage:true},
   ...phaseOneMaps,
-  ...caveMaps,
-  cave_outer:{...caveMaps.cave_outer,doors:caveMaps.cave_outer.doors.map(door=>
-    door.map==='foothills'?{...door,map:rockyFoothillsId,toX:36,toY:28}:door)},
-
+  [redesignedCaveId]:redesignedCave,
 };
 
 export function mapsForEdition(edition) {

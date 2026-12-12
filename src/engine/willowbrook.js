@@ -15,7 +15,10 @@ import {mapWithNpcPositions,validateNpcPositions} from './npc-positions.js';
 import {placeAt,sameElevation,validSavedElevation} from './elevation.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
 import {canoeTiles,maps,mirrorPosition,villageMap,woodlandOpen} from '../data/willowbrook.js';
-import {caveSpring,caveTreasure,caveZone,gauntRoomMap} from '../data/gaunt-cave.js';
+import {caveSpring,caveTreasure,caveZone,gauntRoomMap,redesignedCaveId} from '../data/gaunt-cave.js';
+import {caveAreaAt,caveFlags,redesignedCaveForState,sawCave,shrineInspect} from '../data/gaunt-cave-redesign.js';
+import {caveLines} from '../data/gaunt-cave-dialogue.js';
+import {migrateCaveSave} from './gaunt-cave-save.js';
 import {collectGuardedTreasure,recoverAtSpring,springAppearance,springCheckpoints} from './woodland.js';
 
 import {inspections} from '../data/environment-inspection.js';
@@ -69,6 +72,7 @@ export function mapForState(state, activeMaps=mapsForEdition(state.edition)) {
     return village.redesignVillage&&state.radiantUnlocked?
       {...village,npcs:[...village.npcs,villageGrayson]}:village;
   }
+  if(state.mapId===redesignedCaveId)return redesignedCaveForState(state);
   if(state.mapId==='gaunt_room')return gauntRoomMap(state);
   const map=activeMaps[state.mapId];
   return map?.redesign?mapWithNpcPositions(state,phaseOneMapForState(state,map)):map;
@@ -83,7 +87,7 @@ export function findTarget(state, activeMaps = mapsForEdition(state.edition)) {
   if(!sameElevation(map,state.x,state.y,x,y))return undefined;
   const target=map.npcs.find(n => (n.x===x&&n.y===y)||n.footprint?.some(([tx,ty])=>tx===x&&ty===y))
     ?? (furniture ? map.npcs.find(n => n.id==='bed') : undefined)
-    ?? (['foothills',rockyFoothillsId].includes(state.mapId) && map.doors.find(d=>d.map==='cave_outer'&&d.x===x&&d.y===y)
+    ?? (['foothills',rockyFoothillsId].includes(state.mapId) && map.doors.find(d=>['cave_outer',redesignedCaveId].includes(d.map)&&d.x===x&&d.y===y)
       ? {id:'cave_entrance',name:'Gaunt’s Cave'} : undefined)
     ?? (state.mapId==='village' && woodlandOpen(state) && x===46 && y===14
       ? {id:'exit',name:state.edition===woodlandEdition?'Woodland Entrance':'Woodland trail'} : undefined);
@@ -233,7 +237,11 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
       return {...selected,dialogue:{...selected.dialogue,memory}};
     }
     const closed = rememberConversation({...state,dialogue:null},state.dialogue);
-    if(state.dialogue.woodlandFlags)return finishWoodlandDialogue(closed,state.dialogue);
+    if (next === 'gaunt-intro') return {...closed,gauntAttempted:true,startGaunt:true};
+    if(state.dialogue.woodlandFlags){
+      const remembered=finishWoodlandDialogue(closed,state.dialogue);
+      return state.dialogue.stateOnComplete?{...remembered,...state.dialogue.stateOnComplete}:remembered;
+    }
     if (next === 'purification') return commitPurification(closed,data,state.dialogue.captiveResources);
     if (next === 'elder-reported') return {...closed,finale:'homecoming'};
     if (next === 'parents-greeted') return {...closed,finale:'bedtime'};
@@ -258,12 +266,30 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
     return next ? {...closed,quest:next} : closed;
   }
   const target = findTarget(state,activeMaps);
+  if(state.mapId===redesignedCaveId&&target){
+    const cave=interactRedesignedCave(state,target.id);
+    if(cave)return cave;
+  }
   if(state.edition===woodlandEdition&&target){
     const woodland=interactWoodland(state,target,mapForState(state,activeMaps));
     if(woodland)return woodland;
   }
   return ordinaryDialogue(state, beginInteraction(state,data,activeMaps,target),target);
 }
+function interactRedesignedCave(state,id) {
+  if(id==='cave_belongings')return cue(state,caveLines[state.radiantUnlocked?'livingAfter':'livingBefore']);
+  if(id==='cave_shrine'){
+    const {lines,flag}=shrineInspect(state);
+    return {...state,dialogue:{lines,page:0,next:null,woodlandFlags:flag?[flag]:[]}};
+  }
+  if(id==='gaunt_confrontation'&&state.radiantUnlocked){
+    return sawCave(state,caveFlags.shrineBefore)&&sawCave(state,caveFlags.shrineAfter)
+      ? cue(state,caveLines.gauntShrine) : finaleDialogue(state,'cleansed');
+  }
+  // The unpurified chamber is entered through its proximity event.
+  if(id==='gaunt_confrontation'||id==='captive_angel')return state;
+}
+
 function beginInteraction(state,data,activeMaps,target) {
   const id=target?.id;
   if (!id) return state;
@@ -419,7 +445,7 @@ function beginInteraction(state,data,activeMaps,target) {
 }
 export function walkVillage(state, direction, activeMaps = mapsForEdition(state.edition)) {
   const [dx,dy]=directions[direction]??[0,0];
-  if (state.dialogue||state.chapterTitle||state.scriptedEvent) return state;
+  if (state.dialogue||state.chapterTitle||state.scriptedEvent||state.startGaunt) return state;
   if (state.mapId==='village'&&woodlandOpen(state)&&state.x+dx===46&&state.y+dy===14) {
     const redesigned=state.edition===woodlandEdition;
     const y=redesigned?17:13;
@@ -432,7 +458,11 @@ export function walkVillage(state, direction, activeMaps = mapsForEdition(state.
   const boundary=current.boundaries?.find(point=>point.x===state.x+dx&&point.y===state.y+dy);
   if(boundary)return stopAtWoodlandBoundary(state,boundary,direction);
   const currentMaps=current===activeMaps[state.mapId]?activeMaps:{...activeMaps,[state.mapId]:current};
-  const moved=welcomeAngel(state,step(state,direction,currentMaps));
+  let moved=welcomeAngel(state,step(state,direction,currentMaps));
+  if(state.shrineSceneThisVisit&&(moved.mapId!==redesignedCaveId||caveAreaAt(moved.x,moved.y)!=='S')){
+    const {shrineSceneThisVisit,...outside}=moved;
+    moved=outside;
+  }
   if(state.mapId==='home'&&moved.mapId==='village'&&!state.opening.titleSeen)return {...moved,chapterTitle:true};
   const map=activeMaps[state.mapId], gate=map.guardApproach;
   if(gate&&!woodlandOpen(state)&&moved.steps!==state.steps&&moved.mapId===state.mapId){
@@ -472,6 +502,7 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
   if(redesigned){
     if(!s?.opening||Object.hasOwn(s,'scriptedEvent'))throw new Error('Save is missing progress data.');
     s={...s,woodland:readWoodlandProgress(s.woodland)};
+    s=migrateCaveSave(s,{battleContinuation});
     validateNpcPositions(s,maps);
   }
   if (s && !s.opening) {
