@@ -348,3 +348,99 @@ test('failed frantic audio keeps the main arrangement and a failed battle falls 
   assert.equal(created.at(-1).weight,.25);
   assert.equal(created.at(-1).position,0);
 });
+
+test('combat owns music through delayed starts, repeated loops, results and consecutive fights',async()=>{
+  const {audio,created,advance,playback}=fixture();
+  const finishFade=async()=>{await flush();advance(1500);};
+  audio.setExploration('woodland_original');
+  audio.unlock();
+  await finishFade();
+  const firstCanopy=created[0];
+  firstCanopy.position=100;
+  let unblock;
+  playback.delay=new Promise(resolve=>{unblock=resolve;});
+  const releaseBattle=audio.override('battle_forest',{restart:true});
+  const releaseField=audio.holdExploration();
+  audio.setExploration('woodland_light');
+  advance(1500);
+  assert.equal(firstCanopy.disposed,true);
+  assert.equal(firstCanopy.weight,0);
+  assert.equal(created.length,2);
+  playback.delay=null;
+  unblock();
+  await finishFade();
+  const battle=created[1];
+  assert.notEqual(battle.track.loop,false);
+  // More than the 104.31 s exploration loop and the 72.79 s battle loop.
+  advance(120_000);
+  firstCanopy.track.onEnded();
+  audio.unlock();
+  assert.deepEqual(created.filter(voice=>voice.weight>0),[battle]);
+  assert.equal(battle.starts,1);
+
+  const releaseVictory=audio.override('victory',{restart:true});
+  releaseBattle();
+  await finishFade();
+  assert.equal(battle.disposed,true);
+  assert.equal(created.at(-1).weight,.5);
+  releaseField();
+  releaseVictory();
+  await finishFade();
+  const returned=created.at(-1);
+  assert.match(returned.url,/canopy_corruption_light/);
+  assert.equal(returned.position,100);
+  assert.equal(returned.weight,.5);
+
+  const next=audio.override('battle_forest',{restart:true});
+  const nextField=audio.holdExploration();
+  await finishFade();
+  assert.equal(returned.weight,0);
+  assert.equal(created.at(-1).position,0);
+  next();nextField();
+  await finishFade();
+  assert.match(created.at(-1).url,/canopy_corruption_light/);
+});
+
+test('combat never falls back to exploration when the battle recording fails or while hidden',async()=>{
+  const {audio,created,advance,playback}=fixture();
+  playback.unavailable.add(encounterMusicTracks.battle_forest.url);
+  audio.setExploration('woodland_original');
+  audio.unlock();
+  await flush();
+  advance(1500);
+  const original=created[0];
+  const end=audio.override('battle_forest',{restart:true});
+  const restore=audio.holdExploration();
+  await flush();
+  audio.setHidden(true);
+  audio.setExploration('woodland_medium');
+  audio.setHidden(false);
+  advance(1500);
+  assert.equal(created.length,2);
+  assert.equal(original.disposed,true);
+  assert.ok(created.every(voice=>voice.weight===0));
+  end();restore();
+  await flush();
+  advance(1500);
+  assert.match(created.at(-1).url,/canopy_corruption_medium/);
+  assert.equal(created.at(-1).weight,.5);
+});
+
+test('the recruitment music dip honors the mix controls and releases cleanly',async()=>{
+  const {audio,created,advance}=fixture();
+  audio.setExploration('willowbrook');
+  audio.unlock();
+  await flush();
+  advance(1500);
+  const release=audio.duckMusic(.72);
+  assert.equal(created[0].weight,.36);
+  audio.setPreferences({...audioDefaults,effectsMuted:true});
+  assert.equal(created[0].weight,.5);
+  audio.setPreferences({...audioDefaults,effectsVolume:0});
+  assert.equal(created[0].weight,.5);
+  audio.setPreferences({...audioDefaults,musicMuted:true});
+  assert.equal(created[0].weight,0);
+  release();
+  audio.setPreferences(audioDefaults);
+  assert.equal(created[0].weight,.5);
+});

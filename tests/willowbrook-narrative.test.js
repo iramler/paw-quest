@@ -8,8 +8,8 @@ import {enhancementFrame,enhancementDuration} from '../src/ui/stat-enhancement-a
 test('runtime narration and spoken dialogue match the approved sequence',()=>{
   const doc=readFileSync(new URL('../design/dialogue/chapter-1.md',import.meta.url),'utf8');
   const authorNotes=new Map([
-    ["INT. LYRA'S HOUSE — MORNING. Fade in from black. Gentle morning music; birds chirp. Lyra wakes, climbs out of bed and stretches.",
-      'Lyra wakes, climbs out of bed and stretches.'],
+    ["INT. LYRA'S HOUSE — MORNING. Fade in from black. Gentle morning music; birds chirp. Lyra wakes, climbs out of bed, and stretches.",
+      'Lyra wakes, climbs out of bed, and stretches.'],
     ['Mirror briefly sparkles. Player control begins. New game only; parents optional; exit immediately accessible.',
       'The mirror briefly sparkles.'],
     ['Bush rustles; interaction indicator appears; objective investigate bush.','The bush rustles.'],
@@ -35,7 +35,7 @@ test('narration uses semantic italics, then spoken dialogue reuses the same box'
     append(child){spans.push(child);},
   };
   renderDialogueText(box,scripts.wake[0]);
-  assert.deepEqual(spans,[{tag:'em',textContent:'Lyra wakes, climbs out of bed and stretches.'}]);
+  assert.deepEqual(spans,[{tag:'em',textContent:'Lyra wakes, climbs out of bed, and stretches.'}]);
   renderDialogueText(box,scripts.wake[1]);
   assert.equal(box.text,"I wonder what adventures I'll have today!");
   assert.equal(spans.length,0);

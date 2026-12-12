@@ -214,7 +214,7 @@ def approach_nest(page, decline=False):
         expect(btn(page,'Approach the nest')).to_be_visible()
     btn(page,'Approach the nest').click()
     expect(btn(page,'Attack')).to_be_visible()
-    expect(commands(page).get_by_role('button',name='Flee')).to_be_disabled()
+    expect(commands(page).get_by_role('button',name='Flee')).to_be_enabled()
 
 
 def desktop_nest(browser,errors):

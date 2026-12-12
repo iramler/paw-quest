@@ -50,7 +50,11 @@ export default {
       {"id": "B02", "name": "Berry bush", "solid_xy": [32, 19], "approach_xy": [32, 18]},
       {"id": "B03", "name": "Berry bush", "solid_xy": [39, 26], "approach_xy": [39, 27]},
       {"id": "L1", "name": "Ancient oak", "solid_xy": [19, 6], "approach_xy": [19, 7]},
-      {"id": "L2", "name": "Trail sign", "solid_xy": [25, 16], "approach_xy": [25, 17]},
+      {"id": "L2", "name": "Trail sign", "solid_xy": [25, 16], "approach_xy": [25, 17], "directions": ["East — Ranger Encampment", "West — Willowbrook Village", "South — Brookside Trail"]},
+      {"id": "village-trail-sign", "decorative": true, "name": "Village trail sign", "kind": "sign", "xy": [3, 15], "approach": [3, 16], "directions": ["West — Willowbrook Village", "East — Ranger Encampment"]},
+      {"id": "ranger-trail-sign", "decorative": true, "name": "Ranger trail sign", "kind": "sign", "xy": [45, 10], "approach": [45, 11], "directions": ["East — Ranger Encampment", "West — Willowbrook Village"]},
+      {"id": "brookside-trail-sign", "decorative": true, "name": "Brookside trail sign", "kind": "sign", "xy": [23, 31], "approach": [24, 31], "directions": ["South — Brookside Trail", "North — Woodland Entrance crossroads"]},
+      {"id": "gathering-trail-sign", "decorative": true, "name": "Gathering trail sign", "kind": "sign", "xy": [45, 29], "approach": [45, 30], "directions": ["East — Gathering Grounds", "South — Brookside Trail"]},
       {"id": "L3", "name": "Sun-warmed rock", "solid_xy": [33, 20], "approach_xy": [33, 19]},
       {"id": "N2", "name": "Grayson", "solid_xy": [20, 19], "approach_xy": [20, 18], "relocates_after": "gaunt_purified", "destination": "Willowbrook Village near Hazel"}
     ],

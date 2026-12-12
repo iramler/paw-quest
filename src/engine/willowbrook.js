@@ -132,7 +132,8 @@ function choose(state, index) {
     case 'dragons': {
       if (index===0) return play(closed,'foxYes');
       const repeated=state.dialogue.lines.at(-1)[0]==='poppy';
-      return cue(closed,repeated?[...scripts.foxStraighten,...scripts.foxNo]:scripts.foxNo,null,'dragons');
+      const persuasion=state.edition===woodlandEdition?scripts.foxNo:[scripts.foxNo[0],['poppy','Are you sure?']];
+      return cue(closed,repeated?[...scripts.foxStraighten,...persuasion]:persuasion,null,'dragons');
     }
     case 'wibbles': return index===0 ? finaleDialogue(closed,'wibblesYes') : finaleDialogue(closed,'wibblesNo',null,'wibbles');
     case 'rest': return index===0 ? restAtHome(closed) : closed;
@@ -233,7 +234,9 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
     if (dialogueChoices(state.dialogue)) {
       const selected=choose(state,selection);
       if(selected===state||!selected.dialogue||!state.dialogue.memory)return selected;
-      const memory=state.dialogue.choice==='dragons'&&selection===0?'foxes:helped':state.dialogue.memory;
+      let memory=state.dialogue.memory;
+      if(state.dialogue.choice==='dragons'&&selection===0)memory='foxes:helped';
+      if(state.dialogue.choice==='hat'&&state.edition===woodlandEdition)memory='thimble:hat-answered';
       return {...selected,dialogue:{...selected.dialogue,memory}};
     }
     const closed = rememberConversation({...state,dialogue:null},state.dialogue);
@@ -340,9 +343,20 @@ function beginInteraction(state,data,activeMaps,target) {
     return play(state,script[state.quest]);
   }
   if (id==='sign'&&state.edition===woodlandEdition)
-    return say(state,'','East: Woodland Entrance. West: Willowbrook Village square.');
+    return say(state,'','East — Woodland Entrance\nWest — Willowbrook Village square');
   if (id==='exit'||id==='cave_entrance') return walkVillage(state,state.facing,activeMaps);
-  if (id==='thimble') return state.quest==='opening' ? play(state,'thimbleBefore') : play(state,'thimble',null,'hat');
+  if (id==='thimble') {
+    if(state.quest==='opening')return play(state,'thimbleBefore');
+    if(state.edition===woodlandEdition&&state.conversations?.some(key=>
+      ['thimble:hat-answered','thimble:looking','thimble:tipped','thimble:escort','thimble:ready'].includes(key))){
+      const repeat=cue(state,[
+        narrate('Thimble straightens her hat.','hat'),
+        ['thimble',"I've been keeping my chin up. It helps me see out from under the brim!"],
+      ]);
+      return {...repeat,dialogue:{...repeat.dialogue,dismissible:true}};
+    }
+    return play(state,'thimble',null,'hat');
+  }
   if (id==='finn'||id==='poppy') {
     if(state.quest==='opening')return cue(state,[narrate('The siblings race past the well, roaring like dragons.')]);
     if(state.conversations?.includes('foxes:helped'))return say(state,id,'Thanks for playing with us, Lyra! Still practicing our roars.');
@@ -361,6 +375,8 @@ function beginInteraction(state,data,activeMaps,target) {
   if (id==='bed') return state.quest==='ready'
     ? say(state,'','Rest here?',null,'rest') : say(state,'lyra','I just woke up!');
   if(id==='moss'&&state.quest==='opening')return cue(state,[narrate('Moss is tending a small flower bed with exactly four flowers and waves to Lyra.')]);
+  if(id==='moss'&&state.edition===woodlandEdition&&state.conversations?.includes('moss:ordinary'))
+    return say(state,'moss',"Still four flowers. I checked this morning!");
   if(id==='eugene'&&state.conversations?.includes('eugene:ordinary'))return cue(state,[narrate('Eugene continues to watch the siblings play, quietly muttering something about webs.')]);
   if(id==='pebble'&&state.conversations?.includes('pebble:ordinary'))return cue(state,[
     ['pebble','Where did I leave my glasses this time? Oh! They’re on my head. Thanks again, Lyra!'],

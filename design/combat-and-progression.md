@@ -128,7 +128,7 @@ Permanent upgrades use fixed additive bonuses after intrinsic growth modifiers; 
 
 ## Encounter design — approved baseline
 
-Ordinary encounters use randomized successful-step thresholds by zone; visible scripted encounters (bosses, mini-bosses, guards, story) require deliberate interaction unless automatically initiated by mandatory story scripts. No fleeing from scripted encounters. Random group composition, fixed regional levels and no player scaling retained. See monsters-and-bestiary.md.
+Ordinary encounters use randomized successful-step thresholds by zone; visible scripted encounters (bosses, mini-bosses, guards, story) require deliberate interaction unless automatically initiated by mandatory story scripts. The redesigned Chapter 1 preview allows fleeing from Stumpcrusher and the Beetle Nest using the usual difficulty rates. Gaunt and any scripted tutorial battles lock fleeing. The original Willowbrook scripted restrictions still apply. Random group composition, fixed regional levels and no player scaling retained. See monsters-and-bestiary.md.
 
 | Archetype | HP | MP | ATK | DEF | SPD |
 |---|---:|---:|---:|---:|---:|

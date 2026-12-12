@@ -180,6 +180,6 @@ export const rangerLines={
     [null, "A detailed map of the woodland lies on the table. Several patrol routes have been marked on it."],
   ],
   campSign:[
-    ["", "West — Woodland Entrance · South — Gathering Grounds"],
+    ["", "West — Woodland Entrance\nSouth — Gathering Grounds"],
   ],
 };

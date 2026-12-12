@@ -29,7 +29,7 @@ const inspectionIds=Object.values(phaseOneMaps).flatMap(map=>
 const eventFlags=Object.values(phaseOneMaps).flatMap(map=>
   map.events.flatMap(event=>event.variants.flatMap(variant=>variant.completionFlag?[variant.completionFlag]:[])));
 const knownFlags=new Set([
-  'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-village',
+  'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-berries','grayson-village',
   'mary-first','mary-purified','mary-reward','mary-spiritstone',
   'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','beaver-a-met','beaver-b-met','beaver-workshop-reunion','scenic-overlook-after','billy-first','billy-after','billy-bridge','beetle-nest-seen',...inspectionIds,...eventFlags,...Object.values(caveFlags),
 ]);
@@ -75,6 +75,8 @@ export function woodlandTarget(state,map,x,y) {
   if(!sameElevation(map,state.x,state.y,x,y))return undefined;
   const boundary=map.boundaries.find(point=>point.x===x&&point.y===y);
   if(boundary)return {...boundary,kind:'boundary'};
+  const sign=map.scenery.find(point=>point.kind==='sign'&&point.x===x&&point.y===y);
+  if(sign)return sign;
   const herb=map.herbs.find(([hx,hy])=>hx===x&&hy===y);
   if(herb)return {id:'herbs',kind:'herbs',name:'Medicinal herbs'};
   const inspection=map.inspections.find(point=>
@@ -99,7 +101,9 @@ function trailKeeper(state) {
     const full=met&&hasFollower(state,'angel')&&hasFollower(state,'halo');
     return show(state,full?lines.trailPurified:lines.trailPurified.slice(0,4),{flags:['trail-purified']});
   }
-  if(hasFlag(state,'rangers'))return show(state,lines.trailRangers,{flags:['trail-rangers']});
+  if(hasFlag(state,'rangers'))return hasFlag(state,'trail-rangers')?
+    show(state,lines.trailRangers.slice(3,4),{dismissible:true}):
+    show(state,lines.trailRangers,{flags:['trail-rangers']});
   return hasFlag(state,'trail-first')?show(state,lines.trailRepeat,{dismissible:true}):
     show(state,lines.trailFirst,{flags:['trail-first']});
 }
@@ -112,9 +116,11 @@ function grayson(state) {
       [...lines.graysonVillageRepeat];
     return show(state,pages,{flags:['grayson-village']});
   }
-  if(hasFlag(state,'grayson-woodland'))return show(state,lines.graysonRepeat,{dismissible:true});
-  return show(state,[...lines.graysonFirst.slice(0,10),lines.graysonFirst[hasFlag(state,'rangers')?11:10],
-    lines.graysonFirst[12]],{flags:['grayson-woodland']});
+  if(hasFlag(state,'grayson-berries'))return show(state,lines.graysonRepeat,{dismissible:true});
+  if(hasFlag(state,'grayson-woodland'))return show(state,[...lines.graysonBerries,...lines.graysonRepeat],{flags:['grayson-berries']});
+  return show(state,[...lines.graysonFirst.slice(0,8),...lines.graysonBerries,
+    ...lines.graysonFirst.slice(8,10),lines.graysonFirst[hasFlag(state,'rangers')?11:10],
+    lines.graysonFirst[12]],{flags:['grayson-woodland','grayson-berries']});
 }
 
 function hazel(state) {
@@ -329,13 +335,15 @@ export function interactWoodland(state,target,map) {
     case 'herbs': return show(state,[narrate('Medicinal herbs grow near the brook.')],{dismissible:true});
     case 'berry': {
       const updated=harvestBerry(state,target.id);
-      return updated===state?show(state,[narrate('The berries have already been picked.')],{dismissible:true}):
-        show(updated,[narrate('The party shares the berries. Each living party member recovers up to 1 HP.')],{next:'woodland-berry'});
+      if(updated===state)return show(state,[narrate('The berries have already been picked.')],{dismissible:true});
+      const healed=updated.party.filter((hero,i)=>hero.hp>state.party[i].hp);
+      const recovery=healed.length===updated.party.length?'Each party member recovers 1 HP.':
+        healed.length===0?'No HP is recovered.':
+        new Intl.ListFormat('en',{style:'long',type:'conjunction'}).format(healed.map(hero=>hero.name))+
+          (healed.length===1?' recovers 1 HP.':' each recover 1 HP.');
+      return show(updated,[narrate('The party shares the berries. '+recovery)],{next:'woodland-berry'});
     }
-    case 'sign': return target.directions?show(state,[say('',target.directions.join(' · '))],{dismissible:true}):show(state,[
-      narrate('The wooden sign points toward three destinations.'),
-      say('','East — Ranger Encampment · West — Willowbrook Village · South — Brookside Trail'),
-    ],{dismissible:true});
+    case 'sign': return show(state,[say('',target.directions.join('\n'))],{dismissible:true});
     case 'oak':
     case 'rock':
     case 'scene':

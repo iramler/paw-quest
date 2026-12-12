@@ -205,8 +205,11 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       const spot=spots.find(s=>s.id===hit.actor);
       if(!spot)continue;
       const point=entries.find(e=>e.spot===spot).view;
-      const rise=Math.max(47,point.y-spot.h-spot.offset-(reduced?2:hit.age*.036));
+      const top=Math.max(47,point.y-spot.h-spot.offset-(reduced?2:hit.age*.036));
       const font=Math.max(14,Math.min(hit.critical?26:21,spot.size*.30))*textScale;
+      const criticalFont=Math.min(19,Math.max(13,spot.size*.26))*textScale;
+      // Stack the callout above damage. Keep both below the battle toolbar.
+      const rise=hit.critical?Math.max(top,49+font*.85+criticalFont*.8):top;
       const mp=hit.type==='mp', restore=hit.type==='heal'||hit.type==='revive';
       const label=mp?hit.amount+' MP':hit.type==='revive'?'Revived +'+hit.amount:restore?'+'+hit.amount:String(hit.amount);
       ctx.save();
@@ -215,6 +218,28 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       ctx.strokeStyle='#161423';ctx.lineWidth=3;ctx.lineJoin='round';
       ctx.fillStyle=mp?'#9ad8ff':restore?'#b5ffb4':hit.critical?'#ffd66f':'#fff9eb';
       ctx.strokeText(label,point.x,rise);ctx.fillText(label,point.x,rise);
+      if(hit.critical){
+        ctx.font='900 '+criticalFont+'px system-ui';
+        const half=ctx.measureText('CRITICAL!').width/2+5;
+        const x=Math.max(half,Math.min(width-half,point.x));
+        const y=rise-font*.85-5;
+        ctx.strokeText('CRITICAL!',x,y);ctx.fillText('CRITICAL!',x,y);
+        if(hit.age<180&&brightEffects&&!reduced){
+          const progress=hit.age/180;
+          const radius=Math.min(28,spot.w*.37)*(1+progress*.35);
+          const center=point.y-spot.offset-spot.h*.56;
+          ctx.globalAlpha=.8*(1-progress);
+          ctx.strokeStyle='#ffdf8e';ctx.lineWidth=2;
+          ctx.beginPath();
+          for(let i=0;i<8;i++){
+            const angle=(i+.5)*Math.PI/4;
+            const dx=Math.cos(angle)*radius,dy=Math.sin(angle)*radius;
+            ctx.moveTo(point.x+dx*.6,center+dy*.6);
+            ctx.lineTo(point.x+dx,center+dy);
+          }
+          ctx.stroke();
+        }
+      }
       ctx.restore();
     }
   };

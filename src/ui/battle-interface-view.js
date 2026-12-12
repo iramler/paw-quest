@@ -1,5 +1,6 @@
 import {characterPortrait} from './character-portrait.js';
 import {characterAsset} from './sprite-sheet.js';
+import {adjustPadControl} from './gamepad.js';
 import {actingCombatants} from './battle-animation.js';
 import {specialDescription,titleCase} from './battle-session.js';
 
@@ -73,7 +74,7 @@ export function actionNarration(frame,actorName,round) {
     if(outcome.type==='miss')return actor+' misses '+target;
     const feedback=outcome.type==='revive'?target+' revived':
       outcome.type==='heal'?target+' +'+outcome.amount+' HP':target+' −'+outcome.amount+' HP';
-    return name+' · '+titleCase(action.skill)+' · '+feedback;
+    return name+' · '+titleCase(action.skill)+' · '+(outcome.critical?'Critical hit · ':'')+feedback;
   }
   if(action.narration)return action.narration;
   const targets=(action.targets??[]).filter(id=>id!==action.actor).map(actorName);
@@ -193,15 +194,19 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
   commandBox.classList.toggle('target-controls',['target','group'].includes(phase));
   commandBox.replaceChildren();
   const heading=label=>commandBox.append(node('h2','',label));
-  const add=(label,activate,options)=>commandBox.append(actionButton(label,activate,options));
+  const add=(label,activate,options)=>{
+    const button=actionButton(label,activate,options);
+    commandBox.append(button);
+    return button;
+  };
   if(phase==='command') {
     heading(actorName(active));
     for(const [id,label] of [['attack','Attack'],['special',abilityLabel],[session.defenseCommand,titleCase(session.defenseCommand)],['flee','Flee']]) {
       const reason=id==='special'?(session.specials().length?'':'No learned abilities'):session.blocked(id);
       const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
-      add(label,activate,{disabled:reason,detail:reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')});
+      add(label,activate,{disabled:reason,detail:reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')}).dataset.command=id;
     }
-    if(autoAttack&&session.autoAvailable)add('Auto Attack',()=>commit(()=>session.autoAttack()));
+    if(autoAttack&&session.autoAvailable)add('Auto Attack',()=>commit(()=>session.autoAttack())).dataset.command='auto';
     if(session.actions().length)add('Back',back);
   } else if(phase==='awakening'||phase==='awakeningChoice'){
     heading('Lyra + Halo');
@@ -252,18 +257,7 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
 }
 export function moveFocus(direction,{fromPad,choices,entries,sounds}) {
   const current=document.activeElement;
-  if(current.type==='range'&&fromPad&&['left','right'].includes(direction)){
-    if(direction==='left')current.stepDown();else current.stepUp();
-    current.dispatchEvent(new Event('input',{bubbles:true}));
-    sounds.menu('nav');
-    return;
-  }
-  if(current.tagName==='SELECT'&&fromPad&&['left','right'].includes(direction)) {
-    current.selectedIndex=(current.selectedIndex+current.length+(direction==='left'?-1:1))%current.length;
-    current.dispatchEvent(new Event('change',{bubbles:true}));
-    sounds.menu('nav');
-    return;
-  }
+  if(fromPad&&adjustPadControl(current,direction)){sounds.menu('nav');return;}
   if(current===entries&&['up','down'].includes(direction)) {
     current.scrollBy(0,direction==='up'?-52:52);
     return;

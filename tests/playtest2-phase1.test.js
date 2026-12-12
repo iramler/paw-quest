@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {scripts} from '../src/data/willowbrook-dialogue.js';
+import {dataForEdition} from '../src/data/game-editions.js';
+import {beetleGuard,boarGuard,woodlandEdition} from '../src/data/woodland-phase1.js';
+import {canCancelDialogue,cancelVillageDialogue,dialogueChoices,findTarget,interactVillage,mapForState,parseSave,serializeSave} from '../src/engine/willowbrook.js';
+import {directions,walkable} from '../src/engine/exploration.js';
+import {attemptFlee,canFlee,fleeChance,startPartyBattle} from '../src/engine/party-battle.js';
+import {beginEncounter,finishEncounter} from '../src/engine/woodland.js';
+import {adjustPadControl,readGamepad} from '../src/ui/gamepad.js';
+import {battleEvents,createBattleSound} from '../src/ui/battle-audio-cues.js';
+import {playtestParty} from '../src/ui/playtest-tools.js';
+import {placeWoodlandPlaytest,woodlandPlaytestFixture} from '../src/ui/woodland-playtest.js';
+
+const original=Object.fromEntries(['balance','characters','combos','encounters','enemies','skills'].map(id=>
+  [id,JSON.parse(readFileSync(new URL('../src/data/'+id+'.json',import.meta.url))).records]));
+const edition=woodlandEdition, data=dataForEdition(original,edition);
+const act=(state,selection)=>interactVillage(state,data,undefined,selection);
+const text=state=>state.dialogue.lines.map(([,line])=>line).join('\n');
+const reload=state=>parseSave(serializeSave(state),data,{edition});
+const at=(state,mapId,x,y,facing)=>placeWoodlandPlaytest(state,mapId,[x,y,facing]);
+function advance(state) {
+  while(state.dialogue&&!dialogueChoices(state.dialogue))state=act(state);
+  return state;
+}
+function face(state,point) {
+  const [x,y]=point.interactionTile;
+  const facing=Object.keys(directions).find(key=>directions[key][0]===point.x-x&&directions[key][1]===point.y-y);
+  return at(state,state.mapId,x,y,facing);
+}
+
+test('pad confirm and cancel follow face positions, and native choices emit the settings events',()=>{
+  const buttons=Array.from({length:17},()=>({pressed:false}));
+  const pad={mapping:'standard',connected:true,buttons,axes:[0,0]};
+  buttons[0].pressed=true;
+  assert.equal(readGamepad([pad]).confirm,true);
+  assert.equal(readGamepad([pad]).cancel,false);
+  buttons[0].pressed=false;buttons[1].pressed=true;
+  assert.equal(readGamepad([pad]).confirm,false);
+  assert.equal(readGamepad([pad]).cancel,true);
+  const events=[], options=[false,true,false].map(disabled=>({disabled,closest:()=>null}));
+  const select={tagName:'SELECT',options,selectedIndex:0,dispatchEvent:event=>events.push(event.type)};
+  assert.equal(adjustPadControl(select,'confirm'),true);
+  assert.equal(select.selectedIndex,2);
+  assert.equal(adjustPadControl(select,'up'),false);
+  adjustPadControl(select,'right');
+  assert.equal(select.selectedIndex,0);
+  adjustPadControl(select,'left');
+  assert.equal(select.selectedIndex,2);
+  const range={type:'range',min:'0',max:'100',value:'95',get valueAsNumber(){return +this.value;},
+    stepDown(){this.value=String(+this.value-5);},stepUp(){this.value=String(+this.value+5);},
+    dispatchEvent:event=>events.push(event.type)};
+  adjustPadControl(range,'confirm');
+  assert.equal(range.value,'100');
+  adjustPadControl(range,'confirm');
+  assert.equal(range.value,'0');
+  adjustPadControl(range,'right');
+  adjustPadControl(range,'left');
+  assert.equal(range.value,'0');
+  assert.deepEqual(events,['change','change','change','input','input','input','input']);
+});
+
+test('Thimble answers once, legacy answers survive the tutorial, and completed chats can close',()=>{
+  const start=at(playtestParty(data,edition),'village',21,9,'right');
+  const asked=advance(act(start));
+  assert.deepEqual(dialogueChoices(asked.dialogue),['Yes','No']);
+  for(const answer of [0,1]){
+    const response=act(asked,answer);
+    assert.equal(response.conversations?.includes('thimble:hat-answered'),undefined);
+    const rested=reload(advance(response));
+    assert.ok(rested.conversations.includes('thimble:hat-answered'));
+    const followup=act(rested);
+    assert.match(text(followup),/hat.*brim/s);
+    assert.ok(canCancelDialogue(followup));
+    assert.deepEqual(cancelVillageDialogue(followup),rested);
+  }
+  for(const history of ['looking','tipped','escort','ready']){
+    const restored=reload({...start,conversations:['thimble:'+history]});
+    assert.ok(canCancelDialogue(act(restored)));
+    assert.doesNotMatch(text(act(restored)),/look taller/);
+  }
+  assert.equal(advance(act({...start,conversations:['thimble:opening']})).dialogue.choice,'hat');
+});
+
+test('Moss remembers flower counting and Heather repeats the approved persuasion until Yes',()=>{
+  const village=placeWoodlandPlaytest(playtestParty(data,edition),'village');
+  const map=mapForState(village), moss=map.npcs.find(npc=>npc.id==='moss');
+  const before=at(village,'village',moss.x,moss.y+1,'up');
+  const first=act(before);
+  assert.match(text(first),/I count five/);
+  const followed=act(reload(advance(first)));
+  assert.equal(text(followed),'Still four flowers. I checked this morning!');
+  assert.ok(canCancelDialogue(followed));
+
+  let choice=advance(act(at(village,'village',25,12,'up')));
+  for(let i=0;i<3;i++){
+    choice=advance(act(choice,1));
+    assert.equal(choice.dialogue.lines.at(-1)[1],"But couldn't there be two dragons?");
+    assert.deepEqual(dialogueChoices(choice.dialogue),['Yes','No']);
+  }
+  assert.deepEqual(act(choice,0).dialogue.lines,scripts.foxYes);
+  assert.ok(reload(advance(act(choice,0))).conversations.includes('foxes:helped'));
+});
+
+test('trail guide preserves the species distinction and Grayson gives berry advice once, including older saves',()=>{
+  const entrance=woodlandPlaytestFixture(data,'entrance'), map=mapForState(entrance);
+  const trail=act(face(entrance,map.npcs.find(npc=>npc.id==='trail-keeper')));
+  assert.match(text(trail),/Blobs can't fly.*splat/);
+  assert.deepEqual(trail.dialogue.lines.filter(([speaker])=>speaker==='halo'),[['halo','Wibble!']]);
+  const grayson=face(entrance,map.npcs.find(npc=>npc.id==='grayson'));
+  for(const flags of [[],['grayson-woodland']]){
+    const first=act(reload({...grayson,woodland:{...grayson.woodland,flags}}));
+    assert.match(text(first),/hardly anyone has been out gathering them\./);
+    assert.match(text(first),/you're feeling hungry, help yourselves!/);
+    const seen=reload(advance(first));
+    assert.ok(seen.woodland.flags.includes('grayson-berries'));
+    assert.doesNotMatch(text(act(seen)),/berry bush/);
+    assert.ok(canCancelDialogue(act(seen)));
+  }
+});
+
+test('berries report full, partial and zero recovery without healing KO or capped members',()=>{
+  const entrance=woodlandPlaytestFixture(data,'entrance');
+  const point=mapForState(entrance).npcs.find(npc=>npc.kind==='berry');
+  const before=face(entrance,point);
+  const expected=[
+    [[2,2],'Each party member recovers 1 HP.',[3,3]],
+    [[0,2],'Halo recovers 1 HP.',[0,3]],
+    [[2,before.party[1].stats.hp],'Lyra recovers 1 HP.',[3,before.party[1].stats.hp]],
+    [[before.party[0].stats.hp,0],'No HP is recovered.',[before.party[0].stats.hp,0]],
+  ];
+  for(const [hp,line,result] of expected){
+    const state={...before,party:before.party.map((member,i)=>({...member,hp:hp[i]}))};
+    const harvest=act(state);
+    assert.equal(text(harvest),'The party shares the berries. '+line);
+    assert.deepEqual(harvest.party.map(hero=>hero.hp),result);
+    const later=reload(advance(harvest));
+    assert.equal(text(act(later)),'The berries have already been picked.');
+  }
+});
+
+test('new Entrance signs are reachable, nonblocking and match the doors they point toward',()=>{
+  const entrance=woodlandPlaytestFixture(data,'entrance'), map=mapForState(entrance);
+  const signs=map.scenery.filter(point=>point.kind==='sign');
+  assert.equal(signs.length,4);
+  const match=[
+    ['village-trail-sign','West — Willowbrook Village','T1','left'],
+    ['ranger-trail-sign','East — Ranger Encampment','T2','right'],
+    ['brookside-trail-sign','South — Brookside Trail','T3','down'],
+    ['gathering-trail-sign','East — Gathering Grounds','T4','right'],
+  ];
+  for(const [id,label,doorId,direction] of match){
+    const sign=signs.find(point=>point.id===id), door=map.doors.find(point=>point.id===doorId);
+    const [dx,dy]=directions[direction];
+    assert.ok((door.x-sign.x)*dx+(door.y-sign.y)*dy>0);
+    assert.ok(walkable(map,sign.x,sign.y));
+    const stance=face(entrance,sign);
+    assert.ok(walkable(map,stance.x,stance.y));
+    assert.equal(findTarget(stance).id,id);
+    assert.ok(text(act(stance)).split('\n').includes(label));
+    assert.ok(canCancelDialogue(act(stance)));
+  }
+});
+
+test('both optional battles use difficulty flee rates and a successful flee preserves the re-challenge and rewards',()=>{
+  for(const [guard,fixture] of [[boarGuard,'guard'],[beetleGuard,'beetle-nest']]){
+    const state=woodlandPlaytestFixture(data,fixture);
+    for(const difficulty of ['easy','normal','hard']){
+      const {state:before,battle}=beginEncounter({...state,difficulty},data.encounters[guard],data);
+      assert.equal(fleeChance(battle,data),data.balance.flee[difficulty][0]);
+      assert.equal(battle.scripted,true);
+      const fled=attemptFlee(battle,data,()=>0);
+      assert.equal(fled.outcome,'fled');
+      const after=reload(finishEncounter(before,fled,guard));
+      for(const field of ['quest','checkpoint','treasures','scriptedDefeats','mapId','x','y','woodland'])
+        assert.deepEqual(after[field],before[field],field);
+      assert.deepEqual(after.party.map(hero=>hero.xp),before.party.map(hero=>hero.xp));
+      assert.ok(mapForState(after).npcs.some(npc=>npc.id===guard));
+      assert.equal(findTarget(after)?.id,guard);
+    }
+  }
+  const members=playtestParty(data,edition).party;
+  assert.equal(canFlee(startPartyBattle(data,members,['gaunt','angel'],{scripted:true,allowFlee:true})),false);
+  assert.equal(canFlee(startPartyBattle(original,members,original.encounters[boarGuard].enemies,{scripted:true})),false);
+});
+
+test('both sides dispatch critical feedback through the speed-scaled effects mixer',()=>{
+  const state={party:[{id:'lyra',hp:10}],foes:[{id:'enemy_0',hp:10}]};
+  const cues=[], sound=createBattleSound({play:(cue,options)=>cues.push([cue,options])});
+  for(const actor of ['lyra','enemy_0']){
+    assert.deepEqual(battleEvents(state,state,[{actor,amount:2,critical:true}]),['critical']);
+    assert.deepEqual(battleEvents(state,state,[{actor,amount:2,critical:false}]),[]);
+    sound.cue({event:'critical',time:200,end:1000},2);
+  }
+  assert.deepEqual(cues,Array(2).fill([{event:'critical',time:200,end:1000},{channel:'action',seconds:.4}]));
+});

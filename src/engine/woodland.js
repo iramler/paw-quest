@@ -85,7 +85,7 @@ export function releaseDeferredEncounter(state,data) {
 
 export function beginEncounter(state,encounter,data,{bossStory=false}={}) {
   const [random,counter]=nextRoll(state.encounter);
-  const battle=startPartyBattle(data,state.party,encounter.enemies,{difficulty:state.difficulty,scripted:encounter.scripted,radiantUnlocked:state.radiantUnlocked,bossStory});
+  const battle=startPartyBattle(data,state.party,encounter.enemies,{difficulty:state.difficulty,scripted:encounter.scripted,allowFlee:encounter.allowFlee,radiantUnlocked:state.radiantUnlocked,bossStory});
   return {state:{...state,encounter:counter},battle,rng:createRng(Math.floor(random*0x100000000))};
 }
 

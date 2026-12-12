@@ -1,4 +1,4 @@
-import {awakenRadiantBlade,canWait, attemptFlee, fleeChance, radiantRestrictions, resolvePartyRound} from '../engine/party-battle.js';
+import {awakenRadiantBlade,canFlee,canWait, attemptFlee, fleeChance, radiantRestrictions, resolvePartyRound} from '../engine/party-battle.js';
 import {restorationReason} from '../engine/restoration.js';
 import {createChoreographedPlayback, animationClock} from './battle-animation.js';
 
@@ -47,7 +47,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     const actor=current();
     if (!actor) return 'This hero cannot act';
     if (id==='wait') return canWait(actor)?'':'Wait is available while Entangled';
-    if (id==='flee') return state.scripted?'Scripted encounters cannot be fled':'';
+    if (id==='flee') return canFlee(state)?'':'Scripted encounters cannot be fled';
     if (id==='radiant_blade') return radiantRestrictions(state,data).join(' · ');
     if (actor.entangled && skill(id).physical) return 'Entangled';
     if (actor.mp<skill(id).mp) return 'Insufficient MP';

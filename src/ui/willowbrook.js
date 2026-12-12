@@ -41,7 +41,7 @@ import {createOpeningAudio} from './willowbrook-audio.js';
 import {setupFullscreen} from './fullscreen.js';
 import {bindVirtualGamepad} from './virtual-gamepad.js';
 import {createPainter,explorationView} from './willowbrook-art.js';
-import {readGamepad} from './gamepad.js';
+import {adjustPadControl,readGamepad} from './gamepad.js';
 import {characterPortrait} from './character-portrait.js';
 import {recordTravel,releaseDeferredEncounter,beginEncounter,springCheckpoints} from '../engine/woodland.js';
 import {chapter1Monsters} from '../data/chapter1-monsters.js';
@@ -933,22 +933,14 @@ function padMenu(direction) {
   if (!options.length) return;
   const current=document.activeElement;
   const index=options.indexOf(current);
-  if (current.matches('input[type=range]')&&(direction==='left'||direction==='right')) {
-    if(direction==='left')current.stepDown();else current.stepUp();
-    current.dispatchEvent(new Event('input',{bubbles:true}));
-    return;
-  }
-  if (current.tagName==='SELECT'&&(direction==='left'||direction==='right')) {
-    current.selectedIndex=(current.selectedIndex+current.length+(direction==='left'?-1:1))%current.length;
-    current.dispatchEvent(new Event('change',{bubbles:true}));
-    return;
-  }
+  if (index>=0&&adjustPadControl(current,direction)) return;
   if(scene==='party-detail'&&['up','down'].includes(direction)&&panel.scrollHeight>panel.clientHeight){
     panel.scrollBy(0,direction==='up'?-46:46);
     return;
   }
   if (direction==='confirm') {
-    if (!current.matches('select,input[type=range]')) (options[index]??firstMenuChoice(options)).click();
+    const control=options[index]??firstMenuChoice(options);
+    if(!adjustPadControl(control,direction))control.click();
     return;
   }
   const horizontal=direction==='left'||direction==='right';

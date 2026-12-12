@@ -127,7 +127,7 @@ test('Reflection Scene, fallen tree and woodland conversation histories round-tr
     }
   }
   assert.deepEqual(state.woodland.flags,[
-    'trail-first','grayson-woodland','reflection','fallen-tree','mary-first','mary-spiritstone',
+    'trail-first','grayson-woodland','grayson-berries','reflection','fallen-tree','mary-first','mary-spiritstone',
   ]);
   assert.equal(findTarget(face(state,'reflection')),undefined);
   assert.deepEqual(advance(face(state,'fallen-tree')).dialogue.lines,[[null,'Moss and tiny mushrooms cover the fallen tree.']]);

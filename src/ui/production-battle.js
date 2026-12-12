@@ -3,6 +3,7 @@ import {finaleScenes} from '../data/chapter-finale.js';
 import {createScriptedBattleDialogue} from './scripted-battle-dialogue.js';
 import {preloadDialoguePortraits} from './dialogue-portrait.js';
 import {announcementDuration,encounterSetting,enemyAbilityName} from './encounter-settings.js';
+import {adjustPadControl} from './gamepad.js';
 import {accessibilityControls,textScale} from './accessibility-settings.js';
 import {enemyLabelSize} from './battle-formation.js';
 import {createBattleSession,titleCase} from './battle-session.js';
@@ -28,7 +29,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   const renderer=await createBattleRenderer(get('stage').querySelector('canvas'),{production:true,edition});
   const resultsAudio=createBattleResultsAudio(audio);
   const battleTracks=new Map();
-  let soundtrack, onPurified;
+  let soundtrack, onPurified, resumeExplorationMusic;
   function playBattleMusic(track) {
     if(track&&!battleTracks.has(track))battleTracks.set(track,audio.override(track,{restart:true}));
   }
@@ -41,13 +42,13 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   resultsBox.hidden=true;
   field.append(resultsBox);
   const announcement=node('section','panel enemy-announcement');
-  const announcementText=node('strong');
+  const announcementText=node('div','enemy-announcement-copy');
   announcementText.setAttribute('role','status');
   const acknowledge=node('button','','Continue');
   acknowledge.type='button';
   announcement.append(announcementText,acknowledge);
   announcement.hidden=true;
-  field.append(announcement);
+  root.append(announcement);
   let announced, shownScene, announcementElapsed=0, announcementMode;
   const script=createScriptedBattleDialogue(field,()=>{
     session.acknowledge();
@@ -328,9 +329,35 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   });
   function move(direction,fromPad=false) {
     root.classList.add('navigating');
-    const choices=()=>session.phase==='target'&&!dialog.open&&document.activeElement.dataset.target
+    const current=document.activeElement;
+    if(fromPad&&options().includes(current)&&adjustPadControl(current,direction)){
+      sounds.menu('nav');
+      return;
+    }
+    if(fromPad&&dialog.open&&dialogTitle.textContent==='Battle settings'&&['up','down'].includes(direction)){
+      const controls=options(), index=controls.indexOf(current);
+      controls[(index+(direction==='up'?-1:1)+controls.length)%controls.length]?.focus();
+      sounds.menu('nav');
+      return;
+    }
+    if(fromPad&&session.phase==='command'&&!dialog.open){
+      const commands=[...commandBox.querySelectorAll('[data-command]')];
+      const index=commands.indexOf(current);
+      let next;
+      if(direction==='up'||direction==='down'){
+        next=commands[index<0?0:(index+(direction==='up'?-1:1)+commands.length)%commands.length];
+      }else{
+        const secondary=[...toolbar.querySelectorAll('button')].filter(canFocus);
+        const side=secondary.indexOf(current);
+        if(side<0)next=direction==='left'?secondary.at(-1):secondary[0];
+        else next=secondary[side+(direction==='left'?-1:1)]??commands[0];
+      }
+      if(next&&next!==current){next.focus();sounds.menu('nav');}
+      return;
+    }
+    const choices=()=>session.phase==='target'&&!dialog.open&&current.dataset.target
       ? [...fighterBox.querySelectorAll('[data-target]')] : options();
-    moveFocus(direction,{fromPad,choices,entries:get('entries'),sounds});
+    moveFocus(direction,{choices,entries:get('entries'),sounds});
   }
   function dismissAnnouncement(){
     session.acknowledge();
@@ -345,7 +372,11 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     const action=session.announcement, mode=preferences().enemyAnnouncements;
     if(action!==announced||mode!==announcementMode){
       announced=action;announcementMode=mode;announcementElapsed=0;
-      announcementText.textContent=actorName(action.actor)+' · '+enemyAbilityName(action.skill);
+      announcementText.replaceChildren(
+        node('span','',actorName(action.actor)),
+        node('strong','',enemyAbilityName(action.skill)),
+        node('span','','Preparing special attack!'),
+      );
       announcement.hidden=false;
       acknowledge.hidden=mode!=='manual';
       if(mode==='manual')acknowledge.focus({preventScroll:true});
@@ -370,6 +401,8 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     root.hidden=true;
     sounds.stop();
     stopBattleMusic();
+    resumeExplorationMusic?.();
+    resumeExplorationMusic=undefined;
   }
   function finish() {
     const result={...session.state, observations:Object.fromEntries(session.state.foes
@@ -391,6 +424,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       onPurified=purified;
       const restoredTrack=resume&&battle.frantic?encounterPhaseTrack(soundtrack,'frantic'):undefined;
       playBattleMusic(restoredTrack??soundtrack?.track);
+      if(soundtrack?.track)resumeExplorationMusic=audio.holdExploration();
       title=name;
       endBattle=finish;
       results=null;
@@ -466,7 +500,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       } else if(!wait&&results)results.update(dt);
       const prefs=preferences();
       if(session){
-        playBattleMusic(encounterPhaseTrack(soundtrack,session.dialogue,session.frame));
+        if(session.phase!=='result')playBattleMusic(encounterPhaseTrack(soundtrack,session.dialogue,session.frame));
         renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
           {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue});
       }
@@ -510,8 +544,9 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       }
       if(action==='cancel')back();
       else if(action==='confirm'){
-        const current=document.activeElement;
-        if(!current.matches('select,input[type=range]'))(options().includes(current)?current:options()[0])?.click();
+        const choices=options(), current=document.activeElement;
+        const control=choices.includes(current)?current:choices[0];
+        if(!adjustPadControl(control,action))control?.click();
       } else if(action==='menu') {
         if(dialog.hasAttribute('data-confirm-suspension'))back();
         else settings();

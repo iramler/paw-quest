@@ -9,8 +9,8 @@ export const woodlandLines={
     ["lyra", "Elder Whiskerpaw thought the rangers might be able to help us. Do you know where we can find them?"],
     ["trail-keeper", "Of course! Follow the main trail across the bridge. There's a sign at the crossroads that'll point you toward their encampment."],
     ["trail-keeper", "Be careful, though. The monsters have been unusually aggressive lately. Even the little Blobs have been causing trouble!"],
-    [null, "Halo tilts slightly to one side."],
-    ["trail-keeper", "Oh! Not you, little one."],
+    [null, "Halo puffs up and flutters a little higher."],
+    ["trail-keeper", "Blobs can't fly. If one tries, I expect it'll make quite a splat."],
     ["halo", "Wibble!"],
     ["lyra", "Thanks for the directions!"],
     ["trail-keeper", "Good luck finding your friend!"],
@@ -58,6 +58,10 @@ export const woodlandLines={
     ["lyra", "That's where we're headed!"],
     ["lyra", "We have! They gave us some ideas about where to look."],
     ["grayson", "Good thinking. Be careful out there, Lyra. I don't want Hazel worrying about both of us!"],
+  ],
+  graysonBerries:[
+    ["grayson", "There are plenty of ripe berries growing along these trails, but with all these monsters around, hardly anyone has been out gathering them."],
+    ["grayson", "If you come across a berry bush and you're feeling hungry, help yourselves!"],
   ],
   graysonRepeat:[
     ["grayson", "I'd better get home. Hazel will be wondering what's taking me so long."],

@@ -249,11 +249,11 @@ export function createBattleSynth(audio) {
         n(t,.16,.24,1000,330,2);
         return .4;
       case 'critical':
-        hit(t,1.15);
-        n(t,.08,.46,4900,1200,.8);
-        n(t+.015,.4,.33,240,65,1,'lowpass');
-        eventTone(t+.04,.33,.18,95,35);
-        return .6;
+        hit(t,.85);
+        n(t,.095,.30,4900,1300,.8);
+        eventTone(t+.025,.19,.29,780,590);
+        eventTone(t+.065,.23,.22,1120,850);
+        return .36;
       case 'miss':
         n(t,.36,.32,550,2600,.8,'bandpass',.10);
         return .45;
