@@ -26,8 +26,9 @@ The redesigned Journal lists the current main objective first, then discovered o
 | --- | --- |
 | Visit Elder Whiskerpaw, Find someone to help, Investigate the rustling bush, Take Halo to Whiskerpaw | Existing Willowbrook objectives |
 | Help Halo | You found Halo and returned to Elder Whiskerpaw together. |
+| Talk to Buck | Speak with Buck at the east end of Willowbrook Village before leaving for the woodland. |
 | Ask the rangers | Existing woodland objective. Completed copy reads “You consulted the rangers about the missing Flying Wibble.” |
-| Find the missing Flying Wibble | Existing cave objective. Completed copy reads “You confronted Gaunt and brought the rescued Flying Wibble out of his cave.” |
+| Find the missing Flying Wibble | Existing cave objective. After entering the cave, hearing the cry, or attempting Gaunt, it changes to the corresponding instruction to explore, follow the cry, or return to the chamber. Completed copy reads “You confronted Gaunt and brought the rescued Flying Wibble out of his cave.” |
 | Bring Angel home, Report to Whiskerpaw, Talk with your family, Rest after the adventure | Existing finale objectives. Completed descriptions record the corresponding escort, report, family conversation, and Chapter 1 completion. |
 | Find the Spiritstone | Mary found a Spiritstone in a clearing off Brookside Trail. Look for it when you’re ready. Completed copy reads “You collected the Spiritstone for Halo.” |
 | Clear the Beetle Nest | You found a Beetle Nest in the Rocky Foothills. You can challenge it when you’re ready. Completed copy reads “You cleared the Beetle Nest in the Rocky Foothills.” |
@@ -79,3 +80,8 @@ The Willowbrook road lines up with the existing east gate trigger at (46, 14) an
 | Rocky Foothills | Deep Woodland and Gaunt’s Cave. |
 
 Outdoor trail strokes now extend from valid existing door tiles. The matching landing tiles are walkable, including either side of the cave transition. The seven targeted Phase 2 tests passed.
+
+
+## Verification checkpoint
+
+The full automated suite passes all 300 tests. The practice regression runs actual combat rounds to victory and defeat and checks that the exploration party is restored. Phase 2 also covers old positions at newly blocked tiles, completion derived from an older Stumpcrusher save, real transition tiles, and Journal entries derived from old progression. The browser script is ready to exercise the same runtime entry points and capture the scenes. Browser verification is pending.

@@ -18,12 +18,16 @@ import {chapterOneJournal} from '../src/data/chapter1-journal.js';
 
 test('journal discloses optional quests only after discovery and records completed stages',()=>{
   const village=chapterOneJournal({quest:'tipped'},'Investigate the bush.');
+  assert.equal(chapterOneJournal({quest:'ready',opening:{buckCleared:false}},'Find the rangers.')
+    .active[0].title,'Talk to Buck');
   assert.deepEqual(village.optional,[]);
   assert.deepEqual(village.completed,[]);
   assert.equal(village.active[0].title,'Investigate the rustling bush');
   const forest=chapterOneJournal({quest:'ready',woodland:{flags:['rangers','mary-spiritstone','beetle-nest-seen']}},'Find the cave.');
   assert.deepEqual(forest.optional.map(({id})=>id),['spiritstone','beetles']);
   assert.deepEqual(forest.completed.map(({id})=>id),['halo','rangers']);
+  const cave=chapterOneJournal({quest:'ready',gauntAttempted:true,woodland:{flags:['rangers']}},'Find the cave.');
+  assert.match(cave.active[0].description,/Return to Gaunt’s chamber/);
   const oldSave={quest:'ready',treasures:['spiritstone'],scriptedDefeats:['beetle_nest']};
   assert.deepEqual(chapterOneJournal(oldSave,'Find the rangers.').completed.map(({id})=>id),['halo','spiritstone','beetles']);
   const complete=chapterOneJournal({...oldSave,finale:'complete'},'Chapter 1 complete.');
@@ -154,4 +158,23 @@ test('only real outdoor connections extend trail paint past the edge',()=>{
     }
   }
   assert.deepEqual(maps.woodland_entrance.trailApproachPaint,[[44,30],[45,30],[46,30]]);
+});
+
+import {resolvePartyRound} from '../src/engine/party-battle.js';
+
+test('the practice combat resolver can actually win or lose without writing exploration rewards',()=>{
+  const ready=finishPages(advance(tutorialChoice(),1));
+  const before={...ready,party:ready.party.map(hero=>({...hero,hp:1,mp:0})),
+    encounter:{zone:null,steps:0,threshold:null,seed:42}};
+  for(const skill of ['attack','defend']){
+    let {battle,rng}=beginBuckPractice(before,data);
+    for(let round=0;battle.outcome==='active'&&round<150;round++){
+      const commands=battle.party.filter(hero=>hero.hp>0).map(({id})=>
+        skill==='attack'?{actor:id,skill,target:battle.foes[0].id}:{actor:id,skill});
+      battle=resolvePartyRound(battle,commands,data,rng);
+    }
+    assert.equal(battle.outcome,skill==='attack'?'victory':'defeat');
+    assert.deepEqual(battle.party.map(hero=>hero.xp),before.party.map(hero=>hero.xp));
+    assert.deepEqual(finishPages(finishBuckPractice(before,battle.outcome)).party,before.party);
+  }
 });

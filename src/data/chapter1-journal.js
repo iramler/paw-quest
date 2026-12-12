@@ -1,3 +1,5 @@
+import {caveFlags} from './gaunt-cave-redesign.js';
+
 const entry=(id,title,description)=>({id,title,description});
 
 const rescue=entry('rescue','Find the missing Flying Wibble','You confronted Gaunt and brought the rescued Flying Wibble out of his cave.');
@@ -16,10 +18,22 @@ export function chapterOneJournal(state,objective) {
   const ready=state.quest==='ready'||finaleIndex>=0||state.radiantUnlocked;
   const rangers=flags.includes('rangers');
   const active=[],optional=[],completed=[];
-  const current=state.finale==='complete'?'':({
+  let current=state.finale==='complete'?'':({
     escort:escort.title,report:report.title,homecoming:home.title,bedtime:bedtime.title,
   })[state.finale]??(ready?(rangers?rescue.title:'Ask the rangers'):
     ({opening:'Visit Elder Whiskerpaw',looking:'Find someone to help',tipped:'Investigate the rustling bush',escort:'Take Halo to Whiskerpaw'})[state.quest]);
+  if(ready&&finaleIndex<0){
+    if(state.opening?.buckCleared===false){
+      current='Talk to Buck';
+      objective='Speak with Buck at the east end of Willowbrook Village before leaving for the woodland.';
+    } else if(state.gauntAttempted){
+      objective='Return to Gaunt’s chamber when you’re ready to help the captive Flying Wibble.';
+    } else if(flags.includes(caveFlags.cry)){
+      objective='Follow the cry farther into Gaunt’s cave.';
+    } else if(flags.includes(caveFlags.arrival)){
+      objective='Explore Gaunt’s cave for signs of the missing Flying Wibble.';
+    }
+  }
   if(current&&objective)active.push(entry('current',current,objective));
 
   if(ready)completed.push(entry('halo','Help Halo','You found Halo and returned to Elder Whiskerpaw together.'));
