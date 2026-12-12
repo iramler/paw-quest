@@ -301,3 +301,14 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
 .party-stat-list dt{white-space:nowrap}
 .party-stat-list dd{margin:0}
 .production-battle .level-portrait.level-portrait-dialogue{width:clamp(55px,15dvh,120px);height:clamp(55px,15dvh,120px);object-fit:contain}
+
+#panel[data-mode=journal]{justify-content:flex-start;overflow:hidden}
+#panel[data-mode=journal] header{flex-wrap:wrap;gap:.3em}
+.journal-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:clamp(.45em,2vw,1.1em);width:100%;flex:1;min-height:0}
+.journal-list,.journal-detail{overflow:auto;overscroll-behavior:contain;min-width:0;padding:.35em .45em}
+.journal-list h3,.journal-detail h3{margin:.3em 0;font-size:1em}
+.journal-list button{display:block;width:100%;text-align:left;margin:.22em 0}
+.journal-list button[aria-pressed=true]{border-color:#efce91;text-decoration:underline;text-underline-offset:.2em}
+.journal-detail{border:1px solid #af8b5a;border-radius:.45em;background:#1d241a55}
+.journal-detail:focus-visible{outline:2px solid #f7d28b;outline-offset:-2px}
+.journal-status{font-weight:700}

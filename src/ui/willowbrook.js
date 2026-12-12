@@ -6,6 +6,7 @@ import {boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
 import {woodlandObjective} from '../engine/woodland-phase1.js';
 import {stageWoodlandDialogue,woodlandSceneHold} from './woodland-staging.js';
 import {placeWoodlandPlaytest,woodlandDestinations,woodlandPlaytestStates,woodlandPlaytestFixture} from './woodland-playtest.js';
+import {chapterOneJournal} from '../data/chapter1-journal.js';
 import {bestiaryDisclosure} from '../data/bestiary.js';
 import {createPlaytimeClock,formatPlaytime} from '../engine/playtime.js';
 import {cumulativeXp} from '../engine/calculations.js';
@@ -463,6 +464,7 @@ function submenu(entry) {
     return;
   }
   if(entry==='Party'){showParty();return;}
+  if(entry==='Journal'&&edition){showJournal();return;}
   show('submenu');
   heading(entry,backToMenu);
   if (entry==='Title Screen') {
@@ -471,14 +473,11 @@ function submenu(entry) {
   }
   if(entry==='Journal') {
     line('Current quest');
-    const finale=chapterObjective(state);
-    const journal=edition?finale?.replace('Willowbrook and the trail','Willowbrook Village and the woodland')
-      ?.replace('back to Willowbrook.','back to Willowbrook Village.')??woodlandObjective(state):finale;
-    line(journal??objectives[state.quest]);
+    line(chapterObjective(state)??objectives[state.quest]);
     line('Completed quests');
     if(state.quest==='ready')line('Helped Halo and returned to Whiskerpaw together.');
     if(state.radiantUnlocked)line('Purified Gaunt and rescued Angel.');
-    if(state.finale==='report'||reportedToElder(state))line(edition?'Brought Angel to Willowbrook Village.':'Brought Angel to Willowbrook.');
+    if(state.finale==='report'||reportedToElder(state))line('Brought Angel to Willowbrook.');
     if(reportedToElder(state))line('Reported to Elder Whiskerpaw.');
     if(['bedtime','complete'].includes(state.finale))line('Spoke with Lyra’s parents.');
     if(state.finale==='complete')line('Chapter 1 Complete');
@@ -687,6 +686,54 @@ function switchPartyDetail(offset){
   const index=state.party.findIndex(member=>member.id===partyDetail);
   if(index<0)return;
   showPartyDetail(state.party[(index+offset+state.party.length)%state.party.length].id,offset);
+}
+
+function showJournal() {
+  show('journal');
+  heading('Journal',backToMenu);
+  if(recentBattle)button('Recent battle log',showRecentBattle,panel.firstElementChild);
+  const objective=chapterObjective(state)?.replace('back to Willowbrook.','back to Willowbrook Village.')
+    ??woodlandObjective(state)??objectives[state.quest];
+  const {active,optional,completed}=chapterOneJournal(state,objective);
+  const layout=document.createElement('div'), list=document.createElement('div'), detail=document.createElement('section');
+  layout.className='journal-layout';
+  list.className='journal-list';
+  detail.className='journal-detail';
+  detail.tabIndex=0;
+  detail.dataset.menuScroll='';
+  detail.setAttribute('aria-label','Selected quest');
+  detail.setAttribute('aria-live','polite');
+  layout.append(list,detail);
+  panel.append(layout);
+  let selected;
+  function select(control,quest,status){
+    selected?.setAttribute('aria-pressed','false');
+    control.setAttribute('aria-pressed','true');
+    selected=control;
+    const name=document.createElement('h3');
+    name.textContent=quest.title;
+    detail.replaceChildren(name);
+    line(status,detail).className='journal-status';
+    line(quest.description,detail);
+    detail.scrollTop=0;
+  }
+  const groups=[
+    ['Current main quest',active,'Active',state.finale==='complete'?'Chapter 1 complete.':'No active main quest.'],
+    ['Optional quests',optional,'Optional','No discovered optional quests.'],
+    ['Completed quests',completed,'Completed','No completed quests yet.'],
+  ];
+  for(const [title,quests,status,empty] of groups){
+    const label=document.createElement('h3');
+    label.textContent=title;
+    list.append(label);
+    if(!quests.length)line(empty,list);
+    for(const quest of quests){
+      const control=button(quest.title,()=>select(control,quest,status),list);
+      control.setAttribute('aria-pressed','false');
+      if(!selected)select(control,quest,status);
+    }
+  }
+  if(!selected)line('Your objectives will appear here as you discover them.',detail);
 }
 
 function showRecentBattle(){
