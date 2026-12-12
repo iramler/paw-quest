@@ -7,6 +7,15 @@ import {drawModeDWoodlandSurface} from './mode-d-ground.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
 const isTrail=tile=>'p=s'.includes(tile??'#');
+export function boundaryTrailSegments(map) {
+  const width=map.terrain[0].length, height=map.terrain.length;
+  return map.doors.flatMap(({x,y})=>{
+    if(!isTrail(map.terrain[y]?.[x]))return [];
+    const dx=x===0?-1:x===width-1?1:0;
+    const dy=y===0?-1:y===height-1?1:0;
+    return dx||dy?[{x,y,dx,dy}]:[];
+  });
+}
 const paths=[[1,0],[0,1]];
 const groundCache=new WeakMap(), dryGroundCache=new WeakMap();
 
@@ -52,20 +61,20 @@ function paintGround(ground,map,tile,dry) {
   stroke(ground,forest.edge,'#4a7549',tile*.35);
 
   const trail=new Path2D();
-  const exits=[...map.doors,...map.boundaries];
-  for(const [y,row] of terrain.entries())for(const [x,kind] of Array.from(row).entries()){
-    if(!isTrail(kind))continue;
+  const approach=new Set((map.trailApproachPaint??[]).map(([x,y])=>x+','+y));
+  const trailAt=(x,y)=>isTrail(terrain[y]?.[x])||approach.has(x+','+y);
+  for(const [y,row] of terrain.entries())for(const x of Array.from(row).keys()){
+    if(!trailAt(x,y))continue;
     const cx=(x+.5)*tile,cy=(y+.5)*tile;
     trail.moveTo(cx-.1,cy);trail.lineTo(cx+.1,cy);
-    for(const [dx,dy] of paths)if(isTrail(terrain[y+dy]?.[x+dx])&&
+    for(const [dx,dy] of paths)if(trailAt(x+dx,y+dy)&&
       elevationEdge(map,{x,y},{x:x+dx,y:y+dy})){
       trail.moveTo(cx,cy);trail.lineTo(cx+dx*tile,cy+dy*tile);
     }
-    if(exits.some(exit=>exit.x===x&&exit.y===y)){
-      trail.moveTo(cx,cy);
-      trail.lineTo(cx+(x===0?-.75:x===row.length-1?.75:0)*tile,
-        cy+(y===0?-.75:y===terrain.length-1?.75:0)*tile);
-    }
+  }
+  for(const {x,y,dx,dy} of boundaryTrailSegments(map)){
+    trail.moveTo((x+.5)*tile,(y+.5)*tile);
+    trail.lineTo((x+.5+dx)*tile,(y+.5+dy)*tile);
   }
   stroke(ground,trail,'#94a25e',tile*1.22);
   stroke(ground,trail,'#bca775',tile*1.08);

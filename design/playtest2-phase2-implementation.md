@@ -8,7 +8,7 @@ Base commit `1551674` (PR #104). All gameplay changes target the redesigned Chap
 | Journal | PT2-044 | Implemented, browser verification pending |
 | Willowbrook sequences | PT2-025–026, PT2-032–033, PT2-038 | Implemented, browser verification pending |
 | Fallen tree | PT2-068–070 | Implemented, browser verification pending |
-| Boundary trails | PT2-039 | Pending |
+| Boundary trails | PT2-039 | Implemented, browser verification pending |
 
 Resume at the first incomplete milestone. Review this report and the branch history before editing.
 
@@ -62,3 +62,20 @@ Completing the tree interaction rolls the trunk off the trail and opens the five
 Halo’s crossing lasts 1.58 seconds, with a stationary ascent, a raised crossing, a single spin, and a short settle. Returning to formation lasts 0.82 seconds. Reduced motion uses the staged endpoints without the spin or timed holds. The trunk slide uses a 0.62-second hold. Dialogue now reads “Hmm. The tree is blocking the whole trail,” “Halo rises, sails over the trunk, and does a little spin,” and “Lyra braces against the trunk and rolls it to the side of the trail.” The trunk stays solid until the scene closes.
 
 Modified the Brookside layout and map state, woodland dialogue, scripted staging, world renderer, and legacy position recovery. The 34 targeted Phase 1, Phase 2, and bestiary tests passed.
+
+## Boundary trails
+
+The Willowbrook road lines up with the existing east gate trigger at (46, 14) and continues to the edge. The Woodland Entrance trail to Gathering Grounds fills the three-tile paint gap west of T4. These changes affect ground paint only. Collision, encounter credit, signage, map dimensions, and arrivals are unchanged.
+
+| Outdoor area | Audited connections |
+| --- | --- |
+| Willowbrook Village | East gate to Woodland Entrance. |
+| Woodland Entrance | Willowbrook, Ranger Encampment, both Brookside links, and Gathering Grounds. |
+| Brookside Trail | Both Woodland Entrance links and Gathering Grounds. |
+| Ranger Encampment | Woodland Entrance and Gathering Grounds. |
+| Gathering Grounds | Woodland Entrance, Ranger Encampment, Brookside Trail, Hidden Hollow, Beaver Workshop, and Deep Woodland. |
+| Hidden Hollow and Beaver Workshop | Each existing return trail to Gathering Grounds. |
+| Deep Woodland | Gathering Grounds and Rocky Foothills. |
+| Rocky Foothills | Deep Woodland and Gaunt’s Cave. |
+
+Outdoor trail strokes now extend from valid existing door tiles. The matching landing tiles are walkable, including either side of the cave transition. The seven targeted Phase 2 tests passed.

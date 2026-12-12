@@ -71,6 +71,11 @@ const connections={
   [rockyFoothillsId]:{T10:[deepWoodlandId,48,19],T11:[redesignedCaveId,...redesignedCaveArrival]},
 };
 const xyKey=(x,y)=>x+','+y;
+// The southeast exit had a disconnected painted cap across three grass tiles.
+// Path paint here is independent of the authored encounter-credit terrain.
+const trailApproachPaint={
+  [entranceId]:[[44,30],[45,30],[46,30]],
+};
 const regionNames={
   [entranceId]:'Woodland Entrance',[brooksideId]:'Brookside Trail',[encampmentId]:'Ranger Encampment',
 };
@@ -128,7 +133,7 @@ function makeMap(id,layout) {
     ...(layout.elevation_rows?{elevations:layout.elevation_rows,slopes:layout.slopes}:{}),
     ...(id===deepWoodlandId||id===rockyFoothillsId?{outdoorRegion:id}:{}),
     name:layout.zone?.name??regionNames[id],tiles,terrain,art:[],doors,boundaries,zone:'woodland',
-    region,redesign:true,
+    region,redesign:true,trailApproachPaint:trailApproachPaint[id]??[],
     ...(tree?{fallenTree:tree}:{}),
     npcs:points.filter(point=>point.kind!=='scene'&&!isScenery(point)&&!isInspection(point)),
     scenery:points.filter(isScenery),

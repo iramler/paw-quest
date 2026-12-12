@@ -132,3 +132,26 @@ test('the old bypass stays blocked and existing Stumpcrusher and inspection prog
   assert.deepEqual(wonAlready.scriptedDefeats,['guard_boar']);
   assert.equal(mapForState(wonAlready).tiles[22][17],'.');
 });
+
+import {walkable} from '../src/engine/exploration.js';
+import {boundaryTrailSegments} from '../src/ui/woodland-phase1-art.js';
+
+test('only real outdoor connections extend trail paint past the edge',()=>{
+  const outdoor=Object.entries(maps).filter(([,map])=>map.zone==='woodland');
+  assert.equal(outdoor.length,8);
+  for(const [id,map] of outdoor){
+    const links=boundaryTrailSegments(map);
+    assert.equal(links.length,map.doors.length,id);
+    for(const {x,y,dx,dy} of links){
+      assert.equal(Math.abs(dx)+Math.abs(dy),1);
+      assert.ok(walkable(map,x,y));
+      const next=map.doors.find(door=>door.x===x&&door.y===y);
+      assert.ok(walkable(maps[next.map],next.toX,next.toY));
+    }
+    for(const [x,y] of map.trailApproachPaint){
+      assert.ok(walkable(map,x,y));
+      assert.equal(map.mainTrail[y][x],false);
+    }
+  }
+  assert.deepEqual(maps.woodland_entrance.trailApproachPaint,[[44,30],[45,30],[46,30]]);
+});
