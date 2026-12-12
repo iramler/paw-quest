@@ -1,0 +1,594 @@
+{
+  "browser": "143.0.7499.0",
+  "viewport_css_px": [
+    1280,
+    720
+  ],
+  "entry": "/chapter1/",
+  "captures": [
+    {
+      "file": "willowbrook-square.webp",
+      "fixture": "opening",
+      "map": "village",
+      "xy": [
+        27,
+        16
+      ],
+      "facing": "up",
+      "location": "Willowbrook Village",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "willowbrook-brook.webp",
+      "fixture": "opening",
+      "map": "village",
+      "xy": [
+        12,
+        15
+      ],
+      "facing": "left",
+      "location": "Willowbrook Village",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "willowbrook-canoe.webp",
+      "fixture": "opening",
+      "map": "village",
+      "xy": [
+        15,
+        27
+      ],
+      "facing": "left",
+      "location": "Willowbrook Village",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "willowbrook-recruitment-oak.webp",
+      "fixture": "opening",
+      "map": "village",
+      "xy": [
+        24,
+        23
+      ],
+      "facing": "down",
+      "location": "Willowbrook Village",
+      "patch": {
+        "quest": "tipped"
+      },
+      "dialogue": false
+    },
+    {
+      "file": "willowbrook-east-trail.webp",
+      "fixture": "entrance",
+      "map": "village",
+      "xy": [
+        44,
+        14
+      ],
+      "facing": "right",
+      "location": "Willowbrook Village",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "lyras-house.webp",
+      "fixture": "opening",
+      "map": "home",
+      "xy": [
+        7,
+        4
+      ],
+      "facing": "down",
+      "location": "Lyra\u2019s home",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "whiskerpaws-cottage.webp",
+      "fixture": "escort",
+      "map": "elder",
+      "xy": [
+        6,
+        4
+      ],
+      "facing": "up",
+      "location": "Whiskerpaw\u2019s cottage",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "woodland-entrance-west.webp",
+      "fixture": "entrance",
+      "map": "woodland_entrance",
+      "xy": [
+        7,
+        17
+      ],
+      "facing": "right",
+      "location": "Woodland Entrance",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "woodland-entrance-oak.webp",
+      "fixture": "entrance",
+      "map": "woodland_entrance",
+      "xy": [
+        19,
+        7
+      ],
+      "facing": "up",
+      "location": "Woodland Entrance",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "woodland-entrance-crossroads.webp",
+      "fixture": "entrance",
+      "map": "woodland_entrance",
+      "xy": [
+        24,
+        16
+      ],
+      "facing": "right",
+      "location": "Woodland Entrance",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "woodland-entrance-sun-rock.webp",
+      "fixture": "entrance",
+      "map": "woodland_entrance",
+      "xy": [
+        33,
+        19
+      ],
+      "facing": "down",
+      "location": "Woodland Entrance",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "brookside-fallen-tree.webp",
+      "fixture": "entrance",
+      "map": "brookside_trail",
+      "xy": [
+        17,
+        21
+      ],
+      "facing": "down",
+      "location": "Brookside Trail",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "brookside-fallen-tree-cleared.webp",
+      "fixture": "guard-cleared",
+      "map": "brookside_trail",
+      "xy": [
+        17,
+        21
+      ],
+      "facing": "down",
+      "location": "Brookside Trail",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "brookside-berry-ripe.webp",
+      "fixture": "entrance",
+      "map": "brookside_trail",
+      "xy": [
+        14,
+        19
+      ],
+      "facing": "up",
+      "location": "Brookside Trail",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "brookside-berry-harvested.webp",
+      "fixture": "entrance",
+      "map": "brookside_trail",
+      "xy": [
+        14,
+        19
+      ],
+      "facing": "up",
+      "location": "Brookside Trail",
+      "patch": {
+        "woodland": {
+          "flags": [],
+          "harvested": [
+            "B04"
+          ]
+        }
+      },
+      "dialogue": false
+    },
+    {
+      "file": "brookside-spiritstone.webp",
+      "fixture": "guard-cleared",
+      "map": "brookside_trail",
+      "xy": [
+        11,
+        32
+      ],
+      "facing": "down",
+      "location": "Brookside Trail",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "brookside-spiritstone-collected.webp",
+      "fixture": "stone-collected",
+      "map": "brookside_trail",
+      "xy": [
+        11,
+        32
+      ],
+      "facing": "down",
+      "location": "Brookside Trail",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "ranger-encampment.webp",
+      "fixture": "camp-before",
+      "map": "ranger_encampment",
+      "xy": [
+        13,
+        13
+      ],
+      "facing": "up",
+      "location": "Ranger Encampment",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "ranger-encampment-purified.webp",
+      "fixture": "camp-purified",
+      "map": "ranger_encampment",
+      "xy": [
+        13,
+        13
+      ],
+      "facing": "up",
+      "location": "Ranger Encampment",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "gathering-grounds.webp",
+      "fixture": "gathering-unknown",
+      "map": "gathering_grounds",
+      "xy": [
+        34,
+        13
+      ],
+      "facing": "up",
+      "location": "Gathering Grounds",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "gathering-grounds-purified.webp",
+      "fixture": "gathering-purified",
+      "map": "gathering_grounds",
+      "xy": [
+        34,
+        13
+      ],
+      "facing": "up",
+      "location": "Gathering Grounds",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "hidden-hollow-clearing.webp",
+      "fixture": "hollow-seen",
+      "map": "hidden_hollow",
+      "xy": [
+        12,
+        7
+      ],
+      "facing": "down",
+      "location": "Hidden Hollow",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "hidden-hollow-spring.webp",
+      "fixture": "hollow-spring-normal",
+      "map": "hidden_hollow",
+      "xy": [
+        10,
+        12
+      ],
+      "facing": "down",
+      "location": "Hidden Hollow",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "hidden-hollow-spring-dry.webp",
+      "fixture": "hollow-spring-hard",
+      "map": "hidden_hollow",
+      "xy": [
+        10,
+        12
+      ],
+      "facing": "down",
+      "location": "Hidden Hollow",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "beaver-workshop.webp",
+      "fixture": "workshop-both",
+      "map": "beaver_workshop",
+      "xy": [
+        11,
+        12
+      ],
+      "facing": "up",
+      "location": "Beaver Workshop",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "beaver-workshop-purified.webp",
+      "fixture": "workshop-complete",
+      "map": "beaver_workshop",
+      "xy": [
+        11,
+        12
+      ],
+      "facing": "up",
+      "location": "Beaver Workshop",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "deep-woodland.webp",
+      "fixture": "deep-first",
+      "map": "deep_woodland",
+      "xy": [
+        11,
+        9
+      ],
+      "facing": "down",
+      "location": "Deep Woodland",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "deep-woodland-purified.webp",
+      "fixture": "deep-return",
+      "map": "deep_woodland",
+      "xy": [
+        11,
+        9
+      ],
+      "facing": "down",
+      "location": "Deep Woodland",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "deep-woodland-damaged-trees.webp",
+      "fixture": "deep-damaged",
+      "map": "deep_woodland",
+      "xy": [
+        24,
+        6
+      ],
+      "facing": "up",
+      "location": "Deep Woodland",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "rocky-foothills-slope.webp",
+      "fixture": "foothills-slope",
+      "map": "rocky_foothills",
+      "xy": [
+        14,
+        10
+      ],
+      "facing": "right",
+      "location": "Rocky Foothills",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "rocky-foothills-nest.webp",
+      "fixture": "beetle-nest",
+      "map": "rocky_foothills",
+      "xy": [
+        18,
+        35
+      ],
+      "facing": "down",
+      "location": "Rocky Foothills",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "rocky-foothills-mightstone.webp",
+      "fixture": "nest-victory",
+      "map": "rocky_foothills",
+      "xy": [
+        18,
+        38
+      ],
+      "facing": "down",
+      "location": "Rocky Foothills",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "rocky-foothills-overlook.webp",
+      "fixture": "overlook-first",
+      "map": "rocky_foothills",
+      "xy": [
+        34,
+        29
+      ],
+      "facing": "down",
+      "location": "Rocky Foothills",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "rocky-foothills-overlook-purified.webp",
+      "fixture": "overlook-return",
+      "map": "rocky_foothills",
+      "xy": [
+        34,
+        29
+      ],
+      "facing": "down",
+      "location": "Rocky Foothills",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "rocky-foothills-cave-mouth.webp",
+      "fixture": "foothills-upper",
+      "map": "rocky_foothills",
+      "xy": [
+        36,
+        28
+      ],
+      "facing": "right",
+      "location": "Rocky Foothills",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "cave-entrance.webp",
+      "fixture": "cave-inner",
+      "map": "gaunts_cave",
+      "xy": [
+        12,
+        29
+      ],
+      "facing": "up",
+      "location": "Gaunt\u2019s Cave \u00b7 Entrance Cavern",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "cave-inner-cavern.webp",
+      "fixture": "cave-inner",
+      "map": "gaunts_cave",
+      "xy": [
+        13,
+        18
+      ],
+      "facing": "left",
+      "location": "Gaunt\u2019s Cave \u00b7 Inner Cavern",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "cave-recovery-spring.webp",
+      "fixture": "cave-spring",
+      "map": "gaunts_cave",
+      "xy": [
+        6,
+        16
+      ],
+      "facing": "left",
+      "location": "Gaunt\u2019s Cave \u00b7 Recovery Spring",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "cave-shrine.webp",
+      "fixture": "cave-shrine",
+      "map": "gaunts_cave",
+      "xy": [
+        28,
+        17
+      ],
+      "facing": "right",
+      "location": "Gaunt\u2019s Cave \u00b7 Shrine Alcove",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "cave-shrine-purified.webp",
+      "fixture": "cave-shrine-revisit",
+      "map": "gaunts_cave",
+      "xy": [
+        28,
+        17
+      ],
+      "facing": "right",
+      "location": "Gaunt\u2019s Cave \u00b7 Shrine Alcove",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "cave-final-approach.webp",
+      "fixture": "cave-cry",
+      "map": "gaunts_cave",
+      "xy": [
+        18,
+        12
+      ],
+      "facing": "up",
+      "location": "Gaunt\u2019s Cave \u00b7 Final Approach",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "cave-chamber-purified.webp",
+      "fixture": "cave-cleansed",
+      "map": "gaunts_cave",
+      "xy": [
+        17,
+        5
+      ],
+      "facing": "up",
+      "location": "Gaunt\u2019s Cave \u00b7 Gaunt\u2019s Chamber",
+      "patch": {},
+      "dialogue": false
+    },
+    {
+      "file": "willowbrook-brook-reduced-motion.webp",
+      "method": "same camera, reduced motion"
+    },
+    {
+      "file": "cave-chamber.webp",
+      "method": "live pre-purification confrontation",
+      "location": "Gaunt\u2019s Cave \u00b7 Gaunt\u2019s Chamber"
+    },
+    {
+      "file": "cottage-tutorial-before.webp",
+      "method": "live tutorial choice"
+    },
+    {
+      "file": "cottage-tutorial-chair.webp",
+      "method": "live lesson staging after Yes"
+    },
+    {
+      "file": "willowbrook-halo-emergence.webp",
+      "method": "live bush interaction"
+    },
+    {
+      "file": "party-lyra-neutral.webp",
+      "method": "live Party menu and character detail"
+    },
+    {
+      "file": "original-edition-smoke.webp",
+      "method": "original edition isolated Continue smoke"
+    }
+  ]
+}

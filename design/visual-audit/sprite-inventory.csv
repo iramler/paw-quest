@@ -1,0 +1,259 @@
+sprite,role,maps_or_use,asset,facing,column,idle_or_first_hover,atlas_px,cell_px,floor_anchor_source_px,rendered_cell_world_px,rendered_visible_world_px,animation_ms,sequence,alpha_content_box_128,alpha_edge_median_rgb,alpha_edge_max_channel_lte_50_pct
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,down,0,False,256x384,64x96,"32,92",24.58x36.86,18.82x30.34,150,"[0, 2, 1, 2]","7,13,56,92",#080305,95.12
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,down,1,False,256x384,64x96,"32,92",24.58x36.86,19.20x30.34,150,"[0, 2, 1, 2]","7,13,57,92",#080305,93.83
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,down,2,True,256x384,64x96,"32,92",24.58x36.86,19.58x30.34,150,"[0, 2, 1, 2]","6,13,57,92",#090407,96.41
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,up,0,False,256x384,64x96,"32,92",24.58x36.86,18.43x29.95,150,"[0, 2, 1, 2]","8,14,56,92",#090506,93.83
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,up,1,False,256x384,64x96,"32,92",24.58x36.86,18.82x29.95,150,"[0, 2, 1, 2]","7,14,56,92",#080405,94.33
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,up,2,True,256x384,64x96,"32,92",24.58x36.86,19.20x29.95,150,"[0, 2, 1, 2]","7,14,57,92",#080405,94.84
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,left,0,False,256x384,64x96,"32,92",24.58x36.86,19.97x30.72,150,"[0, 2, 1, 2]","6,12,58,92",#0a0507,92.19
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,left,1,False,256x384,64x96,"32,92",24.58x36.86,19.97x30.72,150,"[0, 2, 1, 2]","6,12,58,92",#0a0606,91.92
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,left,2,True,256x384,64x96,"32,92",24.58x36.86,19.58x30.72,150,"[0, 2, 1, 2]","6,12,57,92",#0a0507,91.53
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,right,0,False,256x384,64x96,"32,92",24.58x36.86,19.97x30.34,150,"[0, 2, 1, 2]","6,13,58,92",#080305,95.42
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,right,1,False,256x384,64x96,"32,92",24.58x36.86,19.97x30.34,150,"[0, 2, 1, 2]","6,13,58,92",#080305,95.13
+lyra,Lyra,party / exploration,assets/lyra/overworld/overworld_walk.png,right,2,True,256x384,64x96,"32,92",24.58x36.86,20.35x30.34,150,"[0, 2, 1, 2]","5,13,58,92",#090405,94.82
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,down,0,True,192x384,64x96,"32,0",24.58x36.86,21.89x14.59,180,"[0, 1, 0, 2]","3,38,60,76",#5d3b2d,22.69
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,down,1,False,192x384,64x96,"32,0",24.58x36.86,20.35x14.98,180,"[0, 1, 0, 2]","5,37,58,76",#4e382c,23.68
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,down,2,False,192x384,64x96,"32,0",24.58x36.86,20.74x14.59,180,"[0, 1, 0, 2]","5,38,59,76",#583b2e,22.38
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,up,0,True,192x384,64x96,"32,0",24.58x36.86,21.89x14.21,180,"[0, 1, 0, 2]","3,39,60,76",#5c342d,25.12
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,up,1,False,192x384,64x96,"32,0",24.58x36.86,19.97x15.36,180,"[0, 1, 0, 2]","6,36,58,76",#643c2d,19.67
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,up,2,False,192x384,64x96,"32,0",24.58x36.86,21.12x14.59,180,"[0, 1, 0, 2]","4,38,59,76",#58362d,21.86
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,left,0,True,192x384,64x96,"32,0",24.58x36.86,14.98x13.82,180,"[0, 1, 0, 2]","12,40,51,76",#6a3c27,25.29
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,left,1,False,192x384,64x96,"32,0",24.58x36.86,14.59x14.59,180,"[0, 1, 0, 2]","13,38,51,76",#673726,25.0
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,left,2,False,192x384,64x96,"32,0",24.58x36.86,16.13x13.82,180,"[0, 1, 0, 2]","11,40,53,76",#67392c,23.7
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,right,0,True,192x384,64x96,"32,0",24.58x36.86,15.36x13.82,180,"[0, 1, 0, 2]","12,40,52,76",#6a3829,22.99
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,right,1,False,192x384,64x96,"32,0",24.58x36.86,14.59x14.59,180,"[0, 1, 0, 2]","13,38,51,76",#643122,29.51
+halo,Halo,party / exploration,assets/halo/overworld/overworld_walk.png,right,2,False,192x384,64x96,"32,0",24.58x36.86,16.13x13.82,180,"[0, 1, 0, 2]","11,40,53,76",#5e332a,19.66
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,down,0,True,192x384,64x96,"32,0",24.58x36.86,21.89x14.59,180,"[0, 1, 0, 2]","3,38,60,76",#623e2d,22.69
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,down,1,False,192x384,64x96,"32,0",24.58x36.86,20.35x14.98,180,"[0, 1, 0, 2]","5,37,58,76",#513a2c,23.68
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,down,2,False,192x384,64x96,"32,0",24.58x36.86,20.74x14.59,180,"[0, 1, 0, 2]","5,38,59,76",#5c3c2e,22.38
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,up,0,True,192x384,64x96,"32,0",24.58x36.86,21.89x14.21,180,"[0, 1, 0, 2]","3,39,60,76",#5e342d,25.12
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,up,1,False,192x384,64x96,"32,0",24.58x36.86,19.97x15.36,180,"[0, 1, 0, 2]","6,36,58,76",#643d2d,19.67
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,up,2,False,192x384,64x96,"32,0",24.58x36.86,21.12x14.59,180,"[0, 1, 0, 2]","4,38,59,76",#58362d,21.86
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,left,0,True,192x384,64x96,"32,0",24.58x36.86,14.98x13.82,180,"[0, 1, 0, 2]","12,40,51,76",#744627,25.29
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,left,1,False,192x384,64x96,"32,0",24.58x36.86,14.59x14.59,180,"[0, 1, 0, 2]","13,38,51,76",#713a26,25.0
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,left,2,False,192x384,64x96,"32,0",24.58x36.86,16.13x13.82,180,"[0, 1, 0, 2]","11,40,53,76",#6c3a2c,23.7
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,right,0,True,192x384,64x96,"32,0",24.58x36.86,15.36x13.82,180,"[0, 1, 0, 2]","12,40,52,76",#754129,22.99
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,right,1,False,192x384,64x96,"32,0",24.58x36.86,14.59x14.59,180,"[0, 1, 0, 2]","13,38,51,76",#6a3622,29.51
+angel,Angel,"captive, cave escort, Willowbrook homecoming",assets/angel/overworld/overworld_walk.png,right,2,False,192x384,64x96,"32,0",24.58x36.86,16.13x13.82,180,"[0, 1, 0, 2]","11,40,53,76",#6e362a,19.66
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,down,0,True,192x384,64x96,"32,90",24.58x36.86,19.58x31.49,150,"[0, 1, 0, 2]","6,8,57,90",#8d8786,3.28
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,down,1,False,192x384,64x96,"32,90",24.58x36.86,18.82x31.49,150,"[0, 1, 0, 2]","7,8,56,90",#96918e,0.87
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,down,2,False,192x384,64x96,"32,90",24.58x36.86,18.82x31.49,150,"[0, 1, 0, 2]","7,8,56,90",#9c9593,0.85
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,up,0,True,192x384,64x96,"32,90",24.58x36.86,20.35x31.49,150,"[0, 1, 0, 2]","5,8,58,90",#958f8c,1.26
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,up,1,False,192x384,64x96,"32,90",24.58x36.86,19.97x31.49,150,"[0, 1, 0, 2]","6,8,58,90",#9a9593,1.69
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,up,2,False,192x384,64x96,"32,90",24.58x36.86,20.35x31.49,150,"[0, 1, 0, 2]","5,8,58,90",#9e9996,0.41
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,left,0,True,192x384,64x96,"32,90",24.58x36.86,21.12x31.49,150,"[0, 1, 0, 2]","4,8,59,90",#97938e,3.56
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,left,1,False,192x384,64x96,"32,90",24.58x36.86,20.74x31.49,150,"[0, 1, 0, 2]","5,8,59,90",#999390,1.79
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,left,2,False,192x384,64x96,"32,90",24.58x36.86,21.12x31.49,150,"[0, 1, 0, 2]","4,8,59,90",#a19a97,0.87
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,right,0,True,192x384,64x96,"32,90",24.58x36.86,22.27x31.49,150,"[0, 1, 0, 2]","3,8,61,90",#928f8b,1.28
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,right,1,False,192x384,64x96,"32,90",24.58x36.86,21.12x31.49,150,"[0, 1, 0, 2]","4,8,59,90",#9d9894,0.86
+calico-mother,Mom,home,assets/npc/calico_mother_walk.png,right,2,False,192x384,64x96,"32,90",24.58x36.86,21.50x31.49,150,"[0, 1, 0, 2]","4,8,60,90",#9a9794,0.44
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,down,0,True,192x384,64x96,"32,90",24.58x36.86,21.50x32.26,150,"[0, 1, 0, 2]","4,6,60,90",#9e9a96,0.0
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,down,1,False,192x384,64x96,"32,90",24.58x36.86,21.89x32.26,150,"[0, 1, 0, 2]","3,6,60,90",#938e89,0.82
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,down,2,False,192x384,64x96,"32,90",24.58x36.86,21.89x32.26,150,"[0, 1, 0, 2]","3,6,60,90",#9b9690,0.41
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,up,0,True,192x384,64x96,"32,90",24.58x36.86,21.12x32.26,150,"[0, 1, 0, 2]","4,6,59,90",#a6a29c,0.42
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,up,1,False,192x384,64x96,"32,90",24.58x36.86,21.12x32.26,150,"[0, 1, 0, 2]","4,6,59,90",#a4a098,0.41
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,up,2,False,192x384,64x96,"32,90",24.58x36.86,21.89x32.26,150,"[0, 1, 0, 2]","3,6,60,90",#a09b96,0.42
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,left,0,True,192x384,64x96,"32,90",24.58x36.86,23.42x32.26,150,"[0, 1, 0, 2]","1,6,62,90",#98918d,2.55
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,left,1,False,192x384,64x96,"32,90",24.58x36.86,24.19x32.26,150,"[0, 1, 0, 2]","0,6,63,90",#a8a39e,0.82
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,left,2,False,192x384,64x96,"32,90",24.58x36.86,24.19x32.26,150,"[0, 1, 0, 2]","0,6,63,90",#9d9793,0.0
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,right,0,True,192x384,64x96,"32,90",24.58x36.86,23.81x32.26,150,"[0, 1, 0, 2]","1,6,63,90",#a6a09a,0.0
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,right,1,False,192x384,64x96,"32,90",24.58x36.86,24.19x32.26,150,"[0, 1, 0, 2]","0,6,63,90",#a49c96,0.79
+orange-tabby-father,Dad,home,assets/npc/orange_tabby_father_walk.png,right,2,False,192x384,64x96,"32,90",24.58x36.86,23.81x32.26,150,"[0, 1, 0, 2]","1,6,63,90",#a29b94,0.4
+hazel,Hazel,village,assets/npc/hazel_walk.png,down,0,True,192x384,64x96,"32,90",23.04x34.56,14.40x30.24,150,"[0, 1, 0, 2]","12,6,52,90",#5e5750,17.39
+hazel,Hazel,village,assets/npc/hazel_walk.png,down,1,False,192x384,64x96,"32,90",23.04x34.56,14.04x30.24,150,"[0, 1, 0, 2]","12,6,51,90",#58514c,20.56
+hazel,Hazel,village,assets/npc/hazel_walk.png,down,2,False,192x384,64x96,"32,90",23.04x34.56,14.04x30.24,150,"[0, 1, 0, 2]","12,6,51,90",#5e5751,18.18
+hazel,Hazel,village,assets/npc/hazel_walk.png,up,0,True,192x384,64x96,"32,90",23.04x34.56,13.32x30.24,150,"[0, 1, 0, 2]","13,6,50,90",#5e554f,11.57
+hazel,Hazel,village,assets/npc/hazel_walk.png,up,1,False,192x384,64x96,"32,90",23.04x34.56,12.96x30.24,150,"[0, 1, 0, 2]","14,6,50,90",#524c46,21.34
+hazel,Hazel,village,assets/npc/hazel_walk.png,up,2,False,192x384,64x96,"32,90",23.04x34.56,12.96x30.24,150,"[0, 1, 0, 2]","14,6,50,90",#574a47,18.26
+hazel,Hazel,village,assets/npc/hazel_walk.png,left,0,True,192x384,64x96,"32,90",23.04x34.56,15.84x30.24,150,"[0, 1, 0, 2]","10,6,54,90",#685f58,10.5
+hazel,Hazel,village,assets/npc/hazel_walk.png,left,1,False,192x384,64x96,"32,90",23.04x34.56,15.48x30.24,150,"[0, 1, 0, 2]","10,6,53,90",#6b615c,11.57
+hazel,Hazel,village,assets/npc/hazel_walk.png,left,2,False,192x384,64x96,"32,90",23.04x34.56,15.84x30.24,150,"[0, 1, 0, 2]","10,6,54,90",#6a6059,12.05
+hazel,Hazel,village,assets/npc/hazel_walk.png,right,0,True,192x384,64x96,"32,90",23.04x34.56,15.48x30.24,150,"[0, 1, 0, 2]","10,6,53,90",#686058,11.76
+hazel,Hazel,village,assets/npc/hazel_walk.png,right,1,False,192x384,64x96,"32,90",23.04x34.56,15.48x30.24,150,"[0, 1, 0, 2]","10,6,53,90",#686056,10.27
+hazel,Hazel,village,assets/npc/hazel_walk.png,right,2,False,192x384,64x96,"32,90",23.04x34.56,15.84x30.24,150,"[0, 1, 0, 2]","10,6,54,90",#675e56,10.36
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,down,0,True,192x384,64x96,"32,94",23.04x34.56,14.04x31.32,150,"[0, 1, 0, 2]","12,7,51,94",#2a201a,77.48
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,down,1,False,192x384,64x96,"32,94",23.04x34.56,14.04x31.32,150,"[0, 1, 0, 2]","12,7,51,94",#2c211b,68.33
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,down,2,False,192x384,64x96,"32,94",23.04x34.56,14.04x31.68,150,"[0, 1, 0, 2]","12,6,51,94",#2b211b,72.84
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,up,0,True,192x384,64x96,"32,94",23.04x34.56,13.68x31.32,150,"[0, 1, 0, 2]","13,7,51,94",#281f19,86.64
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,up,1,False,192x384,64x96,"32,94",23.04x34.56,13.68x30.96,150,"[0, 1, 0, 2]","13,8,51,94",#292019,79.01
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,up,2,False,192x384,64x96,"32,94",23.04x34.56,13.32x31.32,150,"[0, 1, 0, 2]","13,7,50,94",#291f1a,83.9
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,left,0,True,192x384,64x96,"32,94",23.04x34.56,13.68x31.32,150,"[0, 1, 0, 2]","13,7,51,94",#2a201b,76.53
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,left,1,False,192x384,64x96,"32,94",23.04x34.56,14.04x30.60,150,"[0, 1, 0, 2]","12,9,51,94",#2c211b,71.84
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,left,2,False,192x384,64x96,"32,94",23.04x34.56,13.32x30.96,150,"[0, 1, 0, 2]","13,8,50,94",#2a201b,74.36
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,right,0,True,192x384,64x96,"32,94",23.04x34.56,14.04x31.32,150,"[0, 1, 0, 2]","12,7,51,94",#29201a,77.1
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,right,1,False,192x384,64x96,"32,94",23.04x34.56,14.40x30.60,150,"[0, 1, 0, 2]","12,9,52,94",#2a211a,75.41
+gray-rabbit,Grayson,village; woodland_entrance,assets/npc/gray_rabbit_walk.png,right,2,False,192x384,64x96,"32,94",23.04x34.56,14.04x30.60,150,"[0, 1, 0, 2]","12,9,51,94",#29201a,76.09
+thimble,Thimble,village,assets/npc/thimble_walk.png,down,0,True,192x384,64x96,"32,90",19.97x29.95,14.98x22.46,150,"[0, 1, 0, 2]","8,19,56,91",#29180d,64.85
+thimble,Thimble,village,assets/npc/thimble_walk.png,down,1,False,192x384,64x96,"32,90",19.97x29.95,14.66x22.78,150,"[0, 1, 0, 2]","8,18,55,91",#29180d,65.64
+thimble,Thimble,village,assets/npc/thimble_walk.png,down,2,False,192x384,64x96,"32,90",19.97x29.95,14.66x22.78,150,"[0, 1, 0, 2]","8,18,55,91",#2c1b0d,64.8
+thimble,Thimble,village,assets/npc/thimble_walk.png,up,0,True,192x384,64x96,"32,90",19.97x29.95,14.66x23.09,150,"[0, 1, 0, 2]","8,17,55,91",#27170c,74.74
+thimble,Thimble,village,assets/npc/thimble_walk.png,up,1,False,192x384,64x96,"32,90",19.97x29.95,14.35x22.78,150,"[0, 1, 0, 2]","9,18,55,91",#27170b,68.78
+thimble,Thimble,village,assets/npc/thimble_walk.png,up,2,False,192x384,64x96,"32,90",19.97x29.95,14.35x23.40,150,"[0, 1, 0, 2]","9,16,55,91",#29190c,70.0
+thimble,Thimble,village,assets/npc/thimble_walk.png,left,0,True,192x384,64x96,"32,90",19.97x29.95,14.04x22.15,150,"[0, 1, 0, 2]","9,20,54,91",#28190c,63.44
+thimble,Thimble,village,assets/npc/thimble_walk.png,left,1,False,192x384,64x96,"32,90",19.97x29.95,13.73x22.15,150,"[0, 1, 0, 2]","10,20,54,91",#28190c,65.46
+thimble,Thimble,village,assets/npc/thimble_walk.png,left,2,False,192x384,64x96,"32,90",19.97x29.95,14.04x22.15,150,"[0, 1, 0, 2]","9,20,54,91",#29190c,68.69
+thimble,Thimble,village,assets/npc/thimble_walk.png,right,0,True,192x384,64x96,"32,90",19.97x29.95,14.04x22.46,150,"[0, 1, 0, 2]","9,19,54,91",#26180b,72.68
+thimble,Thimble,village,assets/npc/thimble_walk.png,right,1,False,192x384,64x96,"32,90",19.97x29.95,14.04x22.46,150,"[0, 1, 0, 2]","9,19,54,91",#26180b,69.46
+thimble,Thimble,village,assets/npc/thimble_walk.png,right,2,False,192x384,64x96,"32,90",19.97x29.95,14.35x22.46,150,"[0, 1, 0, 2]","9,19,55,91",#26180b,71.08
+dagur,Dagur,village,assets/npc/dagur_walk.png,down,0,True,192x384,64x96,"32,90",23.04x34.56,12.24x23.76,150,"[0, 1, 0, 2]","15,25,49,91",#582c16,9.43
+dagur,Dagur,village,assets/npc/dagur_walk.png,down,1,False,192x384,64x96,"32,90",23.04x34.56,12.24x24.12,150,"[0, 1, 0, 2]","15,24,49,91",#5b2e18,9.9
+dagur,Dagur,village,assets/npc/dagur_walk.png,down,2,False,192x384,64x96,"32,90",23.04x34.56,12.24x24.12,150,"[0, 1, 0, 2]","15,24,49,91",#5a2d18,11.76
+dagur,Dagur,village,assets/npc/dagur_walk.png,up,0,True,192x384,64x96,"32,90",23.04x34.56,10.80x24.12,150,"[0, 1, 0, 2]","17,24,47,91",#502915,11.05
+dagur,Dagur,village,assets/npc/dagur_walk.png,up,1,False,192x384,64x96,"32,90",23.04x34.56,11.52x24.48,150,"[0, 1, 0, 2]","16,23,48,91",#552915,11.71
+dagur,Dagur,village,assets/npc/dagur_walk.png,up,2,False,192x384,64x96,"32,90",23.04x34.56,11.52x24.48,150,"[0, 1, 0, 2]","16,23,48,91",#522a14,9.91
+dagur,Dagur,village,assets/npc/dagur_walk.png,left,0,True,192x384,64x96,"32,90",23.04x34.56,11.88x24.48,150,"[0, 1, 0, 2]","15,23,48,91",#572e17,6.86
+dagur,Dagur,village,assets/npc/dagur_walk.png,left,1,False,192x384,64x96,"32,90",23.04x34.56,14.04x24.12,150,"[0, 1, 0, 2]","12,24,51,91",#522a16,15.81
+dagur,Dagur,village,assets/npc/dagur_walk.png,left,2,False,192x384,64x96,"32,90",23.04x34.56,13.32x24.12,150,"[0, 1, 0, 2]","13,24,50,91",#502a16,12.61
+dagur,Dagur,village,assets/npc/dagur_walk.png,right,0,True,192x384,64x96,"32,90",23.04x34.56,11.52x24.48,150,"[0, 1, 0, 2]","16,23,48,91",#5c2d17,7.5
+dagur,Dagur,village,assets/npc/dagur_walk.png,right,1,False,192x384,64x96,"32,90",23.04x34.56,13.32x24.12,150,"[0, 1, 0, 2]","13,24,50,91",#522a16,15.13
+dagur,Dagur,village,assets/npc/dagur_walk.png,right,2,False,192x384,64x96,"32,90",23.04x34.56,13.32x24.12,150,"[0, 1, 0, 2]","13,24,50,91",#562b16,11.21
+heather,Heather,village,assets/npc/heather_walk.png,down,0,True,192x384,64x96,"32,90",23.04x34.56,11.88x23.04,150,"[0, 1, 0, 2]","15,27,48,91",#412616,22.53
+heather,Heather,village,assets/npc/heather_walk.png,down,1,False,192x384,64x96,"32,90",23.04x34.56,11.88x23.40,150,"[0, 1, 0, 2]","15,26,48,91",#402615,20.56
+heather,Heather,village,assets/npc/heather_walk.png,down,2,False,192x384,64x96,"32,90",23.04x34.56,11.52x23.40,150,"[0, 1, 0, 2]","16,26,48,91",#462617,17.42
+heather,Heather,village,assets/npc/heather_walk.png,up,0,True,192x384,64x96,"32,90",23.04x34.56,11.16x23.04,150,"[0, 1, 0, 2]","16,27,47,91",#3f2415,26.32
+heather,Heather,village,assets/npc/heather_walk.png,up,1,False,192x384,64x96,"32,90",23.04x34.56,11.52x23.40,150,"[0, 1, 0, 2]","16,26,48,91",#3f2414,22.81
+heather,Heather,village,assets/npc/heather_walk.png,up,2,False,192x384,64x96,"32,90",23.04x34.56,11.52x23.40,150,"[0, 1, 0, 2]","16,26,48,91",#402516,27.33
+heather,Heather,village,assets/npc/heather_walk.png,left,0,True,192x384,64x96,"32,90",23.04x34.56,10.80x23.40,150,"[0, 1, 0, 2]","17,26,47,91",#462815,20.83
+heather,Heather,village,assets/npc/heather_walk.png,left,1,False,192x384,64x96,"32,90",23.04x34.56,11.16x23.04,150,"[0, 1, 0, 2]","16,27,47,91",#452914,20.65
+heather,Heather,village,assets/npc/heather_walk.png,left,2,False,192x384,64x96,"32,90",23.04x34.56,11.52x23.04,150,"[0, 1, 0, 2]","16,27,48,91",#422816,19.78
+heather,Heather,village,assets/npc/heather_walk.png,right,0,True,192x384,64x96,"32,90",23.04x34.56,10.80x23.04,150,"[0, 1, 0, 2]","17,27,47,91",#442816,22.62
+heather,Heather,village,assets/npc/heather_walk.png,right,1,False,192x384,64x96,"32,90",23.04x34.56,11.52x22.68,150,"[0, 1, 0, 2]","16,28,48,91",#452816,22.53
+heather,Heather,village,assets/npc/heather_walk.png,right,2,False,192x384,64x96,"32,90",23.04x34.56,10.80x23.04,150,"[0, 1, 0, 2]","17,27,47,91",#482b17,17.13
+eugene,Eugene,village,assets/npc/eugene_walk.png,down,0,True,192x384,64x96,"32,90",24.58x36.86,18.05x27.26,150,"[0, 1, 0, 2]","8,20,55,91",#251b11,73.36
+eugene,Eugene,village,assets/npc/eugene_walk.png,down,1,False,192x384,64x96,"32,90",24.58x36.86,18.05x28.03,150,"[0, 1, 0, 2]","8,18,55,91",#271c12,76.21
+eugene,Eugene,village,assets/npc/eugene_walk.png,down,2,False,192x384,64x96,"32,90",24.58x36.86,18.05x27.26,150,"[0, 1, 0, 2]","8,20,55,91",#281d13,65.02
+eugene,Eugene,village,assets/npc/eugene_walk.png,up,0,True,192x384,64x96,"32,90",24.58x36.86,17.66x27.65,150,"[0, 1, 0, 2]","9,19,55,91",#24190f,77.36
+eugene,Eugene,village,assets/npc/eugene_walk.png,up,1,False,192x384,64x96,"32,90",24.58x36.86,17.66x28.03,150,"[0, 1, 0, 2]","9,18,55,91",#251a10,77.25
+eugene,Eugene,village,assets/npc/eugene_walk.png,up,2,False,192x384,64x96,"32,90",24.58x36.86,17.66x27.26,150,"[0, 1, 0, 2]","9,20,55,91",#251a0f,75.61
+eugene,Eugene,village,assets/npc/eugene_walk.png,left,0,True,192x384,64x96,"32,90",24.58x36.86,18.43x28.03,150,"[0, 1, 0, 2]","8,18,56,91",#271c11,81.36
+eugene,Eugene,village,assets/npc/eugene_walk.png,left,1,False,192x384,64x96,"32,90",24.58x36.86,18.43x28.03,150,"[0, 1, 0, 2]","8,18,56,91",#271c12,77.25
+eugene,Eugene,village,assets/npc/eugene_walk.png,left,2,False,192x384,64x96,"32,90",24.58x36.86,18.43x27.65,150,"[0, 1, 0, 2]","8,19,56,91",#281d12,76.65
+eugene,Eugene,village,assets/npc/eugene_walk.png,right,0,True,192x384,64x96,"32,90",24.58x36.86,18.82x27.65,150,"[0, 1, 0, 2]","7,19,56,91",#271c12,76.15
+eugene,Eugene,village,assets/npc/eugene_walk.png,right,1,False,192x384,64x96,"32,90",24.58x36.86,19.20x27.65,150,"[0, 1, 0, 2]","7,19,57,91",#281c12,76.32
+eugene,Eugene,village,assets/npc/eugene_walk.png,right,2,False,192x384,64x96,"32,90",24.58x36.86,19.20x27.65,150,"[0, 1, 0, 2]","7,19,57,91",#281d12,74.44
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,down,0,True,192x384,64x96,"32,90",32.26x48.38,21.67x41.33,150,"[0, 1, 0, 2]","10,9,53,91",#2a1b0b,62.75
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,down,1,False,192x384,64x96,"32,90",32.26x48.38,21.17x41.33,150,"[0, 1, 0, 2]","11,9,53,91",#2e1e0c,57.64
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,down,2,False,192x384,64x96,"32,90",32.26x48.38,21.67x41.33,150,"[0, 1, 0, 2]","10,9,53,91",#2c1d0c,60.17
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,up,0,True,192x384,64x96,"32,90",32.26x48.38,23.18x42.34,150,"[0, 1, 0, 2]","9,7,55,91",#271a0a,66.02
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,up,1,False,192x384,64x96,"32,90",32.26x48.38,23.69x42.34,150,"[0, 1, 0, 2]","8,7,55,91",#251809,67.23
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,up,2,False,192x384,64x96,"32,90",32.26x48.38,23.18x42.34,150,"[0, 1, 0, 2]","9,7,55,91",#271809,66.96
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,left,0,True,192x384,64x96,"32,90",32.26x48.38,20.66x43.34,150,"[0, 1, 0, 2]","11,5,52,91",#2b1b0b,61.98
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,left,1,False,192x384,64x96,"32,90",32.26x48.38,21.17x42.84,150,"[0, 1, 0, 2]","11,6,53,91",#28190a,66.87
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,left,2,False,192x384,64x96,"32,90",32.26x48.38,21.17x43.34,150,"[0, 1, 0, 2]","11,5,53,91",#26190a,62.65
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,right,0,True,192x384,64x96,"32,90",32.26x48.38,20.66x43.34,150,"[0, 1, 0, 2]","11,5,52,91",#2f1e0d,55.77
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,right,1,False,192x384,64x96,"32,90",32.26x48.38,21.17x42.84,150,"[0, 1, 0, 2]","11,6,53,91",#26180b,68.11
+buck,Buck/Henry,ranger_encampment; village,assets/npc/buck_walk.png,right,2,False,192x384,64x96,"32,90",32.26x48.38,21.17x43.34,150,"[0, 1, 0, 2]","11,5,53,91",#2b1d0c,58.46
+moss,Moss,village,assets/npc/moss_walk.png,down,0,True,192x384,64x96,"32,90",24.58x36.86,21.50x29.57,150,"[0, 1, 0, 2]","4,13,60,90",#1e1a18,91.13
+moss,Moss,village,assets/npc/moss_walk.png,down,1,False,192x384,64x96,"32,90",24.58x36.86,21.89x29.18,150,"[0, 1, 0, 2]","3,14,60,90",#1e1b1a,89.13
+moss,Moss,village,assets/npc/moss_walk.png,down,2,False,192x384,64x96,"32,90",24.58x36.86,21.50x30.34,150,"[0, 1, 0, 2]","4,11,60,90",#1e1a19,88.94
+moss,Moss,village,assets/npc/moss_walk.png,up,0,True,192x384,64x96,"32,90",24.58x36.86,21.50x29.57,150,"[0, 1, 0, 2]","4,13,60,90",#1d1a18,90.46
+moss,Moss,village,assets/npc/moss_walk.png,up,1,False,192x384,64x96,"32,90",24.58x36.86,21.12x28.80,150,"[0, 1, 0, 2]","4,15,59,90",#1d1a18,86.15
+moss,Moss,village,assets/npc/moss_walk.png,up,2,False,192x384,64x96,"32,90",24.58x36.86,21.89x29.95,150,"[0, 1, 0, 2]","3,12,60,90",#1d1917,84.86
+moss,Moss,village,assets/npc/moss_walk.png,left,0,True,192x384,64x96,"32,90",24.58x36.86,18.05x29.57,150,"[0, 1, 0, 2]","8,13,55,90",#1e1a17,85.92
+moss,Moss,village,assets/npc/moss_walk.png,left,1,False,192x384,64x96,"32,90",24.58x36.86,18.43x29.18,150,"[0, 1, 0, 2]","8,14,56,90",#1e1a18,88.43
+moss,Moss,village,assets/npc/moss_walk.png,left,2,False,192x384,64x96,"32,90",24.58x36.86,19.58x29.18,150,"[0, 1, 0, 2]","6,14,57,90",#1c1a19,87.61
+moss,Moss,village,assets/npc/moss_walk.png,right,0,True,192x384,64x96,"32,90",24.58x36.86,18.43x29.57,150,"[0, 1, 0, 2]","8,13,56,90",#201b18,86.96
+moss,Moss,village,assets/npc/moss_walk.png,right,1,False,192x384,64x96,"32,90",24.58x36.86,18.05x29.18,150,"[0, 1, 0, 2]","8,14,55,90",#1f1b19,90.0
+moss,Moss,village,assets/npc/moss_walk.png,right,2,False,192x384,64x96,"32,90",24.58x36.86,18.82x29.18,150,"[0, 1, 0, 2]","7,14,56,90",#1d1a18,90.58
+velma,Velma,village,assets/npc/velma_walk.png,down,0,True,192x384,64x96,"32,90",23.04x34.56,17.64x24.48,150,"[0, 1, 0, 2]","7,20,56,88",#291912,58.79
+velma,Velma,village,assets/npc/velma_walk.png,down,1,False,192x384,64x96,"32,90",23.04x34.56,17.64x24.84,150,"[0, 1, 0, 2]","7,20,56,89",#281a12,63.07
+velma,Velma,village,assets/npc/velma_walk.png,down,2,False,192x384,64x96,"32,90",23.04x34.56,17.64x24.48,150,"[0, 1, 0, 2]","7,21,56,89",#261912,66.29
+velma,Velma,village,assets/npc/velma_walk.png,up,0,True,192x384,64x96,"32,90",23.04x34.56,16.92x24.48,150,"[0, 1, 0, 2]","8,20,55,88",#2c1c14,54.84
+velma,Velma,village,assets/npc/velma_walk.png,up,1,False,192x384,64x96,"32,90",23.04x34.56,16.56x24.48,150,"[0, 1, 0, 2]","9,21,55,89",#322017,51.65
+velma,Velma,village,assets/npc/velma_walk.png,up,2,False,192x384,64x96,"32,90",23.04x34.56,16.92x24.84,150,"[0, 1, 0, 2]","8,21,55,90",#2b1d14,59.22
+velma,Velma,village,assets/npc/velma_walk.png,left,0,True,192x384,64x96,"32,90",23.04x34.56,16.20x24.48,150,"[0, 1, 0, 2]","9,20,54,88",#291a12,59.44
+velma,Velma,village,assets/npc/velma_walk.png,left,1,False,192x384,64x96,"32,90",23.04x34.56,16.20x24.12,150,"[0, 1, 0, 2]","9,22,54,89",#2d1e13,54.55
+velma,Velma,village,assets/npc/velma_walk.png,left,2,False,192x384,64x96,"32,90",23.04x34.56,16.56x23.40,150,"[0, 1, 0, 2]","9,24,55,89",#2a1d12,56.76
+velma,Velma,village,assets/npc/velma_walk.png,right,0,True,192x384,64x96,"32,90",23.04x34.56,16.56x24.48,150,"[0, 1, 0, 2]","9,20,55,88",#2b1c12,57.37
+velma,Velma,village,assets/npc/velma_walk.png,right,1,False,192x384,64x96,"32,90",23.04x34.56,16.56x24.12,150,"[0, 1, 0, 2]","9,22,55,89",#2d1d13,55.96
+velma,Velma,village,assets/npc/velma_walk.png,right,2,False,192x384,64x96,"32,90",23.04x34.56,16.92x24.12,150,"[0, 1, 0, 2]","8,22,55,89",#281a11,61.38
+dock,Dock,village,assets/npc/dock_walk.png,down,0,True,192x384,64x96,"32,90",24.58x36.86,19.97x26.88,150,"[0, 1, 0, 2]","6,20,58,90",#201c1a,78.79
+dock,Dock,village,assets/npc/dock_walk.png,down,1,False,192x384,64x96,"32,90",24.58x36.86,18.82x26.88,150,"[0, 1, 0, 2]","7,20,56,90",#1f1d1a,77.38
+dock,Dock,village,assets/npc/dock_walk.png,down,2,False,192x384,64x96,"32,90",24.58x36.86,17.66x26.88,150,"[0, 1, 0, 2]","9,20,55,90",#23201d,74.16
+dock,Dock,village,assets/npc/dock_walk.png,up,0,True,192x384,64x96,"32,90",24.58x36.86,17.66x27.26,150,"[0, 1, 0, 2]","9,19,55,90",#1e1b19,80.56
+dock,Dock,village,assets/npc/dock_walk.png,up,1,False,192x384,64x96,"32,90",24.58x36.86,17.66x27.26,150,"[0, 1, 0, 2]","9,19,55,90",#1f1c1a,84.91
+dock,Dock,village,assets/npc/dock_walk.png,up,2,False,192x384,64x96,"32,90",24.58x36.86,17.66x27.26,150,"[0, 1, 0, 2]","9,19,55,90",#1c1917,84.19
+dock,Dock,village,assets/npc/dock_walk.png,left,0,True,192x384,64x96,"32,90",24.58x36.86,23.04x26.11,150,"[0, 1, 0, 2]","2,22,62,90",#221d1b,78.17
+dock,Dock,village,assets/npc/dock_walk.png,left,1,False,192x384,64x96,"32,90",24.58x36.86,23.42x25.73,150,"[0, 1, 0, 2]","1,23,62,90",#201d1b,77.31
+dock,Dock,village,assets/npc/dock_walk.png,left,2,False,192x384,64x96,"32,90",24.58x36.86,23.42x25.73,150,"[0, 1, 0, 2]","2,23,63,90",#231f1c,72.53
+dock,Dock,village,assets/npc/dock_walk.png,right,0,True,192x384,64x96,"32,90",24.58x36.86,21.50x27.26,150,"[0, 1, 0, 2]","3,19,59,90",#1f1c1a,77.06
+dock,Dock,village,assets/npc/dock_walk.png,right,1,False,192x384,64x96,"32,90",24.58x36.86,23.04x26.88,150,"[0, 1, 0, 2]","1,20,61,90",#231e1b,71.43
+dock,Dock,village,assets/npc/dock_walk.png,right,2,False,192x384,64x96,"32,90",24.58x36.86,23.42x26.88,150,"[0, 1, 0, 2]","1,20,62,90",#221e1a,75.52
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,down,0,True,192x384,64x96,"32,90",24.58x36.86,21.12x26.88,150,"[0, 1, 0, 2]","4,20,59,90",#100b05,81.18
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,down,1,False,192x384,64x96,"32,90",24.58x36.86,21.50x27.26,150,"[0, 1, 0, 2]","4,19,60,90",#110b05,82.25
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,down,2,False,192x384,64x96,"32,90",24.58x36.86,21.89x27.26,150,"[0, 1, 0, 2]","3,19,60,90",#110b05,83.7
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,up,0,True,192x384,64x96,"32,90",24.58x36.86,22.66x26.11,150,"[0, 1, 0, 2]","2,22,61,90",#110b05,81.75
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,up,1,False,192x384,64x96,"32,90",24.58x36.86,22.27x26.50,150,"[0, 1, 0, 2]","3,21,61,90",#130d06,78.44
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,up,2,False,192x384,64x96,"32,90",24.58x36.86,22.66x26.50,150,"[0, 1, 0, 2]","2,21,61,90",#130c06,80.38
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,left,0,True,192x384,64x96,"32,90",24.58x36.86,23.04x26.88,150,"[0, 1, 0, 2]","2,20,62,90",#140d06,82.75
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,left,1,False,192x384,64x96,"32,90",24.58x36.86,23.04x26.88,150,"[0, 1, 0, 2]","2,20,62,90",#140d06,78.65
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,left,2,False,192x384,64x96,"32,90",24.58x36.86,23.42x26.88,150,"[0, 1, 0, 2]","1,20,62,90",#110c05,80.0
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,right,0,True,192x384,64x96,"32,90",24.58x36.86,23.81x27.65,150,"[0, 1, 0, 2]","1,18,63,90",#110b05,80.07
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,right,1,False,192x384,64x96,"32,90",24.58x36.86,23.81x27.26,150,"[0, 1, 0, 2]","1,19,63,90",#140e06,79.6
+trail-keeper,Trail Keeper,woodland_entrance,assets/npc/trail_keeper_walk.png,right,2,False,192x384,64x96,"32,90",24.58x36.86,23.42x27.65,150,"[0, 1, 0, 2]","1,18,62,90",#100a05,83.33
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,down,0,True,192x384,64x96,"32,90",23.04x34.56,22.32x24.48,150,"[0, 1, 0, 2]","1,22,63,90",#211e1b,76.38
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,down,1,False,192x384,64x96,"32,90",23.04x34.56,20.88x24.12,150,"[0, 1, 0, 2]","3,23,61,90",#1e1d1a,79.21
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,down,2,False,192x384,64x96,"32,90",23.04x34.56,19.44x24.12,150,"[0, 1, 0, 2]","5,23,59,90",#22211e,72.3
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,up,0,True,192x384,64x96,"32,90",23.04x34.56,18.36x24.84,150,"[0, 1, 0, 2]","6,21,57,90",#221e1a,70.19
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,up,1,False,192x384,64x96,"32,90",23.04x34.56,17.28x24.84,150,"[0, 1, 0, 2]","8,21,56,90",#201e19,72.59
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,up,2,False,192x384,64x96,"32,90",23.04x34.56,16.92x24.84,150,"[0, 1, 0, 2]","8,21,55,90",#25221d,67.51
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,left,0,True,192x384,64x96,"32,90",23.04x34.56,20.88x22.32,150,"[0, 1, 0, 2]","3,28,61,90",#1f1c19,78.97
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,left,1,False,192x384,64x96,"32,90",23.04x34.56,20.16x21.96,150,"[0, 1, 0, 2]","4,29,60,90",#1b1a18,83.26
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,left,2,False,192x384,64x96,"32,90",23.04x34.56,20.88x21.96,150,"[0, 1, 0, 2]","3,29,61,90",#1c1b1a,83.64
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,right,0,True,192x384,64x96,"32,90",23.04x34.56,20.88x22.32,150,"[0, 1, 0, 2]","3,28,61,90",#1d1b18,80.56
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,right,1,False,192x384,64x96,"32,90",23.04x34.56,20.52x21.96,150,"[0, 1, 0, 2]","3,29,60,90",#1d1c1a,81.69
+beaver-a,Beaver/George,beaver_workshop; ranger_encampment,assets/npc/beaver_a_walk.png,right,2,False,192x384,64x96,"32,90",23.04x34.56,20.52x21.96,150,"[0, 1, 0, 2]","3,29,60,90",#1e1d1b,76.04
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,down,0,True,192x384,64x96,"32,90",23.04x34.56,20.16x25.56,150,"[0, 1, 0, 2]","4,19,60,90",#1c1a19,83.48
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,down,1,False,192x384,64x96,"32,90",23.04x34.56,19.80x25.56,150,"[0, 1, 0, 2]","4,19,59,90",#1e1c1b,79.41
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,down,2,False,192x384,64x96,"32,90",23.04x34.56,19.80x25.56,150,"[0, 1, 0, 2]","4,19,59,90",#1c1b1a,84.95
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,up,0,True,192x384,64x96,"32,90",23.04x34.56,18.36x25.92,150,"[0, 1, 0, 2]","6,18,57,90",#1a1a18,85.9
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,up,1,False,192x384,64x96,"32,90",23.04x34.56,17.28x25.92,150,"[0, 1, 0, 2]","8,18,56,90",#1d1b18,83.08
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,up,2,False,192x384,64x96,"32,90",23.04x34.56,16.92x25.92,150,"[0, 1, 0, 2]","8,18,55,90",#1b1b19,83.58
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,left,0,True,192x384,64x96,"32,90",23.04x34.56,20.16x24.12,150,"[0, 1, 0, 2]","4,23,60,90",#1d1e1c,80.73
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,left,1,False,192x384,64x96,"32,90",23.04x34.56,20.16x24.12,150,"[0, 1, 0, 2]","4,23,60,90",#1c1b19,81.53
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,left,2,False,192x384,64x96,"32,90",23.04x34.56,20.52x23.76,150,"[0, 1, 0, 2]","3,24,60,90",#1e1e1c,80.95
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,right,0,True,192x384,64x96,"32,90",23.04x34.56,18.72x23.40,150,"[0, 1, 0, 2]","6,25,58,90",#1c1c19,82.94
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,right,1,False,192x384,64x96,"32,90",23.04x34.56,19.08x23.40,150,"[0, 1, 0, 2]","5,25,58,90",#1b1a17,81.6
+beaver-b,Other Beaver,beaver_workshop,assets/npc/beaver_b_walk.png,right,2,False,192x384,64x96,"32,90",23.04x34.56,19.08x23.40,150,"[0, 1, 0, 2]","5,25,58,90",#1d1b1b,79.25
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,down,0,True,192x384,64x96,"32,90",19.20x28.80,15.30x19.50,150,"[0, 1, 0, 2]","6,25,57,90",#0c0704,90.21
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,down,1,False,192x384,64x96,"32,90",19.20x28.80,15.30x19.50,150,"[0, 1, 0, 2]","6,25,57,90",#0a0603,93.51
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,down,2,False,192x384,64x96,"32,90",19.20x28.80,15.30x19.50,150,"[0, 1, 0, 2]","6,25,57,90",#0b0603,92.93
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,up,0,True,192x384,64x96,"32,90",19.20x28.80,14.10x19.50,150,"[0, 1, 0, 2]","8,25,55,90",#0d0703,91.37
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,up,1,False,192x384,64x96,"32,90",19.20x28.80,14.10x19.50,150,"[0, 1, 0, 2]","8,25,55,90",#0d0703,94.09
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,up,2,False,192x384,64x96,"32,90",19.20x28.80,14.10x19.50,150,"[0, 1, 0, 2]","8,25,55,90",#0c0603,97.86
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,left,0,True,192x384,64x96,"32,90",19.20x28.80,16.50x18.30,150,"[0, 1, 0, 2]","4,29,59,90",#0f0804,90.0
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,left,1,False,192x384,64x96,"32,90",19.20x28.80,16.80x18.00,150,"[0, 1, 0, 2]","4,30,60,90",#0e0804,90.38
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,left,2,False,192x384,64x96,"32,90",19.20x28.80,16.80x18.00,150,"[0, 1, 0, 2]","4,30,60,90",#0f0804,91.09
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,right,0,True,192x384,64x96,"32,90",19.20x28.80,16.50x18.60,150,"[0, 1, 0, 2]","4,28,59,90",#0d0804,95.9
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,right,1,False,192x384,64x96,"32,90",19.20x28.80,15.90x18.00,150,"[0, 1, 0, 2]","5,30,58,90",#0d0703,92.86
+chipmunk,Martha/Mary,brookside_trail; ranger_encampment,assets/npc/chipmunk_walk.png,right,2,False,192x384,64x96,"32,90",19.20x28.80,16.20x18.60,150,"[0, 1, 0, 2]","5,28,59,90",#0d0703,94.58
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,down,0,True,192x384,64x96,"32,90",26.11x39.17,22.85x30.19,150,"[0, 1, 0, 2]","4,16,60,90",#0f0b08,88.17
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,down,1,False,192x384,64x96,"32,90",26.11x39.17,22.44x30.19,150,"[0, 1, 0, 2]","4,16,59,90",#0e0b08,88.89
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,down,2,False,192x384,64x96,"32,90",26.11x39.17,22.44x30.19,150,"[0, 1, 0, 2]","4,16,59,90",#0e0a08,85.95
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,up,0,True,192x384,64x96,"32,90",26.11x39.17,22.44x30.19,150,"[0, 1, 0, 2]","4,16,59,90",#120c09,90.26
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,up,1,False,192x384,64x96,"32,90",26.11x39.17,22.44x30.19,150,"[0, 1, 0, 2]","4,16,59,90",#100c0a,87.82
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,up,2,False,192x384,64x96,"32,90",26.11x39.17,22.44x31.01,150,"[0, 1, 0, 2]","4,14,59,90",#100c09,90.36
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,left,0,True,192x384,64x96,"32,90",26.11x39.17,17.95x30.19,150,"[0, 1, 0, 2]","10,16,54,90",#0e0b08,89.64
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,left,1,False,192x384,64x96,"32,90",26.11x39.17,17.95x30.19,150,"[0, 1, 0, 2]","10,16,54,90",#0d0a08,89.71
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,left,2,False,192x384,64x96,"32,90",26.11x39.17,18.36x29.38,150,"[0, 1, 0, 2]","9,18,54,90",#0e0b08,91.09
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,right,0,True,192x384,64x96,"32,90",26.11x39.17,18.36x29.78,150,"[0, 1, 0, 2]","9,17,54,90",#0e0a08,90.18
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,right,1,False,192x384,64x96,"32,90",26.11x39.17,18.36x29.78,150,"[0, 1, 0, 2]","9,17,54,90",#0f0b08,90.4
+goat,Billy/Robert,ranger_encampment; rocky_foothills,assets/npc/goat_walk.png,right,2,False,192x384,64x96,"32,90",26.11x39.17,18.77x29.78,150,"[0, 1, 0, 2]","9,17,55,90",#0d0a07,93.28
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,down,0,True,384x768,128x192,"64,180",29.49x44.24,22.58x24.42,150,"[0, 1, 0, 2]","15,73,113,179",#805334,7.51
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,down,1,False,384x768,128x192,"64,180",29.49x44.24,22.81x24.42,150,"[0, 1, 0, 2]","14,73,113,179",#7a4e36,8.1
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,down,2,False,384x768,128x192,"64,180",29.49x44.24,23.04x24.42,150,"[0, 1, 0, 2]","14,73,114,179",#81553d,6.23
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,up,0,True,384x768,128x192,"64,180",29.49x44.24,18.43x25.57,150,"[0, 1, 0, 2]","24,68,104,179",#885732,4.5
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,up,1,False,384x768,128x192,"64,180",29.49x44.24,19.35x26.27,150,"[0, 1, 0, 2]","22,65,106,179",#7e4e34,5.57
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,up,2,False,384x768,128x192,"64,180",29.49x44.24,18.66x26.27,150,"[0, 1, 0, 2]","23,65,104,179",#825434,4.76
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,left,0,True,384x768,128x192,"64,180",29.49x44.24,25.34x23.27,150,"[0, 1, 0, 2]","9,78,119,179",#7e4c3b,5.97
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,left,1,False,384x768,128x192,"64,180",29.49x44.24,25.57x23.04,150,"[0, 1, 0, 2]","8,79,119,179",#774b3a,10.14
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,left,2,False,384x768,128x192,"64,180",29.49x44.24,25.80x23.27,150,"[0, 1, 0, 2]","8,78,120,179",#7d4d37,10.06
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,right,0,True,384x768,128x192,"64,180",29.49x44.24,24.65x23.50,150,"[0, 1, 0, 2]","10,77,117,179",#7e533d,6.76
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,right,1,False,384x768,128x192,"64,180",29.49x44.24,25.57x23.04,150,"[0, 1, 0, 2]","8,79,119,179",#734835,8.17
+whiskerpaw,Elder Whiskerpaw,elder,assets/npc/whiskerpaw_walk.png,right,2,False,384x768,128x192,"64,180",29.49x44.24,24.88x23.50,150,"[0, 1, 0, 2]","10,77,118,179",#764b3b,5.95
+corrupted,Corrupted Gaunt,cave,assets/gaunt/overworld/corrupted.webp,fixed,,True,337x256,337x256,"center,bottom (hover adjusted)",69.60x52.87,69.19x52.46,,fixed pose; renderer displacement when applicable,"1,1,336,255",#4d2345,18.09
+purified,Purified Gaunt,cave,assets/gaunt/overworld/purified.webp,fixed,,True,390x228,390x228,"center,bottom (hover adjusted)",69.60x40.69,69.24x40.33,,fixed pose; renderer displacement when applicable,"1,1,389,227",#d9b9d4,2.05
+battle,Captive Angel · hurt,cave captive override,assets/angel/battle/battle.png,fixed,,True,512x896,128x128,"center,bottom (hover adjusted)",40.30x40.30,21.73x14.80,,fixed pose; renderer displacement when applicable,"29,53,98,100",#583c06,45.56
+stumpcrusher,Stumpcrusher,Brookside guard,assets/trail/chapter1/stumpcrusher.png,fixed,,True,512x512,370x286,"center,bottom (hover adjusted)",41.92x32.40,41.92x32.40,,fixed pose; renderer displacement when applicable,"0,0,370,286",#2c1e0b,68.45
+cave_beetle,Cave Beetle,Foothills nest guard,assets/trail/chapter1/cave_beetle.png,fixed,,True,512x512,480x391,"center,bottom (hover adjusted)",26.22x21.36,26.22x21.36,,fixed pose; renderer displacement when applicable,"0,0,480,391",#723a4b,0.52
+iron_beetle,Iron Beetle,Foothills nest guard,assets/trail/chapter1/iron_beetle.png,fixed,,True,512x512,480x415,"center,bottom (hover adjusted)",31.09x26.88,31.03x26.75,,fixed pose; renderer displacement when applicable,"1,1,480,414",#595e5b,1.15
