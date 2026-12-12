@@ -38,7 +38,7 @@ def label(key):
 
 def write_csv(name, rows):
     with (AUDIT / name).open("w", newline="") as output:
-        writer = csv.DictWriter(output, list(rows[0]))
+        writer = csv.DictWriter(output, list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

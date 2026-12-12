@@ -37,7 +37,7 @@ CAMERA_ZOOM = {"home": 1, "elder": 1, "village": .72}
 
 def csv_write(filename, rows):
     with (AUDIT / filename).open("w", newline="") as out:
-        writer = csv.DictWriter(out, list(rows[0]))
+        writer = csv.DictWriter(out, list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
