@@ -103,16 +103,45 @@ test('Moss remembers flower counting and Heather repeats the approved persuasion
   assert.ok(reload(advance(act(choice,0))).conversations.includes('foxes:helped'));
 });
 
-test('trail guide preserves the species distinction and Grayson gives berry advice once, including older saves',()=>{
+test('Trail Keeper closes both conversations with the approved lines and honors saved meeting flags',()=>{
   const entrance=woodlandPlaytestFixture(data,'entrance'), map=mapForState(entrance);
-  const trail=act(face(entrance,map.npcs.find(npc=>npc.id==='trail-keeper')));
-  assert.match(text(trail),/Blobs can't fly.*splat/);
-  assert.deepEqual(trail.dialogue.lines.filter(([speaker])=>speaker==='halo'),[['halo','Wibble!']]);
+  const keeper=face(entrance,map.npcs.find(npc=>npc.id==='trail-keeper'));
+  const initial=act(keeper);
+  assert.deepEqual(initial.dialogue.lines[4],[null,'Halo proudly flutters in place.']);
+  assert.deepEqual(initial.dialogue.lines.slice(7),[
+    ['trail-keeper','Be careful, though. The monsters have been unusually aggressive lately. Even the little Blobs have been causing trouble!'],
+    ['lyra','Thanks for the directions!'],
+    ['trail-keeper','Good luck finding your friend!'],
+  ]);
+  const met=reload(advance(initial));
+  assert.deepEqual(met.woodland.flags,['trail-first']);
+  assert.ok(canCancelDialogue(act(met)));
+
+  const afterRangers=act(reload({...met,woodland:{...met.woodland,flags:['trail-first','rangers']}}));
+  const farewell=['trail-keeper','Then I wish you both the best of luck. The trails get a little rougher deeper in the woods.'];
+  assert.deepEqual(afterRangers.dialogue.lines,[
+    ['trail-keeper','Did the rangers have any luck helping you?'],
+    ['lyra',"They gave us some ideas about where to look. We're going farther into the woodland."],
+    farewell,
+  ]);
+  const finished=reload(advance(afterRangers));
+  assert.deepEqual(finished.woodland.flags,['trail-first','rangers','trail-rangers']);
+  const repeat=act(finished);
+  assert.deepEqual(repeat.dialogue.lines,[farewell]);
+  assert.ok(canCancelDialogue(repeat));
+});
+
+test('Grayson gives the exact berry advice once, including on older saves',()=>{
+  const entrance=woodlandPlaytestFixture(data,'entrance'), map=mapForState(entrance);
   const grayson=face(entrance,map.npcs.find(npc=>npc.id==='grayson'));
   for(const flags of [[],['grayson-woodland']]){
     const first=act(reload({...grayson,woodland:{...grayson.woodland,flags}}));
-    assert.match(text(first),/hardly anyone has been out gathering them\./);
-    assert.match(text(first),/you're feeling hungry, help yourselves!/);
+    const advice=first.dialogue.lines.findIndex(([,line])=>line.startsWith('There are plenty of ripe berries'));
+    assert.notEqual(advice,-1);
+    assert.deepEqual(first.dialogue.lines.slice(advice,advice+2),[
+      ['grayson','There are plenty of ripe berries growing along these trails, but with all these monsters around, hardly anyone has been out gathering them.'],
+      ['grayson',"If you come across a berry bush and you're feeling hungry, help yourselves!"],
+    ]);
     const seen=reload(advance(first));
     assert.ok(seen.woodland.flags.includes('grayson-berries'));
     assert.doesNotMatch(text(act(seen)),/berry bush/);

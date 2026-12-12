@@ -15,9 +15,9 @@ Base `47b4671` includes the redesigned cave and the approved bestiary refresh. T
 | PT2-022 | Heather repeats the approved question after No. Yes plays the existing celebration and records the end of the exchange. |
 | PT2-024, PT2-029 | Moss remembers the flower count. The repeat audit also shortened the Trail Keeper’s repeat after the ranger consultation. Existing gating, dismissible repeat visits, and deliberate joke loops were reviewed. |
 | PT2-034 | Chapter 1 dialogue and narration use the Oxford comma. The design index records the convention for future writing. |
-| PT2-046 | Halo visibly distinguishes themself from Blobs by fluttering higher, and the Trail Keeper jokes about what would happen if a Blob tried to fly. Halo replies with a wibble. |
+| PT2-046 | The initial conversation keeps Halo’s proud flutter. The Blob warning leads directly into Lyra’s thanks and the Trail Keeper’s farewell. |
 | PT2-059 | Berry text reports the usual 1 HP per party member. Capped and KO members are excluded from the recovery message. Harvesting, HP caps, and KO rules are preserved. |
-| PT2-062 | Grayson shares the approved berry guidance in the first woodland conversation. An older save with that conversation completed can still hear the guidance once. |
+| PT2-062 | Grayson introduces berry harvesting in his first woodland conversation. The Trail Keeper’s post-ranger conversation ends with the warning about rougher trails. An older save with Grayson’s conversation completed can still hear his berry guidance once. |
 | PT2-061, PT2-064 | Signs show one destination per line. Four signs near Woodland Entrance were added alongside existing paths, with no new collision. |
 | PT2-074 | Stumpcrusher and Beetle Nest allow the existing difficulty-specific Flee roll. Gaunt and scripted tutorial restrictions are preserved. |
 | PT2-075 | Enemy special telegraphs display the enemy, the bold attack name, and “Preparing special attack!” on three distinct rows. The manual Continue button fits inside the battle area at Extra Large. |
@@ -38,8 +38,8 @@ The Close button could inherit character-level wrapping inside a narrow dialogue
 | Thimble’s follow-up | *Thimble straightens her hat.* “I've been keeping my chin up. It helps me see out from under the brim!” |
 | Heather’s No branch | “But couldn't there be two dragons?” |
 | Moss after counting | “Still four flowers. I checked this morning!” |
-| Trail Keeper’s Blob exchange | *Halo puffs up and flutters a little higher.* “Blobs can't fly. If one tries, I expect it'll make quite a splat.” Halo then says “Wibble!” |
-| Trail Keeper, repeat after the ranger consultation | “Keep an eye out for berry bushes along the way. A tasty snack always makes a long journey a little more enjoyable!” |
+| Trail Keeper’s initial farewell | “Be careful, though. The monsters have been unusually aggressive lately. Even the little Blobs have been causing trouble!” Lyra says “Thanks for the directions!” The Trail Keeper closes with “Good luck finding your friend!” |
+| Trail Keeper, closing line after the ranger consultation and on repeat visits | “Then I wish you both the best of luck. The trails get a little rougher deeper in the woods.” |
 | Grayson, after describing the aggressive monsters | “There are plenty of ripe berries growing along these trails, but with all these monsters around, hardly anyone has been out gathering them.” |
 | Grayson, next line | “If you come across a berry bush and you're feeling hungry, help yourselves!” |
 | Berry harvest, usual case | “The party shares the berries. Each party member recovers 1 HP.” |
@@ -62,13 +62,13 @@ The recruitment fanfare uses the existing triangle-oscillator voices and mixer. 
 
 ## Save compatibility
 
-The exploration format, slot keys, developer isolation, checkpoints, and portable JSON version stay in place. Thimble’s new completion key lives in the existing conversation history. The earlier `looking`, `tipped`, `escort`, and `ready` conversation entries also qualify because they were written at the completion of her hat response. The `opening` entry records only the greeting. Moss uses the existing `moss:ordinary` entry. Grayson’s new guidance flag is written on dialogue completion. Existing saves without the flag remain valid.
+The exploration format, slot keys, developer isolation, checkpoints, and portable JSON version stay in place. The Trail Keeper retains the existing `trail-first` and `trail-rangers` completion flags. Thimble’s new completion key lives in the existing conversation history. The earlier `looking`, `tipped`, `escort`, and `ready` conversation entries also qualify because they were written at the completion of her hat response. The `opening` entry records only the greeting. Moss uses the existing `moss:ordinary` entry. Grayson’s new guidance flag is written on dialogue completion. Existing saves without the flag remain valid.
 
 Suspension decoding resolves miniboss fleeing from the current edition and guard definition. Old suspensions require no conversion before loading. The saved commands, battle RNG, HP and MP, enhancement rewards, discovery history, and single-use suspension record retain their existing representation. Automated and browser checks used representative older records and isolated fixtures. An active personal playthrough save was unavailable for direct testing.
 
 ## Verification
 
-- **Automated.** `npm test` passed all 291 tests. New coverage includes standard controller positions and settings events, dialogue history and portable saves, berry recovery cases, sign approaches and collision, miniboss fleeing across difficulties, both sides of critical feedback, and long, consecutive, failed, and hidden-tab audio transitions.
+- **Automated.** `npm test` passed all 292 tests, including the final Trail Keeper sequences, saved repeat visits, and Grayson’s exact berry dialogue. New coverage includes standard controller positions and settings events, dialogue history and portable saves, berry recovery cases, sign approaches and collision, miniboss fleeing across difficulties, both sides of critical feedback, and long, consecutive, failed, and hidden-tab audio transitions.
 - **Seeded combat.** All 33 default scenarios and 60 starting-resources scenarios ran 1,000 trials each with seed 42 on the base and implementation. Both produced byte-identical result files. These comparisons exercise combat policies that resolve rounds. Escape behavior is covered separately by the engine tests and Chromium.
 - **Chromium.** The local production game was tested with keyboard, mouse, emulated landscape touch, and a simulated standard controller. The combat checks exercised Wrap, Wait under Entangle, unavailable commands, ability and target panels, exact telegraph rows at Standard, Large, and Extra Large, critical callouts for both sides, both optional miniboss escapes and re-engagement, and Gaunt’s locked escape. Reopened autosaves and the original Willowbrook bestiary were checked. The established suspension script also tested browser restart, target and RNG restoration, landscape touch at 568 × 320, and a controller-driven Gaunt resume and defeat.
 - **Music in Chromium.** An ordinary woodland encounter ran for 110 real seconds after the exploration fade. The 104.31-second woodland source stayed stopped and at zero gain. The 72.79-second battle track wrapped while the player was still in combat. After escape, the overworld source returned. A second consecutive ordinary encounter and return repeated the same checks. Web Audio instrumentation also verified the recruitment notes, reduced music gain during the cue, and restoration afterward.

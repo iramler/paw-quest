@@ -102,7 +102,7 @@ function trailKeeper(state) {
     return show(state,full?lines.trailPurified:lines.trailPurified.slice(0,4),{flags:['trail-purified']});
   }
   if(hasFlag(state,'rangers'))return hasFlag(state,'trail-rangers')?
-    show(state,lines.trailRangers.slice(3,4),{dismissible:true}):
+    show(state,lines.trailRangers.slice(-1),{dismissible:true}):
     show(state,lines.trailRangers,{flags:['trail-rangers']});
   return hasFlag(state,'trail-first')?show(state,lines.trailRepeat,{dismissible:true}):
     show(state,lines.trailFirst,{flags:['trail-first']});

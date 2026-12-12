@@ -8,7 +8,7 @@ The redesigned edition adds an automatic arrival, optional examination of Gaunt�
 
 ## Redesigned woodland monster references
 
-In the redesigned Woodland Entrance, the Trail Keeper’s warning ends, “Even the little Blobs have been causing trouble!” Brookside’s prompt and victory notice refer to Stumpcrusher. Mary’s warning remains species-neutral. Dialogue about Halo and Angel continues to use Flying Wibble. See [the bestiary and narrative copy](../chapter1-monster-refresh-implementation.md#bestiary-and-narrative).
+In the redesigned Woodland Entrance, Halo proudly flutters during the introduction. The Trail Keeper’s warning ends with “Even the little Blobs have been causing trouble!” Lyra thanks the Trail Keeper, who wishes her luck. After the ranger consultation, the Trail Keeper closes with “Then I wish you both the best of luck. The trails get a little rougher deeper in the woods.” Grayson introduces berry harvesting. Brookside’s prompt and victory notice refer to Stumpcrusher. Mary’s warning remains species-neutral. Dialogue about Halo and Angel continues to use Flying Wibble. See [the bestiary and narrative copy](../chapter1-monster-refresh-implementation.md#bestiary-and-narrative).
 
 ## Scene 01 — A New Day
 
