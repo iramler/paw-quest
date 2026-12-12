@@ -285,6 +285,11 @@ body.battle-sandbox { margin:0; }
 .production-battle .level-up-details .level-portrait {
   width:clamp(38px,17%,80px); height:auto; flex:none; margin:0;
 }
+.production-battle .level-up-details .level-portrait-dialogue {
+  width:clamp(55px,15dvh,120px);
+  height:clamp(55px,15dvh,120px);
+  object-fit:contain;
+}
 .production-battle .level-up-details .stat-gains {margin:.1em 0; min-width:0}
 
 .production-battle #toolbar { justify-content:flex-end; }

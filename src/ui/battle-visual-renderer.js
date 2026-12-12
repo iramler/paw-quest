@@ -50,7 +50,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       if(approvedMonster(id,edition))return loadEnemySprite(id,edition);
       const image=await loadImage(path);
       if(id!==buckPracticeId)return image;
-      const frame=npcSpriteFrame(npcSprites.buck,'left');
+      const frame=npcSpriteFrame(npcSprites.buck,'right');
       const crop=document.createElement('canvas');
       [crop.width,crop.height]=frame.slice(2);
       crop.getContext('2d').drawImage(image,...frame,0,0,crop.width,crop.height);

@@ -189,7 +189,7 @@ function heading(text,back) {
   const header=document.createElement('header'), h=document.createElement('h2');
   h.textContent=text;
   header.append(h);
-  if (back) button('Back',back,header);
+  if (back) button('Back',back,header).dataset.menuBack='';
   panel.append(header);
 }
 function menuChoices() {
@@ -1039,7 +1039,7 @@ function finishInteraction(before,next,selection) {
     save('auto',{...state,dialogue:null});
   }
   if (state.dialogue||state.scriptedEvent) clearMovement();
-  if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
+  if (!state.dialogue && !state.scriptedEvent && (before.quest!==state.quest || before.opening!==state.opening ||
       before.difficulty!==state.difficulty || before.conversations!==state.conversations ||
       before.woodland!==state.woodland || ['woodland-berry','woodland-spiritstone','woodland-mightstone'].includes(before.dialogue?.next) || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
       (Object.hasOwn(springCheckpoints,before.dialogue?.next)||['spring-report','treasure',caveTreasure].includes(before.dialogue?.next)) || ['rest','bedtime'].includes(before.dialogue?.choice)&&selection===0 || before.dialogue?.next==='recovery-finished')) save('auto');
@@ -1062,7 +1062,7 @@ function cancel() {
   if (scene==='title') return;
   if (!state) {title();return;}
   if (scene!=='play') {
-    const back=panel.querySelector('header button');
+    const back=panel.querySelector('[data-menu-back]');
     if (back) back.click(); else enterGame(state);
     return;
   }

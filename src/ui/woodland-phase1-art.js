@@ -201,8 +201,11 @@ export function woodlandProps(map,treeSlide=0) {
   const props=[...woodlandDecorations(map)];
   if(map.fallenTree){
     const slide=map.fallenTreeCleared?1:treeSlide;
-    const x=map.fallenTree.x-4.05*slide, y=map.fallenTree.y+.24*slide;
-    props.push({x,y,depth:y+.83,woodlandProp:{kind:'trunk',roll:-.16*slide}});
+    const width=5.08,height=3.82,groundScale=.64;
+    const center=map.fallenTree.x+.5-4.25*slide;
+    const base=map.fallenTree.y+1.05+.24*slide;
+    props.push({art:'fallen-log',x:center-width/2,y:base-height*groundScale,w:width,h:height,
+      depth:base,tilt:-.16*slide,groundScale});
   }
   for(const point of map.inspections.filter(point=>point.kind==='damaged-trees')){
     const {x,y}=point;
@@ -403,26 +406,6 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile) {
       ellipse(ctx,cx+(dx-.016)*tile,cy+(dy-.025)*tile,tile*.026,tile*.024,'#f6b2aa');
     }
     if(picked)ellipse(ctx,cx+tile*.07,cy+tile*.07,tile*.15,tile*.035,'#b7a478');
-  } else if(point.kind==='trunk'){
-    const width=5.25*tile;
-    ctx.save();
-    ctx.translate(cx,cy);
-    ctx.rotate(point.roll);
-    ctx.translate(-cx,-cy);
-    ellipse(ctx,cx,cy+tile*.22,width*.5,tile*.20,'#343d2c62');
-    for(const [offset,lineWidth,color] of [[0,.61,'#604332'],[-.05,.42,'#805b3f'],[-.14,.13,'#a27a51']]){
-      ctx.beginPath();
-      ctx.moveTo(cx-width*.45,cy+offset*tile);
-      ctx.quadraticCurveTo(cx,cy-tile*.22+offset*tile,cx+width*.45,cy+offset*tile);
-      ctx.strokeStyle=color;ctx.lineWidth=tile*lineWidth;ctx.lineCap='round';
-      ctx.stroke();
-    }
-    ellipse(ctx,cx-width*.45,cy,tile*.19,tile*.28,'#c09b6c');
-    ellipse(ctx,cx-width*.46,cy,tile*.11,tile*.19,'#a47d57');
-    for(const [dx,dy] of [[-.9,-.11],[-.32,-.22],[.18,-.13],[1.4,-.12]]){
-      ellipse(ctx,cx+dx*tile,cy+dy*tile,tile*.29,tile*.085,'#7a934c');
-    }
-    ctx.restore();
   } else if(point.kind==='stone'){
     const dialogue=state.dialogue;
     if(dialogue?.woodlandScene?.id==='spiritstone'&&dialogue.lines.slice(0,dialogue.page+1)

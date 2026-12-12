@@ -1,6 +1,17 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {advanceExplorationEvent} from '../src/engine/proximity-events.js';
+import {beginBuckPractice} from '../src/engine/buck-practice.js';
+import {boundaryTrailSegments,woodlandProps} from '../src/ui/woodland-phase1-art.js';
 import {celebratoryDialoguePortrait,dialoguePortraitSets,resolveDialoguePortrait} from '../src/data/dialogue-portraits.js';
+import {chapterOneJournal} from '../src/data/chapter1-journal.js';
+import {dataForEdition,mapsForEdition} from '../src/data/game-editions.js';
+import {finishBuckPractice,interactVillage,mapForState,newGame,parseSave,serializeSave} from '../src/engine/willowbrook.js';
+import {resolvePartyRound} from '../src/engine/party-battle.js';
+import {walkable} from '../src/engine/exploration.js';
+import {woodlandEdition} from '../src/data/woodland-phase1.js';
+import {placeWoodlandPlaytest,woodlandPlaytestFixture} from '../src/ui/woodland-playtest.js';
 
 test('party detail portraits resolve the complete approved expression sets',()=>{
   for(const id of ['lyra','halo','angel']){
@@ -13,8 +24,6 @@ test('party detail portraits resolve the complete approved expression sets',()=>
   assert.match(celebratoryDialoguePortrait('buck'),/proud_approving[.]png$/);
   assert.equal(celebratoryDialoguePortrait('unillustrated'),undefined);
 });
-
-import {chapterOneJournal} from '../src/data/chapter1-journal.js';
 
 test('journal discloses optional quests only after discovery and records completed stages',()=>{
   const village=chapterOneJournal({quest:'tipped'},'Investigate the bush.');
@@ -34,13 +43,6 @@ test('journal discloses optional quests only after discovery and records complet
   assert.deepEqual(complete.active,[]);
   assert.deepEqual(complete.completed.map(({id})=>id),['halo','rescue','escort','report','home','bedtime','spiritstone','beetles']);
 });
-
-import {readFileSync} from 'node:fs';
-import {dataForEdition,mapsForEdition} from '../src/data/game-editions.js';
-import {woodlandEdition} from '../src/data/woodland-phase1.js';
-import {advanceExplorationEvent} from '../src/engine/proximity-events.js';
-import {beginBuckPractice} from '../src/engine/buck-practice.js';
-import {finishBuckPractice,interactVillage,mapForState,newGame,parseSave,serializeSave} from '../src/engine/willowbrook.js';
 
 const records=Object.fromEntries(['characters','balance','skills','enemies','encounters','combos'].map(key=>
   [key,JSON.parse(readFileSync(new URL('../src/data/'+key+'.json',import.meta.url))).records]));
@@ -67,12 +69,13 @@ test('Whiskerpaw walks around occupied tiles, keeps his position, and allows ski
   assert.equal(skipped.quest,'ready');
   assert.equal(skipped.opening.tutorial,'declined');
   assert.equal(skipped.npcPositions,undefined);
-  let walking=advance(offered,0);
+  const byChair={...offered,x:9,y:2};
+  let walking=advance(byChair,0);
   assert.ok(walking.scriptedEvent.steps.length>=2);
   while(walking.scriptedEvent){
     walking=advanceExplorationEvent(walking,mapForState(walking));
     const elder=mapForState(walking).npcs.find(({id})=>id==='elder');
-    assert.notDeepEqual([elder.x,elder.y],[offered.x,offered.y]);
+    assert.notDeepEqual([elder.x,elder.y],[byChair.x,byChair.y]);
   }
   assert.match(walking.dialogue.lines[0][1],/settles comfortably into his chair/);
   const done=finishPages(walking);
@@ -124,11 +127,16 @@ test('the old bypass stays blocked and existing Stumpcrusher and inspection prog
   const before=mapForState(travel);
   assert.equal(before.terrain[22][17],'p');
   assert.match(before.tiles[22].slice(11,22),/^#+$/);
+  const treeArt=woodlandProps(before).filter(prop=>prop.art==='fallen-log');
+  assert.equal(treeArt.length,1);
+  assert.ok(treeArt[0].x<17&&treeArt[0].x+treeArt[0].w>18);
   const scene=advance(travel);
   assert.equal(scene.dialogue.woodlandScene.id,'fallenTree');
   const cleared=saveRoundTrip(finishPages(scene));
   assert.equal(mapForState(cleared).tiles[22][17],'.');
   assert.equal(mapForState(cleared).tiles[22][13],'#');
+  const besideTrail=woodlandProps(mapForState(cleared)).find(prop=>prop.art==='fallen-log');
+  assert.ok(besideTrail.x+besideTrail.w<17);
   const oldBypass=saveRoundTrip({...travel,x:13,y:22});
   assert.equal(oldBypass.x,13);
   assert.equal(oldBypass.y,23);
@@ -136,9 +144,6 @@ test('the old bypass stays blocked and existing Stumpcrusher and inspection prog
   assert.deepEqual(wonAlready.scriptedDefeats,['guard_boar']);
   assert.equal(mapForState(wonAlready).tiles[22][17],'.');
 });
-
-import {walkable} from '../src/engine/exploration.js';
-import {boundaryTrailSegments} from '../src/ui/woodland-phase1-art.js';
 
 test('only real outdoor connections extend trail paint past the edge',()=>{
   const outdoor=Object.entries(maps).filter(([,map])=>map.zone==='woodland');
@@ -160,8 +165,6 @@ test('only real outdoor connections extend trail paint past the edge',()=>{
   assert.deepEqual(maps.woodland_entrance.trailApproachPaint,[[44,30],[45,30],[46,30]]);
 });
 
-import {resolvePartyRound} from '../src/engine/party-battle.js';
-
 test('the practice combat resolver can actually win or lose without writing exploration rewards',()=>{
   const ready=finishPages(advance(tutorialChoice(),1));
   const before={...ready,party:ready.party.map(hero=>({...hero,hp:1,mp:0})),
@@ -176,5 +179,33 @@ test('the practice combat resolver can actually win or lose without writing expl
     assert.equal(battle.outcome,skill==='attack'?'victory':'defeat');
     assert.deepEqual(battle.party.map(hero=>hero.xp),before.party.map(hero=>hero.xp));
     assert.deepEqual(finishPages(finishBuckPractice(before,battle.outcome)).party,before.party);
+  }
+});
+
+test('version 1 saves retain representative progression from Willowbrook through completion',()=>{
+  const fixture=profile=>woodlandPlaytestFixture(data,profile);
+  const ready=finishPages(advance(tutorialChoice(),1));
+  const approach=placeWoodlandPlaytest(fixture('entrance'),'brookside_trail',[17,21,'down']);
+  const cases=[
+    ['before recruitment',{...fixture('opening'),quest:'tipped'}],
+    ['after recruitment',fixture('escort')],
+    ['before the tutorial',fixture('escort')],
+    ['after the tutorial',ready],
+    ['after departure',fixture('entrance')],
+    ['before the tree interaction',approach],
+    ['after the tree interaction',finishPages(advance(approach))],
+    ['after prior tree inspection',{...approach,woodland:{...approach.woodland,flags:['fallen-tree']}}],
+    ['after Stumpcrusher',fixture('guard-cleared')],
+    ['after purification',fixture('cave-return')],
+    ['after chapter completion',fixture('complete')],
+  ];
+  for(const [stage,game] of cases){
+    const raw=serializeSave(game);
+    assert.equal(JSON.parse(raw).version,1,stage);
+    const loaded=parseSave(raw,data,{edition:woodlandEdition});
+    for(const key of ['mapId','quest','opening','woodland','finale','radiantUnlocked','treasures','scriptedDefeats','checkpoint']){
+      assert.deepEqual(loaded[key],game[key],stage+' · '+key);
+    }
+    assert.deepEqual(loaded.party,game.party,stage+' · party resources and progression');
   }
 });

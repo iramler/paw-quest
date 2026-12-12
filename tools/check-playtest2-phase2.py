@@ -1,4 +1,5 @@
 """Verify Phase 2 in Chromium. Run npm run dev before running this script."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,19 @@ btn, capture, command, drain, enter, launch, monitor, pad, storage=(
     phase1[name] for name in ('btn','capture','command','drain','enter','launch','monitor','pad','storage'))
 DEV, DEV_PATH, DEV_SETTINGS, PAD=(
     phase1[name] for name in ('DEV','DEV_PATH','DEV_SETTINGS','PAD'))
+
+CAPTURE_CLOCK="""
+const read=performance.now.bind(performance), raf=requestAnimationFrame.bind(window);
+let frozen=null, offset=0;
+const now=()=>frozen??read()+offset;
+performance.now=now;
+window.requestAnimationFrame=callback=>raf(()=>callback(now()));
+window.pawCaptureClock={
+  freeze(){frozen=now();},
+  advance(ms){frozen+=ms;},
+  resume(){offset=frozen-read();frozen=null;},
+};
+"""
 
 def settings(page, **overrides):
     prefs=dict(textSize='standard',palette='standard',reducedMotion=False,musicMuted=True,
@@ -95,11 +109,19 @@ def interfaces(browser, errors):
     menu(page,'Party',touch=True)
     select_party(page,'Halo',touch=True)
     portrait(page,'Neutral')
-    expect(page.locator('main')).to_have_attribute('data-text-size','extra-large')
+    expect(page.locator('html')).to_have_attribute('data-text-size','extra-large')
     speed=page.get_by_text('Speed',exact=True)
-    assert round(speed.bounding_box()['height'])<=28
+    assert speed.evaluate('node=>node.offsetHeight<=parseFloat(getComputedStyle(node).lineHeight)+1')
     assert page.locator('#panel').evaluate('node=>node.scrollWidth===node.clientWidth')
     capture(page,'character-extra-large-touch')
+    def direction(name):
+        page.locator('.touch-left [data-dir='+name+']').tap()
+    direction('right')
+    direction('right')
+    stats=page.get_by_role('region',name='Statistics and progression')
+    expect(stats).to_be_focused()
+    direction('down')
+    assert stats.evaluate('node=>node.scrollTop')>0
     btn(page,'Previous expression').tap()
     portrait(page,'Worried')
     btn(page,'Back').tap()
@@ -131,6 +153,7 @@ def village(browser, errors):
     capture(page,'whiskerpaw-chair-before')
     btn(page,'Yes, please!').click()
     page.wait_for_timeout(300)
+    expect(page.locator('#notice')).not_to_contain_text("Couldn't save")
     capture(page,'whiskerpaw-chair-walking')
     expect(page.locator('#line')).to_contain_text('settles comfortably')
     capture(page,'whiskerpaw-chair-arrival')
@@ -142,9 +165,10 @@ def village(browser, errors):
     btn(page,'Continue').click()
     expect(page.locator('#dialogue')).to_be_hidden()
 
+    depleted=[hero | {'hp':hero['hp']-5,'mp':hero['mp']-2} for hero in saved['party']]
     for ending in ('stop','win'):
-        enter(page,'entrance',['village',45,14,'right'],
-              opening=saved['opening'] | {'buckCleared':False,'tutorial':'declined'})
+        enter(page,'entrance',['village',45,14,'right'],party=depleted,
+              opening=saved['opening'] | {'buckCleared':False})
         old=storage(page,DEV)['game']
         activate(page)
         next_to(page,'practice round')
@@ -154,13 +178,21 @@ def village(browser, errors):
         expect(page.locator('.production-battle')).to_contain_text('Practice with Buck')
         if ending=='stop':
             capture(page,'buck-practice')
+            command(page,'Defend').click()
+            expect(page.locator('#commands h2')).to_have_text('Halo')
             command(page,'End Practice').click()
             expect(page.locator('#line')).to_contain_text('Knowing when to stop')
         else:
+            command(page,'Abilities').click()
+            page.locator('[data-special=sweeping_slash]').click()
+            command(page,'Confirm Sweeping Slash').click()
+            command(page,'Defend').click()
+            command(page,'Resolve round').click()
+            expect(command(page,'Attack')).to_be_visible()
             for _ in range(8):
-                command(page,'Attack').click()
-                page.locator('[data-target=enemy_0]').click()
-                if command(page,'Attack').is_visible():
+                for _ in range(2):
+                    if not command(page,'Attack').is_visible():
+                        break
                     command(page,'Attack').click()
                     page.locator('[data-target=enemy_0]').click()
                 command(page,'Resolve round').click()
@@ -180,23 +212,32 @@ def village(browser, errors):
             assert now[property]==old[property],property
         page.keyboard.press('ArrowRight')
         expect(page.locator('#location')).to_have_text('Woodland Entrance')
+    enter(page,'escort',['elder',6,3,'up'])
+    activate(page)
+    next_to(page,'basics of adventuring')
+    btn(page,"I think I'm ready!").click()
+    drain(page)
+    skipped=storage(page,DEV)['game']
+    assert skipped['quest']=='ready' and skipped['opening']['tutorial']=='declined'
+    assert 'elder' not in skipped.get('npcPositions',{})
     page.close()
 
 def further_along(browser,errors):
     page=browser.new_page(viewport=dict(width=1280,height=720))
     monitor(page,errors)
     settings(page)
+    page.add_init_script(CAPTURE_CLOCK)
     enter(page,'entrance',['brookside_trail',17,21,'down'])
     capture(page,'fallen-tree-before')
     activate(page)
     next_to(page,'blocking the whole trail')
+    page.evaluate('pawCaptureClock.freeze()')
     page.locator('#next').click()
-    page.wait_for_timeout(230)
-    capture(page,'fallen-tree-flight-ascent')
-    page.wait_for_timeout(640)
-    capture(page,'fallen-tree-flight-spin')
-    page.wait_for_timeout(535)
-    capture(page,'fallen-tree-flight-landing')
+    for interval,frame in [(240,'ascent'),(700,'spin'),(640,'landing')]:
+        page.evaluate('ms=>pawCaptureClock.advance(ms)',interval)
+        page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
+        capture(page,'fallen-tree-flight-'+frame)
+    page.evaluate('pawCaptureClock.resume()')
     drain(page)
     assert 'fallen-tree' in storage(page,DEV)['game']['woodland']['flags']
     capture(page,'fallen-tree-cleared')
@@ -264,11 +305,15 @@ def transitions(browser,errors):
     page.close()
 
 def main():
+    suites={suite.__name__:suite for suite in (interfaces,village,further_along,transitions)}
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--suite',choices=suites)
+    args=parser.parse_args()
     errors=[]
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'),
                                   args=['--no-sandbox','--disable-dev-shm-usage'])
-        for suite in (interfaces,village,further_along,transitions):
+        for suite in ([suites[args.suite]] if args.suite else suites.values()):
             suite(browser,errors)
             print(suite.__name__+' passed',flush=True)
         browser.close()

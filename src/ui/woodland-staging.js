@@ -13,7 +13,7 @@ const movement={
   'reflection-downstream':{halo:{facing:'down',tilt:0}},
   'reflection-droop':{halo:{altitude:.02}},
   'reflection-return':{halo:'formation',lyra:'formation'},
-  'tree-cross':{halo:{x:'objectX',y:'farSide',altitude:1.35,facing:'farSide',fly:true}},
+  'tree-cross':{halo:{x:'objectX',y:'farSide',altitude:.36,facing:'farSide',fly:true}},
   'tree-return':{halo:'formation'},
   'stone-inspect':{halo:{dx:'towardX',dy:'towardY',altitude:.25,facing:'object',fly:true}},
   'upgrade:spiritstone:dissolve':{halo:{x:'objectX',y:'objectY',altitude:.1,facing:'down',fly:true}},
@@ -33,12 +33,13 @@ function treeFlight(from,to,elapsed,cue,reduced) {
   if(reduced)return {...to,roll:0,moving:false,walkElapsed:null};
   const t=fraction(elapsed,0,treeTimings[cue]);
   const crossing=cue==='tree-cross';
-  const travel=ease(fraction(t,crossing?.21:.10,crossing?.88:.76));
-  const lift=1.92;
-  const ascent=ease(fraction(t,0,crossing?.30:.24));
-  const settle=ease(fraction(t,crossing?.72:.63,1));
+  const travel=ease(fraction(t,crossing ? .21 : .10,crossing ? .88 : .76));
+  const lift=2.46;
+  const ascent=ease(fraction(t,0,crossing ? .30 : .24));
+  const settle=ease(fraction(t,crossing ? .72 : .63,1));
   return {...to,
-    x:lerp(from.x,to.x,travel),y:lerp(from.y,to.y,travel),
+    x:lerp(from.x,to.x,travel)-(crossing?Math.sin(Math.PI*travel)*.8:0),
+    y:lerp(from.y,to.y,travel),
     altitude:lerp(lerp(from.altitude??0,lift,ascent),to.altitude??0,settle),
     roll:crossing?Math.PI*2*ease(fraction(t,.45,.81)):0,
     moving:t<1,walkElapsed:t<1?elapsed:null,

@@ -67,9 +67,10 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       return [name,pattern];
     }));
   const bounds = (x,y,w,h)=>[x*tile,y*tile,w*tile,h*tile];
-  function stamp(name,x,y,w,h,mirror=false,tilt=0) {
+  function stamp(name,x,y,w,h,mirror=false,tilt=0,groundScale=1) {
     ctx.save();
     ctx.translate(x*tile,y*tile);
+    if(groundScale!==1)ctx.scale(1,groundScale);
     if (tilt) {
       ctx.translate(w*tile/2,h*tile*.85);
       ctx.rotate(tilt);
@@ -530,7 +531,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         const shake=item.haloBush&&(effect==='bush-rustle'||state.quest==='tipped' && now%1450<460) ? Math.sin(now/29)*.09 : 0;
         const art=item.art==='spring'?springAppearance(state,item.flag==='spring'?undefined:item.flag):
           item.art==='chest'&&state.treasures.includes(item.flag==='treasure'?'boar_treasure':item.flag)?'chest-open':item.art;
-        stamp(modeD&&art==='crag'&&map.zone===caveZone&&map.corruption>.24&&!cleared?'cave-rock':art,item.x+shake,item.y,item.w,item.h);
+        stamp(modeD&&art==='crag'&&map.zone===caveZone&&map.corruption>.24&&!cleared?'cave-rock':art,item.x+shake,item.y,item.w,item.h,false,item.tilt,item.groundScale);
         if (art==='spring') {
           const offset=Math.floor(now/240)%3;
           ctx.fillStyle='#eaffc3';
