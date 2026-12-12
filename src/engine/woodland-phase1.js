@@ -10,7 +10,7 @@ import laterLines from '../data/woodland-phase3-dialogue.js';
 import {sameElevation} from './elevation.js';
 import gatheringLines from '../data/gathering-grounds-dialogue.js';
 import {rangerLines} from '../data/ranger-encampment-dialogue.js';
-import {beetleGuard,boarGuard,brooksideId,entranceId,mightstone,phaseOneMaps,rockyFoothillsId} from '../data/woodland-phase1.js';
+import {beetleGuard,boarGuard,brooksideId,entranceId,fallenTree,mightstone,phaseOneMaps,rockyFoothillsId} from '../data/woodland-phase1.js';
 
 const say=(actor,text)=>[actor,text];
 const hasFlag=(state,flag)=>state.woodland.flags.includes(flag);
@@ -83,7 +83,6 @@ export function woodlandTarget(state,map,x,y) {
     point.kind==='clearing'?(state.x===point.x&&state.y===point.y||x===point.x&&y===point.y):
       (point.footprint??[[point.x,point.y]]).some(([tx,ty])=>tx===x&&ty===y));
   if(inspection)return inspection;
-  if(map.terrain[y]?.[x]==='t')return map.npcs.find(point=>point.kind==='tree');
   return map.scenes.find(scene=>!hasFlag(state,scene.id)&&
     state.x===scene.x&&state.y===scene.y);
 }
@@ -346,15 +345,18 @@ export function interactWoodland(state,target,map) {
     case 'sign': return show(state,[say('',target.directions.join('\n'))],{dismissible:true});
     case 'oak':
     case 'rock':
-    case 'scene':
-    case 'tree': {
-      const scene=target.kind==='tree'?'fallenTree':target.kind==='scene'?'reflection':target.kind;
+    case 'scene': {
+      const scene=target.kind==='scene'?'reflection':target.kind;
       if(!hasFollower(state,'halo')||state.radiantUnlocked||hasFlag(state,target.id)){
-        const repeat=lines[scene+'Repeat']??[narrate(scene==='fallenTree'?'Moss and tiny mushrooms cover the fallen tree.':'The brook flows quietly past the bank.')];
+        const repeat=lines[scene+'Repeat']??[narrate('The brook flows quietly past the bank.')];
         return show(state,repeat,{dismissible:true});
       }
       return show(state,lines[scene],{flags:[target.id],
         scene:{id:scene,x:target.x,y:target.y}});
+    }
+    case 'tree': {
+      const pages=hasFollower(state,'halo')?lines.fallenTree:lines.fallenTree.slice(-1);
+      return show(state,pages,{flags:[fallenTree],scene:{id:'fallenTree',x:target.x,y:target.y}});
     }
     case 'stone':
       if(!canCollectSpiritstone(state))return state;

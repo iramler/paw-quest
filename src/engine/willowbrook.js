@@ -1,12 +1,13 @@
 import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
-import {beetleGuard,deepWoodlandId,entranceId,hollowSpring,mightstone,rockyFoothillsId,phaseOneMapForState,villageGrayson,woodlandEdition} from '../data/woodland-phase1.js';
+import {beetleGuard,brooksideId,deepWoodlandId,entranceId,hollowSpring,mightstone,rockyFoothillsId,phaseOneMapForState,villageGrayson,woodlandEdition} from '../data/woodland-phase1.js';
 import {woodlandLines} from '../data/woodland-phase1-dialogue.js';
 import {
   awardEnhancement,canCollectMightstone,canCollectSpiritstone,finishWoodlandDialogue,interactWoodland,
   lockedRockyCave,openRockyCave,
   readWoodlandProgress,stopAtWoodlandBoundary,woodlandTarget,
 } from './woodland-phase1.js';
-import {enterProximityEvent} from './proximity-events.js';
+import {buckPracticeDialogue,chairApproaches,changedWillowbrookTiles,elderChairEvent,unseatedFarewell} from '../data/willowbrook-remediation.js';
+import {enterProximityEvent,startExplorationEvent} from './proximity-events.js';
 import {readPlaytime} from './playtime.js';
 import {temporaryActor} from './temporary-party.js';
 import {beginGauntConfrontation,commitPurification,finaleDialogue,markRecoverySeen,reportedToElder,showRecoveryCheckpoint,welcomeAngel} from './chapter-finale.js';
@@ -75,6 +76,7 @@ export function mapForState(state, activeMaps=mapsForEdition(state.edition)) {
   if(state.mapId===redesignedCaveId)return redesignedCaveForState(state);
   if(state.mapId==='gaunt_room')return gauntRoomMap(state);
   const map=activeMaps[state.mapId];
+  if(map?.scriptedResidents)return mapWithNpcPositions(state,map);
   return map?.redesign?mapWithNpcPositions(state,phaseOneMapForState(state,map)):map;
 }
 export function findTarget(state, activeMaps = mapsForEdition(state.edition)) {
@@ -105,6 +107,7 @@ const yesNo = ['Yes','No'];
 const options = {
   hat:yesNo, dragons:yesNo, wibbles:yesNo, rest:yesNo, bedtimeConfirm:yesNo,
   bedtime:['Rest and recover','Go to sleep — End Chapter 1','Cancel'],
+  'buck-practice':['Practice with Buck','Continue to the woodland'],
   tutorial:["Yes, please!","I think I'm ready!"],
   mentor:['Remind me about adventuring.','Just saying hello!'],
   tutorialReminder:yesNo,
@@ -143,10 +146,25 @@ function choose(state, index) {
       return say(closed,'','Are you ready to end Chapter 1? You can continue exploring after completing the chapter.',null,'bedtimeConfirm');
     }
     case 'bedtimeConfirm': return index===0 ? finaleDialogue(closed,'bedtime','chapter-finish') : closed;
+    case 'buck-practice':
+      return index===0?cue(closed,buckPracticeDialogue.lesson,'buck-practice-start'):buckFarewell(closed);
     case 'tutorial': {
       const opening={...state.opening,tutorial:index===0?'completed':'declined'};
       const lesson=index===0 ? [...scripts.tutorialYes,...scripts.tutorial] : scripts.tutorialNo;
-      return cue({...closed,opening},[...lesson,...scripts.farewell],'ready');
+      const ready={...closed,opening};
+      if(state.edition!==woodlandEdition)return cue(ready,[...lesson,...scripts.farewell],'ready');
+      if(index===0){
+        const map=mapForState(ready);
+        for(const to of chairApproaches){
+          const event={...elderChairEvent,variants:elderChairEvent.variants.map(variant=>(
+            {...variant,staging:[{actor:'elder',to}]}
+          ))};
+          const staged=startExplorationEvent(ready,map,event);
+          if(staged!==ready)return staged;
+        }
+      }
+      const pages=index===0?lesson.slice(1):lesson;
+      return cue(ready,[...pages,...unseatedFarewell],'ready');
     }
     case 'mentor': return index===0?say(closed,'elder','Are you sure you’d like to hear the adventuring lesson again?',null,'tutorialReminder'):play(closed,'mentorHello');
     case 'tutorialReminder': {
@@ -184,7 +202,7 @@ export function cancelVillageDialogue(state) {
 
 function ordinaryDialogue(before,after,target) {
   const dialogue=after.dialogue;
-  if(!dialogue||dialogue.next||['tutorial','mentor','gaunt','rest','bedtime','bedtimeConfirm','mirror'].includes(dialogue.choice))return after;
+  if(!dialogue||dialogue.next||['tutorial','buck-practice','mentor','gaunt','rest','bedtime','bedtimeConfirm','mirror'].includes(dialogue.choice))return after;
   const actor=['finn','poppy'].includes(target?.id)?'foxes':target?.id;
   if(!ordinaryConversations.has(actor))return {...after,dialogue:{...dialogue,dismissible:true}};
   let context=['foxes','moss'].includes(actor)&&before.quest==='opening'?'opening':
@@ -240,6 +258,7 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
       return {...selected,dialogue:{...selected.dialogue,memory}};
     }
     const closed = rememberConversation({...state,dialogue:null},state.dialogue);
+    if(next==='buck-practice-start')return {...closed,startBuckPractice:true};
     if (next === 'gaunt-intro') return {...closed,gauntAttempted:true,startGaunt:true};
     if(state.dialogue.woodlandFlags){
       const remembered=finishWoodlandDialogue(closed,state.dialogue);
@@ -293,6 +312,15 @@ function interactRedesignedCave(state,id) {
   if(id==='gaunt_confrontation'||id==='captive_angel')return state;
 }
 
+function buckFarewell(state,feedback) {
+  return cue(state,[...(feedback?[feedback]:[]),...scripts.buckReady.slice(-2,-1),
+    ...woodlandLines.buckFarewell,scripts.buckReady.at(-1)],'buck-cleared');
+}
+
+export function finishBuckPractice(state,outcome) {
+  return buckFarewell(state,buckPracticeDialogue[outcome]??buckPracticeDialogue.stopped);
+}
+
 function beginInteraction(state,data,activeMaps,target) {
   const id=target?.id;
   if (!id) return state;
@@ -335,8 +363,8 @@ function beginInteraction(state,data,activeMaps,target) {
     if (state.quest==='ready') {
       if(woodlandOpen(state))return cue(state,scripts.buckReady.slice(0,-1));
       if(state.edition===woodlandEdition)return cue(state,[
-        ...scripts.buckReady.slice(0,-1),...woodlandLines.buckFarewell,scripts.buckReady.at(-1),
-      ],'buck-cleared');
+        ...scripts.buckReady.slice(0,-2),buckPracticeDialogue.invitation,
+      ],null,'buck-practice');
       return play(state,'buckReady','buck-cleared');
     }
     const script={opening:'buckBefore',looking:'buckLooking',tipped:'buckLooking',escort:'buckEscort'};
@@ -499,7 +527,7 @@ function boundaryFeedback(before,moved,map,x,y) {
 }
 
 export function serializeSave(state) {
-  if (state.dialogue||state.chapterTitle||state.startGaunt||state.startGuard||state.scriptedEvent) throw new Error('Finish the scene before saving.');
+  if (state.dialogue||state.chapterTitle||state.startGaunt||state.startGuard||state.startBuckPractice||state.scriptedEvent) throw new Error('Finish the scene before saving.');
   const {dialogue, ...game} = state;
   return JSON.stringify({format:'paw-quest',version:1,...(state.edition?{edition:state.edition}:{}),game});
 }
@@ -556,6 +584,20 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
       .find(([x,y])=>walkable(map,x,y));
     if(available)s={...s,x:available[0],y:available[1]};
   }
+  const changedTile=redesigned&&s&&changedWillowbrookTiles[s.mapId];
+  if(changedTile&&s.x===changedTile.x&&s.y===changedTile.y){
+    const map=mapForState(s);
+    const available=Object.values(directions).map(([dx,dy])=>[s.x+dx,s.y+dy])
+      .find(([x,y])=>walkable(map,x,y)&&!map.doors.some(door=>door.x===x&&door.y===y));
+    if(available)s={...s,x:available[0],y:available[1]};
+  }
+  // The old west-bank bypass and the bank at the other end of the trunk
+  // used to allow standing on either side of the blocked trail.
+  if(redesigned&&s?.mapId===brooksideId&&s.y===22&&[11,12,13,14,20,21].includes(s.x)){
+    const map=mapForState(s);
+    const free=[23,21].find(y=>walkable(map,s.x,y));
+    if(free!==undefined)s={...s,y:free};
+  }
   if(s&&(maps[s.mapId]?.zone===caveZone||s.mapId==='foothills')){
     const map=mapForState(s);
     if(Number.isInteger(s.x)&&Number.isInteger(s.y)&&s.x>=0&&s.y>=0&&s.x<map.tiles[0].length&&s.y<map.tiles.length&&
@@ -589,7 +631,7 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
     temporary.some(id=>!data.characters[id]?.temporary)||temporary.includes('angel')!==travelingWithAngel||
     (temporary.length&&s.quest!=='ready'))throw new Error('Invalid temporary companions.');
   if ((s.finale!==undefined&&(!finaleStages.includes(s.finale)||s.radiantUnlocked!==true||!woodlandOpen(s)))||
-      (s.gauntAttempted!==undefined&&typeof s.gauntAttempted!=='boolean')||s.startGaunt||s.startGuard) {
+      (s.gauntAttempted!==undefined&&typeof s.gauntAttempted!=='boolean')||s.startGaunt||s.startGuard||s.startBuckPractice) {
     throw new Error('Invalid Chapter 1 finale progress.');
   }
   if(s.recoverySeen!==undefined&&(!Array.isArray(s.recoverySeen)||

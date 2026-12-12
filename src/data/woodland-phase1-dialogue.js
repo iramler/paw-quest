@@ -160,13 +160,13 @@ export const woodlandLines={
   ],
   fallenTree:[
     [null, "Lyra examines the fallen tree."],
-    ["lyra", "Hmm. Looks like we'll have to go around."],
-    [null, "Halo rises into the air and flies over the trunk.", "tree-cross"],
+    ["lyra", "Hmm. The tree is blocking the whole trail."],
+    [null, "Halo rises, sails over the trunk, and does a little spin.", "tree-cross"],
     ["halo", "Wibble!"],
     ["lyra", "Hey! That's not fair!"],
     [null, "Halo floats back beside Lyra.", "tree-return"],
     ["lyra", "At least you won't have any trouble keeping up with me!"],
-    [null, "Lyra continues around the fallen tree with Halo."],
+    [null, "Lyra braces against the trunk and rolls it to the side of the trail.", "tree-slide"],
   ],
   maryFirst:[
     [null, "Mary is examining some plants near the brook."],

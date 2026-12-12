@@ -1,11 +1,12 @@
+import {celebratoryDialoguePortrait} from '../data/dialogue-portraits.js';
 import {characterPortrait} from './character-portrait.js';
 import {titleCase,specialDescription} from './battle-session.js';
 import {victoryProgression} from './battle-progression.js';
 import {node} from './battle-interface-view.js';
 
-export function showBattleResults(box,{start,state,data,finish,audio,reduced,manualDetails=()=>false}) {
+export function showBattleResults(box,{start,state,data,finish,audio,reduced,edition,practice=false,manualDetails=()=>false}) {
   const victory=state.outcome==='victory';
-  const progress=victory?victoryProgression(start,state,data):null;
+  const progress=victory&&!practice?victoryProgression(start,state,data):null;
   let screens, index=0, elapsed=0, bar, timer, focus;
 
   function advancingButton(label,activate) {
@@ -15,7 +16,7 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
     box.append(button);
     return button;
   }
-  if (victory) {
+  if (progress) {
     screens=progress.stages.flatMap((stage,i)=>{
       const gain=progress.levelPages[i];
       return [{stage},...(gain?[{level:gain.level},...gain.heroes.map(hero=>({hero,level:gain.level}))]:[])];
@@ -35,7 +36,7 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
     box.replaceChildren();
     box.hidden=false;
     box.classList.toggle('level-celebration',!!level&&!hero&&!reduced());
-    box.append(node('h2','',summary?{victory:'Victory',defeat:'The party fell',fled:'Escaped'}[state.outcome]:
+    box.append(node('h2','',summary?(practice?'Practice complete':{victory:'Victory',defeat:'The party fell',fled:'Escaped'}[state.outcome]):
       (stage?'Party experience':hero?hero.name+' · Level '+level:'Party reaches level '+level+'!')));
     if(stage) {
       box.append(node('p','',(progress.gained?'+'+progress.gained+' XP · ':'')+'Level '+stage.level));
@@ -46,9 +47,11 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,man
       box.append(bar,node('p','',stage.level===stage.cap?'Chapter level cap reached':stage.xp+' / '+stage.required+' XP'));
     } else if(hero) {
       const details=node('div','level-up-details');
-      const image=characterPortrait(hero.id);
+      const celebration=edition&&celebratoryDialoguePortrait(hero.id);
+      const image=celebration||characterPortrait(hero.id);
       if(image){
         const portrait=node('img','level-portrait');
+        if(celebration)portrait.classList.add('level-portrait-dialogue');
         portrait.src=image;
         portrait.alt='';
         details.append(portrait);

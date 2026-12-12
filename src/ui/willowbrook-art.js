@@ -1,3 +1,4 @@
+import {fallenTreeSlide} from './woodland-staging.js';
 import {drawElevationDiagnostics,elevationLift} from './elevation-art.js';
 import {beetleGuard,boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
 import {loadEnemySprite} from './enemy-art.js';
@@ -66,9 +67,10 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       return [name,pattern];
     }));
   const bounds = (x,y,w,h)=>[x*tile,y*tile,w*tile,h*tile];
-  function stamp(name,x,y,w,h,mirror=false,tilt=0) {
+  function stamp(name,x,y,w,h,mirror=false,tilt=0,groundScale=1) {
     ctx.save();
     ctx.translate(x*tile,y*tile);
+    if(groundScale!==1)ctx.scale(1,groundScale);
     if (tilt) {
       ctx.translate(w*tile/2,h*tile*.85);
       ctx.rotate(tilt);
@@ -254,6 +256,28 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     stamp('threshold',map.doors[0].x,h-.48,1,.48);
     if (w===15) surface('wall',6.1,1,.76,2);
   }
+  function chair(item) {
+    ctx.save();
+    ctx.translate(item.x*tile,item.y*tile);
+    ctx.scale(item.w*tile,item.h*tile);
+    function wood(x,y,width,height,radius,color){
+      ctx.beginPath();
+      ctx.roundRect(x,y,width,height,radius);
+      ctx.fillStyle=color;
+      ctx.fill();
+      ctx.strokeStyle='#442c24';
+      ctx.lineWidth=.045;
+      ctx.stroke();
+    }
+    wood(.12,.51,.15,.46,.035,'#775136');
+    wood(.73,.51,.15,.46,.035,'#775136');
+    wood(.10,.04,.80,.65,.15,'#986541');
+    wood(.24,.13,.52,.49,.13,'#85584a');
+    wood(.08,.61,.84,.19,.05,'#b47a4c');
+    wood(.03,.51,.21,.16,.04,'#996742');
+    wood(.76,.51,.21,.16,.04,'#996742');
+    ctx.restore();
+  }
   function actor(pose,now) {
     const {id,x,y,facing,moving,walkElapsed,crouching=false,tilt=0,glassesOn=false,art:override,sprite}=pose;
     const altitude=pose.altitude??0;
@@ -295,10 +319,14 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         return;
       }
       const center=(x+.5)*tile, base=(y+.89-altitude)*tile+hover*scale+react;
-      if(tilt){ctx.save();ctx.translate(center,base);ctx.rotate(tilt);ctx.translate(-center,-base);}
+      const turn=pose.roll??tilt;
+      if(turn){
+        const pivot=base+(pose.roll?frameHeight*scale*.50:0);
+        ctx.save();ctx.translate(center,pivot);ctx.rotate(turn);ctx.translate(-center,-pivot);
+      }
       ctx.drawImage(image,sequence[phase]*frameWidth,directions.indexOf(facing)*frameHeight,frameWidth,frameHeight,
         center-frameWidth*scale/2,base,frameWidth*scale,frameHeight*scale);
-      if(tilt)ctx.restore();
+      if(turn)ctx.restore();
       return;
     }
     if(id===boarGuard&&outdoors){
@@ -416,7 +444,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     }
     ctx.restore();
   }
-  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false,diagnostics=false,overview=false) {
+  return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false,diagnostics=false,overview=false,sceneTime=0) {
     const c=overview?{x:0,y:0,width:map.tiles[0].length,height:map.tiles.length,zoom:view.width/map.tiles[0].length}:
       explorationView(map,state.mapId,x,y);
     const {zoom,width:w,height:h}=c;
@@ -456,7 +484,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       if(item.art==='cave-pool')paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
       else stamp(item.art,item.x,item.y,item.w,item.h);
     }
-    const details=map.redesign?woodlandProps(map):environmentDetails;
+    const slide=effect==='tree-slide'?fallenTreeSlide(sceneTime,reduced):0;
+    const details=map.redesign?woodlandProps(map,slide):environmentDetails;
     const visible=[];
     const nest=map.npcs.find(point=>point.id===beetleGuard);
     if(nest){
@@ -486,6 +515,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile);
       } else if(item.art?.startsWith('cave-')&&['cave-shrine','cave-ledge','cave-supplies'].includes(item.art)){
         paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
+      } else if(item.art==='elder-chair'){
+        chair(item);
       } else if(item.beetle){
         const h=tile*(item.big?1.12:.89),w=h*item.beetle.width/item.beetle.height;
         ctx.drawImage(item.beetle,(item.x+.5)*tile-w/2,(item.y+.92)*tile-h,w,h);
@@ -500,7 +531,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         const shake=item.haloBush&&(effect==='bush-rustle'||state.quest==='tipped' && now%1450<460) ? Math.sin(now/29)*.09 : 0;
         const art=item.art==='spring'?springAppearance(state,item.flag==='spring'?undefined:item.flag):
           item.art==='chest'&&state.treasures.includes(item.flag==='treasure'?'boar_treasure':item.flag)?'chest-open':item.art;
-        stamp(modeD&&art==='crag'&&map.zone===caveZone&&map.corruption>.24&&!cleared?'cave-rock':art,item.x+shake,item.y,item.w,item.h);
+        stamp(modeD&&art==='crag'&&map.zone===caveZone&&map.corruption>.24&&!cleared?'cave-rock':art,item.x+shake,item.y,item.w,item.h,false,item.tilt,item.groundScale);
         if (art==='spring') {
           const offset=Math.floor(now/240)%3;
           ctx.fillStyle='#eaffc3';
@@ -508,7 +539,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
             ctx.fillRect((item.x+x)*tile,(item.y+y-offset*.08)*tile,2,2);
           }
         }
-        if (item.haloBush && state.quest==='tipped' && state.dialogue?.next!=='escort') {
+        if (!map.redesignVillage && item.haloBush && state.quest==='tipped' && state.dialogue?.next!=='escort') {
           const y=(item.y-.22+Math.sin(now/210)*.09)*tile;
           ctx.fillStyle='#42322c';
           ctx.fillRect((item.x+.86)*tile,y,7,10);

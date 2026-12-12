@@ -1304,3 +1304,7 @@ After the golden-light page is advanced, transition to the resting place.
 After the golden-light page is advanced, transition to the resting place.
 
 *The party has fully recovered.*
+
+### Redesigned edition playthrough updates
+
+Whiskerpaw walks to his chair when the player accepts the first adventuring lesson. Declining the lesson uses the shorter standing farewell. Buck offers optional sparring within the existing conversation that clears the east gate. His original directions and the step-aside cue follow the bout or the choice to continue without practicing. The [Phase 2 implementation report](../playtest2-phase2-implementation.md) records the additional lines and staging.

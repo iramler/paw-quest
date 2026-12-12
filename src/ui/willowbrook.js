@@ -1,11 +1,13 @@
 import {elevationLift} from './elevation-art.js';
 import {beetleGuard} from '../data/woodland-phase1.js';
+import {beginBuckPractice} from '../engine/buck-practice.js';
 import {advanceExplorationEvent} from '../engine/proximity-events.js';
 import {dataForEdition,mapsForEdition,progressionKey} from '../data/game-editions.js';
 import {boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
 import {woodlandObjective} from '../engine/woodland-phase1.js';
 import {stageWoodlandDialogue,woodlandSceneHold} from './woodland-staging.js';
 import {placeWoodlandPlaytest,woodlandDestinations,woodlandPlaytestStates,woodlandPlaytestFixture} from './woodland-playtest.js';
+import {chapterOneJournal} from '../data/chapter1-journal.js';
 import {bestiaryDisclosure} from '../data/bestiary.js';
 import {createPlaytimeClock,formatPlaytime} from '../engine/playtime.js';
 import {cumulativeXp} from '../engine/calculations.js';
@@ -30,7 +32,7 @@ import {createDialoguePortrait,preloadDialoguePortraits} from './dialogue-portra
 import {buckAside} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 import {
-  difficulties, objectives, people, newGame, dialogueChoices, findTarget,
+  difficulties, objectives, people, newGame, dialogueChoices, findTarget, finishBuckPractice,
   interactVillage, walkVillage, mapForState, serializeSave, parseSave, canCancelDialogue, cancelVillageDialogue,
 } from '../engine/willowbrook.js';
 import {musicTracks,battleMusicTracks,encounterMusicTracks,chapterSceneTracks,explorationMusic,titleMusic,encounterSoundtrack} from '../data/music.js';
@@ -42,6 +44,7 @@ import {setupFullscreen} from './fullscreen.js';
 import {bindVirtualGamepad} from './virtual-gamepad.js';
 import {createPainter,explorationView} from './willowbrook-art.js';
 import {adjustPadControl,readGamepad} from './gamepad.js';
+import {dialoguePortraitSets,resolveDialoguePortrait} from '../data/dialogue-portraits.js';
 import {characterPortrait} from './character-portrait.js';
 import {recordTravel,releaseDeferredEncounter,beginEncounter,springCheckpoints} from '../engine/woodland.js';
 import {chapter1Monsters} from '../data/chapter1-monsters.js';
@@ -186,11 +189,11 @@ function heading(text,back) {
   const header=document.createElement('header'), h=document.createElement('h2');
   h.textContent=text;
   header.append(h);
-  if (back) button('Back',back,header);
+  if (back) button('Back',back,header).dataset.menuBack='';
   panel.append(header);
 }
 function menuChoices() {
-  return [...panel.querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox],[type=range])')];
+  return [...panel.querySelectorAll('button:not(:disabled),[data-menu-scroll],select:not(:disabled),input:not(:disabled):is([type=radio],[type=checkbox],[type=range])')];
 }
 function firstMenuChoice(choices) {
   return choices.find(choice=>!choice.closest('header'))??choices[0];
@@ -200,6 +203,7 @@ function show(mode) {
   if(mode!=='party-detail')partyDetail=undefined;
   if (mode==='battle') comparison?.setOpen(false);
   panel.dataset.mode=mode;
+  panel.classList.remove('landscape-party');
   byId('movement').hidden=true;
   byId('touch-movement').disabled=true;
   if(mode!=='battle')panel.setAttribute('aria-label','Game menu');
@@ -461,6 +465,7 @@ function submenu(entry) {
     return;
   }
   if(entry==='Party'){showParty();return;}
+  if(entry==='Journal'&&edition){showJournal();return;}
   show('submenu');
   heading(entry,backToMenu);
   if (entry==='Title Screen') {
@@ -469,14 +474,11 @@ function submenu(entry) {
   }
   if(entry==='Journal') {
     line('Current quest');
-    const finale=chapterObjective(state);
-    const journal=edition?finale?.replace('Willowbrook and the trail','Willowbrook Village and the woodland')
-      ?.replace('back to Willowbrook.','back to Willowbrook Village.')??woodlandObjective(state):finale;
-    line(journal??objectives[state.quest]);
+    line(chapterObjective(state)??objectives[state.quest]);
     line('Completed quests');
     if(state.quest==='ready')line('Helped Halo and returned to Whiskerpaw together.');
     if(state.radiantUnlocked)line('Purified Gaunt and rescued Angel.');
-    if(state.finale==='report'||reportedToElder(state))line(edition?'Brought Angel to Willowbrook Village.':'Brought Angel to Willowbrook.');
+    if(state.finale==='report'||reportedToElder(state))line('Brought Angel to Willowbrook.');
     if(reportedToElder(state))line('Reported to Elder Whiskerpaw.');
     if(['bedtime','complete'].includes(state.finale))line('Spoke with Lyra’s parents.');
     if(state.finale==='complete')line('Chapter 1 Complete');
@@ -551,7 +553,8 @@ function showParty(focusId){
   }
 }
 
-function showPartyDetail(id){
+function showPartyDetail(id,focus){
+  if(edition)return showLandscapePartyDetail(id,focus);
   show('party-detail');
   partyDetail=id;
   const member=state.party.find(hero=>hero.id===id);
@@ -588,10 +591,150 @@ function showPartyDetail(id){
   line(upgrades.join(', ')||'No permanent upgrades yet.');
 }
 
+function showLandscapePartyDetail(id,focus) {
+  const member=state.party.find(hero=>hero.id===id);
+  if(!member)return;
+  show('party-detail');
+  panel.classList.add('landscape-party');
+  partyDetail=id;
+  heading(member.name,()=>showParty(id));
+  if(state.party.length>1){
+    const navigation=document.createElement('div');
+    navigation.className='party-switch';
+    panel.firstElementChild.insertBefore(navigation,panel.firstElementChild.lastElementChild);
+    const previous=button('‹',()=>switchPartyDetail(-1),navigation);
+    const next=button('›',()=>switchPartyDetail(1),navigation);
+    previous.setAttribute('aria-label','Previous character');
+    next.setAttribute('aria-label','Next character');
+    if(focus)(focus<0?previous:next).focus({preventScroll:true});
+  }
+
+  const layout=document.createElement('div');
+  layout.className='party-landscape';
+  panel.append(layout);
+  const artwork=document.createElement('div');
+  artwork.className='party-artwork';
+  layout.append(artwork);
+  const image=document.createElement('img');
+  image.alt='';
+  artwork.append(image);
+  const set=dialoguePortraitSets[id];
+  if(set){
+    const expressions=[set.fallback,...set.expressions.filter(value=>value!==set.fallback)];
+    let index=0;
+    const picker=document.createElement('div');
+    picker.className='portrait-picker';
+    artwork.append(picker);
+    const label=document.createElement('span');
+    label.setAttribute('aria-live','polite');
+    function select(offset){
+      index=(index+offset+expressions.length)%expressions.length;
+      const expression=expressions[index];
+      image.src=resolveDialoguePortrait([id,,, {expression}]).url;
+      label.textContent=titleCase(expression);
+    }
+    button('‹',()=>select(-1),picker).setAttribute('aria-label','Previous expression');
+    picker.append(label);
+    button('›',()=>select(1),picker).setAttribute('aria-label','Next expression');
+    select(0);
+  } else {
+    const fallback=characterPortrait(id);
+    if(fallback)image.src=fallback;
+    else image.hidden=true;
+  }
+  function column(label){
+    const area=document.createElement('section');
+    area.tabIndex=0;
+    area.dataset.menuScroll='';
+    area.setAttribute('aria-label',label);
+    layout.append(area);
+    return area;
+  }
+  const stats=column('Statistics and progression');
+  const cap=Math.min(data.balance.chapterCap,data.balance.globalCap);
+  const prior=cumulativeXp(member.level,data.balance);
+  const end=cumulativeXp(Math.min(member.level+1,cap),data.balance);
+  line('Level '+member.level,stats).className='party-section-label';
+  partyMeter('HP',member.hp,member.stats.hp,stats);
+  partyMeter('MP',member.mp,member.stats.mp,stats);
+  partyMeter('XP',member.xp-prior,end-prior,stats);
+  const listing=document.createElement('dl');
+  listing.className='party-stat-list';
+  for(const [name,key] of [['Attack','atk'],['Defense','def'],['Speed','spd']]){
+    const term=document.createElement('dt'),value=document.createElement('dd');
+    term.textContent=name;
+    value.textContent=member.stats[key];
+    listing.append(term,value);
+  }
+  stats.append(listing);
+  line('Permanent upgrades',stats).className='party-section-label';
+  const upgrades=Object.entries(member.bonuses).map(([stat,value])=>'+'+value+' '+stat.toUpperCase());
+  line(upgrades.join(', ')||'No permanent upgrades yet.',stats);
+
+  const learned=column('Learned abilities');
+  line('Learned abilities',learned).className='party-section-label';
+  const abilities=(data.characters[id]?.skills??[]).filter(skill=>data.skills[skill].level<=member.level);
+  for(const ability of abilities){
+    const skill=data.skills[ability];
+    line(titleCase(ability)+' · '+skill.mp+' MP · '+specialDescription(ability,skill),learned);
+  }
+  const radiant=state.radiantUnlocked&&['lyra','halo'].includes(id);
+  if(radiant)line('Radiant Blade · 3 MP each · A combined strike that heals the party.',learned);
+  if(!abilities.length&&!radiant)line('No learned abilities yet.',learned);
+}
+
 function switchPartyDetail(offset){
   const index=state.party.findIndex(member=>member.id===partyDetail);
   if(index<0)return;
-  showPartyDetail(state.party[(index+offset+state.party.length)%state.party.length].id);
+  showPartyDetail(state.party[(index+offset+state.party.length)%state.party.length].id,offset);
+}
+
+function showJournal() {
+  show('journal');
+  heading('Journal',backToMenu);
+  if(recentBattle)button('Recent battle log',showRecentBattle,panel.firstElementChild);
+  const objective=chapterObjective(state)?.replace('back to Willowbrook.','back to Willowbrook Village.')
+    ??woodlandObjective(state)??objectives[state.quest];
+  const {active,optional,completed}=chapterOneJournal(state,objective);
+  const layout=document.createElement('div'), list=document.createElement('div'), detail=document.createElement('section');
+  layout.className='journal-layout';
+  list.className='journal-list';
+  detail.className='journal-detail';
+  detail.tabIndex=0;
+  detail.dataset.menuScroll='';
+  detail.setAttribute('aria-label','Selected quest');
+  detail.setAttribute('aria-live','polite');
+  layout.append(list,detail);
+  panel.append(layout);
+  let selected;
+  function select(control,quest,status){
+    selected?.setAttribute('aria-pressed','false');
+    control.setAttribute('aria-pressed','true');
+    selected=control;
+    const name=document.createElement('h3');
+    name.textContent=quest.title;
+    detail.replaceChildren(name);
+    line(status,detail).className='journal-status';
+    line(quest.description,detail);
+    detail.scrollTop=0;
+  }
+  const groups=[
+    ['Current main quest',active,'Active',state.finale==='complete'?'Chapter 1 complete.':'No active main quest.'],
+    ['Optional quests',optional,'Optional','No discovered optional quests.'],
+    ['Completed quests',completed,'Completed','No completed quests yet.'],
+  ];
+  for(const [title,quests,status,empty] of groups){
+    const label=document.createElement('h3');
+    label.textContent=title;
+    list.append(label);
+    if(!quests.length)line(empty,list);
+    for(const quest of quests){
+      const control=button(quest.title,()=>select(control,quest,status),list);
+      control.setAttribute('aria-pressed','false');
+      if(!selected)select(control,quest,status);
+    }
+  }
+  if(!selected)line('Your objectives will appear here as you discover them.',detail);
 }
 
 function showRecentBattle(){
@@ -853,6 +996,12 @@ function finishInteraction(before,next,selection) {
     return;
   }
   if (state===before) return;
+  if(state.startBuckPractice){
+    const {startBuckPractice,...ready}=state;
+    state=ready;
+    mountBattle({...beginBuckPractice(ready,data),practice:true});
+    return;
+  }
   if(state.startGuard){
     const {startGuard,...ready}=state;
     state=ready;
@@ -890,7 +1039,7 @@ function finishInteraction(before,next,selection) {
     save('auto',{...state,dialogue:null});
   }
   if (state.dialogue||state.scriptedEvent) clearMovement();
-  if (!state.dialogue && (before.quest!==state.quest || before.opening!==state.opening ||
+  if (!state.dialogue && !state.scriptedEvent && (before.quest!==state.quest || before.opening!==state.opening ||
       before.difficulty!==state.difficulty || before.conversations!==state.conversations ||
       before.woodland!==state.woodland || ['woodland-berry','woodland-spiritstone','woodland-mightstone'].includes(before.dialogue?.next) || before.dialogue?.lines.some(([speaker])=>speaker==='father') ||
       (Object.hasOwn(springCheckpoints,before.dialogue?.next)||['spring-report','treasure',caveTreasure].includes(before.dialogue?.next)) || ['rest','bedtime'].includes(before.dialogue?.choice)&&selection===0 || before.dialogue?.next==='recovery-finished')) save('auto');
@@ -913,7 +1062,7 @@ function cancel() {
   if (scene==='title') return;
   if (!state) {title();return;}
   if (scene!=='play') {
-    const back=panel.querySelector('header button');
+    const back=panel.querySelector('[data-menu-back]');
     if (back) back.click(); else enterGame(state);
     return;
   }
@@ -934,13 +1083,17 @@ function padMenu(direction) {
   const current=document.activeElement;
   const index=options.indexOf(current);
   if (index>=0&&adjustPadControl(current,direction)) return;
-  if(scene==='party-detail'&&['up','down'].includes(direction)&&panel.scrollHeight>panel.clientHeight){
+  if(current.dataset.menuScroll!==undefined&&['up','down'].includes(direction)&&current.scrollHeight>current.clientHeight){
+    current.scrollBy(0,direction==='up'?-46:46);
+    return;
+  }
+  if(scene==='party-detail'&&!edition&&['up','down'].includes(direction)&&panel.scrollHeight>panel.clientHeight){
     panel.scrollBy(0,direction==='up'?-46:46);
     return;
   }
   if (direction==='confirm') {
     const control=options[index]??firstMenuChoice(options);
-    if(!adjustPadControl(control,direction))control.click();
+    if(control.dataset.menuScroll===undefined&&!adjustPadControl(control,direction))control.click();
     return;
   }
   const horizontal=direction==='left'||direction==='right';
@@ -1100,6 +1253,11 @@ function handleKey(event) {
     if (k==='z'||k==='Enter') {event.preventDefault();if(!event.repeat)padMenu('confirm');return;}
   }
   if (event.target.matches('select,input') && !['Escape','Tab'].includes(k)) return;
+  if(edition&&['party-detail','journal'].includes(scene)&&(controls[k]||k==='z')){
+    event.preventDefault();
+    if(k!=='z'||!event.repeat)padMenu(controls[k]??'confirm');
+    return;
+  }
   if (scene!=='play' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','z'].includes(k)) {
     const options=[...panel.querySelectorAll('button:not(:disabled)')];
     if (!options.length) return;
@@ -1229,7 +1387,7 @@ function frame(now) {
     const gesture=dialogueGestures[effect]===n.id||leap ? Math.sin(beat*Math.PI)*(leap ? .3 : .11) : 0;
     const tilt=n.id==='poppy'&&!reducedMotion.matches
       ? pleading?(effect==='poppy-plead'?beat:1)*.21:effect==='poppy-straighten' ? .21*(1-beat):0 : 0;
-    const pose=residentPose(n,ambientElapsed,ambientActive);
+    const pose=current.npcPositions?.[current.mapId]?.[n.id]?n:residentPose(n,ambientElapsed,ambientActive);
     const facing=n.id==='hazel'&&effect==='hazel-bush'?'right':faces?reverse[state.facing]:pose.facing;
     const relocated=current.npcPositions?.[current.mapId]?.[n.id];
     if(relocated&&previous?.mapId===current.mapId){
@@ -1286,7 +1444,7 @@ function frame(now) {
   stageWoodlandDialogue(map,current,cast,dialogueElapsed,reducedMotion.matches);
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
-    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches,devMode);
+    enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches,devMode,false,dialogueElapsed);
   if(storyTransition) {
     const progress=Math.min(1,Math.max(0,(now-storyTransition.start)/400));
     const cue=storyTransition.before.dialogue.next==='chapter-finish'?'ending-fade':'recovery-fade';
@@ -1330,7 +1488,7 @@ function startBattle(encounter,guardId,options,restore) {
   const encounterId=encounter.soundtrack??(options?.bossStory?'gaunt':guardId);
   mountBattle({...begun,guardId,encounterId},restore);
 }
-function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion},restore,resume) {
+function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion,practice=false},restore,resume) {
   battlePadArmed=false;
   show('battle');
   panel.hidden=true;
@@ -1339,14 +1497,14 @@ function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion},restore,r
     restore();
   });
   const region=activeMaps[state.mapId].zone===caveZone?'cave':'woodland';
-  productionBattle.start({battle,rng,region,resume,music:comparisonPage?undefined:encounterSoundtrack(region,encounterId),
+  productionBattle.start({battle,rng,region,resume,practice,music:comparisonPage||practice?undefined:encounterSoundtrack(region,encounterId),
     purified:()=>audio.setExploration(explorationMusic({...state,radiantUnlocked:true},activeMaps[state.mapId])),
-    name:battle.bossStory?'Gaunt’s chamber':guardId===beetleGuard?'Beetle Nest':guardId?'Guarded clearing':maps[state.mapId].name,
-    remembered:state.lastSpecials,remember:(actor,skill)=>{
+    name:practice?'Practice with Buck':battle.bossStory?'Gaunt’s chamber':guardId===beetleGuard?'Beetle Nest':guardId?'Guarded clearing':maps[state.mapId].name,
+    remembered:state.lastSpecials,remember:practice?undefined:(actor,skill)=>{
       state={...state,lastSpecials:{...state.lastSpecials,[actor]:skill}};
     },
     exitPreview,
-    suspendBattle:!exitPreview&&!comparisonPage&&{
+    suspendBattle:!practice&&!exitPreview&&!comparisonPage&&{
       read:readBattleContinuation,
       save:(snapshot,expected)=>{
         const game={...state,playtime:playtime.snapshot()};
@@ -1358,6 +1516,7 @@ function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion},restore,r
     },
     finish:battle=>{
       if(exitPreview){exitPreview();return;}
+      if(practice){enterGame(finishBuckPractice(state,battle.outcome));return;}
       recentBattle=battle.log;
       const next=finishStoryBattle(state,battle,guardId);
       enterGame(next);

@@ -7,6 +7,15 @@ import {drawModeDWoodlandSurface} from './mode-d-ground.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
 const isTrail=tile=>'p=s'.includes(tile??'#');
+export function boundaryTrailSegments(map) {
+  const width=map.terrain[0].length, height=map.terrain.length;
+  return map.doors.flatMap(({x,y})=>{
+    if(!isTrail(map.terrain[y]?.[x]))return [];
+    const dx=x===0?-1:x===width-1?1:0;
+    const dy=y===0?-1:y===height-1?1:0;
+    return dx||dy?[{x,y,dx,dy}]:[];
+  });
+}
 const paths=[[1,0],[0,1]];
 const groundCache=new WeakMap(), dryGroundCache=new WeakMap();
 
@@ -52,20 +61,20 @@ function paintGround(ground,map,tile,dry) {
   stroke(ground,forest.edge,'#4a7549',tile*.35);
 
   const trail=new Path2D();
-  const exits=[...map.doors,...map.boundaries];
-  for(const [y,row] of terrain.entries())for(const [x,kind] of Array.from(row).entries()){
-    if(!isTrail(kind))continue;
+  const approach=new Set((map.trailApproachPaint??[]).map(([x,y])=>x+','+y));
+  const trailAt=(x,y)=>isTrail(terrain[y]?.[x])||approach.has(x+','+y);
+  for(const [y,row] of terrain.entries())for(const x of Array.from(row).keys()){
+    if(!trailAt(x,y))continue;
     const cx=(x+.5)*tile,cy=(y+.5)*tile;
     trail.moveTo(cx-.1,cy);trail.lineTo(cx+.1,cy);
-    for(const [dx,dy] of paths)if(isTrail(terrain[y+dy]?.[x+dx])&&
+    for(const [dx,dy] of paths)if(trailAt(x+dx,y+dy)&&
       elevationEdge(map,{x,y},{x:x+dx,y:y+dy})){
       trail.moveTo(cx,cy);trail.lineTo(cx+dx*tile,cy+dy*tile);
     }
-    if(exits.some(exit=>exit.x===x&&exit.y===y)){
-      trail.moveTo(cx,cy);
-      trail.lineTo(cx+(x===0?-.75:x===row.length-1?.75:0)*tile,
-        cy+(y===0?-.75:y===terrain.length-1?.75:0)*tile);
-    }
+  }
+  for(const {x,y,dx,dy} of boundaryTrailSegments(map)){
+    trail.moveTo((x+.5)*tile,(y+.5)*tile);
+    trail.lineTo((x+.5+dx)*tile,(y+.5+dy)*tile);
   }
   stroke(ground,trail,'#94a25e',tile*1.22);
   stroke(ground,trail,'#bca775',tile*1.08);
@@ -188,8 +197,16 @@ export function woodlandDecorations(map) {
   return props;
 }
 
-export function woodlandProps(map) {
+export function woodlandProps(map,treeSlide=0) {
   const props=[...woodlandDecorations(map)];
+  if(map.fallenTree){
+    const slide=map.fallenTreeCleared?1:treeSlide;
+    const width=5.08,height=3.82,groundScale=.64;
+    const center=map.fallenTree.x+.5-4.25*slide;
+    const base=map.fallenTree.y+1.05+.24*slide;
+    props.push({art:'fallen-log',x:center-width/2,y:base-height*groundScale,w:width,h:height,
+      depth:base,tilt:-.16*slide,groundScale});
+  }
   for(const point of map.inspections.filter(point=>point.kind==='damaged-trees')){
     const {x,y}=point;
     props.push({art:'oak',x:x-.54,y:y-1.63,w:1.85,h:2.57,depth:y+.68});
@@ -206,11 +223,7 @@ export function woodlandProps(map) {
     else if(kind==='tent')props.push({x,y,w:3,h:3,depth:y+2.86,woodlandProp:point});
     else if(kind==='map-table')props.push({x,y,w:2,h:1,depth:y+.85,woodlandProp:point});
     else if(kind==='rock')props.push({art:'crag',x:x-.31,y:y-.37,w:1.62,h:1.23,depth:y+.87});
-    else if(kind==='tree')props.push(
-      {x,y,depth:y+.83,woodlandProp:{kind:'trunk'}},
-      {art:'fallen-log',x:x+.03,y:y-.27,w:2.65,h:1.30,depth:y+.88},
-    );
-    else props.push({x,y,depth:y+.86,woodlandProp:point});
+    else if(kind!=='tree')props.push({x,y,depth:y+.86,woodlandProp:point});
   }
   return props;
 }
@@ -393,21 +406,6 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile) {
       ellipse(ctx,cx+(dx-.016)*tile,cy+(dy-.025)*tile,tile*.026,tile*.024,'#f6b2aa');
     }
     if(picked)ellipse(ctx,cx+tile*.07,cy+tile*.07,tile*.15,tile*.035,'#b7a478');
-  } else if(point.kind==='trunk'){
-    const width=4.75*tile;
-    ellipse(ctx,cx,cy+tile*.22,width*.5,tile*.20,'#343d2c62');
-    for(const [offset,lineWidth,color] of [[0,.61,'#604332'],[-.05,.42,'#805b3f'],[-.14,.13,'#a27a51']]){
-      ctx.beginPath();
-      ctx.moveTo(cx-width*.45,cy+offset*tile);
-      ctx.quadraticCurveTo(cx,cy-tile*.22+offset*tile,cx+width*.45,cy+offset*tile);
-      ctx.strokeStyle=color;ctx.lineWidth=tile*lineWidth;ctx.lineCap='round';
-      ctx.stroke();
-    }
-    ellipse(ctx,cx-width*.45,cy,tile*.19,tile*.28,'#c09b6c');
-    ellipse(ctx,cx-width*.46,cy,tile*.11,tile*.19,'#a47d57');
-    for(const [dx,dy] of [[-.9,-.11],[-.32,-.22],[.18,-.13],[1.4,-.12]]){
-      ellipse(ctx,cx+dx*tile,cy+dy*tile,tile*.29,tile*.085,'#7a934c');
-    }
   } else if(point.kind==='stone'){
     const dialogue=state.dialogue;
     if(dialogue?.woodlandScene?.id==='spiritstone'&&dialogue.lines.slice(0,dialogue.page+1)
