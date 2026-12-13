@@ -18,16 +18,16 @@ Snapshot as of December 12, 2026, at main commit `b92f5c3`. The second end-to-en
 | PT2-005 | The dialogue box looks good in play. Portrait treatments are tracked separately below. | Dialogue presentation | Medium in log | Feedback | Positive feedback | December 12 log | — |
 | PT2-006 | Normalize inconsistent portrait borders and framing. | Portraits | High | Audit approved | Proposed · audited | [Portrait audit][portraits] | Compare approved samples in dialogue and party detail at play scale. |
 | PT2-007 | Lyra’s portrait looks brighter than the similarly styled Mom and Dad portraits. Review consistency of brightness and linework. | Portraits | Medium | Audit approved | Proposed · audited | [Portrait audit][portraits] | Compare exposure and linework in context if a treatment is approved. |
-| PT2-008 | Lyra’s kitchen counter and dining table look oversized beside characters. | Interior artwork | Medium | Audit approved | Proposed · audited | [Furniture audit][furniture] | Review proportions at play zoom after an approved preview. |
-| PT2-009 | Review indoor artwork scale across rooms and props. | Interior artwork | Medium | Audit approved | Proposed · audited | [Furniture audit][furniture] | Compare room proportions and visible object edges with walkable tiles. |
+| PT2-008 | Lyra’s kitchen counter and dining table look oversized beside characters. | Interior artwork | Medium | Batch 2 approved | Implemented · awaiting creator review | [Furniture audit][furniture] · [Batch 2][batch2] | Review the lower counter and table at play zoom and on the target phone. |
+| PT2-009 | Review indoor artwork scale across rooms and props. | Interior artwork | Medium | Batch 2 approved | Implemented · awaiting creator review | [Furniture audit][furniture] · [Batch 2][batch2] | Review the furniture bases, aisles and sill openings in both cottages. |
 | PT2-010 | The Willowbrook Village presentation made a good impression. | Environment | Positive | Feedback | Positive feedback | December 12 log | — |
-| PT2-011 | The Willowbrook canoe artwork needs a more illustrated treatment. | Environmental artwork | Medium | Audit approved | Proposed · audited | [Environmental findings][environment] | Compare silhouette and docked placement if a replacement is approved. |
-| PT2-012 | Give the Willowbrook brook more visual interest. | Environmental artwork | Medium | Audit approved | Proposed · audited | [Environmental findings][environment] | Review both banks at play zoom after approved work. |
-| PT2-013 | The left bank of the brook looks too straight. | Environmental artwork | Medium | Audit approved | Proposed · audited | [Environmental findings][environment] | Check shoreline readability along the full scroll if revised. |
-| PT2-014 | The flowing-water animation looks good. | Environmental animation | Positive | Feedback | Positive feedback | [Environmental findings][environment] | Preserve the sense of current in any shoreline pass. |
+| PT2-011 | The Willowbrook canoe artwork needs a more illustrated treatment. | Environmental artwork | Medium | Batch 2 approved | Implemented · awaiting creator review | [Environmental findings][environment] · [Batch 2][batch2] | Review the cedar canoe at the existing grounded berth on the target phone. |
+| PT2-012 | Give the Willowbrook brook more visual interest. | Environmental artwork | Medium | Batch 2 approved | Implemented · awaiting creator review | [Environmental findings][environment] · [Batch 2][batch2] | Review the quieter bank detail and water in normal and Reduced Motion. |
+| PT2-013 | The left bank of the brook looks too straight. | Environmental artwork | Medium | Batch 2 approved | Implemented · awaiting creator review | [Environmental findings][environment] · [Batch 2][batch2] | Review the west bank along the full camera scroll. |
+| PT2-014 | The flowing-water animation looks good. | Environmental animation | Positive | Feedback | Positive feedback | [Environmental findings][environment] | Current glints share the redesigned bank clip. [Batch 2][batch2] |
 | PT2-015 | Consider replacing the static water treatment with flowing visuals. | Environmental animation | Deferred enhancement | Deferred | Deferred | December 12 log, [environmental findings][environment] | — |
 | PT2-016 | Consider occasional jumping fish in the brook. | Ambient wildlife | Deferred enhancement | Deferred | Deferred | [Phase 3B plan][phase3b] | — |
-| PT2-017 | Furniture, shelves and books in Whiskerpaw’s cottage feel oversized. | Interior artwork | Medium | Audit approved | Proposed · audited | [Furniture audit][furniture] | Compare desk and shelf proportions next to Whiskerpaw at play zoom. |
+| PT2-017 | Furniture, shelves and books in Whiskerpaw’s cottage feel oversized. | Interior artwork | Medium | Batch 2 approved | Implemented · awaiting creator review | [Furniture audit][furniture] · [Batch 2][batch2] | Review desk and shelf proportions next to Whiskerpaw on the target phone. |
 | PT2-018 | Whiskerpaw’s conversation was well received. | Dialogue | Positive | Feedback | Positive feedback | December 12 log | — |
 | PT2-019 | Lyra’s overworld sprite has a noticeably dark outline. | Overworld sprites | Medium | Audit approved | Proposed · audited | [Sprite audit][sprites] | Compare front and side poses at play zoom if a treatment is approved. |
 | PT2-020 | Thimble’s Close label wrapped vertically in repeat dialogue. It now stays on one line. | Accessibility / dialogue | High | Approved | Implemented | [Phase 1][phase1] | — |
@@ -88,18 +88,20 @@ Snapshot as of December 12, 2026, at main commit `b92f5c3`. The second end-to-en
 | PT2-070 | Slow Halo’s flight over the tree and make it more playful and visible. Normal motion now includes an ascent and spin. | Scripted animation | Medium | Approved | Implemented | [Phase 2][phase2] | — |
 | PT2-071 | The Brookside magical stone looks faint or unremarkable. The audit proposes a shared visual treatment for Spiritstone and Mightstone. | Reward artwork | High | Batch 1 approved | Implemented · awaiting creator review | [Environmental findings][environment] · [Batch 1][batch1] | Review the guarded, available and collected evidence and check discovery on the target phone. |
 | PT2-072 | Large obstructing rocks look muted, soft and inconsistent with illustrated scenery. | Environmental artwork | High | Batch 1 approved | Implemented · awaiting creator review | [Environmental findings][environment] · [Batch 1][batch1] | Review each silhouette and blocked route in the candidate, including on the target phone. |
-| PT2-073 | Improve environmental detail, color and consistency across the chapter while preserving the map geography. | Environmental artwork | High | Batch 1 approved | Partly implemented · awaiting creator review | [Phase 3B plan][phase3b] · [Batch 1][batch1] | Review fixed regional light and the Entrance pilot. Broader decorative work remains future scope. |
+| PT2-073 | Improve environmental detail, color and consistency across the chapter while preserving the map geography. | Environmental artwork | High | Batches 1–2 approved | Partly implemented · awaiting creator review | [Phase 3B plan][phase3b] · [Batch 1][batch1] · [Batch 2][batch2] | Review fixed regional light, the Entrance and selective Hollow and Gathering understory. Broader decorative work remains future scope. |
 | PT2-074 | Allow fleeing from optional minibosses, keeping Gaunt’s escape lock. Stumpcrusher and Beetle Nest now use the existing difficulty-based escape rolls. | Combat rules | High | Approved | Implemented | [Phase 1][phase1] | — |
 | PT2-075 | Give enemy-special warnings a clearer line layout. The merged version uses three rows for enemy, bold attack name and the warning, with Continue visible at Extra Large. | Battle interface / accessibility | Medium | Approved | Implemented | [Phase 1][phase1] | — |
 | PT2-076 | The telegraph clearly communicated that an enemy special attack was coming. | Combat feedback | Positive | Feedback | Positive feedback | December 12 log, [Phase 1][phase1] | — |
 | PT2-077 | Stumpcrusher at Level 2 felt challenging but manageable in that attempt. | Combat balance | Positive | Feedback | Positive feedback | December 12 log | Include the encounter in the release balance review. |
 
-## Continue at PT2-078
+| PT2-078 | In the Batch 1 screenshot review, the broad woodland trail pinches at the map edge. Audit all other transitions for the same issue. | Transition readability | High | Batch 2 approved | Implemented · awaiting creator review | [Transition audit][batch2-transitions] | Confirm the approach is readable on the intended physical display. |
+
+## Continue at PT2-079
 
 Append each new observation in ascending ID order. Include the location or scene, build, input device, difficulty, and screenshot or reproduction steps when relevant. Record approval, implementation and manual acceptance as they happen. Update existing rows in place when a verification result or decision arrives.
 
 ```markdown
-| PT2-078 | Location and observation | Category | Priority | Approval | Implementation | Evidence | Outstanding manual verification |
+| PT2-079 | Location and observation | Category | Priority | Approval | Implementation | Evidence | Outstanding manual verification |
 ```
 
 [pr104]: https://github.com/iramler/paw-quest/pull/104
@@ -116,3 +118,6 @@ Append each new observation in ascending ID order. Include the location or scene
 [woodland]: woodland-phase-3-implementation.md
 
 [batch1]: phase3b-batch1-implementation.md
+
+[batch2]: phase3b-batch2-implementation.md
+[batch2-transitions]: artwork-qa/phase3b-batch2/transitions.md

@@ -3,7 +3,7 @@ import {drawElevationDiagnostics,elevationLift} from './elevation-art.js';
 import {beetleGuard,boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
 import {loadEnemySprite} from './enemy-art.js';
 import {drawWoodlandDiagnostics,drawWoodlandGround,drawWoodlandProp,drawWoodlandReflections,woodlandProps} from './woodland-phase1-art.js';
-import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone} from './mode-d-ground.js';
+import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone,chapter1Brook} from './mode-d-ground.js';
 import {paintPurification} from './chapter-finale-art.js';
 import {gauntArtUrl} from './gaunt-art.js';
 import {caveZone} from '../data/gaunt-cave.js';
@@ -29,6 +29,7 @@ export function explorationView(map,mapId,x,y) {
 const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait mirror garden-flower rug sofa crates plant floor wall threshold blue-rug';
 const chapter1Environment=[
   'trail-rock-a','trail-rock-b','sun-boulder','gray-boulder','cave-boulder','spiritstone','mightstone','berry-bush','berry-cluster',
+  'brook-canoe','cottage-counter','cottage-table','cottage-desk','cottage-books',
 ];
 const chapter1EnvironmentUrl=name=>new URL('../../assets/mode-d/chapter1/'+name+'.webp',import.meta.url).href;
 const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
@@ -97,7 +98,13 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       // footprint. Align the base so doors, trunks and solid props stay grounded.
       const fit=Math.min(w*tile/image.width,h*tile/image.height);
       const width=image.width*fit,height=image.height*fit;
-      if (['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder','cave-boulder','well','sofa','table','counter','bed','chest','chest-open'].includes(name)||name.endsWith('-house')) {
+      if(name==='brook-canoe'){
+        ctx.beginPath();
+        ctx.ellipse(w*tile*.51,h*tile-height*.40,width*.44,2.2,-.41,0,Math.PI*2);
+        ctx.fillStyle='#40362649';
+        ctx.fill();
+      }else if (['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder','cave-boulder','well','sofa','table','counter','bed','chest','chest-open',
+        'cottage-counter','cottage-table','cottage-desk','cottage-books'].includes(name)||name.endsWith('-house')) {
         ctx.beginPath();
         ctx.ellipse(w*tile*.52,h*tile-1,width*.45,Math.min(6,height*.11),0,0,2*Math.PI);
         ctx.fillStyle='#352f2038';
@@ -417,7 +424,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
           environmentDetails.push({art,x:x-.14,y:y-.32,w:1.28,h:1.27,depth:y+.9});
         }
       } else {
-        drawModeDInterior(ground,map,tile);
+        drawModeDInterior(ground,map,tile,outdoors);
       }
     }
     ctx.drawImage(field,0,0,field.width/2,field.height/2);
@@ -425,8 +432,9 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   }
   let brookMask;
   function paintBrookFlow(map,now,view) {
-    if(view.x>13||view.x+view.width<8)return;
-    if(!brookMask){
+    if(view.x>(map.redesignVillage?14:13)||view.x+view.width<(map.redesignVillage?7.7:8))return;
+    const brook=map.redesignVillage&&chapter1Brook(map.tiles,tile);
+    if(!brook&&!brookMask){
       brookMask=new Path2D();
       for(const [y,row] of map.tiles.entries()){
         const end=row.indexOf('~',8)===8?row.lastIndexOf('~')+1:8;
@@ -434,14 +442,16 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       }
     }
     ctx.save();
-    ctx.clip(brookMask);
+    ctx.clip(brook?brook.path:brookMask);
     ctx.strokeStyle='#b9e1d8';
     ctx.lineCap='round';
     ctx.lineWidth=.045*tile;
-    for(let i=0;i<35;i++){
+    for(let i=0;i<(brook?24:35);i++){
       const y=(i*3.37+now*.00042)%32;
       if(y<view.y-.25||y>view.y+view.height+.25)continue;
-      const x=8.38+(i*1.271)%3.0+Math.sin(y*.44+i)*.14;
+      const band=brook&&brook.bands[Math.floor(y)];
+      const x=band?band[0]+(band[1]-band[0])*(.15+(i*.351)%.69):
+        8.38+(i*1.271)%3.0+Math.sin(y*.44+i)*.14;
       const length=.18+(i%5)*.10;
       ctx.globalAlpha=.09+.12*(.5+.5*Math.sin(now*.00066+i*2.7));
       ctx.beginPath();
@@ -543,7 +553,15 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
           if(map.caveLayout)illustration='gray-boulder';
           else if(map.corruption>.24&&!cleared)illustration='cave-rock';
         }
-        stamp(illustration,item.x+shake,item.y,item.w,item.h,false,item.tilt,item.groundScale);
+        let x=item.x+shake;
+        if(map.redesignVillage&&art==='bank-rocks'){
+          const bands=chapter1Brook(map.tiles,tile).bands;
+          const row=item.y+item.h*.53-.5;
+          const index=Math.floor(row),blend=row-index,side=item.x<8?0:1;
+          const bank=bands[index][side]*(1-blend)+bands[index+1][side]*blend;
+          x=bank-item.w*(side===0?.61:.40);
+        }
+        stamp(illustration,x,item.y,item.w,item.h,false,item.tilt,item.groundScale);
         if (art==='spring') {
           const offset=Math.floor(now/240)%3;
           ctx.fillStyle='#eaffc3';

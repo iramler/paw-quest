@@ -3,7 +3,7 @@ import {drawElevationGround} from './elevation-art.js';
 import {springAppearance} from '../engine/woodland.js';
 import {eligibleEventVariant} from '../engine/proximity-events.js';
 import {scriptedStep} from '../engine/scripted-movement.js';
-import {entranceId} from '../data/woodland-phase1.js';
+import {entranceId,gatheringId,hollowId} from '../data/woodland-phase1.js';
 import {drawModeDWoodlandSurface} from './mode-d-ground.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
@@ -33,13 +33,20 @@ export function boundaryTrailSegments(map) {
 }
 const paths=[[1,0],[0,1]];
 const diagonals=[[1,1],[-1,1]];
-const understoryFerns=[
+const entranceFerns=[
   [4,15.30,.78],[2,21.16,1.06],[5,20.02,.74],[8,21.00,1.17],
   [13,15.10,1.06],[14,8.13,.81],[18,3.28,1.10],[20,11.10,.96],
   [26,10.20,1.10],[28,21.31,.83],[30,23.10,1.15],[35,16.30,.76],
   [34,22.21,.95],[37,22.12,1.02],[40,18.30,1.10],[44,17.15,.86],
   [43,23.10,1.16],[42,30.12,1.07],
 ];
+const gatheringFerns=[[18,7.15,.78],[34,8.10,.93],[36,11.15,.73],[38,11.26,1.04],
+  [32,16.16,.83],[33,16.23,1.05],[25,18.14,.87]];
+const hollowFerns=[[9,8.21,.85],[10,8.12,1.08],[14,8.22,.91],[5,9.19,.96],
+  [16,9.15,1.05],[18,11.29,.85]];
+const understoryByMap={
+  [entranceId]:entranceFerns,[gatheringId]:gatheringFerns,[hollowId]:hollowFerns,
+};
 const groundCache=new WeakMap(), dryGroundCache=new WeakMap();
 
 function ellipse(ctx,x,y,w,h,color,rotation=0) {
@@ -83,7 +90,7 @@ function drawRock(ctx,image,cx,base,width,height){
 }
 
 // The Entrance pilot uses the same wall and trail masks as the base field.
-function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
+function paintEntranceLight(ctx,terrain,tile){
   const grass=traceEdges(terrain,tile,kind=>'ogX'.includes(kind));
   ctx.save();
   ctx.clip(grass.fill);
@@ -97,6 +104,9 @@ function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
     ctx.fillRect(px-rad,py-rad,rad*2,rad*2);
   }
   ctx.restore();
+}
+
+function paintForestUnderstory(ctx,terrain,tile,forest,fern,placements){
   ctx.save();
   ctx.clip(forest.fill);
   stroke(ctx,forest.edge,'#54794b42',tile*1.04);
@@ -120,7 +130,7 @@ function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
     }
   }
   ctx.globalAlpha=.65;
-  for(const [x,y,size] of understoryFerns){
+  for(const [x,y,size] of placements){
     if(terrain[Math.floor(y)]?.[x]==='#'){
       drawIllustration(ctx,fern,(x+.52)*tile,(y+.74)*tile,tile*size,tile*.75*size);
     }
@@ -128,7 +138,8 @@ function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
   ctx.restore();
 }
 
-function paintGround(ground,map,tile,dry,entrance,images) {
+function paintGround(ground,map,tile,dry,mapId,images) {
+  const entrance=mapId===entranceId,plants=understoryByMap[mapId];
   const {terrain}=map;
   const width=terrain[0].length*tile,height=terrain.length*tile;
   drawModeDWoodlandSurface(ground,terrain,tile,entrance?'entrance':map.elevations?'rocky':'forest');
@@ -139,7 +150,8 @@ function paintGround(ground,map,tile,dry,entrance,images) {
   ground.fillStyle=shade;
   ground.fill(forest.fill);
   stroke(ground,forest.edge,entrance?'#6486499e':'#4a7549',tile*.35);
-  if(entrance)paintEntranceUnderstory(ground,terrain,tile,forest,images.fern);
+  if(entrance)paintEntranceLight(ground,terrain,tile);
+  if(plants)paintForestUnderstory(ground,terrain,tile,forest,images.fern,plants);
 
   const trail=new Path2D();
   const approach=new Set((map.trailApproachPaint??[]).map(([x,y])=>x+','+y));
@@ -156,10 +168,14 @@ function paintGround(ground,map,tile,dry,entrance,images) {
   // Draw short diagonal joins where two authored dirt patches touch across
   // walkable grass. Water, rock edges and ramps retain their own profiles.
   if(!map.elevations){
+    const dirtAt=(x,y)=>{
+      const kind=terrain[y]?.[x];
+      return kind==='p'||kind==='s'&&map.secondaryTrails;
+    };
     for(const [y,row] of terrain.entries())for(const x of Array.from(row).keys()){
-      if(row[x]!=='p')continue;
+      if(!dirtAt(x,y))continue;
       for(const [dx,dy] of diagonals){
-        if(terrain[y+dy]?.[x+dx]!=='p'||!['.','g'].includes(map.tiles[y]?.[x+dx])||
+        if(!dirtAt(x+dx,y+dy)||!['.','g'].includes(map.tiles[y]?.[x+dx])||
           !['.','g'].includes(map.tiles[y+dy]?.[x])||trailAt(x+dx,y)||trailAt(x,y+dy))continue;
         trail.moveTo((x+.5)*tile,(y+.5)*tile);
         trail.lineTo((x+.5+dx)*tile,(y+.5+dy)*tile);
@@ -202,7 +218,7 @@ function paintGround(ground,map,tile,dry,entrance,images) {
       ellipse(ground,cx-offset,cy+tile*.20,tile*.08,tile*.025,'#9f81414d');
       ellipse(ground,cx+tile*.16,cy+offset,tile*.06,tile*.026,'#f2dd9c88');
     }
-    if(!entrance&&kind==='#'&&seed%3===0){
+    if(!plants&&kind==='#'&&seed%3===0){
       ellipse(ground,cx+tile*.06,cy-tile*.08,tile*.48,tile*.30,'#50804a70');
       ellipse(ground,cx-tile*.21,cy+tile*.18,tile*.46,tile*.30,'#294e3b44');
     }
@@ -263,7 +279,7 @@ export function drawWoodlandGround(ctx,map,state,tile,now,reduced,images) {
     canvas.height=map.tiles.length*tile*density;
     const ground=canvas.getContext('2d');
     ground.scale(density,density);
-    paintGround(ground,map,tile,dry,state.mapId===entranceId,images);
+    paintGround(ground,map,tile,dry,state.mapId,images);
     cache.set(map.terrain,canvas);
   }
   ctx.drawImage(canvas,0,0,canvas.width/2,canvas.height/2);
@@ -280,8 +296,11 @@ const decorations=new WeakMap();
 export function woodlandDecorations(map) {
   if(decorations.has(map.terrain))return decorations.get(map.terrain);
   const props=[];
+  const exitShoulders=new Set(boundaryTrailSegments(map).flatMap(({x,y,dx,dy,lanes})=>
+    lanes.map(lane=>[x-dy*lane,y+dx*lane].join(','))));
   for(const [y,row] of map.terrain.entries())for(const [x,kind] of Array.from(row).entries()){
-    if(kind!=='#'||key(x,y)%3!==0||!'.g'.includes(map.tiles[y+1]?.[x]??'#'))continue;
+    if(kind!=='#'||key(x,y)%3!==0||exitShoulders.has(x+','+y)||
+      !'.g'.includes(map.tiles[y+1]?.[x]??'#'))continue;
     const w=1.6+(key(x,y)%3)*.18;
     const art=map.elevations&&key(x,y)%4!==0?'gray-boulder':'oak';
     props.push({art,x:x+(1-w)/2,y:y-1.25,w,h:2.11,depth:y+.85,ground:[x,y]});

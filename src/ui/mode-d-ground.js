@@ -234,10 +234,7 @@ export function drawModeDZone(ctx,map,tile,{cavern=false,cleansed=false}={}) {
 
 }
 
-export function drawModeDVillage(ctx,map,tile) {
-  const {tiles}=map,width=tiles[0].length*tile,height=tiles.length*tile;
-  fillField(ctx,width,height,grass);
-  surface(ctx,tiles,tile,grass);
+function paintLegacyBrook(ctx,tiles,tile,width,height) {
   const bank=new Path2D();
   const edge=y=>{
     let east=8;
@@ -269,6 +266,88 @@ export function drawModeDVillage(ctx,map,tile) {
     ctx.lineWidth=.85;ctx.strokeStyle='#c2e5d190';ctx.stroke();
   }
   ctx.restore();
+}
+
+const brookContours=new WeakMap();
+
+// The banks derive from the water cells. Bends soften the painted edge
+// within a fraction of a cell without moving the crossing or walk mask.
+export function chapter1Brook(tiles,tile) {
+  let cached=brookContours.get(tiles);
+  if(cached)return cached;
+  const bands=tiles.map((row,y)=>{
+    const wet=tiles[Math.max(1,Math.min(y,tiles.length-2))];
+    const west=wet.indexOf('~'),east=wet.lastIndexOf('~')+1;
+    return [west+.17*Math.sin(y*.43)+.065*Math.sin(y*1.09),
+      east+.14*Math.sin(y*.65+.8)+.055*Math.sin(y*1.47)];
+  });
+  const path=new Path2D();
+  function trace(side,indices){
+    const first=indices[0],last=indices.at(-1),step=first<last?1:-1;
+    path.lineTo(bands[first][side]*tile,(first+.5-step)*tile);
+    for(const row of indices){
+      const next=row+step;
+      if(!bands[next])continue;
+      path.quadraticCurveTo(bands[row][side]*tile,(row+.5)*tile,
+        (bands[row][side]+bands[next][side])*tile*.5,(row+.5+step*.5)*tile);
+    }
+    path.quadraticCurveTo(bands[last][side]*tile,(last+.5)*tile,
+      bands[last][side]*tile,(last+.5+step)*tile);
+  }
+  path.moveTo(bands[0][0]*tile,-tile*.5);
+  trace(0,[...bands.keys()]);
+  trace(1,[...bands.keys()].reverse());
+  path.closePath();
+  cached={path,bands};
+  brookContours.set(tiles,cached);
+  return cached;
+}
+
+function paintChapter1Brook(ctx,map,tile,width,height) {
+  const {path,bands}=chapter1Brook(map.tiles,tile);
+  stroke(ctx,path,'#758d4d',tile*.68);
+  stroke(ctx,path,'#a1a168',tile*.48);
+  stroke(ctx,path,'#bead7a',tile*.28);
+  ctx.save();
+  ctx.clip(path);
+  const wash=ctx.createLinearGradient(8*tile,0,14*tile,height*.11);
+  wash.addColorStop(0,'#589b99');
+  wash.addColorStop(.25,'#3e8790');
+  wash.addColorStop(.61,'#4c9c9f');
+  wash.addColorStop(1,'#61a8a1');
+  ctx.fillStyle=wash;
+  ctx.fillRect(0,0,width,height);
+  stroke(ctx,path,'#8bb9a465',tile*.39);
+  stroke(ctx,path,'#c4c99b87',tile*.11);
+  for(let y=2;y<bands.length-2;y++){
+    const [west,east]=bands[y];
+    if(y%3===0)ellipse(ctx,(west+(east-west)*.37)*tile,(y+.52)*tile,tile*.35,tile*.06,'#a0c8b332',.15);
+    if(y%5===0)ellipse(ctx,(west+(east-west)*.71)*tile,(y+.16)*tile,tile*.29,tile*.04,'#b8dbc735',-.08);
+  }
+  ctx.restore();
+
+  // Small, static grass clusters soften the dry side of the bank.
+  for(const [index,[left,right]] of bands.entries()){
+    if(index<2||index>bands.length-3||index%3!==1)continue;
+    const side=index%2?-1:1,bank=side<0?left:right;
+    const x=(bank+side*(.30+noise(index,3)*.18))*tile,y=(index+.38)*tile;
+    ellipse(ctx,x,y,tile*.19,tile*.078,'#5e783a61');
+    ctx.strokeStyle='#5e7c48';
+    ctx.lineWidth=1.1;
+    ctx.beginPath();
+    ctx.moveTo(x-2,y);ctx.quadraticCurveTo(x-2,y-4,x-4,y-6);
+    ctx.moveTo(x,y);ctx.quadraticCurveTo(x+1,y-5,x+2,y-7);
+    ctx.moveTo(x+2,y);ctx.quadraticCurveTo(x+3,y-3,x+5,y-4);
+    ctx.stroke();
+  }
+}
+
+export function drawModeDVillage(ctx,map,tile) {
+  const {tiles}=map,width=tiles[0].length*tile,height=tiles.length*tile;
+  fillField(ctx,width,height,grass);
+  surface(ctx,tiles,tile,grass);
+  if(map.redesignVillage)paintChapter1Brook(ctx,map,tile,width,height);
+  else paintLegacyBrook(ctx,tiles,tile,width,height);
   const streets=lines(ctx,[
     [[14.7,14.88],[20,14.95],[27,15.12],[38,14.99],...(map.redesignVillage?
       [[44.5,14.8],[46.5,14.5],[49,14.5]]:[[50,14.76]])],
@@ -291,7 +370,7 @@ export function drawModeDVillage(ctx,map,tile) {
   ctx.restore();
 }
 
-export function drawModeDInterior(ctx,map,tile) {
+export function drawModeDInterior(ctx,map,tile,redesigned=false) {
   const w=map.tiles[0].length*tile,h=map.tiles.length*tile;
   ctx.fillStyle='#443127';ctx.fillRect(0,0,w,h);
   const floor=ctx.createLinearGradient(0,0,0,h);
@@ -317,7 +396,17 @@ export function drawModeDInterior(ctx,map,tile) {
   ctx.fillRect(0,tile*.84,w,tile*.16);
   ctx.fillRect(0,0,tile*.34,h);
   ctx.fillRect(w-tile*.34,0,tile*.34,h);
-  ctx.fillRect(0,h-tile*.28,w,tile*.28);
+  if(redesigned){
+    const door=map.doors[0].x*tile;
+    const sill=h-tile*.28,lip=tile*.09;
+    ctx.fillRect(0,sill,door+lip,tile*.28);
+    ctx.fillRect(door+tile-lip,sill,w-door-tile+lip,tile*.28);
+    ctx.fillStyle='#ac7c4e';
+    ctx.fillRect(door+lip,sill,tile-2*lip,tile*.28);
+    ctx.fillStyle='#d3a872';
+    ctx.fillRect(door+lip,sill,tile-2*lip,tile*.07);
+    ctx.fillStyle='#815537';
+  }else ctx.fillRect(0,h-tile*.28,w,tile*.28);
   for(let x=3;x<w/tile-1;x+=3) {
     ctx.fillRect((x-.09)*tile,0,tile*.18,tile*.91);
     ctx.fillStyle='#b17a4c';ctx.fillRect(x*tile,.18*tile,tile*.06,tile*.68);
