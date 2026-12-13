@@ -373,3 +373,8 @@ Approved for Angel: captive idle uses Hurt while conscious with MP, forced heali
 ## Save anywhere and battle suspension — 2026-12-08
 
 Source: project commercialization discussion, subsequent save-anywhere and active battle suspension discussion, and explicit approval of the concept for the noncommercial edition as well. Approved direction: Respect the Player's Time, retain existing exploration save contract, add single-use Suspend & Quit at safe battle boundaries with deterministic RNG and no casual reload/reroll loop. Automatic crash recovery desired; cloud saves future; no intrusive anti-cheat. Implementation and Christmas scope remain subject to architecture review and verification. See [saving specification](exploration-and-saving.md#battle-suspension-and-interruption-recovery--2026-12-08). Exact transaction/storage mechanism remains an engineering decision.
+
+
+## 2026-12-13 · Chapter 1 natural environmental atmosphere
+
+Approved for the redesigned Chapter 1 and included in Phase 3B Batch 1. Regional surfaces and lighting remain consistent through Gaunt’s purification. Use a warm, lively Willowbrook, naturally shaded green woodland, rock and vegetation in the foothills, and naturally darker enclosed caves with localized illumination. Corruption remains visible in characters, monsters, narrative and localized magical effects. Keep scripted changes, audio transitions and gameplay flags. This supersedes the progression palette proposal in the [Phase 3A audit](visual-audit/visual-direction.md) and the older environment-grade direction in the [shrine design](woodland-redesign/ancient-shrine.md). The original Willowbrook edition retains its authored environment treatment.

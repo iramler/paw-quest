@@ -38,10 +38,12 @@ export function paintCaveGround(ctx,map,rock,tile) {
   }
 }
 
-const shadows={E:.11,I:.24,S:.49,F:.36,B:.53};
+// Enclosed passages retain their own fixed ambient depth. Entrance and
+// spring light are spatial falloffs over the existing floor mask.
+const caveShade={E:.08,I:.27,R:.16,S:.37,F:.39,B:.44};
 const stoneFloor=(grid)=>grid.map(row=>row.replace(/[^#]/g,'.'));
 
-export function paintRedesignedCave(ctx,map,tile,cleared,drawModeDZone) {
+export function paintRedesignedCave(ctx,map,tile,drawModeDZone) {
   const grid=map.caveLayout;
   const width=grid[0].length*tile,height=grid.length*tile;
   drawModeDZone(ctx,{...map,tiles:stoneFloor(grid),corruption:0},tile,{cavern:true,cleansed:true});
@@ -61,36 +63,13 @@ export function paintRedesignedCave(ctx,map,tile,cleared,drawModeDZone) {
     ctx.fillStyle=glow;
     ctx.fillRect(0,0,width,height);
   };
+  for(const [area,mask] of zones){
+    ctx.fillStyle=`rgba(31,36,43,${caveShade[area]??0})`;
+    ctx.fill(mask);
+  }
   light(12.5,31.7,6.8,['#eddcaf88','#dabb7926','#e4d4aa00']);
   light(4.5,15.5,4.4,['#8cc7aa58','#74a99324','#74a99300']);
-  if(cleared){
-    light(17.5,5,7,['#ddac7546','#ddac7500']);
-  }
-  for(const [area,mask] of zones){
-    const intensity=cleared?(area==='S'?.09:0):(shadows[area]??0);
-    if(!intensity)continue;
-    ctx.save();
-    ctx.clip(mask);
-    ctx.fillStyle=`rgba(46,23,65,${intensity*.69})`;
-    ctx.fillRect(0,0,width,height);
-    grid.forEach((row,y)=>[...row].forEach((cell,x)=>{
-      const pattern=(31*x+19*y+5)%29;
-      if(cell!==area||pattern>intensity*32)return;
-      const px=(x+.3+pattern*.033)*tile,py=(y+.69)*tile;
-      ctx.beginPath();
-      ctx.moveTo(px-tile*.38,py+tile*.11);
-      ctx.bezierCurveTo(px-tile*.19,py-tile*.14,px+tile*.07,py+tile*.18,px+tile*.37,py-tile*.04);
-      ctx.strokeStyle=`rgba(139,78,165,${intensity*.65})`;
-      ctx.lineWidth=tile*(.03+intensity*.11);
-      ctx.stroke();
-      ctx.strokeStyle=`rgba(60,26,84,${intensity*.93})`;
-      ctx.lineWidth=tile*.024;
-      ctx.stroke();
-    }));
-    if(area==='S')light(29.7,17,6,['#a163d077', '#7939b023','#9455aa00'].map(c=>cleared?c.slice(0,7)+(c.endsWith('00')?'00':'11'):c));
-    if(area==='B')light(18,4.5,7,['#6f3c916a','#5d367e00']);
-    ctx.restore();
-  }
+  light(18,5,6,['#c3b5a735','#bbaf9d17','#bbaf9d00']);
   ctx.restore();
 }
 

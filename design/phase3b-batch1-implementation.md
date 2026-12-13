@@ -9,8 +9,8 @@ Apply the Mode D illustrated style to Chapter 1 rocks, Spiritstone, Mightstone, 
 ## Progress
 
 - [x] Created the implementation branch and initialized this continuity report.
-- [ ] Review audit, production artwork, and main baseline.
-- [ ] Apply state-independent environment lighting and update the design decisions.
+- [x] Reviewed the Phase 3A audit, production renderer and artwork. Matched the complete checkout tree to the GitHub main tree.
+- [x] Applied state-independent environment lighting and recorded the approved design decision.
 - [ ] Produce and integrate rock, stone, and berry artwork.
 - [ ] Polish Woodland Entrance.
 - [ ] Capture matched desktop and compact landscape comparisons.
@@ -19,4 +19,6 @@ Apply the Mode D illustrated style to Chapter 1 rocks, Spiritstone, Mightstone, 
 
 ## Integration and verification
 
-No production files have changed at this checkpoint. Record asset specifications, modified files, and test results as each milestone lands. Creator acceptance and physical-device verification are pending.
+The redesigned woodland floor and overlook no longer read the purification state. The cave now uses neutral area shadows with fixed entrance, spring and chamber light. The shrine crystal retains its own local effect. The original cave keeps its authored treatment. The change touches only the environment painters and design records.
+
+`npm test` passed all 301 tests at the lighting checkpoint. Browser evidence, creator acceptance and physical-device verification are pending.

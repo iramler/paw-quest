@@ -160,14 +160,6 @@ export function drawWoodlandGround(ctx,map,state,tile,now,reduced) {
     cache.set(map.terrain,canvas);
   }
   ctx.drawImage(canvas,0,0,canvas.width/2,canvas.height/2);
-  if(map.outdoorRegion){
-    const shade=ctx.createLinearGradient(0,0,canvas.width/2,0);
-    const clear=state.radiantUnlocked;
-    shade.addColorStop(0,clear?'#e7e0a50a':'#2a31591c');
-    shade.addColorStop(1,clear?'#f4d9a219':map.elevations?'#45304f4e':'#3630583b');
-    ctx.fillStyle=shade;
-  }else ctx.fillStyle=state.radiantUnlocked?'#2c365509':'#2c36551e';
-  ctx.fillRect(0,0,canvas.width/2,canvas.height/2);
   if(appearance==='spring'){
     for(const [index,[x,y]] of map.spring.footprint.entries()){
       if(index%3!==1)continue;
@@ -441,13 +433,12 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile) {
     drawPanel(ctx,shape([[-.55,-.3],[-.21,-.54],[.39,-.42],[.31,-.12],[-.22,-.03]]),'#a6a08c');
     drawPanel(ctx,shape([[.31,-.12],[.39,-.42],[.69,.19],[.49,.42],[-.16,.32]]),'#625e55');
   } else if(point.kind==='overlook-view'){
-    const bright=state.radiantUnlocked;
     for(let i=0;i<6;i++){
       const offset=(i-2)*.19;
       ellipse(ctx,cx+tile*offset,cy+tile*(.58+(i%2)*.15),tile*.40,tile*.25,
-        bright?(i%2?'#759777':'#7e9e78'):(i%2?'#617c6d':'#63796c'));
+        i%2?'#759777':'#7e9e78');
     }
-    ctx.strokeStyle=bright?'#dce4a8':'#a3ae93';ctx.lineWidth=tile*.065;
+    ctx.strokeStyle='#d5dfa6';ctx.lineWidth=tile*.065;
     ctx.beginPath();ctx.moveTo(cx-tile*.54,cy+tile*.09);
     ctx.quadraticCurveTo(cx,cy+tile*.44,cx+tile*.58,cy+tile*.04);ctx.stroke();
   } else if(point.kind==='mightstone'){
