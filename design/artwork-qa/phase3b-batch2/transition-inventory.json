@@ -1,0 +1,982 @@
+{
+  "external": [
+    {
+      "id": "home-7-8",
+      "link": "home",
+      "source": "home",
+      "tile": [
+        7,
+        8
+      ],
+      "destination": "village",
+      "arrival": [
+        20,
+        8
+      ],
+      "approaches": [
+        [
+          7,
+          7,
+          "down"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "elder-6-6",
+      "link": "elder",
+      "source": "elder",
+      "tile": [
+        6,
+        6
+      ],
+      "destination": "village",
+      "arrival": [
+        37,
+        8
+      ],
+      "approaches": [
+        [
+          6,
+          5,
+          "down"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "village-20-7",
+      "link": "home",
+      "source": "village",
+      "tile": [
+        20,
+        7
+      ],
+      "destination": "home",
+      "arrival": [
+        7,
+        7
+      ],
+      "approaches": [
+        [
+          20,
+          8,
+          "up"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "village-37-7",
+      "link": "elder",
+      "source": "village",
+      "tile": [
+        37,
+        7
+      ],
+      "destination": "elder",
+      "arrival": [
+        6,
+        5
+      ],
+      "approaches": [
+        [
+          37,
+          8,
+          "up"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "village-T1",
+      "link": "T1",
+      "source": "village",
+      "tile": [
+        46,
+        14
+      ],
+      "destination": "woodland_entrance",
+      "arrival": [
+        1,
+        17
+      ],
+      "approaches": [
+        [
+          46,
+          15,
+          "up"
+        ],
+        [
+          46,
+          13,
+          "down"
+        ],
+        [
+          45,
+          14,
+          "right"
+        ]
+      ],
+      "gate": "buck"
+    },
+    {
+      "id": "woodland_entrance-T1",
+      "link": "T1",
+      "source": "woodland_entrance",
+      "tile": [
+        0,
+        17
+      ],
+      "destination": "village",
+      "arrival": [
+        45,
+        14
+      ],
+      "approaches": [
+        [
+          1,
+          17,
+          "left"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "woodland_entrance-T2",
+      "link": "T2",
+      "source": "woodland_entrance",
+      "tile": [
+        47,
+        12
+      ],
+      "destination": "ranger_encampment",
+      "arrival": [
+        1,
+        12
+      ],
+      "approaches": [
+        [
+          46,
+          12,
+          "right"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "woodland_entrance-T3",
+      "link": "T3",
+      "source": "woodland_entrance",
+      "tile": [
+        25,
+        33
+      ],
+      "destination": "brookside_trail",
+      "arrival": [
+        25,
+        1
+      ],
+      "approaches": [
+        [
+          25,
+          32,
+          "down"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "woodland_entrance-T4",
+      "link": "T4",
+      "source": "woodland_entrance",
+      "tile": [
+        47,
+        30
+      ],
+      "destination": "gathering_grounds",
+      "arrival": [
+        1,
+        6
+      ],
+      "approaches": [
+        [
+          46,
+          30,
+          "right"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "woodland_entrance-T13",
+      "link": "T13",
+      "source": "woodland_entrance",
+      "tile": [
+        43,
+        33
+      ],
+      "destination": "brookside_trail",
+      "arrival": [
+        43,
+        1
+      ],
+      "approaches": [
+        [
+          43,
+          32,
+          "down"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "brookside_trail-T3",
+      "link": "T3",
+      "source": "brookside_trail",
+      "tile": [
+        25,
+        0
+      ],
+      "destination": "woodland_entrance",
+      "arrival": [
+        25,
+        32
+      ],
+      "approaches": [
+        [
+          25,
+          1,
+          "up"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "brookside_trail-T13",
+      "link": "T13",
+      "source": "brookside_trail",
+      "tile": [
+        43,
+        0
+      ],
+      "destination": "woodland_entrance",
+      "arrival": [
+        43,
+        32
+      ],
+      "approaches": [
+        [
+          43,
+          1,
+          "up"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "brookside_trail-T6",
+      "link": "T6",
+      "source": "brookside_trail",
+      "tile": [
+        47,
+        20
+      ],
+      "destination": "gathering_grounds",
+      "arrival": [
+        1,
+        30
+      ],
+      "approaches": [
+        [
+          46,
+          20,
+          "right"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "ranger_encampment-T2",
+      "link": "T2",
+      "source": "ranger_encampment",
+      "tile": [
+        0,
+        12
+      ],
+      "destination": "woodland_entrance",
+      "arrival": [
+        46,
+        12
+      ],
+      "approaches": [
+        [
+          1,
+          12,
+          "left"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "ranger_encampment-T5",
+      "link": "T5",
+      "source": "ranger_encampment",
+      "tile": [
+        13,
+        23
+      ],
+      "destination": "gathering_grounds",
+      "arrival": [
+        13,
+        1
+      ],
+      "approaches": [
+        [
+          13,
+          22,
+          "down"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "gathering_grounds-T4",
+      "link": "T4",
+      "source": "gathering_grounds",
+      "tile": [
+        0,
+        6
+      ],
+      "destination": "woodland_entrance",
+      "arrival": [
+        46,
+        30
+      ],
+      "approaches": [
+        [
+          1,
+          6,
+          "left"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "gathering_grounds-T5",
+      "link": "T5",
+      "source": "gathering_grounds",
+      "tile": [
+        13,
+        0
+      ],
+      "destination": "ranger_encampment",
+      "arrival": [
+        13,
+        22
+      ],
+      "approaches": [
+        [
+          13,
+          1,
+          "up"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "gathering_grounds-T6",
+      "link": "T6",
+      "source": "gathering_grounds",
+      "tile": [
+        0,
+        30
+      ],
+      "destination": "brookside_trail",
+      "arrival": [
+        46,
+        20
+      ],
+      "approaches": [
+        [
+          1,
+          30,
+          "left"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "gathering_grounds-T7",
+      "link": "T7",
+      "source": "gathering_grounds",
+      "tile": [
+        11,
+        37
+      ],
+      "destination": "hidden_hollow",
+      "arrival": [
+        11,
+        1
+      ],
+      "approaches": [
+        [
+          11,
+          36,
+          "down"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "gathering_grounds-T8",
+      "link": "T8",
+      "source": "gathering_grounds",
+      "tile": [
+        39,
+        13
+      ],
+      "destination": "beaver_workshop",
+      "arrival": [
+        1,
+        13
+      ],
+      "approaches": [
+        [
+          38,
+          13,
+          "right"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "gathering_grounds-T9",
+      "link": "T9",
+      "source": "gathering_grounds",
+      "tile": [
+        26,
+        37
+      ],
+      "destination": "deep_woodland",
+      "arrival": [
+        4,
+        1
+      ],
+      "approaches": [
+        [
+          26,
+          36,
+          "down"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "hidden_hollow-T7",
+      "link": "T7",
+      "source": "hidden_hollow",
+      "tile": [
+        11,
+        0
+      ],
+      "destination": "gathering_grounds",
+      "arrival": [
+        11,
+        36
+      ],
+      "approaches": [
+        [
+          11,
+          1,
+          "up"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "beaver_workshop-T8",
+      "link": "T8",
+      "source": "beaver_workshop",
+      "tile": [
+        0,
+        13
+      ],
+      "destination": "gathering_grounds",
+      "arrival": [
+        38,
+        13
+      ],
+      "approaches": [
+        [
+          1,
+          13,
+          "left"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "deep_woodland-T9",
+      "link": "T9",
+      "source": "deep_woodland",
+      "tile": [
+        4,
+        0
+      ],
+      "destination": "gathering_grounds",
+      "arrival": [
+        26,
+        36
+      ],
+      "approaches": [
+        [
+          4,
+          1,
+          "up"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "deep_woodland-T10",
+      "link": "T10",
+      "source": "deep_woodland",
+      "tile": [
+        49,
+        19
+      ],
+      "destination": "rocky_foothills",
+      "arrival": [
+        1,
+        19
+      ],
+      "approaches": [
+        [
+          48,
+          19,
+          "right"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "rocky_foothills-T10",
+      "link": "T10",
+      "source": "rocky_foothills",
+      "tile": [
+        0,
+        19
+      ],
+      "destination": "deep_woodland",
+      "arrival": [
+        48,
+        19
+      ],
+      "approaches": [
+        [
+          1,
+          19,
+          "left"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "rocky_foothills-T11",
+      "link": "T11",
+      "source": "rocky_foothills",
+      "tile": [
+        37,
+        28
+      ],
+      "destination": "gaunts_cave",
+      "arrival": [
+        12,
+        30
+      ],
+      "approaches": [
+        [
+          36,
+          28,
+          "right"
+        ]
+      ],
+      "gate": "rangers"
+    },
+    {
+      "id": "gaunts_cave-12-31",
+      "link": "T11",
+      "source": "gaunts_cave",
+      "tile": [
+        12,
+        31
+      ],
+      "destination": "rocky_foothills",
+      "arrival": [
+        36,
+        28
+      ],
+      "approaches": [
+        [
+          12,
+          30,
+          "down"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "gaunts_cave-11-31",
+      "link": "T11",
+      "source": "gaunts_cave",
+      "tile": [
+        11,
+        31
+      ],
+      "destination": "rocky_foothills",
+      "arrival": [
+        36,
+        28
+      ],
+      "approaches": [
+        [
+          11,
+          30,
+          "down"
+        ]
+      ],
+      "gate": null
+    },
+    {
+      "id": "gaunts_cave-13-31",
+      "link": "T11",
+      "source": "gaunts_cave",
+      "tile": [
+        13,
+        31
+      ],
+      "destination": "rocky_foothills",
+      "arrival": [
+        36,
+        28
+      ],
+      "approaches": [
+        [
+          13,
+          30,
+          "down"
+        ]
+      ],
+      "gate": null
+    }
+  ],
+  "internal": {
+    "BF": [
+      {
+        "areas": [
+          "B",
+          "F"
+        ],
+        "poses": [
+          [
+            18,
+            10,
+            "down"
+          ],
+          [
+            18,
+            11,
+            "up"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "B",
+          "F"
+        ],
+        "poses": [
+          [
+            19,
+            10,
+            "down"
+          ],
+          [
+            19,
+            11,
+            "up"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "B",
+          "F"
+        ],
+        "poses": [
+          [
+            20,
+            10,
+            "down"
+          ],
+          [
+            20,
+            11,
+            "up"
+          ]
+        ]
+      }
+    ],
+    "FI": [
+      {
+        "areas": [
+          "F",
+          "I"
+        ],
+        "poses": [
+          [
+            15,
+            15,
+            "down"
+          ],
+          [
+            15,
+            16,
+            "up"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "F",
+          "I"
+        ],
+        "poses": [
+          [
+            16,
+            15,
+            "down"
+          ],
+          [
+            16,
+            16,
+            "up"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "F",
+          "I"
+        ],
+        "poses": [
+          [
+            17,
+            15,
+            "down"
+          ],
+          [
+            17,
+            16,
+            "up"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "F",
+          "I"
+        ],
+        "poses": [
+          [
+            18,
+            15,
+            "down"
+          ],
+          [
+            18,
+            16,
+            "up"
+          ]
+        ]
+      }
+    ],
+    "IR": [
+      {
+        "areas": [
+          "R",
+          "I"
+        ],
+        "poses": [
+          [
+            9,
+            19,
+            "right"
+          ],
+          [
+            10,
+            19,
+            "left"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "I",
+          "R"
+        ],
+        "poses": [
+          [
+            10,
+            19,
+            "down"
+          ],
+          [
+            10,
+            20,
+            "up"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "R",
+          "I"
+        ],
+        "poses": [
+          [
+            10,
+            20,
+            "right"
+          ],
+          [
+            11,
+            20,
+            "left"
+          ]
+        ]
+      }
+    ],
+    "IS": [
+      {
+        "areas": [
+          "I",
+          "S"
+        ],
+        "poses": [
+          [
+            23,
+            20,
+            "right"
+          ],
+          [
+            24,
+            20,
+            "left"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "I",
+          "S"
+        ],
+        "poses": [
+          [
+            23,
+            20,
+            "down"
+          ],
+          [
+            23,
+            21,
+            "up"
+          ]
+        ]
+      }
+    ],
+    "EI": [
+      {
+        "areas": [
+          "I",
+          "E"
+        ],
+        "poses": [
+          [
+            12,
+            24,
+            "down"
+          ],
+          [
+            12,
+            25,
+            "up"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "I",
+          "E"
+        ],
+        "poses": [
+          [
+            13,
+            24,
+            "down"
+          ],
+          [
+            13,
+            25,
+            "up"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "I",
+          "E"
+        ],
+        "poses": [
+          [
+            14,
+            24,
+            "down"
+          ],
+          [
+            14,
+            25,
+            "up"
+          ]
+        ]
+      },
+      {
+        "areas": [
+          "I",
+          "E"
+        ],
+        "poses": [
+          [
+            15,
+            24,
+            "down"
+          ],
+          [
+            15,
+            25,
+            "up"
+          ]
+        ]
+      }
+    ]
+  },
+  "caveAreaNames": {
+    "E": "Entrance Cavern",
+    "I": "Inner Cavern",
+    "R": "Recovery Spring",
+    "S": "Shrine Alcove",
+    "F": "Final Approach",
+    "B": "Gaunt’s Chamber"
+  }
+}

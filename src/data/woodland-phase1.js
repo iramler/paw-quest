@@ -1,3 +1,4 @@
+import {connectWoodlandTrailWidths} from './woodland-boundaries.js';
 import {redesignedCaveArrival,redesignedCaveId} from './gaunt-cave.js';
 import layouts from './woodland-phase1-layouts.js';
 import expansion from './woodland-phase2-layouts.js';
@@ -150,7 +151,10 @@ function makeMap(id,layout) {
   };
 }
 
-export const phaseOneMaps=Object.fromEntries(Object.entries({...layouts,...expansion,...outdoors}).map(([id,layout])=>[id,makeMap(id,layout)]));
+export const {maps:phaseOneMaps,villageDepartures:woodlandVillageDepartures}=connectWoodlandTrailWidths(
+  Object.fromEntries(Object.entries({...layouts,...expansion,...outdoors}).map(([id,layout])=>[id,makeMap(id,layout)])),
+  entranceId,
+);
 export const villageGrayson={id:'grayson',kind:'npc',name:'Grayson',sprite:'gray-rabbit',x:24,y:21,facing:'down'};
 
 export function phaseOneMapForState(state,map) {

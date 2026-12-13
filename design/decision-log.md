@@ -378,3 +378,7 @@ Source: project commercialization discussion, subsequent save-anywhere and activ
 ## 2026-12-13 · Chapter 1 natural environmental atmosphere
 
 Approved for the redesigned Chapter 1 and included in Phase 3B Batch 1. Regional surfaces and lighting remain consistent through Gaunt’s purification. Use a warm, lively Willowbrook, naturally shaded green woodland, rock and vegetation in the foothills, and naturally darker enclosed caves with localized illumination. Corruption remains visible in characters, monsters, narrative and localized magical effects. Keep scripted changes, audio transitions and gameplay flags. This supersedes the progression palette proposal in the [Phase 3A audit](visual-audit/visual-direction.md) and the older environment-grade direction in the [shrine design](woodland-redesign/ancient-shrine.md). The original Willowbrook edition retains its authored environment treatment.
+
+## 2026-12-13 · Chapter 1 Batch 2 thresholds and illustration
+
+The creator accepted Batch 1’s artwork and identified a broad trail that narrows at the map edge. Batch 2 carries broad approaches through their existing boundaries and inventories the full transition network. Narrow cave and cottage openings retain their authored traversal. Willowbrook adds a shared brook contour and illustrated canoe. Cottage work concentrates on the counter, dining table, study desk and large bookshelf. The accepted natural atmosphere remains in effect. [Batch 2 work and review](phase3b-batch2-implementation.md)
