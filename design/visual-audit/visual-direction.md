@@ -1,5 +1,7 @@
 # Visual direction and woodland progression
 
+**December 13 decision.** The progression and restoration palette proposed below is historical. Each redesigned Chapter 1 region now retains its natural atmosphere through Gaunt’s purification. Keep ordinary shade, cave darkness, and localized magical effects. See the [approved decision](../decision-log.md#2026-12-13--chapter-1-natural-environmental-atmosphere) and the [production plan](phase3b-plan.md).
+
 [Mode D production approval](../mode-d-production.md) · [Project art and interface decisions](../artwork-and-interface.md) · [Chapter 1 NPC art](../chapter-1-npc-art.md) · [Reshaped woodland and elevation](../woodland-phase-3-implementation.md) · [Redesigned cave](../woodland-phase-4-implementation.md)
 
 ## What the current assets establish
@@ -12,7 +14,7 @@ Approved character and monster sources establish recognizable outfits, silhouett
 
 The village uses a warmer and brighter grass palette, sand roads and an aqua river. All redesigned outdoor routes share the forest surface palette. Woodland Entrance through Beaver Workshop use a constant translucent blue wash on cached terrain, approximately 12% opacity before purification and 4% after. Detail sprites and actors are added later, so saturated oaks can sit against much cooler and flatter ground. Deep Woodland and Rocky Foothills already use an eastward grade and lighten after purification. Foothills use a stronger east-end violet alpha plus localized elevation tints, while still sharing underlying forest greens. The outdoor gradient is painted over ground only. Cave uses its own per-area masks. A recovery pocket and the warm entrance already act as relief from the violet progression. [Woodland ground and lighting](../../src/ui/woodland-phase1-art.js#L147) · [Cave masks and lighting](../../src/ui/cave-art.js#L50)
 
-## Proposed progression for approval
+## Historical progression proposal, superseded
 
 | Existing location or mood | Preserve | Proposed artwork and rendering |
 | --- | --- | --- |

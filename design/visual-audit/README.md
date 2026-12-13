@@ -1,5 +1,7 @@
 # Paw Quest Chapter 1 visual asset audit
 
+The captures and findings in this directory record Phase 3A. The December 13 decision superseded recommendations for corruption-dependent terrain shading and purification light changes. See the [current production plan](phase3b-plan.md) and [Batch 1 evidence](../phase3b-batch1-implementation.md).
+
 Phase 3A reviews the redesigned Chapter 1 as implemented on `main` at `2f3341e3c791b82c03284309be98baed78088232`, merged PR #105. It includes 89 environmental family entries, 413 traceable placement/state rows, 49 browser captures, 20 comparison sheets, 57 dialogue portraits, 258 overworld frame or pose records, and 25 Phase 3B specifications. The branch is documentation and audit tooling only.
 
 ## Executive summary
@@ -17,7 +19,7 @@ Phase 3A reviews the redesigned Chapter 1 as implemented on `main` at `2f3341e3c
 
 | Question | Evidence |
 | --- | --- |
-| How should the chapter look? | [Mode D direction and proposed corruption progression](visual-direction.md), [approved monster reference](contact-sheets/approved-monsters.webp) |
+| How should the chapter look? | [Mode D direction and historical lighting proposal](visual-direction.md), [approved monster reference](contact-sheets/approved-monsters.webp) |
 | Where are the visual issues? | [Region-by-region audit](regional-audit.md), [browser capture log](captures/capture-log.json), [specific playtest findings](playtest-findings.md) |
 | What is drawn, where and at what size? | [Environment families](environment-inventory.csv), [instances and states](environment-placements.csv) |
 | What is oversized indoors? | [Furniture audit](interior-scale-audit.md), [scale comparison](contact-sheets/interior-character-scale.webp), [dimensions and footprints](interior-furniture.csv) |

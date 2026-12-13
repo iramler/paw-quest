@@ -1,5 +1,7 @@
 # Environmental playtest findings
 
+The environment observations reflect the Phase 3A baseline. The approved [December 13 design](../decision-log.md#2026-12-13--chapter-1-natural-environmental-atmosphere) replaces corruption-dependent terrain grades with consistent natural regional light. Batch 1 covers the Entrance pilot, including accessible trail contrast and selective inaccessible edge detail.
+
 [Regional evidence](regional-audit.md) · [Inventory](environment-inventory.csv) · [Phase 3B specifications](replacement-manifest.csv)
 
 Observation IDs below come from the Phase 3A brief and the linked Phase 1/2 reports. Those reports document shipped changes. The full underlying second-playthrough log was unavailable in this checkout, so this report relies on the supplied observations and current source/browser evidence.
