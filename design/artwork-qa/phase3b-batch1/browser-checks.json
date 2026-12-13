@@ -1,0 +1,85 @@
+{
+  "chromium": "143.0.7499.0",
+  "baseline": {
+    "median_ms": 16.7,
+    "p95_ms": 33.4,
+    "count": 90,
+    "identical_fields_through_purification": {
+      "entrance-west": false,
+      "deep-woodland": false,
+      "overlook": false,
+      "cave-entrance": false,
+      "cave-interior": false
+    },
+    "artwork": [],
+    "original_fields": {
+      "village": "97d118830e482a1e0d0bfab7dce3f17c929504249d86338b989e5270fbcdab61",
+      "legacy-cave": "4ea684fe64f4788c63dfbe383acc0dbacb6e549cdd5ecf5143da40908f17c5e9",
+      "legacy-cave-purified": "ac691119d15e83ab16fe00c6ce03254bde03c51f580ed8fc68ee55114be6437d"
+    },
+    "mobile": {
+      "median_ms": 16.7,
+      "p95_ms": 66.6,
+      "count": 90
+    }
+  },
+  "candidate": {
+    "median_ms": 16.7,
+    "p95_ms": 16.7,
+    "count": 90,
+    "identical_fields_through_purification": {
+      "entrance-west": true,
+      "deep-woodland": true,
+      "overlook": true,
+      "cave-entrance": true,
+      "cave-interior": true
+    },
+    "artwork": [
+      "berry-bush.webp",
+      "berry-cluster.webp",
+      "cave-boulder.webp",
+      "gray-boulder.webp",
+      "mightstone.webp",
+      "spiritstone.webp",
+      "sun-boulder.webp",
+      "trail-rock-a.webp",
+      "trail-rock-b.webp"
+    ],
+    "original_fields": {
+      "village": "97d118830e482a1e0d0bfab7dce3f17c929504249d86338b989e5270fbcdab61",
+      "legacy-cave": "4ea684fe64f4788c63dfbe383acc0dbacb6e549cdd5ecf5143da40908f17c5e9",
+      "legacy-cave-purified": "ac691119d15e83ab16fe00c6ce03254bde03c51f580ed8fc68ee55114be6437d"
+    },
+    "mobile": {
+      "median_ms": 16.7,
+      "p95_ms": 49.9,
+      "count": 90
+    }
+  },
+  "separate_cadence_sample": {
+    "baseline": {
+      "desktop": {
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "count": 90
+      },
+      "mobile": {
+        "median_ms": 16.7,
+        "p95_ms": 16.7,
+        "count": 90
+      }
+    },
+    "candidate": {
+      "desktop": {
+        "median_ms": 16.7,
+        "p95_ms": 16.7,
+        "count": 90
+      },
+      "mobile": {
+        "median_ms": 16.7,
+        "p95_ms": 16.7,
+        "count": 90
+      }
+    }
+  }
+}
