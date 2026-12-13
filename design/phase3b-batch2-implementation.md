@@ -9,8 +9,8 @@ Base is main at `e0899da203f7329ed22310ed6dd9c076ae4adc62`, the merge of PR #110
 - [x] Correct broad trail pinches, nearby trail discontinuities, the cave aperture and cottage sills.
 - [x] Integrate the Willowbrook shoreline, canoe and five-item art set.
 - [x] Refine the priority shelves and furniture and add selective Hollow and Gathering Grounds understory.
-- [ ] Finish matched visual evidence and the isolated main comparison.
-- [ ] Open one pull request to main.
+- [x] Capture matched visual evidence and compare the candidate against main.
+- [x] Prepare one pull request to main with the audited production changes and review materials.
 - [ ] Creator acceptance and physical-device verification.
 
 ## Transitions
@@ -51,6 +51,18 @@ Hidden Hollow and Gathering Grounds use the Entrance pilot’s cached leaf shape
 
 ## Verification and review
 
-Final visual captures and isolated performance verification are in progress. Desktop and touch-emulated checks are recorded separately from creator acceptance and physical-device verification.
+| Verification | Result |
+|---|---|
+| `npm test` | 301 passed on Node 24.24.0. The outdoor edge test now explicitly checks the wide west trail and the narrow Hollow and cave openings. |
+| [Production transition inventory](artwork-qa/phase3b-batch2/transition-inventory.json) and Chromium runner | All 32 allowed approach vectors, 30 directed departures and five two-way internal passages exercised. Compared arrivals, both locked gates and the pre-rescue confrontation against the actual field. |
+| `check-woodland-phase1.py` and `check-playtest2-phase2.py` | Passed interaction and dialogue, cottage routes, woodland transitions, reward and harvest interactions, edition isolation, save/import/export/reload, desktop keyboard and pointer, touch and simulated controller checks. |
+| `check-woodland-phase3.py` | Passed slopes in both directions, edge/cliff collision, ranger routing and audio, the Beetle Nest, Mightstone and save/reload checks. |
+| `check-woodland-phase4.py` and `check-battle-suspension.py` | Passed cave route and purification, shrine and music states, old cave save import, boss defeat and victory, return to the bedroom, interruption/restart, and IndexedDB suspension with single-use resume. |
+| [Browser baseline comparison](artwork-qa/phase3b-batch2/browser-checks.json) | The candidate matched main’s geometry and NPC placements in all 12 maps, and six original Willowbrook field renders matched pixel for pixel. Six candidate field renders stayed identical through purification with the moving cast omitted. Normal current moved and Reduced Motion held the same field still. All 14 Chapter 1 illustrations loaded without monitored browser or HTTP errors. |
+| Steady-state rendering | Chromium 143.0.7499.0 sampled 90 callbacks per layout and build at the village brook and Entrance. Median was 16.7 ms and p95 was 16.7–16.8 ms on main and candidate in desktop and 844 × 390 touch emulation. The sample covers settled callback cadence, with physical-device frame pacing and memory still open. |
+
+To reproduce, use the same repository main commit and serve the two worktrees on separate origins. Run `node tools/chapter1-transition-inventory.mjs`, then `CHROMIUM=/path/to/chromium python tools/check-phase3b-batch2.py --output /tmp/paw-quest-batch2` against each origin. The candidate runner also accepts `--compare-baseline http://127.0.0.1:8081` for the frozen-field comparisons and cadence sample. The [review index](artwork-qa/phase3b-batch2/README.md) distinguishes the production screenshots from the standalone artwork.
+
+Creator acceptance and physical landscape review remain pending. The browser checks use emulated touch and a simulated standard controller.
 
 The next release-critical priority is physical landscape review of the exits, shoreline, furniture aisles and reload flow. If those pass, a later batch can refine camp and workshop props, structural cave ledges and other local edge dressing. Character and portrait changes, wildlife, alternative protagonists, voice acting and Chapter 2 remain deferred.

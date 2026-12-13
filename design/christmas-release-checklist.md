@@ -31,15 +31,15 @@ Release target is a polished, reliable Chapter 1 for the intended recipient. Use
 
 Keep these audit proposals subject to creator approval and the release cutoff.
 
-- [ ] Refine Willowbrook’s shore and water treatment and illustrate the canoe in its existing docked footprint.
-- [ ] Bring the kitchen counter, table and cottage desk into proportion with characters. Check the cottage bookshelf and book sizes.
+- [x] Implement the shared shoreline contour, current and illustrated canoe at the existing berth. [Batch 2 shore comparison](artwork-qa/phase3b-batch2/shoreline.webp)
+- [x] Implement the lower counter, table, cottage desk and refitted bookshelf. [Batch 2 cottage comparison](artwork-qa/phase3b-batch2/cottages.webp)
 - [ ] Compare consistent portrait framing with existing assets at dialogue and party-menu sizes. Review brightness and the Determined expression in context before deciding on individual revisions.
 
 [Visual audit and technical specifications](visual-audit/README.md)
 
 ## Optional if time permits
 
-- [ ] Reuse an approved rock or surface treatment for a small cave-mouth or ledge refinement after the essential environmental work passes review.
+- [ ] Review the structural cave ledges for selective surface refinement once the Batch 2 cave aperture has been reviewed.
 - [ ] Preview a modest outline adjustment on a few of Lyra’s overworld poses. Consider integration only with approval and time to check all affected directions at play scale.
 
 [Phase 3B optional proposals](visual-audit/phase3b-plan.md)

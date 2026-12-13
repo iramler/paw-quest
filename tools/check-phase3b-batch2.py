@@ -169,7 +169,11 @@ def compare_builds(browser, baseline, output, errors):
         original = first['original_edition'](browser,support['launch'],errors)
         old_edition = browser.new_page(viewport=first['DESKTOP'], reduced_motion='reduce')
         monitor(old_edition, errors)
+        # The default original playtest party starts at home. Seed an
+        # explicit village-center pose so the original comparisons cover
+        # distinct environments in addition to the two legacy cave states.
         for label,pose in (
+            ('village',['village',29,16,'up']),
             ('brook-and-canoe',['village',15,27,'left']),
             ('lyra-home',['home',7,4,'down']),
             ('elder-cottage',['elder',6,4,'up']),
@@ -179,11 +183,14 @@ def compare_builds(browser, baseline, output, errors):
             support['fixture'](old_edition,support['ORIGINAL'],'original',pose)
             support['launch'](old_edition,'/willowbrook/')
             support['btn'](old_edition,'Continue').click()
+            saved=support['storage'](old_edition,support['ORIGINAL'])['game']
+            assert [saved['mapId'],saved['x'],saved['y']]==pose[:3],(label,saved['mapId'])
             original[label]=first['field_digests'](old_edition,support['ORIGINAL'],redesigned=False)[0]
         old_edition.close()
         results[build] = dict(lighting=lighting, frames=frames, artwork=sorted(requested),
                               original=original, brook_current=animation)
     assert geometry['main']==geometry['candidate']
+    assert len(set(results['main']['original'].values()))==6,results['main']['original']
     assert results['main']['original']==results['candidate']['original']
     assert len(results['main']['artwork']) == 9 and len(results['candidate']['artwork']) == 14
     assert not errors, errors
