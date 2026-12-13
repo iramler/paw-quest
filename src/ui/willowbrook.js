@@ -100,7 +100,7 @@ const battleStore=createBattleContinuationStore(()=>window.indexedDB,saveKey('ba
 const activeMaps={...maps};
 const playtime=createPlaytimeClock();
 let gameSuspended=false, restoringBattle=false, playtimeDisplay, storyTransition;
-let endingSession=false, importedCompletedSave, regionalMap;
+let endingSession=false, importedEndingEligible=false, regionalMap;
 let partyDetail, state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
 let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences(),...encounterPreferences()};
 function changePreferences(patch) {
@@ -354,7 +354,7 @@ function title({focusEnding=false}={}) {
   },actions);
   button('Load',()=>slots(false,true),actions);
   button('Accessibility',()=>preferencesPanel(true),actions);
-  if(edition&&(importedCompletedSave||['auto',1,2,3].some(slot=>stored(slot)?.finale==='complete'))){
+  if(edition&&(importedEndingEligible||['auto',1,2,3].some(slot=>stored(slot)?.finale==='complete'))){
     const replay=button('View Ending',()=>showChapterEnding(true),actions);
     if(focusEnding)replay.focus({preventScroll:true});
   }
@@ -462,7 +462,7 @@ function slots(writing,fromTitle=false,returnToEnding) {
         if(!devMode&&JSON.parse(raw).development)throw Error('This save belongs to Playtest tools.');
         recentBattle=null;
         const imported=parseSave(raw,data,saveOptions);
-        if(edition&&imported.finale==='complete')importedCompletedSave=imported;
+        if(edition&&imported.finale==='complete')importedEndingEligible=true;
         loadGame(imported);
         inform('Save imported.');
       } catch (error) {inform(error.message);}

@@ -268,7 +268,14 @@ def continuous(browser, route, inspect_dialogue=None, battle_checkpoint=None):
             assert [hero["id"] for hero in state["party"]] == ["lyra","halo","angel"]
             if redesigned:
                 page.keyboard.press("ArrowLeft")
-                page.wait_for_function("(key)=>JSON.parse(localStorage.getItem(key)).game.x === 1", arg=key)
+                # Ordinary room steps do not autosave. Verify the live
+                # moved position through the same manual interface as players.
+                expect(page.locator("#prompt")).to_be_hidden()
+                page.locator("#menu").click()
+                page.get_by_role("button", name="Save", exact=True).click()
+                page.get_by_role("button", name="Save to Slot 2", exact=True).click()
+                moved = page.evaluate("JSON.parse(localStorage.getItem('paw-quest.chapter1.save.2')).game")
+                assert (moved["mapId"], moved["x"], moved["y"], moved["finale"]) == ("home", 1, 3, "complete")
     assert not errors, errors
     assert tested_party and captured_story and captured_angel
     if not redesigned:

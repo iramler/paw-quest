@@ -146,14 +146,19 @@ def wide_lane(page, touch=False):
 def desktop(page):
     launch(page, '/chapter1/')
     expect(btn(page, 'View Ending')).to_have_count(0)
+    page.evaluate('key=>localStorage.setItem(key,JSON.stringify({game:{finale:"complete"}}))',
+                  NORMAL.removesuffix('auto') + '3')
+    launch(page, '/chapter1/')
+    expect(btn(page, 'View Ending')).to_have_count(0)
     wide_lane(page)
     enter(page, 'escort', ['elder', 3, 5, 'up'], reducedMotion=True)
     map_viewer(page, 'desktop')
-    enter(page, 'purified', ['home', 2, 3, 'up'], {'finale': 'bedtime'}, musicMuted=False, musicVolume=35)
+    enter(page, 'purified', ['home', 2, 3, 'up'], {'finale': 'bedtime'}, musicMuted=False, musicVolume=35, effectsMuted=False)
     completed = bedtime(page, 'desktop-ending')
     page.wait_for_function("""performance.getEntriesByType('resource').some(
       entry=>entry.name.endsWith('/paws_of_triumph.mp3'))""", timeout=15000)
     page.wait_for_function('endingGain && Math.abs(endingGain.value - .35) < .001')
+    assert page.evaluate('effectStarts') >= 2
     pad(page, 13)
     expect(btn(page, 'Save Game')).to_be_focused()
     shot(page, 'controller-focus')

@@ -135,8 +135,7 @@ function door(destination){
   const exit=maps[state.mapId].doors.find(candidate=>candidate.map===destination);
   go(exit.x,exit.y,destination);
 }
-pages();
-if(edition){
+function redesignedRoute(){
   // Use ordinary authored difficulty, routes, encounters, dialogue, recovery
   // and scripted movement from the first frame of a real Chapter 1 New Game.
   const go=goRedesigned;
@@ -179,48 +178,54 @@ if(edition){
   exitElder();enterHome();
   speak(4,3,'down','father');
   speak(2,3,'up','bed',dialogue=>dialogue.choice==='bedtime'?1:0);
-}else{
-door('village');
-door('elder');
-go(6,3);facing('up');interactAt('elder');
-door('village');
-go(23,22);facing('right');interactAt('hazel');
-go(23,24);facing('right');interactAt('bush');
-door('elder');
-go(6,3);facing('up');interactAt('elder',1);
-door('village');
-go(45,14);
-if(!state.opening.buckCleared)throw Error('Buck did not prompt at the departure approach');
-go(46,14,'lower');
-door('middle');
-door('upper');
-go(40,8);facing('up');interactAt('trail_spring');
-door('foothills');
-door('cave_outer');
-door('cave_central');
-if(process.argv.includes('--treasure')){
-  door('cave_treasure_room');
-  go(7,4);facing('right');interactAt('cave_treasure');
+}
+
+function legacyRoute(){
+  door('village');
+  door('elder');
+  go(6,3);facing('up');interactAt('elder');
+  door('village');
+  go(23,22);facing('right');interactAt('hazel');
+  go(23,24);facing('right');interactAt('bush');
+  door('elder');
+  go(6,3);facing('up');interactAt('elder',1);
+  door('village');
+  go(45,14);
+  if(!state.opening.buckCleared)throw Error('Buck did not prompt at the departure approach');
+  go(46,14,'lower');
+  door('middle');
+  door('upper');
+  go(40,8);facing('up');interactAt('trail_spring');
+  door('foothills');
+  door('cave_outer');
   door('cave_central');
+  if(process.argv.includes('--treasure')){
+    door('cave_treasure_room');
+    go(7,4);facing('right');interactAt('cave_treasure');
+    door('cave_central');
+  }
+  door('cave_deep');
+  door('cave_recovery');
+  go(7,8);facing('up');interactAt('cave_spring');
+  door('gaunt_room');
+  go(11,8);facing('right');interactAt('gaunt_confrontation');
+  if(!state.startGaunt)throw new Error('Missing confrontation');
+  delete state.startGaunt;
+  fight(data.encounters.gaunt,undefined,true);
+  if(state.finale!=='escort')throw new Error('Expected a successful boss route');
+  for(const destination of ['cave_recovery','cave_deep','cave_central','cave_outer','foothills','upper','middle','lower','village','elder'])door(destination);
+  go(6,3);facing('up');interactAt('elder');
+  if(state.finale!=='homecoming')throw new Error('Elder report must lead home');
+  door('village');
+  door('home');
+  go(4,5);facing('up');interactAt('father');
+  if(state.finale!=='bedtime')throw new Error('Parents must prepare bedtime');
+  go(2,3);facing('up');interactAt('bed',dialogue=>dialogue.choice==='bedtime'?1:0);
 }
-door('cave_deep');
-door('cave_recovery');
-go(7,8);facing('up');interactAt('cave_spring');
-door('gaunt_room');
-go(11,8);facing('right');interactAt('gaunt_confrontation');
-if(!state.startGaunt)throw new Error('Missing confrontation');
-delete state.startGaunt;
-fight(data.encounters.gaunt,undefined,true);
-if(state.finale!=='escort')throw new Error('Expected a successful boss route');
-for(const destination of ['cave_recovery','cave_deep','cave_central','cave_outer','foothills','upper','middle','lower','village','elder'])door(destination);
-go(6,3);facing('up');interactAt('elder');
-if(state.finale!=='homecoming')throw new Error('Elder report must lead home');
-door('village');
-door('home');
-go(4,5);facing('up');interactAt('father');
-if(state.finale!=='bedtime')throw new Error('Parents must prepare bedtime');
-go(2,3);facing('up');interactAt('bed',dialogue=>dialogue.choice==='bedtime'?1:0);
-}
+
+pages();
+if(edition)redesignedRoute();
+else legacyRoute();
 if(state.finale!=='complete'||!fieldTested||!edition&&!radiantTested)throw new Error('Route omitted required coverage');
 add('complete',{party:state.party.map(({id,hp,mp,level,xp})=>({id,hp,mp,level,xp}))});
 console.log(JSON.stringify({seed,script,...(edition?{redesigned:true}:{})}));
