@@ -162,6 +162,12 @@ test('only real outdoor connections extend trail paint past the edge',()=>{
       assert.equal(map.mainTrail[y][x],false);
     }
   }
+  const lanes=(id,x,y)=>boundaryTrailSegments(maps[id]).find(link=>link.x===x&&link.y===y).lanes;
+  assert.deepEqual(lanes('woodland_entrance',0,17),[0,-1,1]);
+  assert.equal(lanes('woodland_entrance',47,12).length,4);
+  assert.deepEqual(lanes('ranger_encampment',13,23),[0,-1,1]);
+  assert.deepEqual(lanes('hidden_hollow',11,0),[0]);
+  assert.deepEqual(lanes('rocky_foothills',37,28),[0]);
   assert.deepEqual(maps.woodland_entrance.trailApproachPaint,[[44,30],[45,30],[46,30]]);
 });
 

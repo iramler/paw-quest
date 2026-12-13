@@ -10,7 +10,8 @@ Batch 1 targets redesigned Chapter 1 for Christmas 2026. Base is main commit `52
 - [x] Polish Woodland Entrance as a bounded pilot.
 - [x] Capture matched browser comparisons and record verification results.
 - [x] Prepare the candidate branch and evidence for one pull request to main.
-- [ ] Creator acceptance and physical-device verification.
+- [x] Creator accepted the Batch 1 artwork.
+- [ ] Physical-device verification.
 
 ## Production artwork
 
@@ -58,4 +59,4 @@ The [visual review index](artwork-qa/phase3b-batch1/README.md) includes matched 
 
 The [browser check results](artwork-qa/phase3b-batch1/browser-checks.json) include the field digests and cadence samples. To reproduce the comparisons, serve the exact main baseline and the candidate on separate local origins, then run `CHROMIUM=/path/to/chromium python tools/check-phase3b-batch1.py --baseline http://127.0.0.1:8081 --candidate http://127.0.0.1:8080 --output /tmp/paw-quest-batch1`.
 
-Creator sign-off and verification on the intended physical landscape device remain pending. Review the obstacle silhouettes, discoverability of the rewards and berries, and continuity of natural light when revisiting the regions. Batch 2 remains available for Willowbrook shoreline and canoe art, furniture scale, portrait presentation and any selective environmental work approved after this pilot. Wildlife, wider sprite changes, battle animation expansion and Chapter 2 remain deferred.
+The creator accepted the Batch 1 artwork after reviewing the screenshots. Physical landscape device verification remains pending. Review the obstacle silhouettes, discoverability of the rewards and berries, and continuity of natural light when revisiting the regions. Shoreline, canoe and furniture work continues in [Batch 2](phase3b-batch2-implementation.md). Portrait presentation remains a separate proposal. Wildlife, wider sprite changes, battle animation expansion and Chapter 2 remain deferred.

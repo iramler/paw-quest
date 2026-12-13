@@ -1,6 +1,6 @@
 # Chapter 1 — Christmas 2026 release checklist
 
-Release target is a polished, reliable Chapter 1 for the intended recipient. Use the redesigned `/chapter1/` build as the release candidate and keep the original `/willowbrook/` edition available. Track playtest results from [PT2-078 onward](playthrough2-testing-log.md#continue-at-pt2-078).
+Release target is a polished, reliable Chapter 1 for the intended recipient. Use the redesigned `/chapter1/` build as the release candidate and keep the original `/willowbrook/` edition available. Track playtest results from [PT2-078 onward](playthrough2-testing-log.md#continue-at-pt2-079).
 
 ## Completed
 
@@ -15,7 +15,9 @@ Release target is a polished, reliable Chapter 1 for the intended recipient. Use
 
 - [ ] Finish the second full playthrough from its current point. Record the ending and log any new findings. Record the build used and retest affected portions against the release candidate. [Second playthrough log](playthrough2-testing-log.md)
 - [ ] Resolve and reproduce the fix for all open progression blockers, save-loss bugs and high-priority release bugs before marking them closed.
-- [ ] Review essential Phase 3B Batch 1 in the candidate. The illustrated rock family, Spiritstone and Mightstone, berry states, Woodland Entrance pilot and natural regional lighting are implemented. Creator acceptance and physical-phone verification remain open. Use the matched production screenshots to review the approach, then check discovery, trail and obstacle readability, and loading on the intended device. [Batch 1 implementation and evidence](phase3b-batch1-implementation.md)
+- [x] Creator reviewed and accepted Batch 1 artwork. [Batch 1 implementation and evidence](phase3b-batch1-implementation.md)
+- [ ] Review and accept Batch 2’s transition fixes in the release candidate. Check broad trails at the edge, locked and unlocked gates, cottage sills, and unobstructed routes on the target device. [Transition audit](artwork-qa/phase3b-batch2/transitions.md)
+- [ ] Review the integrated Batch 2 brook, canoe, furniture and understory on the intended landscape device. Confirm normal and reduced motion, unobstructed aisles, and readable shoreline boundaries. [Batch 2 visual evidence](artwork-qa/phase3b-batch2/README.md)
 - [ ] Verify the required story route from a clean New Game through camp, cave, return to town, bedtime, and reloading **Chapter 1 Complete**. Exercise the lesson accept/skip, practice accept/skip and a defeat/recovery route in targeted passes. Confirm optional detours and repeat dialogue leave the main objective reachable. [Chapter progression](chapter-1.md)
 - [ ] Review combat pacing and boss readiness on Normal along representative direct and exploratory routes. Check encounter frequency, progression, recovery, optional miniboss difficulty and escapes, Gaunt’s fight and retry. Spot-check Easy and Hard and capture any release-impacting issues. [Combat and progression](combat-and-progression.md)
 - [ ] Check new and representative older saves, including the current playthrough save if available. Verify manual slots, autosave, JSON export/import, checkpoint reload, scripted progression states, battle suspend and single-use resume across browser restart, and isolation between editions. [Save and suspension design](battle-suspension.md)
@@ -29,15 +31,15 @@ Release target is a polished, reliable Chapter 1 for the intended recipient. Use
 
 Keep these audit proposals subject to creator approval and the release cutoff.
 
-- [ ] Refine Willowbrook’s shore and water treatment and illustrate the canoe in its existing docked footprint.
-- [ ] Bring the kitchen counter, table and cottage desk into proportion with characters. Check the cottage bookshelf and book sizes.
+- [x] Implement the shared shoreline contour, current and illustrated canoe at the existing berth. [Batch 2 shore comparison](artwork-qa/phase3b-batch2/shoreline.webp)
+- [x] Implement the lower counter, table, cottage desk and refitted bookshelf. [Batch 2 cottage comparison](artwork-qa/phase3b-batch2/cottages.webp)
 - [ ] Compare consistent portrait framing with existing assets at dialogue and party-menu sizes. Review brightness and the Determined expression in context before deciding on individual revisions.
 
 [Visual audit and technical specifications](visual-audit/README.md)
 
 ## Optional if time permits
 
-- [ ] Reuse an approved rock or surface treatment for a small cave-mouth or ledge refinement after the essential environmental work passes review.
+- [ ] Review the structural cave ledges for selective surface refinement once the Batch 2 cave aperture has been reviewed.
 - [ ] Preview a modest outline adjustment on a few of Lyra’s overworld poses. Consider integration only with approval and time to check all affected directions at play scale.
 
 [Phase 3B optional proposals](visual-audit/phase3b-plan.md)

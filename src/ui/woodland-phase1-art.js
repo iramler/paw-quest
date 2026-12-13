@@ -3,7 +3,7 @@ import {drawElevationGround} from './elevation-art.js';
 import {springAppearance} from '../engine/woodland.js';
 import {eligibleEventVariant} from '../engine/proximity-events.js';
 import {scriptedStep} from '../engine/scripted-movement.js';
-import {entranceId} from '../data/woodland-phase1.js';
+import {entranceId,gatheringId,hollowId} from '../data/woodland-phase1.js';
 import {drawModeDWoodlandSurface} from './mode-d-ground.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
@@ -14,17 +14,39 @@ export function boundaryTrailSegments(map) {
     if(!isTrail(map.terrain[y]?.[x]))return [];
     const dx=x===0?-1:x===width-1?1:0;
     const dy=y===0?-1:y===height-1?1:0;
-    return dx||dy?[{x,y,dx,dy}]:[];
+    if(!dx&&!dy)return [];
+    // The transition occupies one tile. Continue each neighboring lane of
+    // a broad approach through the field edge using the inboard dirt band.
+    // A side trail that turns into the approach contributes no extra lane.
+    const lanes=[0];
+    for(const side of [-1,1]){
+      for(let offset=side;Math.abs(offset)<=2;offset+=side){
+        const lx=x-dy*offset,ly=y+dx*offset;
+        const near={x:lx-dx,y:ly-dy}, far={x:lx-2*dx,y:ly-2*dy};
+        if(map.terrain[near.y]?.[near.x]!=='p'||map.terrain[far.y]?.[far.x]!=='p'||
+          !elevationEdge(map,far,near))break;
+        lanes.push(offset);
+      }
+    }
+    return [{x,y,dx,dy,lanes}];
   });
 }
 const paths=[[1,0],[0,1]];
-const understoryFerns=[
+const diagonals=[[1,1],[-1,1]];
+const entranceFerns=[
   [4,15.30,.78],[2,21.16,1.06],[5,20.02,.74],[8,21.00,1.17],
   [13,15.10,1.06],[14,8.13,.81],[18,3.28,1.10],[20,11.10,.96],
   [26,10.20,1.10],[28,21.31,.83],[30,23.10,1.15],[35,16.30,.76],
   [34,22.21,.95],[37,22.12,1.02],[40,18.30,1.10],[44,17.15,.86],
   [43,23.10,1.16],[42,30.12,1.07],
 ];
+const gatheringFerns=[[18,7.15,.78],[34,8.10,.93],[36,11.15,.73],[38,11.26,1.04],
+  [32,16.16,.83],[33,16.23,1.05],[25,18.14,.87]];
+const hollowFerns=[[9,8.21,.85],[10,8.12,1.08],[14,8.22,.91],[5,9.19,.96],
+  [16,9.15,1.05],[18,11.29,.85]];
+const understoryByMap={
+  [entranceId]:entranceFerns,[gatheringId]:gatheringFerns,[hollowId]:hollowFerns,
+};
 const groundCache=new WeakMap(), dryGroundCache=new WeakMap();
 
 function ellipse(ctx,x,y,w,h,color,rotation=0) {
@@ -68,7 +90,7 @@ function drawRock(ctx,image,cx,base,width,height){
 }
 
 // The Entrance pilot uses the same wall and trail masks as the base field.
-function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
+function paintEntranceLight(ctx,terrain,tile){
   const grass=traceEdges(terrain,tile,kind=>'ogX'.includes(kind));
   ctx.save();
   ctx.clip(grass.fill);
@@ -82,6 +104,9 @@ function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
     ctx.fillRect(px-rad,py-rad,rad*2,rad*2);
   }
   ctx.restore();
+}
+
+function paintForestUnderstory(ctx,terrain,tile,forest,fern,placements){
   ctx.save();
   ctx.clip(forest.fill);
   stroke(ctx,forest.edge,'#54794b42',tile*1.04);
@@ -105,7 +130,7 @@ function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
     }
   }
   ctx.globalAlpha=.65;
-  for(const [x,y,size] of understoryFerns){
+  for(const [x,y,size] of placements){
     if(terrain[Math.floor(y)]?.[x]==='#'){
       drawIllustration(ctx,fern,(x+.52)*tile,(y+.74)*tile,tile*size,tile*.75*size);
     }
@@ -113,7 +138,8 @@ function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
   ctx.restore();
 }
 
-function paintGround(ground,map,tile,dry,entrance,images) {
+function paintGround(ground,map,tile,dry,mapId,images) {
+  const entrance=mapId===entranceId,plants=understoryByMap[mapId];
   const {terrain}=map;
   const width=terrain[0].length*tile,height=terrain.length*tile;
   drawModeDWoodlandSurface(ground,terrain,tile,entrance?'entrance':map.elevations?'rocky':'forest');
@@ -124,7 +150,8 @@ function paintGround(ground,map,tile,dry,entrance,images) {
   ground.fillStyle=shade;
   ground.fill(forest.fill);
   stroke(ground,forest.edge,entrance?'#6486499e':'#4a7549',tile*.35);
-  if(entrance)paintEntranceUnderstory(ground,terrain,tile,forest,images.fern);
+  if(entrance)paintEntranceLight(ground,terrain,tile);
+  if(plants)paintForestUnderstory(ground,terrain,tile,forest,images.fern,plants);
 
   const trail=new Path2D();
   const approach=new Set((map.trailApproachPaint??[]).map(([x,y])=>x+','+y));
@@ -138,13 +165,39 @@ function paintGround(ground,map,tile,dry,entrance,images) {
       trail.moveTo(cx,cy);trail.lineTo(cx+dx*tile,cy+dy*tile);
     }
   }
-  for(const {x,y,dx,dy} of boundaryTrailSegments(map)){
-    trail.moveTo((x+.5)*tile,(y+.5)*tile);
-    trail.lineTo((x+.5+dx)*tile,(y+.5+dy)*tile);
+  // Draw short diagonal joins where two authored dirt patches touch across
+  // walkable grass. Water, rock edges and ramps retain their own profiles.
+  if(!map.elevations){
+    const dirtAt=(x,y)=>{
+      const kind=terrain[y]?.[x];
+      return kind==='p'||kind==='s'&&map.secondaryTrails;
+    };
+    for(const [y,row] of terrain.entries())for(const x of Array.from(row).keys()){
+      if(!dirtAt(x,y))continue;
+      for(const [dx,dy] of diagonals){
+        if(!dirtAt(x+dx,y+dy)||!['.','g'].includes(map.tiles[y]?.[x+dx])||
+          !['.','g'].includes(map.tiles[y+dy]?.[x])||trailAt(x+dx,y)||trailAt(x,y+dy))continue;
+        trail.moveTo((x+.5)*tile,(y+.5)*tile);
+        trail.lineTo((x+.5+dx)*tile,(y+.5+dy)*tile);
+      }
+    }
   }
-  stroke(ground,trail,entrance?'#9fa861':'#94a25e',tile*1.22);
-  stroke(ground,trail,entrance?'#bea66f':'#bca775',tile*1.08);
-  stroke(ground,trail,entrance?'#d9bf87':'#d3bb86',tile*.97);
+  const extensions=boundaryTrailSegments(map).map(({x,y,dx,dy,lanes})=>{
+    const low=Math.min(...lanes),high=Math.max(...lanes),center=(low+high)/2;
+    const cx=x+.5-dy*center,cy=y+.5+dx*center;
+    const path=new Path2D();
+    path.moveTo((cx-dx)*tile,(cy-dy)*tile);
+    path.lineTo((cx+dx)*tile,(cy+dy)*tile);
+    return {path,span:high-low};
+  });
+  for(const [color,width] of [
+    [entrance?'#9fa861':'#94a25e',1.22],
+    [entrance?'#bea66f':'#bca775',1.08],
+    [entrance?'#d9bf87':'#d3bb86',.97],
+  ]){
+    stroke(ground,trail,color,tile*width);
+    for(const {path,span} of extensions)stroke(ground,path,color,tile*(width+span));
+  }
 
   const river=traceEdges(terrain,tile,kind=>kind==='~'||kind==='b'||kind==='='||kind==='s'&&!map.secondaryTrails);
   const water=ground.createLinearGradient(0,0,width,height);
@@ -165,7 +218,7 @@ function paintGround(ground,map,tile,dry,entrance,images) {
       ellipse(ground,cx-offset,cy+tile*.20,tile*.08,tile*.025,'#9f81414d');
       ellipse(ground,cx+tile*.16,cy+offset,tile*.06,tile*.026,'#f2dd9c88');
     }
-    if(!entrance&&kind==='#'&&seed%3===0){
+    if(!plants&&kind==='#'&&seed%3===0){
       ellipse(ground,cx+tile*.06,cy-tile*.08,tile*.48,tile*.30,'#50804a70');
       ellipse(ground,cx-tile*.21,cy+tile*.18,tile*.46,tile*.30,'#294e3b44');
     }
@@ -226,7 +279,7 @@ export function drawWoodlandGround(ctx,map,state,tile,now,reduced,images) {
     canvas.height=map.tiles.length*tile*density;
     const ground=canvas.getContext('2d');
     ground.scale(density,density);
-    paintGround(ground,map,tile,dry,state.mapId===entranceId,images);
+    paintGround(ground,map,tile,dry,state.mapId,images);
     cache.set(map.terrain,canvas);
   }
   ctx.drawImage(canvas,0,0,canvas.width/2,canvas.height/2);
@@ -243,8 +296,11 @@ const decorations=new WeakMap();
 export function woodlandDecorations(map) {
   if(decorations.has(map.terrain))return decorations.get(map.terrain);
   const props=[];
+  const exitShoulders=new Set(boundaryTrailSegments(map).flatMap(({x,y,dx,dy,lanes})=>
+    lanes.map(lane=>[x-dy*lane,y+dx*lane].join(','))));
   for(const [y,row] of map.terrain.entries())for(const [x,kind] of Array.from(row).entries()){
-    if(kind!=='#'||key(x,y)%3!==0||!'.g'.includes(map.tiles[y+1]?.[x]??'#'))continue;
+    if(kind!=='#'||key(x,y)%3!==0||exitShoulders.has(x+','+y)||
+      !'.g'.includes(map.tiles[y+1]?.[x]??'#'))continue;
     const w=1.6+(key(x,y)%3)*.18;
     const art=map.elevations&&key(x,y)%4!==0?'gray-boulder':'oak';
     props.push({art,x:x+(1-w)/2,y:y-1.25,w,h:2.11,depth:y+.85,ground:[x,y]});
@@ -517,9 +573,15 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile,images) {
       .some(line=>line[2]==='upgrade:mightstone:dissolve');
     if(!spent)drawIllustration(ctx,images.mightstone,cx,cy+tile*.21,tile*.76,tile*.72);
   } else if(point.kind==='cave-gate'){
-    ellipse(ctx,cx+tile*.44,cy,tile*.46,tile*1.10,'#796b57');
-    ellipse(ctx,cx+tile*.50,cy,tile*.32,tile*.76,'#35312e');
-    ellipse(ctx,cx+tile*.54,cy,tile*.22,tile*.52,'#242525');
+    drawPanel(ctx,[[cx-tile*.23,cy+tile*.66],[cx-tile*.26,cy-tile*.21],
+      [cx-tile*.12,cy-tile*.67],[cx+tile*.18,cy-tile*.91],[cx+tile*.51,cy-tile*.83],
+      [cx+tile*.51,cy+tile*.74]],'#6e6455');
+    drawPanel(ctx,[[cx-tile*.21,cy-tile*.23],[cx-tile*.09,cy-tile*.61],
+      [cx+tile*.19,cy-tile*.84],[cx+tile*.50,cy-tile*.76],
+      [cx+tile*.46,cy-tile*.52],[cx+tile*.16,cy-tile*.59]],'#9a8a70');
+    ellipse(ctx,cx+tile*.29,cy+tile*.02,tile*.37,tile*.63,'#3b3731');
+    ellipse(ctx,cx+tile*.37,cy+tile*.055,tile*.27,tile*.52,'#22282a');
+    ellipse(ctx,cx+tile*.15,cy+tile*.66,tile*.40,tile*.10,'#333b315e');
   } else if(point.kind==='boundary'){
     ctx.fillStyle='#5f4c35';
     ctx.fillRect(cx-tile*.29,cy-tile*.30,tile*.58,tile*.25);

@@ -1,10 +1,10 @@
 # Phase 3B production plan
 
-[Batch 1 was approved on December 13](../phase3b-batch1-implementation.md). Its scope is the illustrated rock and boulder family, Spiritstone and Mightstone, berry bush states, Woodland Entrance pilot and fixed natural atmosphere throughout redesigned Chapter 1. Each region keeps its own terrain palette and natural light through purification. Character art, monster art, localized magical effects, narrative and audio still carry corruption. Subsequent entries remain proposals for creator review.
+[Batch 1 was approved on December 13](../phase3b-batch1-implementation.md). Its scope is the illustrated rock and boulder family, Spiritstone and Mightstone, berry bush states, Woodland Entrance pilot and fixed natural atmosphere throughout redesigned Chapter 1. Each region keeps its own terrain palette and natural light through purification. Character art, monster art, localized magical effects, narrative and audio still carry corruption. The creator accepted the Batch 1 artwork.
 
 [Technical replacement manifest](replacement-manifest.csv) · [Visual progression](visual-direction.md) · [Rendering and test recommendations](rendering-audit.md)
 
-Every line below is a proposal for the artwork workshop. Confirm the order, selected art references, and release cutoff with the project owner. Scope shared renderer or art changes to Chapter 1 by default and ask before rolling any into the original edition.
+[Batch 2](../phase3b-batch2-implementation.md) prioritizes the complete transition inventory and the broad woodland exits. It also integrates natural banks, a cedar canoe and selective cottage furniture revisions, with complementary understory in Hidden Hollow and Gathering Grounds. The creator’s review and physical-device check remain open. The table retains earlier planning context and future proposals.
 
 | Priority | Proposed batch | Why and dependencies |
 | --- | --- | --- |
@@ -26,4 +26,4 @@ Every line below is a proposal for the artwork workshop. Confirm the order, sele
 4. Review the Christmas cutoff after the essential set. Pick the smallest coherent next batch, with both editions playable. Validate exact state/ID retention and no visual interference with targeting or movement.
 5. Add new second-playthrough observations with their observation ID, location, comparable screenshot and family ID. Re-rank the consequence and effort before adding a replacement. Keep Phase 2 approvals intact unless new evidence identifies a specific visual regression.
 
-The shortest substantial pass is the shared rock family, clearer berries and stones, plus a foliage/ground palette pilot. It reaches much of the woodland while keeping the well, trees, cottages, spring, trail network, key cave lights, characters and monsters as visual anchors.
+For a potential Batch 3, address any reproducible release-critical issues from physical testing first. Terrain edge dressing, tent and workshop materials, and furniture props beyond the Batch 2 replacements are optional polish. Portrait presentation and sprite-specific changes require separate creator approval.

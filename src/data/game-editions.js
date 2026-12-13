@@ -1,4 +1,4 @@
-import {buckPracticeId,buckPracticeOpponent,redesignedCottage,redesignedVillage} from './willowbrook-remediation.js';
+import {buckPracticeId,buckPracticeOpponent,redesignedCottage,redesignedHome,redesignedVillage} from './willowbrook-remediation.js';
 import {chapter1Monsters} from './chapter1-monsters.js';
 import {maps} from './willowbrook.js';
 import {redesignedCaveId} from './gaunt-cave.js';
@@ -6,7 +6,7 @@ import {redesignedCave} from './gaunt-cave-redesign.js';
 import {beetleGuard,boarGuard,phaseOneMaps,rockyFoothillsId,woodlandEdition} from './woodland-phase1.js';
 
 const redesignedMaps={
-  home:maps.home,
+  home:redesignedHome(maps.home),
   elder:redesignedCottage(maps.elder),
   village:redesignedVillage(maps.village),
   ...phaseOneMaps,
