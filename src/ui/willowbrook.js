@@ -1336,7 +1336,8 @@ function handleKey(event) {
     if (k==='z'||k==='Enter') {event.preventDefault();if(!event.repeat)padMenu('confirm');return;}
   }
   if (event.target.matches('select,input') && !['Escape','Tab'].includes(k)) return;
-  if(edition&&(['party-detail','journal','regional-map','ending-replay'].includes(scene)||endingSession)&&(controls[k]||k==='z')){
+  const mapConfirm=scene==='regional-map'&&k==='Enter';
+  if(edition&&(['party-detail','journal','regional-map','ending-replay'].includes(scene)||endingSession)&&(controls[k]||k==='z'||mapConfirm)){
     event.preventDefault();
     if(k!=='z'||!event.repeat)padMenu(controls[k]??'confirm');
     return;

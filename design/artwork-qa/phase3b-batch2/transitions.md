@@ -50,3 +50,7 @@ The review checked the field edge, trail and threshold continuity, nearby scener
 | Inner Cavern ↔ Entrance Cavern | 4 | The main cavern passage maintains a wide floor and gradual falloff from the cave entrance. | Passed both ways. [Both sides](connections-underground.webp) | Target-device playthrough. |
 
 The cave-mouth sheet also shows both locked gates and representative actual arrival frames. All traversable map boundaries have coverage. Additional non-traversable village edges and the cosmetic porch façades provide scenery around the playable connections.
+
+## Release-completion follow-up
+
+This table records the Batch 2 visual baseline and its center-tile traversal behavior. The release-completion pass activates the intended full trail width at seven directional approaches. Its inventory includes the new lanes, their exact landing positions and the routes that retain a single entry tile. [Current functional inventory](../chapter1-release-completion/transitions.md)

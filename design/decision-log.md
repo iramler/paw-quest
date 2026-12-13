@@ -382,3 +382,12 @@ Approved for the redesigned Chapter 1 and included in Phase 3B Batch 1. Regional
 ## 2026-12-13 · Chapter 1 Batch 2 thresholds and illustration
 
 The creator accepted Batch 1’s artwork and identified a broad trail that narrows at the map edge. Batch 2 carries broad approaches through their existing boundaries and inventories the full transition network. Narrow cave and cottage openings retain their authored traversal. Willowbrook adds a shared brook contour and illustrated canoe. Cottage work concentrates on the counter, dining table, study desk and large bookshelf. The accepted natural atmosphere remains in effect. [Batch 2 work and review](phase3b-batch2-implementation.md)
+
+## Christmas release completion — 2026-12-13
+
+- Full-width functional trail connections, Whiskerpaw’s signed illustrated regional map and an illustrated Chapter 1 completion screen are release essentials for redesigned Chapter 1.
+- The ending follows the existing bedtime conclusion. The game persists completion first and presents the screen once automatically. Completed saves load into the playable world. The ending offers exploration, existing manual save slots and return to title. A completed save enables a read-only **View Ending** option on the title screen.
+- The creator will start Playthrough 3 from a fresh New Game after this work merges. Playthrough 2 results and unresolved compatibility checks remain part of the release record.
+- Christmas Chapter 1 ships Lyra only. After Playthrough 3 and defect remediation, priorities for an Expanded Playtester Release are native tap-to-walk and double-tap-to-run, Leo and optional playtester microphone recording with synchronized gameplay telemetry. Further optional environmental artwork is deferred. [Graphics and environmental layering issue #112](https://github.com/iramler/paw-quest/issues/112)
+
+[Release-completion implementation and verification](chapter1-release-completion-implementation.md)

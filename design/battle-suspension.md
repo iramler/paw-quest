@@ -53,3 +53,7 @@ The 214-test Node suite passed. Chromium verified the focused production checks,
 ### Physical-device acceptance
 
 Before Christmas release selection, verify Android Chrome and iOS Safari in landscape, including closing and reopening the browser, switching apps, and device sleep with a stored suspension. Try the confirmation and target focus with touch and a physical standard-mapped controller. Emulated input and desktop process restart cover the test suite. Physical storage retention and device sleep behavior still need hands-on verification.
+
+## Redesigned Chapter 1 completion
+
+The victory over Gaunt and the later bedtime conclusion remain distinct save boundaries. At bedtime the ordinary autosave and playtime ledger record the settled completed state. Saving from the illustrated ending uses the existing manual slots, overwrite confirmation and portable format. Continue, Load and imported completed saves resume exploration. A title replay leaves ordinary slots and the private battle continuation unchanged. [Completion flow and compatibility](chapter-1-narrative-playtime.md#illustrated-completion-and-saved-exploration)

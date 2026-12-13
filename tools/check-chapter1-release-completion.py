@@ -63,11 +63,13 @@ def pad(page, number):
     page.wait_for_timeout(100)
 
 
-def map_viewer(page, name, touch=False):
+def map_viewer(page, name, touch=False, controller=False):
     expect(page.locator('#prompt')).to_have_text('Map table')
     shot(page, name + '-desk')
     if touch:
         page.locator("#confirm").tap()
+    elif controller:
+        pad(page, 0)
     else:
         page.keyboard.press('Enter')
     assert 'A map shows the brook' in page.locator('#line').inner_text()
@@ -99,10 +101,14 @@ def map_viewer(page, name, touch=False):
     if touch:
         btn(page, 'Fit Map').tap()
         btn(page, 'Close Map').tap()
+    elif controller:
+        pad(page, 0)
+        expect(btn(page, 'Zoom In')).to_be_focused()
+        pad(page, 1)
     else:
+        page.keyboard.press('Enter')
+        expect(btn(page, 'Zoom In')).to_be_focused()
         page.keyboard.press('Escape')
-        if btn(page, 'Close Map').is_visible():
-            page.keyboard.press('Escape')
     expect(page.locator('#panel')).to_be_hidden()
     assert game(page) == position
 
@@ -210,7 +216,7 @@ def desktop(page):
     btn(page, 'No').click()
     expect(page.locator('#dialogue')).to_be_hidden()
     enter(page, 'complete', ['elder', 3, 5, 'up'], reducedMotion=True)
-    map_viewer(page, 'post-completion')
+    map_viewer(page, 'post-completion', controller=True)
     # An older, still-valid completed manual slot remains eligible even if a
     # different playthrough has since replaced autosave.
     page.evaluate('''([auto, one, two])=>{
@@ -284,6 +290,15 @@ def mobile(page):
     for name in ['Continue Exploring', 'Save Game', 'Return to Title']:
         box = btn(page, name).bounding_box()
         assert box and box['height'] >= 39, (name, box)
+    btn(page, 'Save Game').tap()
+    panel(page, 'save')
+    btn(page, 'Save to Slot 3').tap()
+    panel(page, 'chapter-complete')
+    assert storage(page, NORMAL.removesuffix('auto') + '3')['game']['finale'] == 'complete'
+    btn(page, 'Return to Title').tap()
+    panel(page, 'ending-title')
+    btn(page, 'Back').tap()
+    panel(page, 'chapter-complete')
     btn(page, 'Continue Exploring').tap()
     expect(page.locator('#panel')).to_be_hidden()
     shot(page, 'touch-continued-exploration')
