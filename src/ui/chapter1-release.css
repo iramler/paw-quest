@@ -65,8 +65,8 @@
   .chapter-ending-copy,.chapter-ending-actions{animation:none}
 }
 @container (max-width:720px){
-  .chapter-ending-copy{top:4%;width:min(58%,25rem);gap:.09em;font-size:.82em}
-  .chapter-ending-actions{width:min(51%,21rem);grid-template-columns:1fr 1fr;gap:4px;bottom:4%}
+  .chapter-ending-copy{top:4%;width:min(49%,25rem);gap:.09em;font-size:.82em}
+  .chapter-ending-actions{width:min(46%,21rem);grid-template-columns:1fr 1fr;gap:4px;bottom:4%}
   .chapter-ending-actions button:first-child{grid-column:1/-1}
   #panel .chapter-ending-actions button{font-size:.82em;min-height:34px}
 }

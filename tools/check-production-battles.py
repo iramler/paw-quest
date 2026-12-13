@@ -52,7 +52,7 @@ def round_actions(page, choices):
     action(page, "Resolve round")
 
 
-def begin(page, seed, speed=3, accelerated=True, fixture=None):
+def begin(page, seed, speed=3, accelerated=True, fixture=None, redesigned=False):
     settings = json.dumps(dict(battleSpeed=speed,enemyAnnouncements="quick",encounterIntroduction="classic" if os.environ.get("PAW_QUEST_CLASSIC") else "dynamic"))
     pace = """
       const now=performance.now.bind(performance), raf=requestAnimationFrame.bind(window);
@@ -70,7 +70,7 @@ def begin(page, seed, speed=3, accelerated=True, fixture=None):
         "list.getEntries().filter(e=>e.name.includes('.mp3')).map(e=>e.name)))"
         ".observe({type:'resource',buffered:true});"
     )
-    page.goto(BASE + "/willowbrook/" + ("?dev=1" if DYNAMIC else ""))
+    page.goto(BASE + ("/chapter1/" if redesigned else "/willowbrook/") + ("?dev=1" if DYNAMIC else ""))
     page.get_by_role("button", name="Continue" if fixture else "New Game", exact=True).click()
 
 
@@ -79,7 +79,7 @@ def drain_visible_dialogue(page):
         page.locator("#next").click()
 
 
-def check_field(page, expected_mp):
+def check_field(page, expected_mp, key=KEY):
     page.keyboard.press("Tab")
     quick_click(page.get_by_role("button", name="Abilities", exact=True))
     quick_click(page.get_by_role("button", name=re.compile("^Halo · HP")))
@@ -88,11 +88,11 @@ def check_field(page, expected_mp):
     quick_click(page.get_by_role("button", name=re.compile("^Lyra · HP")))
     expect(page.get_by_role("status").filter(has_text="3 MP spent")).to_be_visible()
     capture(page, "field-healing")
-    before = page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", KEY)
+    before = page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", key)
     assert before["party"][1]["mp"] == expected_mp
     expect(page.get_by_role("button", name=re.compile("^Lyra · HP.*already full"))).to_have_attribute("aria-disabled", "true")
     quick_click(page.get_by_role("button", name=re.compile("^Lyra · HP.*already full")))
-    assert page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", KEY) == before
+    assert page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", key) == before
     for _ in range(4):
         page.keyboard.press("Escape")
 
@@ -126,7 +126,9 @@ def continuous(browser, route, inspect_dialogue=None, battle_checkpoint=None):
         cueFrequencies.push(Math.round(this.frequency.value));return start.apply(this,args);
       };
     """)
-    begin(page, route["seed"])
+    redesigned = route.get("redesigned", False)
+    key = "paw-quest.chapter1.save.auto" if redesigned else KEY
+    begin(page, route["seed"], redesigned=redesigned)
     wait_for_music(page, "willowbrook_a_place_called_home.mp3")
     fought = 0
     captured_story = False
@@ -161,7 +163,7 @@ def continuous(browser, route, inspect_dialogue=None, battle_checkpoint=None):
                 expect(page.locator("#next")).to_be_enabled()
                 quick_click(page.locator("#next"))
         elif kind == "act":
-            if not tested_party and page.evaluate("(key)=>JSON.parse(localStorage.getItem(key))?.game.party.length===3",KEY):
+            if not tested_party and page.evaluate("(key)=>JSON.parse(localStorage.getItem(key))?.game.party.length===3",key):
                 check_party(page)
                 tested_party=True
             if step.get("id")=="cave_treasure":
@@ -179,7 +181,8 @@ def continuous(browser, route, inspect_dialogue=None, battle_checkpoint=None):
             if step["bossStory"]:
                 expect(commands(page).get_by_role("button", name=re.compile("^Flee"))).to_have_attribute("aria-disabled", "true")
                 capture(page, "gaunt-battle")
-                wait_for_music(page, "battle_cave_blended.mp3")
+                if not redesigned:
+                    wait_for_music(page, "battle_cave_blended.mp3")
                 wait_for_music(page, "gaunt_wings_of_dread_main.mp3")
                 assert not page.evaluate("window.audioRequests.some(url=>url.endsWith('/gaunt_wings_of_dread_frantic.mp3'))")
             if "angel" in step["companions"] and not captured_angel:
@@ -245,22 +248,32 @@ def continuous(browser, route, inspect_dialogue=None, battle_checkpoint=None):
             if fought % 10 == 0:
                 print(f"Continuous Chapter 1: {fought} encounters resolved", flush=True)
         elif kind == "field":
-            check_field(page, step["mp"])
+            check_field(page, step["mp"], key)
         elif kind == "complete":
-            finish=page.get_by_role("button", name="Continue exploring")
+            finish = page.get_by_role("button", name="Continue Exploring" if redesigned else "Continue exploring", exact=True)
             expect(finish).to_be_visible()
             capture(page, "chapter-complete")
-            quick_click(finish)
-            state = page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", KEY)
+            if redesigned:
+                page.get_by_role("button", name="Save Game", exact=True).click()
+                page.get_by_role("button", name="Save to Slot 1", exact=True).click()
+                assert page.evaluate("JSON.parse(localStorage.getItem('paw-quest.chapter1.save.1')).game.finale") == "complete"
+            state = page.evaluate("(key)=>JSON.parse(localStorage.getItem(key)).game", key)
             assert state["finale"] == "complete" and state["radiantUnlocked"]
-            assert state["playtime"]["totalMs"]>0
-            assert state["playtime"]["completedChapters"]["1"]==state["playtime"]["totalMs"]
-            assert [{key:actor[key] for key in ("id","hp","mp","level","xp")} for actor in state["party"]] == step["party"]
+            assert state["playtime"]["totalMs"] > 0
+            assert state["playtime"]["completedChapters"]["1"] == state["playtime"]["totalMs"]
+            assert [{name:actor[name] for name in ("id","hp","mp","level","xp")} for actor in state["party"]] == step["party"]
+            quick_click(finish)
+            expect(page.locator("#panel")).to_be_hidden()
             expect(page.locator("#location")).to_have_text("Lyra’s home")
-            assert [hero["id"] for hero in state["party"]]==["lyra","halo","angel"]
+            assert [hero["id"] for hero in state["party"]] == ["lyra","halo","angel"]
+            if redesigned:
+                page.keyboard.press("ArrowLeft")
+                page.wait_for_function("(key)=>JSON.parse(localStorage.getItem(key)).game.x === 1", arg=key)
     assert not errors, errors
-    assert tested_party and captured_story and captured_angel and checked_frantic_music
-    print(f"Continuous production run: {fought} encounters, field healing, Gaunt, escort, Radiant Blade, and Chapter 1 completion")
+    assert tested_party and captured_story and captured_angel
+    if not redesigned:
+        assert checked_frantic_music
+    print(f"Continuous production {'redesigned' if redesigned else 'original'} run: {fought} encounters, field healing, Gaunt, escort, Radiant Blade, and Chapter 1 completion", flush=True)
     page.close()
 
 
@@ -676,6 +689,8 @@ def playtime_persistence(browser):
 
 def main():
     command=["node","tools/production-playtest-route.mjs",os.environ.get("PAW_QUEST_SEED","42002")]
+    if os.environ.get("PAW_QUEST_REDESIGNED"):
+        command.append("--redesigned")
     if os.environ.get("PAW_QUEST_TREASURE"):
         command.append("--treasure")
     route=None if os.environ.get("PAW_QUEST_STAGED") else json.loads(subprocess.check_output(command,text=True))

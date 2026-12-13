@@ -588,3 +588,17 @@ test('all developer states produce valid portable saves and are fresh on each se
   assert.equal(first.treasures.includes('spiritstone'),true);
   assert.equal(woodlandPlaytestFixture(data,'purified').treasures.includes('spiritstone'),false);
 });
+
+test('the Map table retains its description and leaves the field state unchanged',()=>{
+  for(const profile of ['escort','complete']){
+    const atDesk=placeWoodlandPlaytest(woodlandPlaytestFixture(data,profile),'elder',[3,5,'up']);
+    const reading=advance(atDesk);
+    assert.match(dialogueText(reading),/A map shows the brook, the trail, and a rocky rise/);
+    assert.equal(reading.dialogue.next,'regional-map');
+    assert.deepEqual(finish(reading),atDesk);
+  }
+  const legacy=placeWoodlandPlaytest(playtestParty(legacyData),'elder',[3,5,'up']);
+  const description=interactVillage(legacy,legacyData);
+  assert.match(dialogueText(description),/A map shows the brook/);
+  assert.equal(description.dialogue.next,null);
+});
