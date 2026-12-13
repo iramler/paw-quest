@@ -1,5 +1,5 @@
 import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
-import {beetleGuard,brooksideId,deepWoodlandId,entranceId,hollowSpring,mightstone,rockyFoothillsId,phaseOneMapForState,villageGrayson,woodlandEdition} from '../data/woodland-phase1.js';
+import {beetleGuard,brooksideId,deepWoodlandId,entranceId,hollowSpring,mightstone,rockyFoothillsId,phaseOneMapForState,villageGrayson,woodlandEdition,woodlandVillageDepartures} from '../data/woodland-phase1.js';
 import {woodlandLines} from '../data/woodland-phase1-dialogue.js';
 import {
   awardEnhancement,canCollectMightstone,canCollectSpiritstone,finishWoodlandDialogue,interactWoodland,
@@ -268,6 +268,7 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
     if (next === 'elder-reported') return {...closed,finale:'homecoming'};
     if (next === 'parents-greeted') return {...closed,finale:'bedtime'};
     if (next === 'chapter-finish') return {...closed,finale:'complete'};
+    if(next==='regional-map')return closed;
     if (next === 'recovery-checkpoint') return showRecoveryCheckpoint(state.dialogue);
     if (next === 'recovery-finished') return markRecoverySeen(closed,state.dialogue.recovery);
     if (next === 'wake') return {...closed,opening:{...state.opening,wakeSeen:true}};
@@ -324,6 +325,7 @@ export function finishBuckPractice(state,outcome) {
 function beginInteraction(state,data,activeMaps,target) {
   const id=target?.id;
   if (!id) return state;
+  if(id==='desk'&&state.edition===woodlandEdition)return say(state,target.name,flavor.desk,'regional-map');
   if (id === 'elder') {
     if (state.radiantUnlocked&&!reportedToElder(state)) return finaleDialogue(state,'elder','elder-reported');
     if (reportedToElder(state)) return finaleDialogue(state,'elderAfter');
@@ -490,13 +492,16 @@ function beginInteraction(state,data,activeMaps,target) {
 export function walkVillage(state, direction, activeMaps = mapsForEdition(state.edition)) {
   const [dx,dy]=directions[direction]??[0,0];
   if (state.dialogue||state.chapterTitle||state.scriptedEvent||state.startGaunt) return state;
-  if (state.mapId==='village'&&woodlandOpen(state)&&state.x+dx===46&&state.y+dy===14) {
-    const redesigned=state.edition===woodlandEdition;
-    const y=redesigned?17:13;
-    return {...state,mapId:redesigned?entranceId:'lower',x:1,y,facing:direction,steps:state.steps+1,
-      followers:state.followers.map(follower=>({...follower,x:1,y}))};
-  }
   const current=mapForState(state,activeMaps);
+  if(state.mapId==='village'&&woodlandOpen(state)){
+    if(state.edition===woodlandEdition){
+      const departure=woodlandVillageDepartures.find(door=>door.x===state.x+dx&&door.y===state.y+dy);
+      if(departure)return step(state,direction,{...activeMaps,village:{...current,doors:[...current.doors,departure]}});
+    }else if(state.x+dx===46&&state.y+dy===14){
+      return {...state,mapId:'lower',x:1,y:13,facing:direction,steps:state.steps+1,
+        followers:state.followers.map(follower=>({...follower,x:1,y:13}))};
+    }
+  }
   if(state.mapId===rockyFoothillsId&&!openRockyCave(state)&&current.doors.some(door=>
     door.id==='T11'&&door.x===state.x+dx&&door.y===state.y+dy))return lockedRockyCave({...state,facing:direction});
   const boundary=current.boundaries?.find(point=>point.x===state.x+dx&&point.y===state.y+dy);

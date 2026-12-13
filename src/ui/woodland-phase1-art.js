@@ -1,3 +1,4 @@
+import {boundaryTrailSegments} from '../data/woodland-boundaries.js';
 import {elevationEdge} from '../engine/elevation.js';
 import {drawElevationGround} from './elevation-art.js';
 import {springAppearance} from '../engine/woodland.js';
@@ -8,29 +9,7 @@ import {drawModeDWoodlandSurface} from './mode-d-ground.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
 const isTrail=tile=>'p=s'.includes(tile??'#');
-export function boundaryTrailSegments(map) {
-  const width=map.terrain[0].length, height=map.terrain.length;
-  return map.doors.flatMap(({x,y})=>{
-    if(!isTrail(map.terrain[y]?.[x]))return [];
-    const dx=x===0?-1:x===width-1?1:0;
-    const dy=y===0?-1:y===height-1?1:0;
-    if(!dx&&!dy)return [];
-    // The transition occupies one tile. Continue each neighboring lane of
-    // a broad approach through the field edge using the inboard dirt band.
-    // A side trail that turns into the approach contributes no extra lane.
-    const lanes=[0];
-    for(const side of [-1,1]){
-      for(let offset=side;Math.abs(offset)<=2;offset+=side){
-        const lx=x-dy*offset,ly=y+dx*offset;
-        const near={x:lx-dx,y:ly-dy}, far={x:lx-2*dx,y:ly-2*dy};
-        if(map.terrain[near.y]?.[near.x]!=='p'||map.terrain[far.y]?.[far.x]!=='p'||
-          !elevationEdge(map,far,near))break;
-        lanes.push(offset);
-      }
-    }
-    return [{x,y,dx,dy,lanes}];
-  });
-}
+export {boundaryTrailSegments};
 const paths=[[1,0],[0,1]];
 const diagonals=[[1,1],[-1,1]];
 const entranceFerns=[

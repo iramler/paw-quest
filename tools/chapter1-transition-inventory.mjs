@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {mapsForEdition,dataForEdition} from '../src/data/game-editions.js';
-import {entranceId,rockyFoothillsId,woodlandEdition} from '../src/data/woodland-phase1.js';
+import {entranceId,rockyFoothillsId,woodlandEdition,woodlandVillageDepartures} from '../src/data/woodland-phase1.js';
 import {caveAreaAt,caveAreaNames} from '../src/data/gaunt-cave-redesign.js';
 import {canStep,directions,walkable} from '../src/engine/exploration.js';
 import {mapForState,walkVillage} from '../src/engine/willowbrook.js';
@@ -15,21 +15,10 @@ const arrivals=[];
 const external=[];
 for(const [mapId,map] of Object.entries(maps)){
   const doors=map.doors.map(door=>({...door}));
-  if(mapId==='village'){
-    // Buck's departure is implemented in walkVillage rather than in map.doors.
-    for(const [y,row] of map.tiles.entries())for(let x=0;x<row.length;x++){
-      if(!walkable(mapForState({...ready,mapId},maps),x,y))continue;
-      for(const dir of Object.keys(directions)){
-        const moved=walkVillage(placeWoodlandPlaytest(ready,'village',[x,y,dir]),dir,maps);
-        if(moved.mapId!==entranceId)continue;
-        const [dx,dy]=directions[dir];
-        doors.push({id:'T1',x:x+dx,y:y+dy,map:entranceId,toX:moved.x,toY:moved.y});
-      }
-    }
-  }
+  if(mapId==='village')doors.push(...woodlandVillageDepartures);
   for(const door of new Map(doors.map(d=>[[d.x,d.y,d.map].join(),d])).values()){
     const {x,y,map:destination,toX,toY}=door;
-    const id=`${mapId}-${door.id??`${x}-${y}`}`;
+    const id=`${mapId}-${door.id??`${x}-${y}`}${door.lane?`-${x}-${y}`:''}`;
     const readyMap=mapForState(placeWoodlandPlaytest(ready,mapId,[x,y,'up']),maps);
     const approaches=Object.entries(directions).flatMap(([dir,[dx,dy]])=>{
       const from={x:x-dx,y:y-dy};
@@ -37,13 +26,19 @@ for(const [mapId,map] of Object.entries(maps)){
       const scripted=mapId==='village'&&destination===entranceId;
       if(!scripted&&!canStep(readyMap,from,x,y))return [];
       const next=walkVillage(placeWoodlandPlaytest(ready,mapId,[from.x,from.y,dir]),dir,maps);
-      assert.deepEqual([next.mapId,next.x,next.y],[destination,toX,toY],id+': '+dir);
+      assert.deepEqual([next.mapId,next.x,next.y,next.facing],[destination,toX,toY,door.facing??dir],id+': '+dir);
+      assert.ok(next.followers.every(f=>f.x===toX&&f.y===toY),id);
+      if(door.facing){
+        const onward=walkVillage(next,door.facing,maps);
+        assert.equal(onward.mapId,destination,id+' immediate return');
+      }
       return [[from.x,from.y,dir]];
     });
     assert.ok(approaches.length,id);
     arrivals.push([destination,toX,toY]);
     external.push({id,link:door.id??(mapId==='gaunts_cave'?'T11':destination==='village'?mapId:destination),
       source:mapId,tile:[x,y],destination,arrival:[toX,toY],approaches,
+      ...(door.facing?{facing:door.facing}:{}),...(door.lane?{lane:door.lane}:{}),
       gate:mapId==='village'&&destination===entranceId?'buck':mapId===rockyFoothillsId&&door.id==='T11'?'rangers':null});
   }
 }
@@ -72,9 +67,18 @@ for(const [y,row] of cave.tiles.entries())for(let x=0;x<row.length;x++){
 }
 const lockedVillage=placeWoodlandPlaytest({...ready,opening:{...ready.opening,buckCleared:false}},'village',[45,14,'right']);
 assert.equal(walkVillage(lockedVillage,'right',maps).mapId,'village');
+assert.equal(walkVillage({...lockedVillage,y:15},'right',maps).mapId,'village');
 const lockedCave=placeWoodlandPlaytest({...ready,woodland:{...ready.woodland,flags:[]}},rockyFoothillsId,[36,28,'right']);
 const stopped=walkVillage(lockedCave,'right',maps);
 assert.equal(stopped.mapId,rockyFoothillsId);
 assert.ok(stopped.dialogue);
+
+assert.equal(external.filter(exit=>exit.lane).length,13);
+const start=placeWoodlandPlaytest(ready,entranceId,[46,13,'right']);
+const east=walkVillage(start,'right',maps);
+assert.deepEqual([east.mapId,east.x,east.y],['ranger_encampment',1,13]);
+const west=walkVillage(east,'left',maps);
+assert.deepEqual([west.mapId,west.x,west.y],[entranceId,46,13]);
+assert.deepEqual(walkVillage(west,'right',maps),{...east,steps:east.steps+2});
 
 console.log(JSON.stringify({external,internal,caveAreaNames},null,2));

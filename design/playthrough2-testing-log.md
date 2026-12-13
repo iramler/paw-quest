@@ -95,13 +95,15 @@ Snapshot as of December 12, 2026, at main commit `b92f5c3`. The second end-to-en
 | PT2-077 | Stumpcrusher at Level 2 felt challenging but manageable in that attempt. | Combat balance | Positive | Feedback | Positive feedback | December 12 log | Include the encounter in the release balance review. |
 | PT2-078 | In the Batch 1 screenshot review, the broad woodland trail pinches at the map edge. Audit all other transitions for the same issue. | Transition readability | High | Batch 2 approved | Implemented · awaiting creator review | [Transition audit][batch2-transitions] | Confirm the approach is readable on the intended physical display. |
 
-## Continue at PT2-079
+## Playthrough 2 handoff
 
 Append each new observation in ascending ID order. Include the location or scene, build, input device, difficulty, and screenshot or reproduction steps when relevant. Record approval, implementation and manual acceptance as they happen. Update existing rows in place when a verification result or decision arrives.
 
 ```markdown
 | PT2-079 | Location and observation | Category | Priority | Approval | Implementation | Evidence | Outstanding manual verification |
 ```
+
+**Release handoff.** The creator opted to start a fresh Playthrough 3 after the release-completion pull request merges. Playthrough 2 remains the historical record. Outstanding checks and any available Playthrough 2 save carry forward for targeted compatibility testing. Playthrough 3 should use a fresh save on the merged candidate. The release-completion report tracks the new traversal, map, ending and save checks separately. [Release-completion report](chapter1-release-completion-implementation.md)
 
 [pr104]: https://github.com/iramler/paw-quest/pull/104
 [pr105]: https://github.com/iramler/paw-quest/pull/105

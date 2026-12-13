@@ -22,7 +22,7 @@ export function step(state,dir,maps) {
   if(door){
     const destination=maps[door.map];
     if(!walkable(destination,door.toX,door.toY))throw Error('Invalid door destination');
-    return placeAt(destination,{...next,mapId:door.map,
+    return placeAt(destination,{...next,facing:door.facing??dir,mapId:door.map,
       followers:state.followers.map(f=>placeAt(destination,f,door.toX,door.toY))},door.toX,door.toY);
   }
   const followers=state.followers.map((f,i)=>{

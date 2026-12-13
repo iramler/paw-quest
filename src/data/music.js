@@ -92,4 +92,4 @@ export function encounterPhaseTrack(soundtrack,dialogue,frame) {
   })?.track;
 }
 
-export const chapterSceneTracks={introduction:null};
+export const chapterSceneTracks={introduction:null,ending:'victory'};

@@ -278,7 +278,7 @@ def primary(browser, errors):
     btn(page, "Go to sleep — End Chapter 1").click()
     btn(page, "Yes").click()
     drain(page)
-    btn(page, "Continue exploring").click()
+    btn(page, "Continue Exploring").click()
     assert game(page)["finale"] == "complete"
     assert game(page)["party"][-1]["id"] == "angel"
     assert game(page)["playtime"]["completedChapters"]["1"] > 0

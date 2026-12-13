@@ -54,8 +54,11 @@ test('both entry points use the same game shell and boot the intended edition',(
   const legacy=html('willowbrook');
   const redesign=html('chapter1');
   assert.doesNotMatch(legacy,/data-chapter-one-redesign/);
+  assert.doesNotMatch(legacy,/chapter1-release\.css/);
+  assert.match(redesign,/chapter1-release\.css/);
   assert.equal(redesign
     .replace(' data-chapter-one-redesign','')
+    .replace(/^.*chapter1-release\.css.*\n/m,"")
     .replace('Paw Quest · Chapter 1 Development','Paw Quest')
     .replace('Chapter 1 world','Willowbrook')
     .replace('Loading Chapter 1…','Loading Willowbrook…'),legacy);
@@ -140,9 +143,9 @@ test('detailed geography connects both routes and leaves only the optional clear
   assert.equal(entrance.tiles.length,34);
   assert.ok(entrance.tiles.every(row=>row.length===48));
   const west=reach(entrance,[0,17]);
-  assert.equal(west.count,718);
+  assert.equal(west.count,725);
   const safe=entrance.terrain.flatMap((row,y)=>Array.from(row).filter((_,x)=>entrance.safe(x,y)));
-  assert.equal(safe.length,99);
+  assert.equal(safe.length,101);
   assert.equal(entrance.terrain.flatMap((row,y)=>Array.from(row).filter((c,x)=>c==='='&&!entrance.safe(x,y))).length,0);
   for(const point of [...entrance.doors,...entrance.boundaries])assert.ok(west.has(point.x,point.y),point.id);
   for(const point of entrance.npcs)assert.ok(west.has(...point.interactionTile),point.id);
@@ -151,7 +154,7 @@ test('detailed geography connects both routes and leaves only the optional clear
   assert.equal(guarded.tiles.length,42);
   assert.ok(guarded.tiles.every(row=>row.length===48));
   const north=reach(guarded,[25,0]);
-  assert.equal(north.count,577);
+  assert.equal(north.count,578);
   for(const point of [...guarded.doors,...guarded.boundaries])assert.ok(north.has(point.x,point.y),point.id);
   for(const point of [...guarded.npcs,...guarded.scenes]){
     assert.equal(north.has(...point.interactionTile),point.id!=='spiritstone',point.id);
@@ -218,10 +221,15 @@ test('the encampment matches the approved bounds, footprints and reachable appro
   assert.equal(camp.tiles.length,24);
   assert.ok(camp.tiles.every(row=>row.length===28));
   assert.deepEqual(camp.doors,[
-    {id:'T2',x:0,y:12,map:entranceId,toX:46,toY:12},{id:'T5',x:13,y:23,map:gatheringId,toX:13,toY:1},
+    {id:'T2',x:0,y:12,map:entranceId,toX:46,toY:12,facing:'left'},
+    {id:'T2',x:0,y:13,map:entranceId,toX:46,toY:13,facing:'left',lane:-1},
+    {id:'T2',x:0,y:11,map:entranceId,toX:46,toY:11,facing:'left',lane:1},
+    {id:'T5',x:13,y:23,map:gatheringId,toX:13,toY:1,facing:'down'},
+    {id:'T5',x:14,y:23,map:gatheringId,toX:13,toY:1,facing:'down',lane:-1},
+    {id:'T5',x:12,y:23,map:gatheringId,toX:13,toY:1,facing:'down',lane:1},
   ]);
   assert.deepEqual(camp.boundaries,[]);
-  assert.equal(reach(camp,[0,12]).count,228);
+  assert.equal(reach(camp,[0,12]).count,232);
   const boundary=[], walkableCount=[];
   for(let y=0;y<camp.tiles.length;y++){
     for(let x=0;x<camp.tiles[y].length;x++){
@@ -231,8 +239,8 @@ test('the encampment matches the approved bounds, footprints and reachable appro
       if(x===0||x===27||y===0||y===23)boundary.push([x,y]);
     }
   }
-  assert.equal(walkableCount.length,228);
-  assert.deepEqual(boundary,[[0,12],[13,23]]);
+  assert.equal(walkableCount.length,232);
+  assert.deepEqual(boundary,[[0,11],[0,12],[0,13],[12,23],[13,23],[14,23]]);
   const approaches={
     robert:[7,11,7,12,'goat'],henry:[20,11,20,12,'buck'],
     george:[9,14,10,14,'beaver-a'],martha:[16,15,15,15,'chipmunk'],
@@ -579,4 +587,18 @@ test('all developer states produce valid portable saves and are fresh on each se
   assert.match(woodlandObjective(woodlandPlaytestFixture(data,'rangers')),/Find Gaunt’s cave/);
   assert.equal(first.treasures.includes('spiritstone'),true);
   assert.equal(woodlandPlaytestFixture(data,'purified').treasures.includes('spiritstone'),false);
+});
+
+test('the Map table retains its description and leaves the field state unchanged',()=>{
+  for(const profile of ['escort','complete']){
+    const atDesk=placeWoodlandPlaytest(woodlandPlaytestFixture(data,profile),'elder',[3,5,'up']);
+    const reading=advance(atDesk);
+    assert.match(dialogueText(reading),/A map shows the brook, the trail, and a rocky rise/);
+    assert.equal(reading.dialogue.next,'regional-map');
+    assert.deepEqual(finish(reading),atDesk);
+  }
+  const legacy=placeWoodlandPlaytest(playtestParty(legacyData),'elder',[3,5,'up']);
+  const description=interactVillage(legacy,legacyData);
+  assert.match(dialogueText(description),/A map shows the brook/);
+  assert.equal(description.dialogue.next,null);
 });

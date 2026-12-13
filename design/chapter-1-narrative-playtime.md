@@ -130,3 +130,13 @@ The profiles allow 4/7/13 seconds for round decisions, 0.55/0.80/1.30 seconds to
 - Seeded Chromium runs on 42002 and 42001 reached a persisted Chapter 1 completion after 33 and 37 encounters. The second route collected the Strength Stone. The checks covered Gaunt, Radiant Blade and purification playback, Angel’s return, the Elder report and formal homecoming in order, and chapter completion.
 - Staged Chromium checks cover legacy saves, landscape touch and simulated controller input, Extra Large type, reduced motion, normal transitions, held Enter at bedtime and export/import, separate recruitment audio, and active time after chapter completion. Record actual physical-device and listening acceptance separately.
 - Next physical check: return to Willowbrook on Hard with a depleted Angel, visit either parent before and after the Elder report, and compare the Party timer with the saved completion time. Try the recruitment jingle, defeat fade and bedtime music on the target device. External players should evaluate tutorial and finale reading pace before any script length changes.
+
+## Illustrated completion and saved exploration
+
+In redesigned Chapter 1, finishing the existing bedtime narrative writes the in-world bedroom state with `finale: "complete"` and the Chapter 1 elapsed-time entry before showing the illustration. The normal-motion fade follows the final dialogue. Reduced Motion skips the fade and reveal animation. Continued exploration and later loads resume the bedroom and preserve the party, rewards, chapter flags and difficulty. The playtime clock pauses while the illustration or its save and return screens are open.
+
+The title offers **View Ending** if a valid redesigned autosave or manual slot indicates completion. A valid completed JSON import also enables viewing for the current session. Imported progress can be saved into an ordinary slot for later sessions. Retrospective viewing displays the artwork and message with a return action and leaves save data and playtime unchanged. Tibbons appears in the illustration as a Chapter 2 teaser.
+
+If the completion autosave fails, the game offers a retry, an export of the playable completed state, or continued exploration. It displays the live celebration after a successful write. Older completed saves still load directly into exploration and qualify for title replay even when they predate the playtime ledger. Save validation, JSON format and edition namespaces are unchanged.
+
+[Implementation, artwork sources and verification](chapter1-release-completion-implementation.md)
