@@ -1,5 +1,7 @@
 # Rendering audit
 
+This audit describes the Phase 3A baseline. Chapter 1 regional ground and ambient shade now follow the [December 13 natural-atmosphere decision](../decision-log.md#2026-12-13--chapter-1-natural-environmental-atmosphere). The old corruption grade and its state-keyed cache recommendations are historical.
+
 [Environment inventory](environment-inventory.csv) · [World painter](../../src/ui/willowbrook-art.js) · [Woodland painter](../../src/ui/woodland-phase1-art.js) · [Mode D ground](../../src/ui/mode-d-ground.js) · [Cave painter](../../src/ui/cave-art.js)
 
 The numbers below use a 24 px world tile. A 768-px backing canvas has a world-to-canvas multiplier equal to the zoom. Willowbrook uses .72, outdoor/cave views .84, and interiors 1. A 1536-px backing canvas doubles that scale. The responsive CSS box determines the final display size. The [resolution helper](../../src/ui/canvas-resolution.js) caps DPR and the backing dimensions. [Camera logic](../../src/ui/willowbrook-art.js#L22)

@@ -40,7 +40,7 @@ const serviceObjects=[
 const art=(art,x,y,w,h,depth=y+h,ground=false)=>({art,x,y,w,h,depth,ground});
 const decor=[
   art('crates',8.78,26.38,1.25,1.66),art('scree',15.92,26,1.13,.93),
-  art('cave-ledge',11.55,15.74,2.6,2.25),
+  art('cave-boulder',11.55,15.74,2.6,2.25),
   art('crates',12.82,16.47,1.1,1.5),art('cave-supplies',11.6,17.33,1.83,1.65),
   art('cave-ledge',13.8,1.7,7.4,1.32),
   art('cave-pool',2.88,13.8,2.73,4.4,14,true),

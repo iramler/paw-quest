@@ -10,10 +10,13 @@ export const modeDProps = new Set([
 
 export const modeDUrl = name => new URL('../../assets/mode-d/'+name+'.webp', import.meta.url).href;
 
-const grass = {field:'#94b95c', edge:'#8bab4f', light:'#afd06a', shade:'#739c48', detail:'#526d30'};
-const forest = {field:'#5e934f', edge:'#407747', light:'#87b552', shade:'#497f46', detail:'#365b34'};
+const grass = {vegetated:true,field:'#94b95c', edge:'#8bab4f', light:'#afd06a', shade:'#739c48', detail:'#526d30'};
+const forest = {vegetated:true,field:'#5e934f', edge:'#407747', light:'#87b552', shade:'#497f46', detail:'#365b34'};
+const woodlandEntrance = {vegetated:true,field:'#79a456',edge:'#456d3b',light:'#b3c96f',shade:'#5d8b4a',detail:'#496b39'};
+const rockyMeadow = {vegetated:true,field:'#83905f',edge:'#647750',light:'#a4aa72',shade:'#667e54',detail:'#505f40'};
 const foothills = {field:'#aba18b',edge:'#837c75',light:'#c0b397',shade:'#91867b',detail:'#70675b'};
 const cave = {field:'#9d8b9e',edge:'#2d2b45',light:'#bfacac',shade:'#836c88',detail:'#624e69'};
+const naturalCave = {field:'#998e85',edge:'#2e3036',light:'#c2b5a5',shade:'#797171',detail:'#645d58'};
 const corrupted = {field:'#7c5896',edge:'#271c3c',light:'#aa76b6',shade:'#644280',detail:'#8547a2'};
 
 function noise(x,y,salt=0) {
@@ -45,7 +48,7 @@ function surface(ctx,tiles,tile,palette) {
       ctx.strokeStyle=palette.detail+'72';
       ctx.lineWidth=.8;
       ctx.lineCap='round';
-      if (palette===grass||palette===forest) {
+      if (palette.vegetated) {
         ctx.beginPath();
         ctx.moveTo(px-2,py-2);
         ctx.quadraticCurveTo(px,py-3,px,py);
@@ -65,9 +68,10 @@ function fillField(ctx,width,height,palette) {
   ctx.fillStyle=wash;
   ctx.fillRect(0,0,width,height);
 }
-export function drawModeDWoodlandSurface(ctx,tiles,tile) {
-  fillField(ctx,tiles[0].length*tile,tiles.length*tile,forest);
-  surface(ctx,tiles,tile,forest);
+export function drawModeDWoodlandSurface(ctx,tiles,tile,region) {
+  const palette=region==='entrance'?woodlandEntrance:region==='rocky'?rockyMeadow:forest;
+  fillField(ctx,tiles[0].length*tile,tiles.length*tile,palette);
+  surface(ctx,tiles,tile,palette);
 }
 
 function lines(ctx,paths,tile,offset=.5) {
@@ -161,7 +165,8 @@ function drawEasternCliff(ctx,map,tile) {
 
 export function drawModeDZone(ctx,map,tile,{cavern=false,cleansed=false}={}) {
   const {tiles}=map,width=tiles[0].length*tile,height=tiles.length*tile;
-  const palette=cavern?(map.corruption>.45&&!cleansed?corrupted:cave):map.rocky?foothills:forest;
+  const cavePalette=map.caveLayout?naturalCave:map.corruption>.45&&!cleansed?corrupted:cave;
+  const palette=cavern?cavePalette:map.rocky?foothills:forest;
   const {fill,rim}=floorMask(tiles,tile);
   for(const door of map.doors){
     if(cavern)continue; // Cavern openings are already built out of real doorway tiles.

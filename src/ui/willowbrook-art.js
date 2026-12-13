@@ -27,6 +27,10 @@ export function explorationView(map,mapId,x,y) {
   return {...camera(map,x,y,width,height),width,height,zoom};
 }
 const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait mirror garden-flower rug sofa crates plant floor wall threshold blue-rug';
+const chapter1Environment=[
+  'trail-rock-a','trail-rock-b','sun-boulder','gray-boulder','cave-boulder','spiritstone','mightstone','berry-bush','berry-cluster',
+];
+const chapter1EnvironmentUrl=name=>new URL('../../assets/mode-d/chapter1/'+name+'.webp',import.meta.url).href;
 const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
 const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry cave-mouth guard-boar chipmunk beaver goat fern scree rock-floor'.split(' ');
 export const spriteUrl = name => trailProps.includes(name)
@@ -38,7 +42,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
   const sharedIllustrations=['well','cave-mushrooms','crystals'];
   const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name)&&name!=='fountain')]):[...oldNames,...sharedIllustrations];
-  const [lyra,halo,angel,angelBattle,sprites,npcs,gauntArt,woodlandMonsters]=await Promise.all([
+  const [lyra,halo,angel,angelBattle,sprites,npcs,gauntArt,woodlandMonsters,environment]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
     loadCharacterSheet('angel','overworld','overworld_walk.png',{manifestCharacter:'halo'}),
@@ -50,8 +54,9 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     Promise.all(['corrupted','purified'].map(async id=>[id,await load(gauntArtUrl('overworld',id))])),
     outdoors?Promise.all(['iron_beetle','cave_beetle','shadow_touched_boar'].map(async id=>
       [id,await loadEnemySprite(id,woodlandEdition,load)])):[],
+    outdoors?Promise.all(chapter1Environment.map(async name=>[name,await load(chapter1EnvironmentUrl(name))])):[],
   ]);
-  const images=Object.fromEntries(sprites);
+  const images=Object.fromEntries([...sprites,...environment]);
   const gauntImages=Object.fromEntries(gauntArt);
   const monsterImages=Object.fromEntries(woodlandMonsters);
   const npcImages=Object.fromEntries(npcs);
@@ -87,12 +92,12 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       ctx.moveTo(61,13);ctx.lineTo(71,20);ctx.stroke();ctx.restore();return;
     }
     const image=images[name];
-    if (modeD&&modeDProps.has(name)||name==='well') {
+    if (modeD&&(modeDProps.has(name)||chapter1Environment.includes(name))||name==='well') {
       // Preserve the original illustration proportions within each existing
       // footprint. Align the base so doors, trunks and solid props stay grounded.
       const fit=Math.min(w*tile/image.width,h*tile/image.height);
       const width=image.width*fit,height=image.height*fit;
-      if (['oak','amber-tree','crag','cave-rock','well','sofa','table','counter','bed','chest','chest-open'].includes(name)||name.endsWith('-house')) {
+      if (['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder','cave-boulder','well','sofa','table','counter','bed','chest','chest-open'].includes(name)||name.endsWith('-house')) {
         ctx.beginPath();
         ctx.ellipse(w*tile*.52,h*tile-1,width*.45,Math.min(6,height*.11),0,0,2*Math.PI);
         ctx.fillStyle='#352f2038';
@@ -385,9 +390,11 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   // visits the whole chapter. The moving camera only crops the cached layer.
   let field,fieldKey,fieldCleared,environmentDetails=[];
   function modeDField(map,mapId,cleared) {
-    if (fieldKey!==map.tiles||fieldCleared!==cleared) {
+    // Only the legacy cavern uses a purification-dependent ground cache.
+    const legacyCleared=!map.caveLayout&&cleared;
+    if (fieldKey!==map.tiles||fieldCleared!==legacyCleared) {
       const density=2;
-      fieldKey=map.tiles;fieldCleared=cleared;
+      fieldKey=map.tiles;fieldCleared=legacyCleared;
       field=document.createElement('canvas');
       field.width=map.tiles[0].length*tile*density;
       field.height=map.tiles.length*tile*density;
@@ -398,15 +405,15 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         drawModeDVillage(ground,map,tile);
       } else if (map.zone) {
         const cavern=map.zone===caveZone;
-        if(map.caveLayout)paintRedesignedCave(ground,map,tile,cleared,drawModeDZone);
-        else drawModeDZone(ground,map,tile,{cavern,cleansed:cleared});
+        if(map.caveLayout)paintRedesignedCave(ground,map,tile,drawModeDZone);
+        else drawModeDZone(ground,map,tile,{cavern,cleansed:legacyCleared});
         for(let y=1;y<map.tiles.length-2;y++) for(let x=2;x<map.tiles[y].length-2;x++){
           if(map.tiles[y][x]!=='#'||map.tiles[y+1][x]==='#'||(x*19+y*7)%13>1)continue;
           if(map.caveLayout&&map.caveLayout[y][x]!=='#')continue;
           if(map.rocky&&x>=24)continue;
           if(map.art.some(prop=>Math.abs(prop.x+prop.w/2-x)<.9&&Math.abs(prop.depth-y)<1.2)) continue;
-          const crystal=cavern&&map.corruption>.24&&!cleared&&(x+y)%3!==0;
-          const art=cavern?(crystal?'crystals':(x+y)%3===0?'cave-mushrooms':'crag'):map.rocky?'scree':'shrub';
+          const crystal=cavern&&!map.caveLayout&&map.corruption>.24&&!legacyCleared&&(x+y)%3!==0;
+          const art=cavern?(crystal?'crystals':(x+y)%3===0?'cave-mushrooms':map.caveLayout?'gray-boulder':'crag'):map.rocky?'scree':'shrub';
           environmentDetails.push({art,x:x-.14,y:y-.32,w:1.28,h:1.27,depth:y+.9});
         }
       } else {
@@ -461,7 +468,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     const cleared=(map.caveLayout||state.mapId==='gaunt_room')&&(state.radiantUnlocked||
       state.dialogue?.lines.slice(0,state.dialogue.page+1).some(line=>line[2]==='gaunt-cleansed'));
     if(map.redesign){
-      drawWoodlandGround(ctx,map,state,tile,now,reduced);
+      drawWoodlandGround(ctx,map,state,tile,now,reduced,images);
       drawWoodlandReflections(ctx,map,cast,actor,now,tile);
     } else if (modeD) modeDField(map,state.mapId,cleared);
     else if (state.mapId==='village'&&smooth) {
@@ -512,7 +519,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     for (const item of depth) {
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
       if(item.woodlandProp){
-        drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile);
+        drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile,images);
       } else if(item.art?.startsWith('cave-')&&['cave-shrine','cave-ledge','cave-supplies'].includes(item.art)){
         paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
       } else if(item.art==='elder-chair'){
@@ -531,7 +538,12 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         const shake=item.haloBush&&(effect==='bush-rustle'||state.quest==='tipped' && now%1450<460) ? Math.sin(now/29)*.09 : 0;
         const art=item.art==='spring'?springAppearance(state,item.flag==='spring'?undefined:item.flag):
           item.art==='chest'&&state.treasures.includes(item.flag==='treasure'?'boar_treasure':item.flag)?'chest-open':item.art;
-        stamp(modeD&&art==='crag'&&map.zone===caveZone&&map.corruption>.24&&!cleared?'cave-rock':art,item.x+shake,item.y,item.w,item.h,false,item.tilt,item.groundScale);
+        let illustration=art;
+        if(modeD&&art==='crag'&&map.zone===caveZone){
+          if(map.caveLayout)illustration='gray-boulder';
+          else if(map.corruption>.24&&!cleared)illustration='cave-rock';
+        }
+        stamp(illustration,item.x+shake,item.y,item.w,item.h,false,item.tilt,item.groundScale);
         if (art==='spring') {
           const offset=Math.floor(now/240)%3;
           ctx.fillStyle='#eaffc3';

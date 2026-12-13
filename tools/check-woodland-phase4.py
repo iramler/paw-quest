@@ -21,6 +21,8 @@ CAVE = "gaunts_cave"
 KEYS = dict(up="ArrowUp", down="ArrowDown", left="ArrowLeft", right="ArrowRight")
 CAPTURE = os.environ.get("PAW_QUEST_CAPTURE")
 SOUND_PROBE = """
+// Keep later cave track requests after the illustrated assets preload.
+performance.setResourceTimingBufferSize(1000);
 window.caveSources=[];
 const startSource=AudioBufferSourceNode.prototype.start;
 AudioBufferSourceNode.prototype.start=function(when,offset,...rest){

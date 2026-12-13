@@ -3,6 +3,7 @@ import {drawElevationGround} from './elevation-art.js';
 import {springAppearance} from '../engine/woodland.js';
 import {eligibleEventVariant} from '../engine/proximity-events.js';
 import {scriptedStep} from '../engine/scripted-movement.js';
+import {entranceId} from '../data/woodland-phase1.js';
 import {drawModeDWoodlandSurface} from './mode-d-ground.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
@@ -17,12 +18,19 @@ export function boundaryTrailSegments(map) {
   });
 }
 const paths=[[1,0],[0,1]];
+const understoryFerns=[
+  [4,15.30,.78],[2,21.16,1.06],[5,20.02,.74],[8,21.00,1.17],
+  [13,15.10,1.06],[14,8.13,.81],[18,3.28,1.10],[20,11.10,.96],
+  [26,10.20,1.10],[28,21.31,.83],[30,23.10,1.15],[35,16.30,.76],
+  [34,22.21,.95],[37,22.12,1.02],[40,18.30,1.10],[44,17.15,.86],
+  [43,23.10,1.16],[42,30.12,1.07],
+];
 const groundCache=new WeakMap(), dryGroundCache=new WeakMap();
 
-function ellipse(ctx,x,y,w,h,color) {
+function ellipse(ctx,x,y,w,h,color,rotation=0) {
   ctx.fillStyle=color;
   ctx.beginPath();
-  ctx.ellipse(x,y,w,h,0,0,Math.PI*2);
+  ctx.ellipse(x,y,w,h,rotation,0,Math.PI*2);
   ctx.fill();
 }
 
@@ -48,17 +56,75 @@ function stroke(ctx,path,color,width) {
   ctx.stroke(path);
 }
 
-function paintGround(ground,map,tile,dry) {
+function drawIllustration(ctx,image,cx,base,width,height){
+  const scale=Math.min(width/image.width,height/image.height);
+  const w=image.width*scale,h=image.height*scale;
+  ctx.drawImage(image,cx-w/2,base-h,w,h);
+}
+
+function drawRock(ctx,image,cx,base,width,height){
+  ellipse(ctx,cx,base-1,width*.45,height*.17,'#262f285a');
+  drawIllustration(ctx,image,cx,base,width,height);
+}
+
+// The Entrance pilot uses the same wall and trail masks as the base field.
+function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
+  const grass=traceEdges(terrain,tile,kind=>'ogX'.includes(kind));
+  ctx.save();
+  ctx.clip(grass.fill);
+  for(const [x,y,r] of [[7,16,3.8],[19,6,4.2],[21,19,3.4],[32,19,5],[41,26,4]]){
+    const px=x*tile,py=y*tile,rad=r*tile;
+    const light=ctx.createRadialGradient(px,py,0,px,py,rad);
+    light.addColorStop(0,'#e8d2715c');
+    light.addColorStop(.45,'#d6c76827');
+    light.addColorStop(1,'#cbaa4b00');
+    ctx.fillStyle=light;
+    ctx.fillRect(px-rad,py-rad,rad*2,rad*2);
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.clip(forest.fill);
+  stroke(ctx,forest.edge,'#54794b42',tile*1.04);
+  const leafShade=['#64894d3d','#79a15c28','#263f2d3d','#2b533d47'];
+  for(const [y,row] of terrain.entries())for(const [x,kind] of Array.from(row).entries()){
+    const seed=key(x,y);
+    if(kind!=='#'||seed%7>3)continue;
+    const cx=(x+.15+(seed%8)*.10)*tile,cy=(y+.26+(seed%5)*.14)*tile;
+    const r=tile*(.38+seed%9*.06);
+    ctx.beginPath();
+    ctx.moveTo(cx-r,cy+r*.15);
+    ctx.bezierCurveTo(cx-r*.83,cy-r*.60,cx-r*.44,cy-r*.71,cx-r*.15,cy-r*.50);
+    ctx.quadraticCurveTo(cx+r*.29,cy-r*.77,cx+r*.56,cy-r*.25);
+    ctx.bezierCurveTo(cx+r*1.29,cy-r*.04,cx+r*.84,cy+r*.49,cx+r*.30,cy+r*.47);
+    ctx.quadraticCurveTo(cx-r*.46,cy+r*.81,cx-r,cy+r*.15);
+    ctx.fillStyle=leafShade[seed%4];
+    ctx.fill();
+    if(seed%5===0){
+      ellipse(ctx,cx+tile*.18,cy-tile*.12,tile*.13,tile*.05,'#9ab57060',-.57);
+      ellipse(ctx,cx-tile*.04,cy-tile*.01,tile*.11,tile*.045,'#89a55c59',.39);
+    }
+  }
+  ctx.globalAlpha=.65;
+  for(const [x,y,size] of understoryFerns){
+    if(terrain[Math.floor(y)]?.[x]==='#'){
+      drawIllustration(ctx,fern,(x+.52)*tile,(y+.74)*tile,tile*size,tile*.75*size);
+    }
+  }
+  ctx.restore();
+}
+
+function paintGround(ground,map,tile,dry,entrance,images) {
   const {terrain}=map;
   const width=terrain[0].length*tile,height=terrain.length*tile;
-  drawModeDWoodlandSurface(ground,terrain,tile);
+  drawModeDWoodlandSurface(ground,terrain,tile,entrance?'entrance':map.elevations?'rocky':'forest');
   const forest=traceEdges(terrain,tile,kind=>kind==='#');
   const shade=ground.createLinearGradient(0,0,width,height);
-  shade.addColorStop(0,'#315a42');
-  shade.addColorStop(1,'#426a48');
+  shade.addColorStop(0,entrance?'#355a37':map.elevations?'#4f6347':'#315a42');
+  shade.addColorStop(1,entrance?'#466b3c':map.elevations?'#66734d':'#426a48');
   ground.fillStyle=shade;
   ground.fill(forest.fill);
-  stroke(ground,forest.edge,'#4a7549',tile*.35);
+  stroke(ground,forest.edge,entrance?'#6486499e':'#4a7549',tile*.35);
+  if(entrance)paintEntranceUnderstory(ground,terrain,tile,forest,images.fern);
 
   const trail=new Path2D();
   const approach=new Set((map.trailApproachPaint??[]).map(([x,y])=>x+','+y));
@@ -76,9 +142,9 @@ function paintGround(ground,map,tile,dry) {
     trail.moveTo((x+.5)*tile,(y+.5)*tile);
     trail.lineTo((x+.5+dx)*tile,(y+.5+dy)*tile);
   }
-  stroke(ground,trail,'#94a25e',tile*1.22);
-  stroke(ground,trail,'#bca775',tile*1.08);
-  stroke(ground,trail,'#d3bb86',tile*.97);
+  stroke(ground,trail,entrance?'#9fa861':'#94a25e',tile*1.22);
+  stroke(ground,trail,entrance?'#bea66f':'#bca775',tile*1.08);
+  stroke(ground,trail,entrance?'#d9bf87':'#d3bb86',tile*.97);
 
   const river=traceEdges(terrain,tile,kind=>kind==='~'||kind==='b'||kind==='='||kind==='s'&&!map.secondaryTrails);
   const water=ground.createLinearGradient(0,0,width,height);
@@ -94,14 +160,18 @@ function paintGround(ground,map,tile,dry) {
   for(const [y,row] of terrain.entries())for(const [x,kind] of Array.from(row).entries()){
     const seed=key(x,y), cx=(x+.5)*tile,cy=(y+.5)*tile;
     if(kind==='p'&&seed%4===0)ellipse(ground,cx+tile*.13,cy-tile*.09,tile*.095,tile*.032,'#e4ca95');
-    if(kind==='#'&&seed%3===0){
+    if(entrance&&kind==='p'&&seed%3===0){
+      const offset=(seed%9-4)*.07*tile;
+      ellipse(ground,cx-offset,cy+tile*.20,tile*.08,tile*.025,'#9f81414d');
+      ellipse(ground,cx+tile*.16,cy+offset,tile*.06,tile*.026,'#f2dd9c88');
+    }
+    if(!entrance&&kind==='#'&&seed%3===0){
       ellipse(ground,cx+tile*.06,cy-tile*.08,tile*.48,tile*.30,'#50804a70');
       ellipse(ground,cx-tile*.21,cy+tile*.18,tile*.46,tile*.30,'#294e3b44');
     }
     if(kind==='r'){
-      ellipse(ground,cx,cy+tile*.11,tile*.49,tile*.40,'#535e51');
-      ellipse(ground,cx-tile*.04,cy-tile*.02,tile*.43,tile*.33,'#858975');
-      ellipse(ground,cx-tile*.10,cy-tile*.14,tile*.24,tile*.13,'#acaa8b');
+      const rock=images[seed%3===0?'trail-rock-b':'trail-rock-a'];
+      drawRock(ground,rock,cx,cy+tile*.43,tile*.99,tile*.85);
     }
     if(kind==='~'&&seed%4<2&&!dry){
       const offset=(seed%9-4)*tile*.065;
@@ -144,7 +214,7 @@ function paintGround(ground,map,tile,dry) {
   drawElevationGround(ground,map,tile);
 }
 
-export function drawWoodlandGround(ctx,map,state,tile,now,reduced) {
+export function drawWoodlandGround(ctx,map,state,tile,now,reduced,images) {
   const appearance=map.spring&&springAppearance(state,map.spring.id);
   const dry=appearance==='spring-dry';
   const cache=dry?dryGroundCache:groundCache;
@@ -156,18 +226,10 @@ export function drawWoodlandGround(ctx,map,state,tile,now,reduced) {
     canvas.height=map.tiles.length*tile*density;
     const ground=canvas.getContext('2d');
     ground.scale(density,density);
-    paintGround(ground,map,tile,dry);
+    paintGround(ground,map,tile,dry,state.mapId===entranceId,images);
     cache.set(map.terrain,canvas);
   }
   ctx.drawImage(canvas,0,0,canvas.width/2,canvas.height/2);
-  if(map.outdoorRegion){
-    const shade=ctx.createLinearGradient(0,0,canvas.width/2,0);
-    const clear=state.radiantUnlocked;
-    shade.addColorStop(0,clear?'#e7e0a50a':'#2a31591c');
-    shade.addColorStop(1,clear?'#f4d9a219':map.elevations?'#45304f4e':'#3630583b');
-    ctx.fillStyle=shade;
-  }else ctx.fillStyle=state.radiantUnlocked?'#2c365509':'#2c36551e';
-  ctx.fillRect(0,0,canvas.width/2,canvas.height/2);
   if(appearance==='spring'){
     for(const [index,[x,y]] of map.spring.footprint.entries()){
       if(index%3!==1)continue;
@@ -184,7 +246,7 @@ export function woodlandDecorations(map) {
   for(const [y,row] of map.terrain.entries())for(const [x,kind] of Array.from(row).entries()){
     if(kind!=='#'||key(x,y)%3!==0||!'.g'.includes(map.tiles[y+1]?.[x]??'#'))continue;
     const w=1.6+(key(x,y)%3)*.18;
-    const art=map.elevations&&key(x,y)%4!==0?'crag':'oak';
+    const art=map.elevations&&key(x,y)%4!==0?'gray-boulder':'oak';
     props.push({art,x:x+(1-w)/2,y:y-1.25,w,h:2.11,depth:y+.85,ground:[x,y]});
   }
   if(map.spring)props.push({art:'oak',x:15.26,y:7.4,w:2.55,h:2.65,depth:10.05});
@@ -222,7 +284,7 @@ export function woodlandProps(map,treeSlide=0) {
     else if(kind==='station')props.push({x,y,w:3,h:2,depth:y+1.86,woodlandProp:point});
     else if(kind==='tent')props.push({x,y,w:3,h:3,depth:y+2.86,woodlandProp:point});
     else if(kind==='map-table')props.push({x,y,w:2,h:1,depth:y+.85,woodlandProp:point});
-    else if(kind==='rock')props.push({art:'crag',x:x-.31,y:y-.37,w:1.62,h:1.23,depth:y+.87});
+    else if(kind==='rock')props.push({art:'sun-boulder',x:x-.31,y:y-.37,w:1.62,h:1.23,depth:y+.87});
     else if(kind!=='tree')props.push({x,y,depth:y+.86,woodlandProp:point});
   }
   return props;
@@ -370,13 +432,12 @@ function drawWorkshopProp(ctx,kind,x,y,tile) {
   ctx.restore();
 }
 
-export function drawWoodlandProp(ctx,point,x,y,state,tile) {
+export function drawWoodlandProp(ctx,point,x,y,state,tile,images) {
   const cx=(x+.5)*tile,cy=(y+.61)*tile;
   if(point.decorative){
     drawWorkshopProp(ctx,point.kind,x,y,tile);
   } else if(point.kind==='moss-rock'){
-    ellipse(ctx,cx,cy,tile*.39,tile*.24,'#6d7765');
-    ellipse(ctx,cx-tile*.05,cy-tile*.08,tile*.28,tile*.12,'#889c63');
+    drawRock(ctx,images['trail-rock-b'],cx,cy+tile*.2,tile*.74,tile*.46);
   } else if(point.kind==='station'){
     drawGatheringStation(ctx,x,y,tile);
   } else if(point.kind==='mushrooms'||point.kind==='flowers'){
@@ -395,26 +456,19 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile) {
   } else if(point.kind==='campfire'){
     drawCampfire(ctx,cx,cy,tile);
   } else if(point.kind==='berry'){
-    ellipse(ctx,cx,cy+tile*.24,tile*.42,tile*.12,'#43503878');
-    ellipse(ctx,cx,cy,tile*.37,tile*.31,'#375f44');
-    ellipse(ctx,cx-tile*.14,cy-tile*.09,tile*.22,tile*.21,'#618843');
-    ellipse(ctx,cx+tile*.13,cy-tile*.05,tile*.23,tile*.19,'#6e9650');
-    const picked=state.woodland.harvested.includes(point.id);
-    const berries=picked?[]:[[-.18,-.11],[.06,-.24],[.23,-.03],[-.02,.1],[.15,.16]];
-    for(const [dx,dy] of berries){
-      ellipse(ctx,cx+dx*tile,cy+dy*tile,tile*.062,tile*.066,'#a44466');
-      ellipse(ctx,cx+(dx-.016)*tile,cy+(dy-.025)*tile,tile*.026,tile*.024,'#f6b2aa');
+    ellipse(ctx,cx,cy+tile*.23,tile*.43,tile*.12,'#26392966');
+    drawIllustration(ctx,images['berry-bush'],cx,cy+tile*.27,tile*.99,tile*.75);
+    if(!state.woodland.harvested.includes(point.id)){
+      const berries=images['berry-cluster'];
+      drawIllustration(ctx,berries,cx-tile*.15,cy+tile*.10,tile*.36,tile*.33);
+      drawIllustration(ctx,berries,cx+tile*.22,cy-tile*.03,tile*.32,tile*.30);
     }
-    if(picked)ellipse(ctx,cx+tile*.07,cy+tile*.07,tile*.15,tile*.035,'#b7a478');
   } else if(point.kind==='stone'){
     const dialogue=state.dialogue;
     if(dialogue?.woodlandScene?.id==='spiritstone'&&dialogue.lines.slice(0,dialogue.page+1)
       .some(line=>line[2]==='upgrade:spiritstone:dissolve'))return;
-    ellipse(ctx,cx,cy+tile*.22,tile*.37,tile*.16,'#737d70');
-    ellipse(ctx,cx,cy,tile*.38,tile*.34,'#abe8cd56');
-    ctx.fillStyle='#b9f3e1';
-    ctx.beginPath();ctx.moveTo(cx,cy-tile*.30);ctx.lineTo(cx+tile*.19,cy-.02*tile);
-    ctx.lineTo(cx,cy+tile*.23);ctx.lineTo(cx-tile*.17,cy+.04*tile);ctx.closePath();ctx.fill();
+    ellipse(ctx,cx,cy+tile*.34,tile*.38,tile*.12,'#28483f66');
+    drawIllustration(ctx,images.spiritstone,cx,cy+tile*.35,tile*.64,tile*.91);
   } else if(point.kind==='herbs'){
     for(let i=-1;i<=1;i++){
       ellipse(ctx,cx+i*tile*.17,cy+Math.abs(i)*tile*.07,tile*.13,tile*.18,'#416f50');
@@ -435,33 +489,33 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile) {
       ctx.lineTo(cx+tile*(i*.10-.23),cy-tile*.35);ctx.stroke();
     }
   } else if(point.kind==='foothills-rock'||point.kind==='nest-overhang'){
-    const size=point.kind==='nest-overhang'?1.43:.77;
-    const shape=(points)=>points.map(([a,b])=>[cx+a*tile*size,cy+b*tile*size]);
-    drawPanel(ctx,shape([[-.7,.33],[-.55,-.3],[-.21,-.54],[.39,-.42],[.69,.19],[.49,.42]]),'#797568');
-    drawPanel(ctx,shape([[-.55,-.3],[-.21,-.54],[.39,-.42],[.31,-.12],[-.22,-.03]]),'#a6a08c');
-    drawPanel(ctx,shape([[.31,-.12],[.39,-.42],[.69,.19],[.49,.42],[-.16,.32]]),'#625e55');
+    const cap=point.kind==='nest-overhang';
+    const art=cap?'gray-boulder':key(point.x,point.y)%3===0?'trail-rock-b':'sun-boulder';
+    const rock=images[art];
+    drawRock(ctx,rock,cx,cy+tile*(cap?.57:.31),tile*(cap?1.98:1.04),tile*(cap?1.38:.75));
   } else if(point.kind==='overlook-view'){
-    const bright=state.radiantUnlocked;
     for(let i=0;i<6;i++){
       const offset=(i-2)*.19;
       ellipse(ctx,cx+tile*offset,cy+tile*(.58+(i%2)*.15),tile*.40,tile*.25,
-        bright?(i%2?'#759777':'#7e9e78'):(i%2?'#617c6d':'#63796c'));
+        i%2?'#759777':'#7e9e78');
     }
-    ctx.strokeStyle=bright?'#dce4a8':'#a3ae93';ctx.lineWidth=tile*.065;
+    ctx.strokeStyle='#d5dfa6';ctx.lineWidth=tile*.065;
     ctx.beginPath();ctx.moveTo(cx-tile*.54,cy+tile*.09);
     ctx.quadraticCurveTo(cx,cy+tile*.44,cx+tile*.58,cy+tile*.04);ctx.stroke();
   } else if(point.kind==='mightstone'){
-    for(let i=0;i<3;i++){
-      const left=cx+(i-1)*tile*.22, top=cy-tile*(i===1?.42:.18);
-      drawPanel(ctx,[[left-tile*.14,cy+tile*.33],[left-tile*.13,top+tile*.10],[left,top],
-        [left+tile*.14,top+tile*.12],[left+tile*.14,cy+tile*.33]],i===1?'#e1d9c2':'#c6bfac');
-    }
+    // The quartz remains as a dull, inspectable mineral bed after collection.
+    ellipse(ctx,cx,cy+tile*.32,tile*.49,tile*.14,'#38443c66');
+    const mineral=(points,color)=>drawPanel(ctx,
+      points.map(([u,v])=>[cx+tile*u,cy+tile*v]),color);
+    mineral([[-.49,.22],[-.40,-.12],[-.23,-.22],[-.10,-.10],[-.01,-.30],
+      [.14,-.36],[.29,-.10],[.45,-.14],[.54,.20],[.34,.35],[-.30,.37]],'#645f58');
+    mineral([[-.42,.18],[-.34,-.10],[-.22,-.17],[-.15,.08],[-.23,.27]],'#c5bca5');
+    mineral([[-.14,.13],[.02,-.26],[.13,-.30],[.23,-.02],[.12,.25]],'#ded2b3');
+    mineral([[.16,.27],[.29,-.04],[.40,-.08],[.47,.16],[.32,.27]],'#b5ad98');
+    mineral([[-.33,.30],[-.19,.18],[.04,.28],[.33,.21],[.23,.32],[-.15,.34]],'#948977');
     const spent=state.treasures.includes(point.id)||state.dialogue?.lines.slice(0,state.dialogue.page+1)
       .some(line=>line[2]==='upgrade:mightstone:dissolve');
-    if(!spent){
-      ellipse(ctx,cx,cy-tile*.12,tile*.33,tile*.24,'#ffd77765');
-      drawPanel(ctx,[[cx,cy-tile*.34],[cx+tile*.16,cy-tile*.13],[cx,cy+tile*.09],[cx-tile*.14,cy-tile*.12]],'#ffd86f');
-    }
+    if(!spent)drawIllustration(ctx,images.mightstone,cx,cy+tile*.21,tile*.76,tile*.72);
   } else if(point.kind==='cave-gate'){
     ellipse(ctx,cx+tile*.44,cy,tile*.46,tile*1.10,'#796b57');
     ellipse(ctx,cx+tile*.50,cy,tile*.32,tile*.76,'#35312e');
