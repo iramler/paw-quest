@@ -112,7 +112,7 @@ def main_route(browser, errors):
     btn(page,'Load Slot 1').click()
     go(page,'deep_woodland',[stable['x'],stable['y']],[15,32])
     field_interact(page,'Berry bush','down')
-    assert 'recovers up to 1 HP' in drain(page)[0]
+    assert drain(page)[0] == 'The party shares the berries. No HP is recovered.'
     assert 'B12' in storage(page,NORMAL)['game']['woodland']['harvested']
     go(page,'deep_woodland',[15,32],[49,19])
     expect(page.locator('#location')).to_have_text('Rocky Foothills')

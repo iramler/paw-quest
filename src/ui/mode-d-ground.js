@@ -16,6 +16,7 @@ const woodlandEntrance = {vegetated:true,field:'#79a456',edge:'#456d3b',light:'#
 const rockyMeadow = {vegetated:true,field:'#83905f',edge:'#647750',light:'#a4aa72',shade:'#667e54',detail:'#505f40'};
 const foothills = {field:'#aba18b',edge:'#837c75',light:'#c0b397',shade:'#91867b',detail:'#70675b'};
 const cave = {field:'#9d8b9e',edge:'#2d2b45',light:'#bfacac',shade:'#836c88',detail:'#624e69'};
+const naturalCave = {field:'#998e85',edge:'#2e3036',light:'#c2b5a5',shade:'#797171',detail:'#645d58'};
 const corrupted = {field:'#7c5896',edge:'#271c3c',light:'#aa76b6',shade:'#644280',detail:'#8547a2'};
 
 function noise(x,y,salt=0) {
@@ -164,7 +165,8 @@ function drawEasternCliff(ctx,map,tile) {
 
 export function drawModeDZone(ctx,map,tile,{cavern=false,cleansed=false}={}) {
   const {tiles}=map,width=tiles[0].length*tile,height=tiles.length*tile;
-  const palette=cavern?(map.corruption>.45&&!cleansed?corrupted:cave):map.rocky?foothills:forest;
+  const cavePalette=map.caveLayout?naturalCave:map.corruption>.45&&!cleansed?corrupted:cave;
+  const palette=cavern?cavePalette:map.rocky?foothills:forest;
   const {fill,rim}=floorMask(tiles,tile);
   for(const door of map.doors){
     if(cavern)continue; // Cavern openings are already built out of real doorway tiles.

@@ -28,7 +28,7 @@ export function explorationView(map,mapId,x,y) {
 }
 const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait mirror garden-flower rug sofa crates plant floor wall threshold blue-rug';
 const chapter1Environment=[
-  'trail-rock-a','trail-rock-b','sun-boulder','gray-boulder','spiritstone','mightstone','berry-bush','berry-cluster',
+  'trail-rock-a','trail-rock-b','sun-boulder','gray-boulder','cave-boulder','spiritstone','mightstone','berry-bush','berry-cluster',
 ];
 const chapter1EnvironmentUrl=name=>new URL('../../assets/mode-d/chapter1/'+name+'.webp',import.meta.url).href;
 const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
@@ -97,7 +97,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       // footprint. Align the base so doors, trunks and solid props stay grounded.
       const fit=Math.min(w*tile/image.width,h*tile/image.height);
       const width=image.width*fit,height=image.height*fit;
-      if (['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder','well','sofa','table','counter','bed','chest','chest-open'].includes(name)||name.endsWith('-house')) {
+      if (['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder','cave-boulder','well','sofa','table','counter','bed','chest','chest-open'].includes(name)||name.endsWith('-house')) {
         ctx.beginPath();
         ctx.ellipse(w*tile*.52,h*tile-1,width*.45,Math.min(6,height*.11),0,0,2*Math.PI);
         ctx.fillStyle='#352f2038';

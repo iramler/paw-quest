@@ -69,7 +69,7 @@ function drawRock(ctx,image,cx,base,width,height){
 
 // The Entrance pilot uses the same wall and trail masks as the base field.
 function paintEntranceUnderstory(ctx,terrain,tile,forest,fern){
-  const grass=traceEdges(terrain,tile,kind=>kind==='o'||kind==='g');
+  const grass=traceEdges(terrain,tile,kind=>'ogX'.includes(kind));
   ctx.save();
   ctx.clip(grass.fill);
   for(const [x,y,r] of [[7,16,3.8],[19,6,4.2],[21,19,3.4],[32,19,5],[41,26,4]]){

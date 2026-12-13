@@ -38,9 +38,6 @@ export function paintCaveGround(ctx,map,rock,tile) {
   }
 }
 
-// Enclosed passages retain their own fixed ambient depth. Entrance and
-// spring light are spatial falloffs over the existing floor mask.
-const caveShade={E:.08,I:.27,R:.16,S:.37,F:.39,B:.44};
 const stoneFloor=(grid)=>grid.map(row=>row.replace(/[^#]/g,'.'));
 
 export function paintRedesignedCave(ctx,map,tile,drawModeDZone) {
@@ -48,12 +45,9 @@ export function paintRedesignedCave(ctx,map,tile,drawModeDZone) {
   const width=grid[0].length*tile,height=grid.length*tile;
   drawModeDZone(ctx,{...map,tiles:stoneFloor(grid),corruption:0},tile,{cavern:true,cleansed:true});
   const floor=new Path2D();
-  const zones=new Map();
   grid.forEach((row,y)=>[...row].forEach((area,x)=>{
     if(area==='#')return;
     floor.rect(x*tile,y*tile,tile,tile);
-    if(!zones.has(area))zones.set(area,new Path2D());
-    zones.get(area).rect(x*tile,y*tile,tile,tile);
   }));
   ctx.save();
   ctx.clip(floor);
@@ -63,12 +57,13 @@ export function paintRedesignedCave(ctx,map,tile,drawModeDZone) {
     ctx.fillStyle=glow;
     ctx.fillRect(0,0,width,height);
   };
-  for(const [area,mask] of zones){
-    ctx.fillStyle=`rgba(31,36,43,${caveShade[area]??0})`;
-    ctx.fill(mask);
-  }
-  light(12.5,31.7,6.8,['#eddcaf88','#dabb7926','#e4d4aa00']);
-  light(4.5,15.5,4.4,['#8cc7aa58','#74a99324','#74a99300']);
+  // Fixed ambient depth with soft light falloff across connected passages.
+  ctx.fillStyle='#22242e49';
+  ctx.fillRect(0,0,width,height);
+  light(18.5,10,8.8,['#1e243952','#1e24391b','#1e243900']);
+  light(29.5,17.5,7.5,['#24263034','#24263010','#24263000']);
+  light(12.5,31.7,7.6,['#eddcaf88','#dabb7926','#e4d4aa00']);
+  light(4.5,15.5,5.1,['#8cc7aa64','#74a99324','#74a99300']);
   light(18,5,6,['#c3b5a735','#bbaf9d17','#bbaf9d00']);
   ctx.restore();
 }
