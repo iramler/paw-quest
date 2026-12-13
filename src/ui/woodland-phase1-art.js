@@ -14,10 +14,25 @@ export function boundaryTrailSegments(map) {
     if(!isTrail(map.terrain[y]?.[x]))return [];
     const dx=x===0?-1:x===width-1?1:0;
     const dy=y===0?-1:y===height-1?1:0;
-    return dx||dy?[{x,y,dx,dy}]:[];
+    if(!dx&&!dy)return [];
+    // The transition occupies one tile. Continue each neighboring lane of
+    // a broad approach through the field edge using the inboard dirt band.
+    // A side trail that turns into the approach contributes no extra lane.
+    const lanes=[0];
+    for(const side of [-1,1]){
+      for(let offset=side;Math.abs(offset)<=2;offset+=side){
+        const lx=x-dy*offset,ly=y+dx*offset;
+        const near={x:lx-dx,y:ly-dy}, far={x:lx-2*dx,y:ly-2*dy};
+        if(map.terrain[near.y]?.[near.x]!=='p'||map.terrain[far.y]?.[far.x]!=='p'||
+          !elevationEdge(map,far,near))break;
+        lanes.push(offset);
+      }
+    }
+    return [{x,y,dx,dy,lanes}];
   });
 }
 const paths=[[1,0],[0,1]];
+const diagonals=[[1,1],[-1,1]];
 const understoryFerns=[
   [4,15.30,.78],[2,21.16,1.06],[5,20.02,.74],[8,21.00,1.17],
   [13,15.10,1.06],[14,8.13,.81],[18,3.28,1.10],[20,11.10,.96],
@@ -138,13 +153,35 @@ function paintGround(ground,map,tile,dry,entrance,images) {
       trail.moveTo(cx,cy);trail.lineTo(cx+dx*tile,cy+dy*tile);
     }
   }
-  for(const {x,y,dx,dy} of boundaryTrailSegments(map)){
-    trail.moveTo((x+.5)*tile,(y+.5)*tile);
-    trail.lineTo((x+.5+dx)*tile,(y+.5+dy)*tile);
+  // Draw short diagonal joins where two authored dirt patches touch across
+  // walkable grass. Water, rock edges and ramps retain their own profiles.
+  if(!map.elevations){
+    for(const [y,row] of terrain.entries())for(const x of Array.from(row).keys()){
+      if(row[x]!=='p')continue;
+      for(const [dx,dy] of diagonals){
+        if(terrain[y+dy]?.[x+dx]!=='p'||!['.','g'].includes(map.tiles[y]?.[x+dx])||
+          !['.','g'].includes(map.tiles[y+dy]?.[x])||trailAt(x+dx,y)||trailAt(x,y+dy))continue;
+        trail.moveTo((x+.5)*tile,(y+.5)*tile);
+        trail.lineTo((x+.5+dx)*tile,(y+.5+dy)*tile);
+      }
+    }
   }
-  stroke(ground,trail,entrance?'#9fa861':'#94a25e',tile*1.22);
-  stroke(ground,trail,entrance?'#bea66f':'#bca775',tile*1.08);
-  stroke(ground,trail,entrance?'#d9bf87':'#d3bb86',tile*.97);
+  const extensions=boundaryTrailSegments(map).map(({x,y,dx,dy,lanes})=>{
+    const low=Math.min(...lanes),high=Math.max(...lanes),center=(low+high)/2;
+    const cx=x+.5-dy*center,cy=y+.5+dx*center;
+    const path=new Path2D();
+    path.moveTo((cx-dx)*tile,(cy-dy)*tile);
+    path.lineTo((cx+dx)*tile,(cy+dy)*tile);
+    return {path,span:high-low};
+  });
+  for(const [color,width] of [
+    [entrance?'#9fa861':'#94a25e',1.22],
+    [entrance?'#bea66f':'#bca775',1.08],
+    [entrance?'#d9bf87':'#d3bb86',.97],
+  ]){
+    stroke(ground,trail,color,tile*width);
+    for(const {path,span} of extensions)stroke(ground,path,color,tile*(width+span));
+  }
 
   const river=traceEdges(terrain,tile,kind=>kind==='~'||kind==='b'||kind==='='||kind==='s'&&!map.secondaryTrails);
   const water=ground.createLinearGradient(0,0,width,height);
@@ -517,9 +554,15 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile,images) {
       .some(line=>line[2]==='upgrade:mightstone:dissolve');
     if(!spent)drawIllustration(ctx,images.mightstone,cx,cy+tile*.21,tile*.76,tile*.72);
   } else if(point.kind==='cave-gate'){
-    ellipse(ctx,cx+tile*.44,cy,tile*.46,tile*1.10,'#796b57');
-    ellipse(ctx,cx+tile*.50,cy,tile*.32,tile*.76,'#35312e');
-    ellipse(ctx,cx+tile*.54,cy,tile*.22,tile*.52,'#242525');
+    drawPanel(ctx,[[cx-tile*.23,cy+tile*.66],[cx-tile*.26,cy-tile*.21],
+      [cx-tile*.12,cy-tile*.67],[cx+tile*.18,cy-tile*.91],[cx+tile*.51,cy-tile*.83],
+      [cx+tile*.51,cy+tile*.74]],'#6e6455');
+    drawPanel(ctx,[[cx-tile*.21,cy-tile*.23],[cx-tile*.09,cy-tile*.61],
+      [cx+tile*.19,cy-tile*.84],[cx+tile*.50,cy-tile*.76],
+      [cx+tile*.46,cy-tile*.52],[cx+tile*.16,cy-tile*.59]],'#9a8a70');
+    ellipse(ctx,cx+tile*.29,cy+tile*.02,tile*.37,tile*.63,'#3b3731');
+    ellipse(ctx,cx+tile*.37,cy+tile*.055,tile*.27,tile*.52,'#22282a');
+    ellipse(ctx,cx+tile*.15,cy+tile*.66,tile*.40,tile*.10,'#333b315e');
   } else if(point.kind==='boundary'){
     ctx.fillStyle='#5f4c35';
     ctx.fillRect(cx-tile*.29,cy-tile*.30,tile*.58,tile*.25);

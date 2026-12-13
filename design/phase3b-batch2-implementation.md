@@ -5,7 +5,7 @@ Baseline: main at `e0899da203f7329ed22310ed6dd9c076ae4adc62`, including merged P
 ## Progress
 
 - [x] Start the implementation branch and continuity report.
-- [ ] Inventory production doors, interior entrances and cave zone boundaries.
+- [x] Inventory production doors, interior entrances and cave zone boundaries.
 - [ ] Inspect and correct transition rendering, test travel and capture evidence.
 - [ ] Implement Willowbrook shoreline and canoe artwork.
 - [ ] Review and implement priority furniture scale improvements.
@@ -19,4 +19,6 @@ Maintain the Mode D palette and natural regional atmosphere through purification
 
 ## Review
 
-The transition inventory, placement decisions, modified files and verification will be recorded here as work progresses. Batch 2 creator acceptance and physical-device verification are pending.
+The production inventory resolves 30 directed departures with 32 walkable entry vectors. It includes Buck’s scripted departure, the ranger-gated cave entrance and three physical exit tiles from the cave. Five passages on the continuous cave map contribute 16 neighboring walkable tile pairs. The [inventory runner](../tools/chapter1-transition-inventory.mjs) exercises the production movement routine across all discovered entry vectors and both directions of each internal pair. The [browser runner](../tools/check-phase3b-batch2.py) captures the real field and steps through the connections on desktop.
+
+The woodland painter now carries the neighboring lanes of broad approaches through the scene edge. It retains one lane at narrow junctions and preserves the underlying collision tiles and elevation checks. Short diagonal joins connect authored dirt patches where the intervening ground is walkable. The Foothills cave mouth gets a clearer shadowed aperture at the existing one-tile entrance. Browser comparisons and the row-by-row audit are in progress. Batch 2 creator acceptance and physical-device verification are pending.
