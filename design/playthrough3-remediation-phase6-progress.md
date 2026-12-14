@@ -1,0 +1,29 @@
+# Playthrough 3 remediation, Phase 6 progress
+
+Baseline main commit `5c5c3ff03d30a0d57511847732f0bb1e10ac3606` includes merged PR #119. Branch `implementation/playthrough3-remediation-phase6`. This checkpoint records the intended work before gameplay edits.
+
+## Implementation checklist
+
+- [x] Reconcile the Phase 5 handoff and Playthrough 3 log with the Phase 6 assignment.
+- [x] Inspect proximity movement, dialogue cue timing, battle playback, cave staging and the purification save boundary.
+- [ ] Retiming and expressions in Deep Woodland, Hidden Hollow and Shrine Alcove.
+- [ ] Gaunt’s chamber introduction and encounter transition.
+- [ ] Angel’s battle posture and repeated Forced Healing reactions. Confirm the story dialogue placement.
+- [ ] Post-battle approach, scripted Heal, recovery, celebration and optional Gaunt conversation.
+- [ ] Three importable production test saves, regression suite, browser captures and report.
+- [ ] Open one unmerged PR targeting main.
+
+## Choreography and dialogue
+
+| Milestone | Plan |
+| --- | --- |
+| Earlier scenes, PT3-092–095, PT3-103, PT3-126–127, PT3-130–131 | Give authored scenes their own movement timing. Halo stops while Lyra takes the last step and turns back. Keep the existing Hollow exchange. Time shrine actions against their cue pages and reuse worried portraits for both characters. |
+| Introduction, PT3-132–137 | Stage the captive near the ledge and Gaunt above it. Use the Phase 5 handoff near (17.9, 2.1), (18.1, 3.4) and (18.0, 4.8) as starting guides. Use visual-only interpolation and settling beats around the existing approach and boss transition. Keep Gaunt’s lines about the pain and Lyra’s promise to help. |
+| Battle, PT3-140–145, PT3-151, PT3-153 | Use the approved Angel hurt, cast and resting frames, facing the party. Derive presentation from the committed Forced Healing events and captive resources. Keep routine announcements in the battle HUD. Show important story pages in the lower dialogue area with the existing Continue controls. Preserve the engine inputs, effects and encounter order. |
+| Rescue, PT3-150–159 | Keep Angel drooped through purification. Gaunt acknowledges the harm and Lyra gently redirects the group to helping Angel. Turn and approach with distinct movement beats. Use the existing Halo cast cue, Heal visual and audio without touching the ability system. Show the recovered Wibble before the affectionate exchange. Synchronize the established recruitment cue with the notification. Move Gaunt’s age and hunting reflection to the existing optional interaction, with the shrine reflection preserved. |
+
+## Reuse and safeguards
+
+Use the existing Gaunt, Halo and Angel sprites and dialogue portraits, scripted scene timing, battle dialogue controls, and shared battle effects. Reuse Rising Paws for the corrected Angel recruitment. Keep the Phase 5 cave art and collision, overworld movement speeds, Radiant Blade, Gaunt’s desperation presentation, and legacy Willowbrook. The existing purification boundary commits Angel’s roster entry, resources and autosave together. Older saves already at that boundary should continue without replaying any award. Prefer transient visual state and the existing save format. Check serialized and suspended saves, production input, reduced motion, and all three pre-scene imports before delivery.
+
+If interrupted, continue from the latest pushed milestone and check the unfinished boxes. Use separate browser storage when previewing the developer test saves.
