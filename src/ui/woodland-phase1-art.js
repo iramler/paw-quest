@@ -337,6 +337,8 @@ export function woodlandDecorations(map) {
     const {x,y,kind}=point;
     if(kind==='cave-gate'){
       props.push({art:'gaunt-cave-entrance',x:x-1.76,y:y-2.89,w:5.78,h:3.44,depth:y+.44,ground:[x,y]});
+    } else if(kind==='root-arch'){
+      props.push({art:'deep-woodland-root',x:x-.49,y:y-.52,w:1.92,h:1.37,depth:y+.85});
     } else if(kind!=='overlook-view'&&(kind!=='foothills-rock'||key(x,y)%5===0)){
       props.push({...point,depth:y+.72,woodlandProp:point});
     }
@@ -348,6 +350,14 @@ export function woodlandDecorations(map) {
   decorations.set(map.terrain,props);
   return props;
 }
+
+const workshopArt={
+  workbench:{art:'workshop-bench',w:2.74,h:1.64,base:.88},
+  timber:{art:'workshop-timber',w:1.94,h:1.45,base:1.74},
+  planks:{art:'workshop-timber',w:2.63,h:1.02,base:.89},
+  'tool-rack':{art:'workshop-tool-rack',w:.91,h:1.62,base:1.72},
+  'bridge-components':{art:'workshop-frame',w:1.88,h:1.59,base:1.58},
+};
 
 export function woodlandProps(map,treeSlide=0) {
   const props=[...woodlandDecorations(map)];
@@ -368,9 +378,12 @@ export function woodlandProps(map,treeSlide=0) {
     const {x,y,kind}=point;
     if(kind==='oak')props.push({art:'ancient-oak',x:x-2.69,y:y-3.25,w:6.38,h:4.20,depth:y+.92});
     else if(kind==='sign')props.push({art:'sign',x:x-.10,y:y-.31,w:1.20,h:1.17,depth:y+.88,ground:[x,y]});
-    else if(kind==='timber')props.push({art:'fallen-log',x,y:y-.18,w:2,h:1.95,depth:y+1.70});
-    else if(point.decorative)props.push({x,y,w:3,h:2,depth:y+.86,woodlandProp:point});
-    else if(kind==='station')props.push({x,y,w:3,h:2,depth:y+1.86,woodlandProp:point});
+    else if(point.decorative&&Object.hasOwn(workshopArt,kind)){
+      const {art,w,h,base}=workshopArt[kind];
+      props.push({art,x:x+.045,y:y+base-h,w,h,depth:y+base});
+    } else if(kind==='station'){
+      props.push({art:'gathering-station',x:x+.17,y:y-.32,w:2.72,h:2.12,depth:y+1.80});
+    }
     else if(kind==='tent'){
       props.push({x,y,w:3,h:3,depth:y+2.86,woodlandProp:point});
       if(point.id==='TENT2'||point.id==='TENT3'){
@@ -409,74 +422,10 @@ function paintCampfireEmbers(ctx,cx,base,tile,now){
   }
 }
 
-function drawGatheringStation(ctx,x,y,tile) {
-  ctx.save();
-  ctx.translate(x*tile,y*tile);
-  ctx.scale(tile,tile);
-  ellipse(ctx,1.48,1.48,1.42,.28,'#26362846');
-  for(const [left,top,w] of [[.22,.25,2.4],[1.36,1.38,1.37]]){
-    ctx.fillStyle='#63472f';
-    ctx.fillRect(left+.13,top+.18,.10,.41);
-    ctx.fillRect(left+w-.23,top+.18,.10,.41);
-    drawPanel(ctx,[[left,top+.24],[left+.12,top],[left+w-.06,top],[left+w,top+.24]],'#b18657');
-    ctx.fillStyle='#835f42';ctx.fillRect(left,top+.24,w,.13);
-  }
-  for(const [cx,cy,rotation] of [[.63,1.17,0],[1.01,1.64,-.38]]){
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation);
-    ellipse(ctx,0,.10,.26,.17,'#916439');
-    ellipse(ctx,0,0,.27,.15,'#cd9c56');
-    ellipse(ctx,0,-.01,.22,.10,'#785437');
-    ctx.strokeStyle='#e1b975';ctx.lineWidth=.024;
-    for(const y of [0,.07,.13]){ctx.beginPath();ctx.moveTo(-.21,y);ctx.lineTo(.21,y);ctx.stroke();}
-    ctx.restore();
-  }
-  for(const [cx,cy] of [[1.82,.37],[2.20,.30],[1.20,1.57]]){
-    for(let n=0;n<3;n++)ellipse(ctx,cx+n*.09,cy-n*.035,.14,.053,n%2?'#83a15d':'#607c48');
-    ellipse(ctx,cx+.09,cy-.045,.038,.075,'#c7af80');
-  }
-  ctx.restore();
-}
-
-function drawWorkshopProp(ctx,kind,x,y,tile) {
-  ctx.save();
-  ctx.translate(x*tile,y*tile);
-  ctx.scale(tile,tile);
-  if(kind==='workbench'||kind==='tool-rack'){
-    const width=kind==='workbench'?2.76:.76;
-    ellipse(ctx,width/2,.78,width*.51,.15,'#26362850');
-    ctx.fillStyle='#6b4b34';
-    for(const leg of [.16,width-.26])ctx.fillRect(leg,.35,.13,.46);
-    drawPanel(ctx,[[.03,.41],[.21,.14],[width-.14,.14],[width,.41]],'#ae8050');
-    ctx.fillStyle='#775537';ctx.fillRect(.03,.41,width-.03,.11);
-    ctx.strokeStyle='#56605d';ctx.lineWidth=.047;
-    for(const offset of [.29,.48,width-.28]){
-      ctx.beginPath();ctx.moveTo(offset,.24);ctx.lineTo(offset+.15,.35);ctx.stroke();
-    }
-  } else {
-    const frame=kind==='bridge-components';
-    const width=frame?1.80:2.68;
-    ellipse(ctx,width*.52,.80,width*.51,.22,'#26362855');
-    for(let n=0;n<3;n++){
-      const top=.33+n*.15;
-      drawPanel(ctx,[[.08,top],[width,top-.08],[width,top+.06],[.08,top+.14]],n%2?'#b58c60':'#9d734d');
-    }
-    if(frame){
-      ctx.fillStyle='#846344';
-      ctx.fillRect(.27,.15,.13,1.16);
-      ctx.fillRect(1.51,.15,.13,1.16);
-    }
-  }
-  ctx.restore();
-}
-
 export function drawWoodlandProp(ctx,point,x,y,state,tile,images,now=0,reduced=false) {
   const cx=(x+.5)*tile,cy=(y+.61)*tile;
-  if(point.decorative){
-    drawWorkshopProp(ctx,point.kind,x,y,tile);
-  } else if(point.kind==='moss-rock'){
+  if(point.kind==='moss-rock'){
     drawRock(ctx,images['trail-rock-b'],cx,cy+tile*.2,tile*.74,tile*.46);
-  } else if(point.kind==='station'){
-    drawGatheringStation(ctx,x,y,tile);
   } else if(point.kind==='mushrooms'||point.kind==='flowers'){
     const mushroom=point.kind==='mushrooms';
     for(const [dx,dy] of [[-.18,.09],[.12,-.10],[.23,.13]]){
@@ -515,12 +464,6 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile,images,now=0,reduced=f
       ellipse(ctx,cx+i*tile*.17,cy+Math.abs(i)*tile*.07,tile*.13,tile*.18,'#416f50');
       ellipse(ctx,cx+i*tile*.17,cy+Math.abs(i)*tile*.07-tile*.12,tile*.054,tile*.061,'#dbd4ac');
     }
-  } else if(point.kind==='root-arch'){
-    ctx.strokeStyle='#614d37';
-    ctx.lineWidth=tile*.22;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(cx-tile*.56,cy+tile*.31);
-    ctx.quadraticCurveTo(cx-tile*.2,cy-tile*1.14,cx+tile*.61,cy+tile*.22);ctx.stroke();
-    ctx.strokeStyle='#987952';ctx.lineWidth=tile*.07;ctx.stroke();
   } else if(point.kind==='foothills-rock'||point.kind==='nest-overhang'){
     const cap=point.kind==='nest-overhang';
     const art=cap?'gray-boulder':key(point.x,point.y)%3===0?'trail-rock-b':'sun-boulder';

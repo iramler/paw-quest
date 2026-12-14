@@ -35,8 +35,13 @@ const chapter1Environment=[
   'sun-warmed-rock','hollow-spring','hollow-spring-dry','damaged-grove',
   'gaunt-cave-entrance','foothills-bedrock-a','foothills-bedrock-b','foothills-cliff',
   'strange-shrine','gaunt-ledge','cave-stone-shelf','cave-supplies',
+  'gathering-station','workshop-bench','workshop-tool-rack','workshop-timber','workshop-frame','deep-woodland-root',
 ];
-const groundedCaveArt=['strange-shrine','gaunt-ledge','cave-stone-shelf','cave-supplies'];
+const contactShadowArt=new Set(['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder',
+  'cave-boulder','well','sofa','table','counter','bed','chest','chest-open','cottage-counter','cottage-table',
+  'cottage-desk','cottage-books','sun-warmed-rock','damaged-grove','strange-shrine','gaunt-ledge',
+  'cave-stone-shelf','cave-supplies','gathering-station','workshop-bench','workshop-tool-rack',
+  'workshop-timber','workshop-frame','deep-woodland-root']);
 const chapter1EnvironmentUrl=name=>new URL('../../assets/mode-d/chapter1/'+name+'.webp',import.meta.url).href;
 const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
 const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry cave-mouth guard-boar chipmunk beaver goat fern scree rock-floor'.split(' ');
@@ -109,8 +114,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         ctx.ellipse(w*tile*.51,h*tile-height*.40,width*.44,2.2,-.41,0,Math.PI*2);
         ctx.fillStyle='#40362649';
         ctx.fill();
-      }else if (['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder','cave-boulder','well','sofa','table','counter','bed','chest','chest-open',
-        'cottage-counter','cottage-table','cottage-desk','cottage-books','sun-warmed-rock','damaged-grove',...groundedCaveArt].includes(name)||name.endsWith('-house')) {
+      }else if (contactShadowArt.has(name)||name.endsWith('-house')) {
         ctx.beginPath();
         ctx.ellipse(w*tile*.52,h*tile-1,width*.45,Math.min(6,height*.11),0,0,2*Math.PI);
         ctx.fillStyle='#352f2038';

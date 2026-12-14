@@ -8,7 +8,7 @@ Baseline `6ccbd866ac643fd8a72cc50b735c7d60e5570953` on main, including PR #118. 
 - [x] Priority A. Dedicated Sun-warmed Rock, shared spring identity and damaged trees.
 - [x] Priority B. Exposed foothills rock and scree, investigate the cave-side scenery and illustrate the entrance.
 - [x] Priority C. Illustrate the Strange Shrine and Gaunt’s ledge, and light the alcove and chamber for both story states.
-- [ ] Priority D. Inventory each region and replace the remaining conspicuous placeholder placeables.
+- [x] Priority D. Inventory each region and replace the remaining conspicuous placeholder placeables.
 - [ ] Verify production imagery, reduced motion, both editions and representative older saves. Publish the report and screenshots.
 - [ ] Open one unmerged pull request.
 
@@ -36,3 +36,9 @@ Use Clean Illustrated RPG proportions and subdued painted texture. Compose the a
 - Integrated a painted corrupted shrine and kept the established purified shrine renderer. Added bounded localized purple lighting to the alcove and chamber with stationary reduced-motion lighting.
 - Replaced the northern ledge, fixed cave rock formations and scattered belongings with illustrations. Current cast, interaction positions and cinematic staging are unchanged.
 - Chromium rendered both shrine states, both chamber states including the actual confrontation dialogue, and the shrine at phone landscape size. All 340 tests passed. Phase 6 anchors and final state comparisons will be in the report.
+
+## Priority D checkpoint
+
+- Audited the ten requested regions and the Brookside Northern Crossroads connection. Replaced the gathering table, baskets and herb equipment, Beaver Workshop bench, tool rack, timber, spare planks and construction frame, and the exposed Deep Woodland root.
+- Reviewed all three replacements on the production map. The workshop’s beavers, bank, bridge staging deck and walkable lanes still use their existing data and art.
+- Chromium checked the furnishing and root views at desktop size and the workshop in phone landscape. The previously approved kit stayed in place. Full-branch verification, evidence publication and the testing-log update follow.
