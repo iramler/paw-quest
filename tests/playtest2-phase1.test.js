@@ -2,13 +2,16 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {scripts} from '../src/data/willowbrook-dialogue.js';
-import {dataForEdition} from '../src/data/game-editions.js';
+import {dataForEdition,mapsForEdition} from '../src/data/game-editions.js';
 import {beetleGuard,boarGuard,woodlandEdition} from '../src/data/woodland-phase1.js';
-import {canCancelDialogue,cancelVillageDialogue,dialogueChoices,findTarget,interactVillage,mapForState,parseSave,serializeSave} from '../src/engine/willowbrook.js';
+import {canCancelDialogue,cancelVillageDialogue,dialogueChoices,findTarget,interactVillage,mapForState,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
 import {directions,walkable} from '../src/engine/exploration.js';
 import {attemptFlee,canFlee,fleeChance,startPartyBattle} from '../src/engine/party-battle.js';
-import {beginEncounter,finishEncounter} from '../src/engine/woodland.js';
+import {beginEncounter,finishEncounter,recordTravel,releaseDeferredEncounter} from '../src/engine/woodland.js';
 import {adjustPadControl,readGamepad} from '../src/ui/gamepad.js';
+import {battleResultScreens} from '../src/ui/battle-results-view.js';
+import {animationClock,animationFor,createChoreographedPlayback} from '../src/ui/battle-animation.js';
+import {battleSpeeds} from '../src/ui/battle-interface-view.js';
 import {battleEvents,createBattleSound} from '../src/ui/battle-audio-cues.js';
 import {playtestParty} from '../src/ui/playtest-tools.js';
 import {placeWoodlandPlaytest,woodlandPlaytestFixture} from '../src/ui/woodland-playtest.js';
@@ -142,6 +145,10 @@ test('Grayson gives the exact berry advice once, including on older saves',()=>{
       ['grayson','There are plenty of ripe berries growing along these trails, but with all these monsters around, hardly anyone has been out gathering them.'],
       ['grayson',"If you come across a berry bush and you're feeling hungry, help yourselves!"],
     ]);
+    if(!flags.includes('grayson-woodland')){
+      assert.deepEqual(first.dialogue.lines[advice+2],['lyra',"Thanks! We'll keep an eye out for them."]);
+      assert.match(first.dialogue.lines[advice+3][1],/another Flying Wibble/);
+    }
     const seen=reload(advance(first));
     assert.ok(seen.woodland.flags.includes('grayson-berries'));
     assert.doesNotMatch(text(act(seen)),/berry bush/);
@@ -154,9 +161,9 @@ test('berries report full, partial and zero recovery without healing KO or cappe
   const point=mapForState(entrance).npcs.find(npc=>npc.kind==='berry');
   const before=face(entrance,point);
   const expected=[
-    [[2,2],'Each party member recovers 1 HP.',[3,3]],
-    [[0,2],'Halo recovers 1 HP.',[0,3]],
-    [[2,before.party[1].stats.hp],'Lyra recovers 1 HP.',[3,before.party[1].stats.hp]],
+    [[2,2],'Each party member recovers 5 HP.',[7,7]],
+    [[0,2],'Halo recovers 5 HP.',[0,7]],
+    [[before.party[0].stats.hp-2,before.party[1].stats.hp],'Lyra recovers 2 HP.',[before.party[0].stats.hp,before.party[1].stats.hp]],
     [[before.party[0].stats.hp,0],'No HP is recovered.',[before.party[0].stats.hp,0]],
   ];
   for(const [hp,line,result] of expected){
@@ -169,7 +176,7 @@ test('berries report full, partial and zero recovery without healing KO or cappe
   }
 });
 
-test('new Entrance signs are reachable, nonblocking and match the doors they point toward',()=>{
+test('Entrance sign bases are solid, reachable and match the doors they point toward',()=>{
   const entrance=woodlandPlaytestFixture(data,'entrance'), map=mapForState(entrance);
   const signs=map.scenery.filter(point=>point.kind==='sign');
   assert.equal(signs.length,4);
@@ -183,7 +190,7 @@ test('new Entrance signs are reachable, nonblocking and match the doors they poi
     const sign=signs.find(point=>point.id===id), door=map.doors.find(point=>point.id===doorId);
     const [dx,dy]=directions[direction];
     assert.ok((door.x-sign.x)*dx+(door.y-sign.y)*dy>0);
-    assert.ok(walkable(map,sign.x,sign.y));
+    assert.ok(!walkable(map,sign.x,sign.y));
     const stance=face(entrance,sign);
     assert.ok(walkable(map,stance.x,stance.y));
     assert.equal(findTarget(stance).id,id);
@@ -223,4 +230,149 @@ test('both sides dispatch critical feedback through the speed-scaled effects mix
     sound.cue({event:'critical',time:200,end:1000},2);
   }
   assert.deepEqual(cues,Array(2).fill([{event:'critical',time:200,end:1000},{channel:'action',seconds:.4}]));
+});
+
+test('Chapter 1 sign bases block movement and every sign remains readable',()=>{
+  const initial=woodlandPlaytestFixture(data,'entrance');
+  let audited=0;
+  for(const [mapId,map] of Object.entries(mapsForEdition(edition))){
+    const signs=[...map.npcs,...map.scenery??[]].filter(point=>point.kind==='sign'||point.id==='sign');
+    for(const sign of signs){
+      const [x,y]=sign.interactionTile??[sign.x,sign.y-1];
+      const facing=Object.keys(directions).find(key=>directions[key][0]===sign.x-x&&directions[key][1]===sign.y-y);
+      const stance=at(initial,mapId,x,y,facing);
+      assert.ok(walkable(map,x,y),sign.id);
+      assert.equal(findTarget(stance)?.id,sign.id);
+      assert.ok(act(stance).dialogue,sign.id);
+      assert.equal(walkVillage(stance,facing).steps,stance.steps,sign.id);
+      if(sign.decorative){
+        const saved=reload({...stance,x:sign.x,y:sign.y});
+        assert.ok(walkable(map,saved.x,saved.y),sign.id);
+        assert.equal(Math.abs(saved.x-sign.x)+Math.abs(saved.y-sign.y),1,sign.id);
+      }
+      audited++;
+    }
+  }
+  assert.equal(audited,11);
+});
+
+test('both cottage doors round trip and Whiskerpaw’s desk is usable from the open perimeter',()=>{
+  const base=woodlandPlaytestFixture(data,'entrance');
+  for(const x of [20,37]){
+    const inside=walkVillage(at(base,'village',x,8,'up'),'up');
+    assert.equal(inside.mapId,x===20?'home':'elder');
+    const outside=walkVillage(inside,'down');
+    assert.deepEqual([outside.mapId,outside.x,outside.y],['village',x,8]);
+  }
+  for(const [x,y,direction] of [[1,3,'down'],[2,3,'down'],[3,3,'down'],[1,5,'up'],[2,5,'up'],[3,5,'up'],[4,4,'left']]){
+    const stance=at(base,'elder',x,y,direction);
+    assert.equal(findTarget(stance)?.id,'desk');
+    assert.equal(act(stance).dialogue.next,'regional-map');
+    assert.equal(walkVillage(stance,direction).steps,stance.steps);
+  }
+});
+
+test('Robert stands beside the continuous trail and old saves on his new tile remain loadable',()=>{
+  const base=woodlandPlaytestFixture(data,'entrance');
+  const approach=at(base,'ranger_encampment',7,11,'up');
+  const map=mapForState(approach);
+  assert.equal(map.terrain[11].slice(1,14),'ppppppppppppp');
+  assert.equal(findTarget(approach)?.id,'robert');
+  assert.equal(act(approach).dialogue.lines[0][0],'robert');
+  const restored=reload({...approach,y:10});
+  assert.ok(walkable(map,restored.x,restored.y));
+});
+
+test('the stepping stones work in both directions and the landing exchange persists once',()=>{
+  const base=woodlandPlaytestFixture(data,'guard-cleared');
+  for(const [x,facing,destination] of [[19,'right',23],[23,'left',19]]){
+    let state=at(base,'brookside_trail',x,31,facing);
+    state=reload(walkVillage(state,facing));
+    assert.equal(state.stepStoneEntry,x);
+    for(let i=0;i<3;i++)state=walkVillage(state,facing);
+    assert.equal(state.x,destination);
+    assert.match(text(state),/pretty nimble/);
+    state=reload(advance(state));
+    assert.ok(state.woodland.flags.includes('stepping-stone-crossing'));
+    const reverse=facing==='right'?'left':'right';
+    for(let i=0;i<4;i++)state=walkVillage(state,reverse);
+    assert.deepEqual([state.x,state.dialogue],[x,null]);
+  }
+  const entering=walkVillage(at(base,'brookside_trail',19,31,'right'),'right');
+  assert.equal(walkVillage(entering,'left').dialogue,null);
+});
+
+test('legacy saves on the settled trunk footprint keep progress and load onto clear ground',()=>{
+  const base=woodlandPlaytestFixture(data,'guard-cleared');
+  const map=mapForState(base);
+  assert.equal(map.settledTreeTiles.length,5);
+  for(const [x,y] of map.settledTreeTiles){
+    const restored=reload({...base,x,y});
+    assert.deepEqual([restored.x,restored.y],[x,y+1]);
+    assert.ok(walkable(map,restored.x,restored.y));
+    assert.deepEqual(restored.scriptedDefeats,base.scriptedDefeats);
+  }
+});
+
+test('Chapter 1 results present each new ability after its character and keep the victory summary last',()=>{
+  const plain={id:'lyra',learned:[]};
+  const hero={id:'halo',learned:['holy_light','healing_wave']};
+  const stages=[{level:2},{level:3}], progress={stages,levelPages:[{level:3,heroes:[plain,hero]}]};
+  const pages=battleResultScreens(progress,true);
+  assert.deepEqual(pages,[
+    {stage:stages[0]},{level:3},{hero:plain,level:3},{hero,level:3},
+    {hero,ability:'holy_light',level:3},{hero,ability:'healing_wave',level:3},
+    {stage:stages[1],summary:true},
+  ]);
+  assert.ok(battleResultScreens(progress,false).every(page=>!page.ability));
+  assert.deepEqual(battleResultScreens({stages:[stages[0]],levelPages:[]},true),
+    [{stage:stages[0],summary:true}]);
+});
+
+test('Chapter 1 slows only Lyra’s basic attack and damage and contact audio stay aligned at each speed',()=>{
+  const old=animationFor({actor:'lyra',skill:'attack'});
+  const action={type:'action',actor:'lyra',skill:'attack',targets:['enemy_0']};
+  const revised=animationFor(action,{chapter1:true});
+  assert.ok(revised.arrive>old.arrive);
+  assert.ok(revised.home-revised.hold>old.home-old.hold);
+  assert.deepEqual(revised.strikes,[880,revised.impact]);
+  for(const action of [{actor:'halo',skill:'attack'},{actor:'lyra',skill:'sweeping_slash'},{actor:'enemy_0',skill:'attack'}]){
+    assert.equal(animationFor(action,{chapter1:true}),animationFor(action));
+  }
+  const before={party:[{id:'lyra',hp:50,mp:19}],foes:[{id:'enemy_0',hp:30,mp:0}],log:[]};
+  const state={...before,foes:[{...before.foes[0],hp:18}]};
+  const timeline=createChoreographedPlayback(before,[{...action,state:before},
+    {type:'impact',state,damage:[{actor:'enemy_0',amount:12,critical:false}]}],{chapter1:true});
+  for(const speed of battleSpeeds){
+    const playbackRate=speed===1?.72:speed;
+    const clock=animationClock(timeline), fired=[];
+    const justBefore=clock.advance((revised.impact-1)/playbackRate,playbackRate,false,cue=>fired.push(cue));
+    assert.equal(justBefore.state.foes[0].hp,30);
+    const contact=clock.advance(2/playbackRate,playbackRate,false,cue=>fired.push(cue));
+    assert.equal(contact.state.foes[0].hp,18);
+    assert.ok(fired.some(cue=>cue.time===revised.impact&&cue.sound));
+  }
+});
+
+test('an encounter due on the stepping-stone landing waits for the exchange and survives reload',()=>{
+  const base=woodlandPlaytestFixture(data,'guard-cleared');
+  const onLastStone={...at(base,'brookside_trail',22,31,'right'),stepStoneEntry:19,
+    encounter:{zone:'woodland',steps:1,threshold:2,trailQuarter:2,seed:400}};
+  const landing=recordTravel(onLastStone,walkVillage(onLastStone,'right'),data);
+  assert.equal(landing.encounter,null);
+  assert.equal(landing.state.encounter.deferred,'middle');
+  const afterDialogue=reload(advance(landing.state));
+  const result=releaseDeferredEncounter(afterDialogue,data);
+  assert.ok(result.encounter?.enemies.length);
+  assert.equal(result.state.encounter.deferred,undefined);
+  assert.equal(releaseDeferredEncounter(result.state,data).encounter,null);
+});
+
+test('post-rescue berry recovery only names conscious members who recovered HP',()=>{
+  const rescue=woodlandPlaytestFixture(data,'cave-return');
+  const position=at(rescue,'woodland_entrance',17,7,'left');
+  const party=position.party.map(hero=>({...hero,hp:hero.id==='angel'?0:2}));
+  const result=act({...position,party});
+  assert.match(text(result),/Lyra and Halo each recover 5 HP/);
+  assert.deepEqual(result.party.map(hero=>hero.hp),[7,7,0]);
 });

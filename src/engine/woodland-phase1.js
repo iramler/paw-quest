@@ -7,10 +7,11 @@ import {startExplorationEvent} from './proximity-events.js';
 import workshopLines from '../data/beaver-workshop-dialogue.js';
 import hollowLines from '../data/hidden-hollow-dialogue.js';
 import laterLines from '../data/woodland-phase3-dialogue.js';
+import {walkable} from './exploration.js';
 import {sameElevation} from './elevation.js';
 import gatheringLines from '../data/gathering-grounds-dialogue.js';
 import {rangerLines} from '../data/ranger-encampment-dialogue.js';
-import {beetleGuard,boarGuard,brooksideId,entranceId,fallenTree,mightstone,phaseOneMaps,rockyFoothillsId} from '../data/woodland-phase1.js';
+import {beetleGuard,boarGuard,brooksideId,entranceId,fallenTree,fallenTreePushPlan,mightstone,onSteppingStone,phaseOneMapForState,phaseOneMaps,rockyFoothillsId,steppingStoneFlag} from '../data/woodland-phase1.js';
 
 const say=(actor,text)=>[actor,text];
 const hasFlag=(state,flag)=>state.woodland.flags.includes(flag);
@@ -30,7 +31,7 @@ const eventFlags=Object.values(phaseOneMaps).flatMap(map=>
   map.events.flatMap(event=>event.variants.flatMap(variant=>variant.completionFlag?[variant.completionFlag]:[])));
 const knownFlags=new Set([
   'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-berries','grayson-village',
-  'mary-first','mary-purified','mary-reward','mary-spiritstone',
+  'mary-first','mary-purified','mary-reward','mary-spiritstone',steppingStoneFlag,
   'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','beaver-a-met','beaver-b-met','beaver-workshop-reunion','scenic-overlook-after','billy-first','billy-after','billy-bridge','beetle-nest-seen',...inspectionIds,...eventFlags,...Object.values(caveFlags),
 ]);
 const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
@@ -54,16 +55,37 @@ export function awardEnhancement(state,id,data) {
     hero.id===recipient?applyUpgrade(hero,data.characters[recipient],stat,tier,data.balance,{anyStat:true}):hero)};
 }
 
+const berryRecovery=5;
+
 export function harvestBerry(state,id) {
   if(!berryIds.has(id)||state.woodland.harvested.includes(id))return state;
   return {
     ...state,woodland:{...state.woodland,harvested:[...state.woodland.harvested,id]},
-    party:state.party.map(hero=>hero.hp>0&&hero.hp<hero.stats.hp?{...hero,hp:hero.hp+1}:hero),
+    party:state.party.map(hero=>hero.hp>0&&hero.hp<hero.stats.hp?{...hero,hp:Math.min(hero.stats.hp,hero.hp+berryRecovery)}:hero),
   };
 }
 
 export function finishWoodlandDialogue(state,dialogue) {
-  return mark(state,...(dialogue.woodlandFlags??[]));
+  const next=mark(state,...(dialogue.woodlandFlags??[]));
+  if(dialogue.woodlandScene?.id!=='fallenTree')return next;
+  const map=phaseOneMapForState(next,phaseOneMaps[brooksideId]);
+  const {finish}=fallenTreePushPlan(dialogue.woodlandScene,state.y);
+  if(!walkable(map,finish.x,finish.y))return next;
+  const followers=next.followers.map(follower=>walkable(map,follower.x,follower.y)?follower:{...follower,...finish});
+  return {...next,...finish,facing:'left',followers};
+}
+
+export function crossSteppingStones(before,next,map) {
+  if(next.mapId!==brooksideId||next.steps===before.steps||next.dialogue||
+      hasFlag(next,steppingStoneFlag)||!hasFollower(next,'halo'))return next;
+  const wasOnStone=onSteppingStone(map,before.x,before.y);
+  const isOnStone=onSteppingStone(map,next.x,next.y);
+  if(isOnStone&&!wasOnStone)return {...next,stepStoneEntry:before.x};
+  if(isOnStone||!wasOnStone)return next;
+  const {stepStoneEntry,...landing}=next;
+  if(stepStoneEntry===undefined||next.x===stepStoneEntry)return landing;
+  return show(landing,[['lyra',"You might have wings, Halo, but I’m pretty nimble myself. I am a cat, after all!",'stone-landing'],
+    ['halo','Wibble!']],{flags:[steppingStoneFlag]});
 }
 
 export function canCollectSpiritstone(state) {
@@ -118,6 +140,7 @@ function grayson(state) {
   if(hasFlag(state,'grayson-berries'))return show(state,lines.graysonRepeat,{dismissible:true});
   if(hasFlag(state,'grayson-woodland'))return show(state,[...lines.graysonBerries,...lines.graysonRepeat],{flags:['grayson-berries']});
   return show(state,[...lines.graysonFirst.slice(0,8),...lines.graysonBerries,
+    say('lyra',"Thanks! We'll keep an eye out for them."),
     ...lines.graysonFirst.slice(8,10),lines.graysonFirst[hasFlag(state,'rangers')?11:10],
     lines.graysonFirst[12]],{flags:['grayson-woodland','grayson-berries']});
 }
@@ -335,11 +358,18 @@ export function interactWoodland(state,target,map) {
     case 'berry': {
       const updated=harvestBerry(state,target.id);
       if(updated===state)return show(state,[narrate('The berries have already been picked.')],{dismissible:true});
-      const healed=updated.party.filter((hero,i)=>hero.hp>state.party[i].hp);
-      const recovery=healed.length===updated.party.length?'Each party member recovers 1 HP.':
-        healed.length===0?'No HP is recovered.':
-        new Intl.ListFormat('en',{style:'long',type:'conjunction'}).format(healed.map(hero=>hero.name))+
-          (healed.length===1?' recovers 1 HP.':' each recover 1 HP.');
+      const gains=updated.party.map((hero,i)=>({name:hero.name,hp:hero.hp-state.party[i].hp}));
+      const healed=gains.filter(hero=>hero.hp>0);
+      const sameAmount=healed.every(hero=>hero.hp===healed[0].hp);
+      const names=new Intl.ListFormat('en',{style:'long',type:'conjunction'});
+      let recovery='No HP is recovered.';
+      if(healed.length===1)recovery=healed[0].name+' recovers '+healed[0].hp+' HP.';
+      else if(healed.length&&sameAmount){
+        const who=healed.length===updated.party.length?'Each party member recovers':
+          names.format(healed.map(hero=>hero.name))+' each recover';
+        recovery=who+' '+healed[0].hp+' HP.';
+      }
+      else if(healed.length)recovery=names.format(healed.map(hero=>hero.name+' recovers '+hero.hp+' HP'))+'.';
       return show(updated,[narrate('The party shares the berries. '+recovery)],{next:'woodland-berry'});
     }
     case 'sign': return show(state,[say('',target.directions.join('\n'))],{dismissible:true});

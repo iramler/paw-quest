@@ -328,3 +328,6 @@ main:is(:fullscreen,:-webkit-full-screen,.viewport-fill) .keys{display:none}
     height:100%;
   }
 }
+
+#panel[data-mode=recent-battle]{justify-content:flex-start;overflow:hidden}
+#panel[data-mode=recent-battle] section{width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:.35em .45em}

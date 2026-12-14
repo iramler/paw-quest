@@ -20,6 +20,17 @@ export const mightstone='mightstone';
 export const hollowSpring='hollow_spring';
 export const boarGuard='guard_boar';
 export const fallenTree='fallen-tree';
+export const fallenTreeDisplacement={x:-3,y:1};
+export const steppingStoneFlag='stepping-stone-crossing';
+
+export const onSteppingStone=(map,x,y)=>map.terrain?.[y]?.[x]==='s'&&!map.secondaryTrails;
+export function fallenTreePushPlan(scene,y) {
+  const side=y<scene.y?-1:1;
+  return {
+    brace:{x:scene.x+2,y:scene.y+side},
+    finish:{x:scene.x+2+fallenTreeDisplacement.x,y:scene.y+side+fallenTreeDisplacement.y},
+  };
+}
 
 const content={
   [deepWoodlandId]:{C2:['damaged-trees','damaged-trees']},
@@ -112,7 +123,7 @@ function makeMap(id,layout) {
   const tileTypes={o:'g',g:'g',p:'.','=':'.',s:'.',X:'g','~':'~'};
   if(id===deepWoodlandId||id===rockyFoothillsId)tileTypes.x='g';
   const tree=points.find(point=>point.id===fallenTree);
-  const solid=new Set(points.filter(point=>['damaged-trees','overlook','tree'].includes(point.kind))
+  const solid=new Set(points.filter(point=>['damaged-trees','overlook','tree','sign'].includes(point.kind))
     .flatMap(point=>(point.footprint??[[point.x,point.y]]).map(([x,y])=>xyKey(x,y))));
   const tiles=terrain.map((row,y)=>Array.from(row,(tile,x)=>
     solid.has(xyKey(x,y))?'#':tileTypes[tile]??'#').join(''));
@@ -172,5 +183,9 @@ export function phaseOneMapForState(state,map) {
   for(const [x,y] of tree.footprint){
     tiles[y]=tiles[y].slice(0,x)+(map.terrain[y][x]==='p'?'.':'g')+tiles[y].slice(x+1);
   }
-  return {...map,npcs,tiles,fallenTreeCleared:true};
+  const settledTreeTiles=tree.footprint.map(([x,y])=>[x+fallenTreeDisplacement.x,y+fallenTreeDisplacement.y]);
+  for(const [x,y] of settledTreeTiles){
+    tiles[y]=tiles[y].slice(0,x)+'#'+tiles[y].slice(x+1);
+  }
+  return {...map,npcs,tiles,fallenTreeCleared:true,settledTreeTiles};
 }

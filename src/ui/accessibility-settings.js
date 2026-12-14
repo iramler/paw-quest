@@ -18,17 +18,19 @@ export function applyAccessibility(root,settings) {
   root.style.setProperty('--text-scale',textScale(settings.textSize));
 }
 
-export function accessibilityControls(settings,change,{includeMovement=false}={}) {
+export function accessibilityControls(settings,change,{includeMovement=false,restoreDefaults=false}={}) {
   const group=document.createElement('fieldset');
   group.className='accessibility-controls';
   const legend=document.createElement('legend');
   legend.textContent='Accessibility';
   group.append(legend);
+  const controls=new Map();
   function options(key,title,choices){
     const label=document.createElement('label'), select=document.createElement('select');
     select.setAttribute('aria-label',title);
     label.append(title,select);
     for(const [value,text] of choices)select.add(new Option(text,value));
+    controls.set(key,select);
     select.value=settings[key];
     select.onchange=()=>{
       change({[key]:select.value});
@@ -42,6 +44,7 @@ export function accessibilityControls(settings,change,{includeMovement=false}={}
     const label=document.createElement('label'), input=document.createElement('input');
     label.className='check';
     input.type='checkbox';
+    controls.set(key,input);
     input.checked=settings[key];
     input.onchange=()=>change({[key]:input.checked});
     label.append(input,title);
@@ -71,5 +74,22 @@ export function accessibilityControls(settings,change,{includeMovement=false}={}
   sample.className='text-sample';
   sample.textContent='Lyra follows the path. A little further and she’ll be home.';
   group.append(sample);
+  if(restoreDefaults){
+    const restore=document.createElement('button');
+    restore.type='button';
+    restore.textContent='Restore Defaults';
+    restore.onclick=()=>{
+      const defaults=accessibilityPreferences(), patch={};
+      for(const [key,control] of controls){
+        const value=defaults[key];
+        patch[key]=value;
+        if(control.type==='checkbox')control.checked=value;
+        else control.value=value;
+      }
+      change(patch);
+      paintPalette(defaults.palette);
+    };
+    group.append(restore);
+  }
   return group;
 }

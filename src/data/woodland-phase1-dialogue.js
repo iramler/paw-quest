@@ -124,9 +124,9 @@ export const woodlandLines={
   oak:[
     [null, "Lyra looks up at the enormous oak tree."],
     ["lyra", "I wonder how old this tree is. I bet even Elder Whiskerpaw wasn't around when it was little!", "oak-look"],
-    [null, "Halo flutters up toward the branches.", "oak-rise"],
+    [null, "", "oak-rise"],
     ["lyra", "Careful, Halo! I can't fly up there to get you!"],
-    [null, "Halo floats back down beside Lyra.", "oak-return"],
+    [null, "", "oak-return"],
     ["halo", "Wibble!"],
   ],
   oakRepeat:[
@@ -161,12 +161,12 @@ export const woodlandLines={
   fallenTree:[
     [null, "Lyra examines the fallen tree."],
     ["lyra", "Hmm. The tree is blocking the whole trail."],
-    [null, "Halo rises, sails over the trunk, and does a little spin.", "tree-cross"],
+    [null, "", "tree-cross"],
     ["halo", "Wibble!"],
     ["lyra", "Hey! That's not fair!"],
-    [null, "Halo floats back beside Lyra.", "tree-return"],
-    ["lyra", "At least you won't have any trouble keeping up with me!"],
-    [null, "Lyra braces against the trunk and rolls it to the side of the trail.", "tree-slide"],
+    [null, "", "tree-return"],
+    ["lyra", "At least you won't have any trouble keeping up with me! Let's see if I can move this."],
+    [null, "", "tree-slide"],
   ],
   maryFirst:[
     [null, "Mary is examining some plants near the brook."],

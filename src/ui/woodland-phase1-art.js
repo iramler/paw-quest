@@ -1,3 +1,4 @@
+import {fallenTreeDisplacement} from '../data/woodland-phase1.js';
 import {boundaryTrailSegments} from '../data/woodland-boundaries.js';
 import {elevationEdge} from '../engine/elevation.js';
 import {drawElevationGround} from './elevation-art.js';
@@ -216,9 +217,16 @@ function paintGround(ground,map,tile,dry,mapId,images) {
     }
     if(kind==='~'&&dry&&seed%3!==0)ellipse(ground,cx,cy,tile*.17,tile*.11,'#b3ac9a');
     if(kind==='s'&&!map.secondaryTrails){
-      ellipse(ground,cx,cy+tile*.08,tile*.37,tile*.29,'#3e7276');
-      ellipse(ground,cx,cy,tile*.33,tile*.23,'#aeb19c');
-      ellipse(ground,cx-tile*.08,cy-tile*.05,tile*.18,tile*.10,'#d0cdb5');
+      ellipse(ground,cx,cy,tile*.36,tile*.24,'#80a69b');
+      ellipse(ground,cx,cy-tile*.035,tile*.31,tile*.18,'#aeb19c');
+      ellipse(ground,cx-tile*.08,cy-tile*.07,tile*.17,tile*.08,'#d0cdb5');
+      ground.strokeStyle='#c7e0c6aa';
+      ground.lineWidth=tile*.028;
+      for(const [rx,ry] of [[.44,.27],[.52,.34]]){
+        ground.beginPath();
+        ground.ellipse(cx,cy,tile*rx,tile*ry,0,Math.PI*.13,Math.PI*.87);
+        ground.stroke();
+      }
     }
     if(kind==='b'){
       for(const offset of [.25,.69]){
@@ -299,8 +307,8 @@ export function woodlandProps(map,treeSlide=0) {
   if(map.fallenTree){
     const slide=map.fallenTreeCleared?1:treeSlide;
     const width=5.08,height=3.82,groundScale=.64;
-    const center=map.fallenTree.x+.5-4.25*slide;
-    const base=map.fallenTree.y+1.05+.24*slide;
+    const center=map.fallenTree.x+.5+fallenTreeDisplacement.x*slide;
+    const base=map.fallenTree.y+1.05+fallenTreeDisplacement.y*slide;
     props.push({art:'fallen-log',x:center-width/2,y:base-height*groundScale,w:width,h:height,
       depth:base,tilt:-.16*slide,groundScale});
   }

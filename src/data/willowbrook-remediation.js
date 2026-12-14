@@ -43,7 +43,8 @@ export function redesignedHome(map) {
 export function redesignedCottage(map) {
   const tiles=[...map.tiles];
   replaceTile(tiles,chairTile,'#');
-  return {...map,tiles,scriptedResidents:true,events:[elderChairEvent],
+  const npcs=map.npcs.map(npc=>npc.id==='desk'?{...npc,footprint:[[1,4],[2,4],[3,4]]}:npc);
+  return {...map,tiles,npcs,scriptedResidents:true,events:[elderChairEvent],
     art:[...refitFurnishings(map.art,elderFurnishings),{art:'elder-chair',x:8.99,y:.73,w:.96,h:1.45,depth:2.18}]};
 }
 

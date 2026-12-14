@@ -65,7 +65,7 @@ export function recordTravel(previous,next,data) {
   counter={...counter,steps:counter.steps+Math.floor(ticks/4),
     ...(trailQuarter||counter.trailQuarter!==undefined?{trailQuarter}:{})};
   if (counter.steps<counter.threshold) return {state:{...next,encounter:counter},encounter:null};
-  if(next.scriptedEvent)return {state:{...next,encounter:{...counter,deferred:region}},encounter:null};
+  if(next.scriptedEvent||next.dialogue?.lines[0]?.[2]==='stone-landing')return {state:{...next,encounter:{...counter,deferred:region}},encounter:null};
   return rollTravelEncounter(next,counter,table);
 }
 

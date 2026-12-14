@@ -1,7 +1,7 @@
 import {renderDialogueText} from './dialogue.js';
 import {createDialoguePortrait,preloadDialoguePortraits} from './dialogue-portrait.js';
 
-export function createScriptedBattleDialogue(container,onFinish){
+export function createScriptedBattleDialogue(container,onFinish,{synchronize=false}={}){
   const box=document.createElement('section'), portrait=document.createElement('span');
   const copy=document.createElement('div'), speaker=document.createElement('strong'), line=document.createElement('p');
   const button=document.createElement('button');
@@ -12,7 +12,7 @@ export function createScriptedBattleDialogue(container,onFinish){
   portrait.className='dialogue-portrait';
   portrait.setAttribute('aria-hidden','true');
   portrait.hidden=true;
-  const showPortrait=createDialoguePortrait(portrait);
+  const showPortrait=createDialoguePortrait(portrait,{decodeBudget:synchronize?800:0});
   button.type='button';
   button.textContent='Continue';
   copy.append(speaker,line);
@@ -21,14 +21,22 @@ export function createScriptedBattleDialogue(container,onFinish){
   box.hidden=true;
   let entry, index=0;
   function render(){
-    const page=entry.pages[index], actor=page[0];
-    speaker.textContent=entry.names[actor]??actor??'';
+    const current=entry, pageIndex=index;
+    const page=current.pages[pageIndex], actor=page[0];
+    if(synchronize)box.hidden=true;
+    speaker.textContent=current.names[actor]??actor??'';
     speaker.hidden=!speaker.textContent;
-    showPortrait(page);
+    const image=showPortrait(page);
     box.dataset.cue=page[2]??'';
     renderDialogueText(line,page);
     copy.scrollTop=0;
-    button.focus({preventScroll:true});
+    const reveal=()=>{
+      if(entry!==current||index!==pageIndex)return;
+      box.hidden=false;
+      button.focus({preventScroll:true});
+    };
+    if(synchronize)image.then(reveal);
+    else reveal();
   }
   function advance(){
     if(!entry||box.hidden)return;
@@ -39,10 +47,10 @@ export function createScriptedBattleDialogue(container,onFinish){
   button.onclick=advance;
   function hide(){entry=undefined;box.hidden=true;}
   return {
-    show(pages,names){entry={pages,names};index=0;box.hidden=false;render();preloadDialoguePortraits(pages);},
+    show(pages,names){entry={pages,names};index=0;preloadDialoguePortraits(pages);render();},
     hide,advance,
     scroll(direction){copy.scrollBy(0,direction==='up'?-42:42);},
-    get active(){return !box.hidden;},
+    get active(){return !!entry;},
     get page(){return entry?.pages[index];},
     get cue(){return entry?.pages[index][2];},
   };

@@ -136,7 +136,9 @@ test('the old bypass stays blocked and existing Stumpcrusher and inspection prog
   assert.equal(mapForState(cleared).tiles[22][17],'.');
   assert.equal(mapForState(cleared).tiles[22][13],'#');
   const besideTrail=woodlandProps(mapForState(cleared)).find(prop=>prop.art==='fallen-log');
-  assert.ok(besideTrail.x+besideTrail.w<17);
+  assert.ok(besideTrail.x+besideTrail.w<17.5);
+  assert.equal(mapForState(cleared).tiles[23][16],'#');
+  assert.equal(mapForState(cleared).tiles[23][17],'.');
   const oldBypass=saveRoundTrip({...travel,x:13,y:22});
   assert.equal(oldBypass.x,13);
   assert.equal(oldBypass.y,23);

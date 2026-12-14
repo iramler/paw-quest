@@ -143,7 +143,7 @@ test('detailed geography connects both routes and leaves only the optional clear
   assert.equal(entrance.tiles.length,34);
   assert.ok(entrance.tiles.every(row=>row.length===48));
   const west=reach(entrance,[0,17]);
-  assert.equal(west.count,725);
+  assert.equal(west.count,721);
   const safe=entrance.terrain.flatMap((row,y)=>Array.from(row).filter((_,x)=>entrance.safe(x,y)));
   assert.equal(safe.length,101);
   assert.equal(entrance.terrain.flatMap((row,y)=>Array.from(row).filter((c,x)=>c==='='&&!entrance.safe(x,y))).length,0);
@@ -242,7 +242,7 @@ test('the encampment matches the approved bounds, footprints and reachable appro
   assert.equal(walkableCount.length,232);
   assert.deepEqual(boundary,[[0,11],[0,12],[0,13],[12,23],[13,23],[14,23]]);
   const approaches={
-    robert:[7,11,7,12,'goat'],henry:[20,11,20,12,'buck'],
+    robert:[7,10,7,11,'goat'],henry:[20,11,20,12,'buck'],
     george:[9,14,10,14,'beaver-a'],martha:[16,15,15,15,'chipmunk'],
     campfire:[15,12,14,12,undefined],'camp-map-table':[19,10,19,11,undefined],
     'camp-sign':[3,10,3,11,undefined],
@@ -383,11 +383,11 @@ test('George and Martha stay in camp and their optional dialogue grants no progr
   }
 });
 
-test('berries award one capped HP per living member, support full HP, and persist through saves and doors',()=>{
+test('berries award up to five HP per living member, support full HP, and persist through saves and doors',()=>{
   const state=face(ready(),'B01');
   const injured={...state,party:state.party.map((hero,i)=>({...hero,hp:i===0?hero.hp-3:0,mp:hero.mp-1}))};
   const reward=advance(injured);
-  assert.equal(reward.party[0].hp,injured.party[0].hp+1);
+  assert.equal(reward.party[0].hp,injured.party[0].stats.hp);
   assert.equal(reward.party[1].hp,0);
   assert.deepEqual(reward.party.map(hero=>hero.mp),injured.party.map(hero=>hero.mp));
   assert.equal(reward.encounter,injured.encounter);
@@ -531,11 +531,11 @@ test('scripted flight stages Halo over solid terrain while preserving collision 
   const scene=advance(before);
   const crossing={...scene,dialogue:{...scene.dialogue,page:2}};
   const cast=[{id:'lyra',x:17,y:21,facing:'down'},{id:'halo',x:17,y:21,facing:'down'}];
-  assert.equal(woodlandSceneHold('tree-cross',false),1580);
+  assert.equal(woodlandSceneHold('tree-cross',false),3200);
   assert.equal(woodlandSceneHold('tree-cross',true),0);
   stageWoodlandDialogue(mapForState(crossing),crossing,cast,240,false);
   assert.equal(cast[1].y,21,'Halo rises before moving forward');
-  stageWoodlandDialogue(mapForState(crossing),crossing,cast,880,false);
+  stageWoodlandDialogue(mapForState(crossing),crossing,cast,1720,false);
   assert.ok(cast[1].altitude>0);
   assert.equal(cast[0].walkElapsed,null,'stationary Lyra uses her idle sprite frame');
   assert.ok(Math.abs(cast[1].y-22)<.15);
@@ -546,12 +546,14 @@ test('scripted flight stages Halo over solid terrain while preserving collision 
   assert.equal(walkable(mapForState(crossing),17,22),false);
   assert.equal(walkVillage(crossing,'down'),crossing);
   const back={...scene,dialogue:{...scene.dialogue,page:5}};
-  stageWoodlandDialogue(mapForState(back),back,cast,820,false);
+  stageWoodlandDialogue(mapForState(back),back,cast,2450,false);
   assert.equal(cast[1].altitude,0);
   assert.equal(cast[1].y,before.followers[0].y);
   const returned=roundTrip(finish(scene));
-  assert.equal(walkVillage(returned,'down').y,before.y+1);
-  assert.equal(walkVillage(returned,'up').y,before.y-1);
+  assert.deepEqual([returned.x,returned.y],[16,22]);
+  assert.equal(walkVillage(returned,'down').y,22,'settled trunk remains solid');
+  assert.equal(walkVillage(walkVillage(returned,'right'),'down').y,23);
+  assert.equal(walkVillage(returned,'up').y,21);
   assert.equal(advance(returned),returned);
   const reflection=advance(face(ready(brooksideId),'reflection'));
   assert.match(dialogueText(reflection),/keep looking together/);

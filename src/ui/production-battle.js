@@ -54,7 +54,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     session.acknowledge();
     shownScene=undefined;
     root.focus({preventScroll:true});
-  });
+  },{synchronize:!!edition});
   const dialog=node('dialog','panel battle-dialog'), body=node('div','battle-dialog-content');
   const dialogHeader=node('div','dialog-heading'), dialogTitle=node('h1');
   dialogTitle.id='battle-dialog-title';
@@ -228,7 +228,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     body.append(theme,speedLabel,encounterSetting('enemyAnnouncements',preferences(),changePreferences),accessibilityControls(preferences(),patch=>{
       changePreferences(patch);
       updateLayout();
-    }));
+    },{restoreDefaults:!!edition}));
     for(const [group,name] of [['music','Music'],['effects','Sound effects']]){
       const volume=node('label'), caption=node('span'), range=node('input'), mute=node('label','check'), check=node('input');
       const key=group+'Volume', muted=group+'Muted';
@@ -422,7 +422,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   return {
     start({battle,rng,region,name,remembered,remember,finish,exitPreview,music,purified,suspendBattle,resume,practice:practiceMode=false}) {
       practice=practiceMode;
-      session=createBattleSession({data,battle,rng,remembered,remember,announce:true,resume:resume?.selection});
+      session=createBattleSession({data,battle,rng,remembered,remember,announce:true,resume:resume?.selection,chapter1:!!edition});
       initial=resume?.initial??battle;
       suspension=suspendBattle;
       restoreLocked=!!resume;
