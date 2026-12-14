@@ -8,7 +8,7 @@ Baseline main commit `5c5c3ff03d30a0d57511847732f0bb1e10ac3606` includes merged 
 - [x] Inspect proximity movement, dialogue cue timing, battle playback, cave staging and the purification save boundary.
 - [x] Retiming and expressions in Deep Woodland, Hidden Hollow and Shrine Alcove.
 - [x] Gaunt’s chamber introduction and encounter transition.
-- [ ] Angel’s battle posture and repeated Forced Healing reactions. Confirm the story dialogue placement.
+- [x] Angel’s battle posture and repeated Forced Healing reactions. Confirm the story dialogue placement.
 - [ ] Post-battle approach, scripted Heal, recovery, celebration and optional Gaunt conversation.
 - [ ] Three importable production test saves, regression suite, browser captures and report.
 - [ ] Open one unmerged PR targeting main.
@@ -39,3 +39,9 @@ If interrupted, continue from the latest pushed milestone and check the unfinish
 - Added a silent reveal and a 6.2-second story cue for the ledge. Angel is visible first, then Gaunt spreads the approved battle wings and descends to a point between Angel and the party. Existing collision and triggers still define the approach and retry.
 - Chapter 1 proceeds into the existing confrontation lines and automatic battle entry. Reduced motion shows the settled composition before dialogue. Legacy confrontation still uses its original entry.
 - The approved sprite and anchors still need browser review during the final pass.
+
+## Battle checkpoint
+
+- The captive now faces the party. MP loss moves Angel from a frightened pose to a lower, exhausted posture, and the victory and Radiant Blade views retain that posture. Wibbles have a longer story-specific beat without a leap.
+- The first Forced Healing still uses the existing engine dialogue cue. Later reactions come from the presentation snapshot for each real healing action and hold until acknowledged in the lower battle dialogue panel. Boss selection, MP, RNG and action resolution remain in the engine.
+- The cave and finale suite passed all 42 targeted tests. Browser review across multiple Forced Healing uses and playback speeds is pending.

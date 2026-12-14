@@ -67,3 +67,22 @@ export const chamberConfrontation=[
   ...finaleScenes.confrontation.slice(1,-1),
 ];
 export const chamberRetry=[narrate('', 'gaunt-descent'),...finaleScenes.retry];
+
+// Angel's name is still unknown during the encounter.
+export const chapterOneBattleScenes={
+  forcedHealing:[
+    speak('gaunt','It hurts! Please… a little more light.','pained'),
+    narrate('The captive pulls back with a frightened wibble.','captive-wibble',{character:'angel',expression:'worried'}),
+  ],
+  forcedHealingWeary:[
+    narrate('The captive trembles. Their wings beat more slowly as the light gathers.','captive-wibble',
+      {character:'angel',expression:'concerned'}),
+  ],
+  forcedHealingExhausted:[
+    narrate('The captive droops. A faint wibble is all they can manage.','captive-wibble',
+      {character:'angel',expression:'sleepy'}),
+  ],
+  forcedHealingFaint:[
+    narrate('The captive can barely lift their wings.','captive-wibble',{character:'angel',expression:'sleepy'}),
+  ],
+};
