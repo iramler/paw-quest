@@ -11,7 +11,7 @@
 - [x] Replace Whiskerpaw’s chair and redesign the Ancient Oak with connected trail paint.
 - [x] Integrate bridge artwork and refine the stepping stones.
 - [x] Overhaul Ranger Encampment furnishings as a cohesive set.
-- [ ] Integrate Buck combat poses using existing move cues and timing.
+- [x] Integrate Buck combat poses using existing move cues and timing.
 - [ ] Verify both editions, version 1 saves, navigation, all Buck attacks, and motion settings.
 - [ ] Write the final report with screenshots, inventory, and remaining manual checks.
 - [ ] Open one unmerged pull request to main.
@@ -28,3 +28,8 @@
 ## Environmental integration milestone
 
 Captured the baseline in the production browser renderer and inventoried eight completed bridge spans and one unfinished frame across four maps. Integrated the chair, Ancient Oak and its connecting trail, aligned deck artwork, embedded stones, and six ranger furnishings. The new art uses compressed transparent WebP. All original map data and collision were preserved. Initial normal-scale stills were reviewed and the existing 319 tests passed with the candidate code. Dynamic navigation and motion checks are tracked separately.
+
+
+## Buck presentation milestone
+
+Integrated a shared foot-registered atlas for all three sparring tiers. The renderer selects Buck’s sword poses on existing windup, contact, return and result cues. Reduced motion keeps Buck at his battle anchor and suppresses his Blade Storm trails. The battle engine, approved data and audio cues are untouched. Added four focused tests for bridge coverage, Oak flight staging and Buck’s poses and reduced motion. The full suite passed all 323 tests.

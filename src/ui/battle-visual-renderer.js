@@ -1,7 +1,6 @@
 import {buckSparring} from '../data/buck-sparring.js';
 import {woodlandEdition} from '../data/woodland-phase1.js';
-import {npcSpriteUrl,npcSpriteFrame} from './npc-sprite-art.js';
-import {npcSprites} from '../data/npc-sprites.js';
+import {buckBattlePose,buckPoseSheet} from './buck-battle-art.js';
 import {approvedMonster,loadEnemySprite} from './enemy-art.js';
 import {characterAsset,loadCharacterSheet} from './sprite-sheet.js';
 import {actingCombatants,animationScene,lyraPose} from './battle-animation.js';
@@ -13,7 +12,6 @@ import {captiveHurtColumn,wibblePose} from './wibble-art.js';
 // The idle cell is 128px high, with visible alpha from rows 30 through 115.
 const lyraVisibleBattleHeight=86/128;
 const provisional = id => '../../assets/experimental/battle-visual/'+id+'.webp';
-const buckPracticeId=buckSparring.standard.enemy;
 const buckEnemies=new Set(Object.values(buckSparring).map(tier=>tier.enemy));
 const sprites = {
   green_slime:['../../assets/trail/green_slime.webp',.70],
@@ -25,7 +23,6 @@ const sprites = {
   shadow_touched_boar:['../../assets/trail/shadow_touched_boar.webp',1.15],
   cave_beetle:[provisional('beetle'),.96],
   iron_beetle:[provisional('beetle'),1.12],
-  [buckPracticeId]:[npcSpriteUrl('buck'),.84],
   tibbons:['../../assets/willowbrook-pixel/raccoon.webp',.78,true],
   silkena:[provisional('silkena'),1],
   spruce:[provisional('spruce'),1.22],
@@ -39,25 +36,16 @@ const loadImage = async path => {
 };
 
 export async function createBattleRenderer(canvas,{production=false,edition}={}) {
-  const assets=Object.entries(sprites).filter(([id])=>id===buckPracticeId?edition===woodlandEdition:
-    !production||!['tibbons','silkena','spruce'].includes(id));
+  const assets=Object.entries(sprites).filter(([id])=>!production||!['tibbons','silkena','spruce'].includes(id));
   const extraNames={powerReady:'power_slash_ready',powerStrike:'power_slash_strike',raise:'raise'};
-  const [lyra,halo,angel,gauntImages,optional,...images]=await Promise.all([
+  const [lyra,halo,angel,gauntImages,optional,buck,...images]=await Promise.all([
     loadCharacterSheet('lyra','battle','battle.png'),
     loadCharacterSheet('halo','battle','battle.png'),
     loadCharacterSheet('angel','battle','battle.png',{manifestCharacter:'halo'}),
     Promise.all(gauntBattlePoses.map(pose=>loadImage(gauntArtUrl('battle',pose)))),
     Promise.allSettled(Object.values(extraNames).map(name=>loadImage(characterAsset('lyra','battle/'+name+'.png')))),
-    ...assets.map(async ([id,[path]])=>{
-      if(approvedMonster(id,edition))return loadEnemySprite(id,edition);
-      const image=await loadImage(path);
-      if(id!==buckPracticeId)return image;
-      const frame=npcSpriteFrame(npcSprites.buck,'right');
-      const crop=document.createElement('canvas');
-      [crop.width,crop.height]=frame.slice(2);
-      crop.getContext('2d').drawImage(image,...frame,0,0,crop.width,crop.height);
-      return crop;
-    }),
+    edition===woodlandEdition?loadImage('../../assets/combat/buck/poses.webp'):null,
+    ...assets.map(([id,[path]])=>approvedMonster(id,edition)?loadEnemySprite(id,edition):loadImage(path)),
   ]);
   const standalone=Object.fromEntries(Object.keys(extraNames).map((key,i)=>[key,optional[i].value]));
   const art=Object.fromEntries(assets.map(([id],index)=>[id,images[index]]));
@@ -78,7 +66,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
     shapes[id]={width:approved?height*image.width/image.height:legacyWidth,
       height,float:hover?.20:0,headroom:hover?.17:hop?.13:0};
   }
-  if(art[buckPracticeId])for(const id of buckEnemies)shapes[id]=shapes[buckPracticeId];
+  if(buck)for(const id of buckEnemies)shapes[id]={width:.89,height:.93,float:0,headroom:.08};
   const ctx=canvas.getContext('2d');
   let width=0,height=0,dpr=1;
   new ResizeObserver(([entry])=>{
@@ -110,6 +98,16 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
     }
     ctx.restore();
   }
+  function drawBuck(spot,view,{key,flip=false,squash=1}){
+    const {cell,footX,footY,poses}=buckPoseSheet;
+    const index=poses[key], spriteSize=spot.size*1.19, scale=spriteSize/cell;
+    ctx.save();
+    ctx.translate(view.x,view.y-spot.offset);
+    ctx.scale(flip?-squash:squash,1);
+    ctx.drawImage(buck,index%3*cell,Math.floor(index/3)*cell,cell,cell,
+      -footX*scale,-footY*scale,spriteSize,spriteSize);
+    ctx.restore();
+  }
   function draw(state,layout,frame,now,reduced,debug,{shake=true,brightEffects=true,textScale=1,sceneCue}={}) {
     if(!width||!height)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -117,7 +115,8 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
     const {ground,spots}=layout;
     const unpurified=state.foes.some(actor=>actor.definition==='gaunt'&&!actor.purified);
     const actors=new Map([...state.foes,...state.party].map(actor=>[actor.id,actor]));
-    const staged=animationScene(frame,spots,reduced,ground);
+    const actingBuck=buckEnemies.has(actors.get(frame?.action?.actor)?.definition);
+    const staged=animationScene(frame,spots,reduced,ground,{stationary:reduced&&actingBuck});
     ctx.save();
     if(shake)ctx.translate(staged.cameraX??0,0);
     const acting=new Set(actingCombatants(frame));
@@ -151,9 +150,8 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
         if(attacker.actor.id==='lyra'){
           drawHero(attacker.actor,attacker.spot,{...point,key:'slash',flip:attacker.view.flip},null,t,now,false);
         }else if(buckEnemies.has(attacker.actor.definition)){
-          const {w,h,offset}=attacker.spot;
-          ctx.translate(point.x,point.y-offset);
-          ctx.drawImage(art[buckPracticeId],-w/2,-h,w,h);
+          const pose=buckBattlePose(attacker.actor,frame,attacker.view);
+          drawBuck(attacker.spot,point,pose);
         }
         ctx.restore();
       });
@@ -181,15 +179,15 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
           Math.min(spot.w/324,spot.h/300);
         ctx.translate(view.x,view.y-spot.offset);
         ctx.drawImage(image,-image.width*scale/2,-image.height*scale,image.width*scale,image.height*scale);
+      } else if(buckEnemies.has(actor.definition)){
+        const pose=buckBattlePose(actor,frame,view,{hurt,won:state.outcome==='defeat'&&!frame,reduced});
+        drawBuck(spot,view,pose);
       } else {
-        const isBuck=buckEnemies.has(actor.definition);
-        const definition=isBuck?buckPracticeId:actor.definition;
-        const image=art[definition];
-        const flip=isBuck?view.flip:approvedMonster(definition,edition)?.facesLeft??sprites[definition][2];
+        const image=art[actor.definition];
+        const flip=approvedMonster(actor.definition,edition)?.facesLeft??sprites[actor.definition][2];
         ctx.globalAlpha*=actor.hp||actor.collapsed?1:.54;
         ctx.translate(view.x,view.y-spot.offset-jump);
-        const squash=isBuck?view.squash??1:1;
-        if(flip||squash!==1)ctx.scale(flip?-squash:squash,1);
+        if(flip)ctx.scale(-1,1);
         if(!actor.hp&&(spot.side==='party'||actor.collapsed))ctx.rotate(-.30);
         if(production&&actor.definition==='iron_beetle'&&!approvedMonster(actor.definition,edition))ctx.filter='saturate(.5) brightness(.8)';
         ctx.drawImage(image,-spot.w/2,-spot.h,spot.w,spot.h);
