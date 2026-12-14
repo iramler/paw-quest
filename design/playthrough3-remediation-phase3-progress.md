@@ -8,8 +8,9 @@ Baseline `2ee389e6b190cc73a8ac245149fe9f12613540b2` on main, including merged PR
 - [x] Add Bestiary cards and a bounded Battle History view. Preserve discovery and practice isolation.
 - [x] Add title-screen manual-save deletion with slot details, safe focus and cancellation.
 - [x] Add the optional exploration compass and integrate it with Restore Defaults.
-- [ ] Run complete tests and browser checks for save versions, input, settings and responsive layouts.
-- [ ] Publish the report, evidence and one unmerged pull request.
+- [x] Run complete tests and browser checks for save versions, input, settings and responsive layouts.
+- [x] Publish the report and visual evidence.
+- [ ] Open one unmerged pull request to main.
 
 ## Dependencies and design decisions
 
@@ -30,3 +31,10 @@ Six focused regressions cover progressive disclosure, history limits and orderin
 The production browser checks found cards crowding each other at Extra Large on a phone-sized view. Changed the lists to keep full card heights and retested selection outlines, High Contrast, independently scrolling panes and target selection. Record views now expose tab semantics and support directional focus and activation. The 329-test suite remains green.
 
 Chromium exercised the original edition after its wake dialogue, the original Northern Crossroads autosave, the completed party including Angel, and a synthetic five-member roster through the real Party component. Save verification covered both JSON directions, cancellation with safe focus, and freeing and reusing a manual slot while preserving neighboring slots. The evidence and final verification matrix are the remaining delivery milestone.
+
+
+## Verification and evidence milestone
+
+Published the [implementation report](playthrough3-remediation-phase3-report.md) and desktop, tablet and phone-landscape captures. All 329 automated tests passed. Chromium covered production fights and scroll input, departure and return focus, legacy boot, older and updated saves, portable JSON, separate slot deletion and reuse, and compass restoration. The report records scope and physical-device follow-up.
+
+Remote checkpoints are `322846d` for the plan, `c090961` for the menu implementation, and `241fc0d` for phone layout and focus refinements. To resume, run `npm test` and `npm run dev`, then open `/chapter1/`.
