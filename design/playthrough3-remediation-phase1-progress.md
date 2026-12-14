@@ -17,8 +17,8 @@
 - [x] Measure and refine basic attack pacing (PT3-065).
 - [x] Improve Bestiary, Battle Log, ability-learning screens, and portrait synchronization (PT3-042, 044, 062, 063).
 - [x] Add stepping-stone hops, water-contact rendering, and first-crossing dialogue (PT3-066–068).
-- [ ] Run focused and full-suite regression tests, check existing saves and both editions, and capture browser evidence where practical.
-- [ ] Open one unmerged pull request to main.
+- [x] Run focused and full-suite regression tests, check existing saves and both editions, and capture browser evidence where practical.
+- [x] Prepare one pull request to main with merge left for review.
 
 ## Dependencies and regressions to check
 
@@ -62,7 +62,7 @@ The branch starts at the remotely verified main commit. The remote initial check
 
 - PT3-062. Chapter 1 results render each character’s stat gains (with their happy portrait), then a separate blue-and-gold presentation for each ability learned, followed by Victory. Skip to summary is available throughout the presentation. The engine still grants rewards before the screens render.
 - PT3-063. The field and battle dialogue boxes wait to reveal text and portrait together. Portraits preload on scene entry, decoded artwork is shared, and the synchronized reveal has an 800 ms image deadline. Narration without portraits reveals without an image wait.
-- PT3-065. Lyra’s basic attack advances in 650 ms instead of 420 ms and returns in 520 ms instead of 410 ms. Contact moved from 1,000 ms to 1,230 ms and total duration from 1,750 ms to 2,090 ms at 1×. Halo’s choreography is preserved. Automated playback verifies alignment across 1×, 1.5×, 2× and 3×.
+- PT3-065. Lyra’s nominal timeline advances in 650 ms instead of 420 ms and returns in 520 ms instead of 410 ms. Contact moved from 1,000 ms to 1,230 ms and the nominal animation from 1,750 ms to 2,090 ms. With the existing 1× playback rate this is 2.43 s to 2.90 s on screen. Halo’s choreography is preserved. Automated playback verifies alignment across 1×, 1.5×, 2× and 3×.
 - The focused result-page and timing tests passed. The full suite previously passed after the scene and portrait changes. Browser verification is in progress.
 
 ### Combat audit
@@ -71,3 +71,10 @@ The branch starts at the remotely verified main commit. The remote initial check
 - PT3-023. The candidate has 168 HP, 19 ATK and 13 DEF, with existing speed and AI. At level one, ordinary attacks took a median of eight rounds, versus two currently. Candidate tuning is for approval.
 - Reproduction instructions and results are in [the combat audit](playthrough3-combat-audit.md). Two additional critical-hit tests passed.
 - Chapter 1’s in-battle Accessibility group also offers Restore Defaults for the accessibility controls it contains.
+
+### Verification and handoff
+
+- The final suite passed 313 tests. Focused additions cover sign and cottage interactions, migration from former walkable tiles, persistence and delayed encounters at the stepping stones, capped berry recovery, critical RNG, ability presentation, and attack and audio alignment.
+- Chromium covered a new Chapter 1 game, the Willowbrook entry, existing progression fixtures, both playable cottages, Northern Crossroads, accessibility restoration, Oak and fallen-tree choreography, both stepping-stone directions, and reward events.
+- Chromium also verified level-up sessions with and without new abilities, Skip to summary followed by save reload, hidden Bestiary data, and Battle Log navigation with keyboard and simulated gamepad. Emulated touch crossed the stepping stones, and the recruitment fanfare finished before Willowbrook music resumed.
+- [Verification and save compatibility](playthrough3-phase1-verification.md) links screenshots and notes the remaining physical-device and creator-playthrough checks. [The PT3 log](playthrough3-testing-log.md) records the 75 observations with the pause point and implementation references.

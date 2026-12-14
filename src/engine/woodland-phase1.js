@@ -364,7 +364,11 @@ export function interactWoodland(state,target,map) {
       const names=new Intl.ListFormat('en',{style:'long',type:'conjunction'});
       let recovery='No HP is recovered.';
       if(healed.length===1)recovery=healed[0].name+' recovers '+healed[0].hp+' HP.';
-      else if(healed.length&&sameAmount)recovery='Each party member recovers '+healed[0].hp+' HP.';
+      else if(healed.length&&sameAmount){
+        const who=healed.length===updated.party.length?'Each party member recovers':
+          names.format(healed.map(hero=>hero.name))+' each recover';
+        recovery=who+' '+healed[0].hp+' HP.';
+      }
       else if(healed.length)recovery=names.format(healed.map(hero=>hero.name+' recovers '+hero.hp+' HP'))+'.';
       return show(updated,[narrate('The party shares the berries. '+recovery)],{next:'woodland-berry'});
     }

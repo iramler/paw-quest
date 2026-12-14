@@ -63,9 +63,9 @@ import {mountChapterEnding,mountRegionalMap} from './chapter1-release.js';
 const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
 const dialogueCopy=dialogue.querySelector('.dialogue-copy');
-const showPortrait=createDialoguePortrait(byId('portrait'),{decodeBudget:800});
 const game=document.querySelector('main');
 const edition=game.hasAttribute('data-chapter-one-redesign')?woodlandEdition:undefined;
+const showPortrait=createDialoguePortrait(byId('portrait'),{decodeBudget:edition?800:0});
 const maps=mapsForEdition(edition);
 const saveOptions={edition};
 const touchMedia=matchMedia('(any-pointer:coarse) and (orientation:landscape)');
@@ -973,8 +973,6 @@ function renderDialogue() {
     (byId('dialogue-choices').querySelector('[aria-pressed=true]')??byId('dialogue-choices').firstElementChild)
       ?.focus({preventScroll:true});
   };
-  if(edition)showPortrait(page,portraitContext).then(reveal);
-  else {showPortrait(page,portraitContext);reveal();}
   byId('speaker').textContent=people[speaker]??speaker??'';
   renderDialogueText(byId('line'),page);
   const upgrade=enhancementCue(effect);
@@ -1009,7 +1007,11 @@ function renderDialogue() {
         b.setAttribute('aria-pressed',String(label.toLowerCase()===state.difficulty));
       }
     }
-    if(!edition)(row.querySelector('[aria-pressed=true]')??row.firstElementChild)?.focus({preventScroll:true});
+  }
+  if(edition)showPortrait(page,portraitContext).then(reveal);
+  else {
+    showPortrait(page,portraitContext);
+    reveal();
   }
 }
 
@@ -1639,6 +1641,7 @@ function startBattle(encounter,guardId,options,restore) {
   mountBattle({...begun,guardId,encounterId},restore);
 }
 function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion,practice=false},restore,resume) {
+  fieldCelebration.stop();
   battlePadArmed=false;
   show('battle');
   panel.hidden=true;

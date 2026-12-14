@@ -7,7 +7,7 @@ import {beetleGuard,boarGuard,woodlandEdition} from '../src/data/woodland-phase1
 import {canCancelDialogue,cancelVillageDialogue,dialogueChoices,findTarget,interactVillage,mapForState,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
 import {directions,walkable} from '../src/engine/exploration.js';
 import {attemptFlee,canFlee,fleeChance,startPartyBattle} from '../src/engine/party-battle.js';
-import {beginEncounter,finishEncounter} from '../src/engine/woodland.js';
+import {beginEncounter,finishEncounter,recordTravel,releaseDeferredEncounter} from '../src/engine/woodland.js';
 import {adjustPadControl,readGamepad} from '../src/ui/gamepad.js';
 import {battleResultScreens} from '../src/ui/battle-results-view.js';
 import {animationClock,animationFor,createChoreographedPlayback} from '../src/ui/battle-animation.js';
@@ -344,11 +344,35 @@ test('Chapter 1 slows only Lyra’s basic attack and damage and contact audio st
   const timeline=createChoreographedPlayback(before,[{...action,state:before},
     {type:'impact',state,damage:[{actor:'enemy_0',amount:12,critical:false}]}],{chapter1:true});
   for(const speed of battleSpeeds){
+    const playbackRate=speed===1?.72:speed;
     const clock=animationClock(timeline), fired=[];
-    const justBefore=clock.advance((revised.impact-1)/speed,speed,false,cue=>fired.push(cue));
+    const justBefore=clock.advance((revised.impact-1)/playbackRate,playbackRate,false,cue=>fired.push(cue));
     assert.equal(justBefore.state.foes[0].hp,30);
-    const contact=clock.advance(2/speed,speed,false,cue=>fired.push(cue));
+    const contact=clock.advance(2/playbackRate,playbackRate,false,cue=>fired.push(cue));
     assert.equal(contact.state.foes[0].hp,18);
     assert.ok(fired.some(cue=>cue.time===revised.impact&&cue.sound));
   }
+});
+
+test('an encounter due on the stepping-stone landing waits for the exchange and survives reload',()=>{
+  const base=woodlandPlaytestFixture(data,'guard-cleared');
+  const onLastStone={...at(base,'brookside_trail',22,31,'right'),stepStoneEntry:19,
+    encounter:{zone:'woodland',steps:1,threshold:2,trailQuarter:2,seed:400}};
+  const landing=recordTravel(onLastStone,walkVillage(onLastStone,'right'),data);
+  assert.equal(landing.encounter,null);
+  assert.equal(landing.state.encounter.deferred,'middle');
+  const afterDialogue=reload(advance(landing.state));
+  const result=releaseDeferredEncounter(afterDialogue,data);
+  assert.ok(result.encounter?.enemies.length);
+  assert.equal(result.state.encounter.deferred,undefined);
+  assert.equal(releaseDeferredEncounter(result.state,data).encounter,null);
+});
+
+test('post-rescue berry recovery only names conscious members who recovered HP',()=>{
+  const rescue=woodlandPlaytestFixture(data,'cave-return');
+  const position=at(rescue,'woodland_entrance',17,7,'left');
+  const party=position.party.map(hero=>({...hero,hp:hero.id==='angel'?0:2}));
+  const result=act({...position,party});
+  assert.match(text(result),/Lyra and Halo each recover 5 HP/);
+  assert.deepEqual(result.party.map(hero=>hero.hp),[7,7,0]);
 });
