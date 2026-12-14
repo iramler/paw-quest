@@ -120,6 +120,54 @@ function paintForestUnderstory(ctx,terrain,tile,forest,fern,placements){
   ctx.restore();
 }
 
+function paintFoothillsStone(ctx,map,tile,images) {
+  const {terrain,elevations}=map;
+  const rim=traceEdges(terrain,tile,kind=>kind==='#');
+  ctx.fillStyle='#777965';
+  ctx.fill(rim.fill);
+  stroke(ctx,rim.edge,'#77796580',tile*.29);
+  ctx.save();
+  // Broad, connected slabs weather into gravel at lower elevations. Trail
+  // and passage paint is applied on top of the rock, as in the rest of the woodland.
+  for(let y=4;y<terrain.length;y+=3)for(let x=3;x<terrain[0].length;x+=4){
+    const seed=key(x,y);
+    const cx=x+(seed%7-3)*.24,cy=y+(seed%9-4)*.17;
+    const level=elevations[y]?.[x]??0;
+    if(terrain[y]?.[x]==='#'&&seed%3!==0||level===0&&seed%5<2)continue;
+    const radius=(2.6+(seed%4)*.25)*tile;
+    const wash=ctx.createRadialGradient(cx*tile,cy*tile,0,cx*tile,cy*tile,radius);
+    wash.addColorStop(0,level>0?'#9e9087c9':'#a59b827d');
+    wash.addColorStop(1,'#a49b8300');
+    ellipse(ctx,cx*tile,cy*tile,radius,radius,wash);
+    const image=images[seed%2?'foothills-bedrock-a':'foothills-bedrock-b'];
+    const width=(3.1+(seed%7)*.25)*tile;
+    ctx.globalAlpha=level>0?.92:terrain[y]?.[x]==='#'?.34:.72;
+    drawIllustration(ctx,image,cx*tile,(cy+1.12)*tile,width,tile*2.93);
+    ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
+
+function paintOverlook(ctx,point,tile,images) {
+  const x=(point.x+.43)*tile,y=(point.y+.14)*tile;
+  // The cliff looks down over two distant canopy layers. Nothing here is
+  // reflective water, and the lip stays inside the authored overlook shoulder.
+  const haze=ctx.createRadialGradient(x,y+tile*.75,0,x,y+tile*.75,tile*2.15);
+  haze.addColorStop(0,'#698478');
+  haze.addColorStop(1,'#69847800');
+  ellipse(ctx,x,y+tile*.82,tile*2.18,tile*1.29,haze);
+  ctx.save();
+  ctx.globalAlpha=.62;
+  ctx.filter='saturate(.42) brightness(.82)';
+  for(const [dx,dy,w] of [[-.97,.89,.91],[-.30,.65,.81],[.45,.98,.98],[1.09,.77,.82],
+    [-1.18,1.32,.96],[-.53,1.48,1.01],[.12,1.33,.86],[.87,1.43,1.08]]){
+    drawIllustration(ctx,images.oak,x+dx*tile,y+dy*tile,w*tile,.87*tile);
+  }
+  ctx.restore();
+  ellipse(ctx,x,y+tile*1.08,tile*1.78,tile*.65,'#71867a35');
+  drawIllustration(ctx,images['foothills-cliff'],x,y+tile*.61,2.16*tile,1.06*tile);
+}
+
 function paintGround(ground,map,tile,mapId,images) {
   const entrance=mapId===entranceId,plants=understoryByMap[mapId];
   const {terrain}=map;
@@ -131,7 +179,8 @@ function paintGround(ground,map,tile,mapId,images) {
   shade.addColorStop(1,entrance?'#466b3c':map.elevations?'#66734d':'#426a48');
   ground.fillStyle=shade;
   ground.fill(forest.fill);
-  stroke(ground,forest.edge,entrance?'#6486499e':'#4a7549',tile*.35);
+  if(map.elevations)paintFoothillsStone(ground,map,tile,images);
+  else stroke(ground,forest.edge,entrance?'#6486499e':'#4a7549',tile*.35);
   if(entrance)paintEntranceLight(ground,terrain,tile);
   if(plants)paintForestUnderstory(ground,terrain,tile,forest,images.fern,plants);
 
@@ -180,9 +229,9 @@ function paintGround(ground,map,tile,mapId,images) {
     return {path,span:high-low};
   });
   for(const [color,width] of [
-    [entrance?'#9fa861':'#94a25e',1.22],
-    [entrance?'#bea66f':'#bca775',1.08],
-    [entrance?'#d9bf87':'#d3bb86',.97],
+    [entrance?'#9fa861':map.elevations?'#898474':'#94a25e',1.22],
+    [entrance?'#bea66f':map.elevations?'#a89a83':'#bca775',1.08],
+    [entrance?'#d9bf87':map.elevations?'#baac91':'#d3bb86',.97],
   ]){
     stroke(ground,trail,color,tile*width);
     for(const {path,span} of extensions)stroke(ground,path,color,tile*(width+span));
@@ -201,13 +250,13 @@ function paintGround(ground,map,tile,mapId,images) {
 
   for(const [y,row] of terrain.entries())for(const [x,kind] of Array.from(row).entries()){
     const seed=key(x,y), cx=(x+.5)*tile,cy=(y+.5)*tile;
-    if(kind==='p'&&seed%4===0)ellipse(ground,cx+tile*.13,cy-tile*.09,tile*.095,tile*.032,'#e4ca95');
+    if(kind==='p'&&seed%4===0)ellipse(ground,cx+tile*.13,cy-tile*.09,tile*.095,tile*.032,map.elevations?'#d4c5aa':'#e4ca95');
     if(entrance&&kind==='p'&&seed%3===0){
       const offset=(seed%9-4)*.07*tile;
       ellipse(ground,cx-offset,cy+tile*.20,tile*.08,tile*.025,'#9f81414d');
       ellipse(ground,cx+tile*.16,cy+offset,tile*.06,tile*.026,'#f2dd9c88');
     }
-    if(!plants&&kind==='#'&&seed%3===0){
+    if(!plants&&!map.elevations&&kind==='#'&&seed%3===0){
       ellipse(ground,cx+tile*.06,cy-tile*.08,tile*.48,tile*.30,'#50804a70');
       ellipse(ground,cx-tile*.21,cy+tile*.18,tile*.46,tile*.30,'#294e3b44');
     }
@@ -248,7 +297,9 @@ function paintGround(ground,map,tile,mapId,images) {
     ellipse(ground,19.56*tile,6.79*tile,tile*1.37,tile*.40,'#414a2b42',-.08);
     ellipse(ground,19.62*tile,6.91*tile,tile*.95,tile*.26,'#3a422b59',-.05);
   }
-  drawElevationGround(ground,map,tile);
+  drawElevationGround(ground,map,tile,images['foothills-cliff']);
+  const overlook=map.plants.find(point=>point.kind==='overlook-view');
+  if(overlook)paintOverlook(ground,overlook,tile,images);
 }
 
 export function drawWoodlandGround(ctx,map,state,tile,now,reduced,images) {
@@ -276,12 +327,20 @@ export function woodlandDecorations(map) {
   for(const [y,row] of map.terrain.entries())for(const [x,kind] of Array.from(row).entries()){
     if(kind!=='#'||key(x,y)%3!==0||exitShoulders.has(x+','+y)||
       !'.g'.includes(map.tiles[y+1]?.[x]??'#'))continue;
+    if(map.elevations&&key(x,y)%19!==0)continue;
     const w=1.6+(key(x,y)%3)*.18;
-    const art=map.elevations&&key(x,y)%4!==0?'gray-boulder':'oak';
+    const art='oak';
     props.push({art,x:x+(1-w)/2,y:y-1.25,w,h:2.11,depth:y+.85,ground:[x,y]});
   }
   if(map.spring)props.push({art:'oak',x:15.26,y:7.4,w:2.55,h:2.65,depth:10.05});
-  for(const point of map.plants)props.push({...point,depth:point.y+.72,woodlandProp:point});
+  for(const point of map.plants){
+    const {x,y,kind}=point;
+    if(kind==='cave-gate'){
+      props.push({art:'gaunt-cave-entrance',x:x-1.76,y:y-2.89,w:5.78,h:3.44,depth:y+.44,ground:[x,y]});
+    } else if(kind!=='overlook-view'&&(kind!=='foothills-rock'||key(x,y)%5===0)){
+      props.push({...point,depth:y+.72,woodlandProp:point});
+    }
+  }
   for(const [x,y] of map.herbs)props.push({x,y,depth:y+.8,woodlandProp:{kind:'herbs'}});
   for(const boundary of map.boundaries)props.push({
     x:boundary.x,y:boundary.y,depth:boundary.y+.8,woodlandProp:{kind:'boundary'},
@@ -467,15 +526,6 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile,images,now=0,reduced=f
     const art=cap?'gray-boulder':key(point.x,point.y)%3===0?'trail-rock-b':'sun-boulder';
     const rock=images[art];
     drawRock(ctx,rock,cx,cy+tile*(cap?.57:.31),tile*(cap?1.98:1.04),tile*(cap?1.38:.75));
-  } else if(point.kind==='overlook-view'){
-    for(let i=0;i<6;i++){
-      const offset=(i-2)*.19;
-      ellipse(ctx,cx+tile*offset,cy+tile*(.58+(i%2)*.15),tile*.40,tile*.25,
-        i%2?'#759777':'#7e9e78');
-    }
-    ctx.strokeStyle='#d5dfa6';ctx.lineWidth=tile*.065;
-    ctx.beginPath();ctx.moveTo(cx-tile*.54,cy+tile*.09);
-    ctx.quadraticCurveTo(cx,cy+tile*.44,cx+tile*.58,cy+tile*.04);ctx.stroke();
   } else if(point.kind==='mightstone'){
     // The quartz remains as a dull, inspectable mineral bed after collection.
     ellipse(ctx,cx,cy+tile*.32,tile*.49,tile*.14,'#38443c66');
@@ -490,16 +540,6 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile,images,now=0,reduced=f
     const spent=state.treasures.includes(point.id)||state.dialogue?.lines.slice(0,state.dialogue.page+1)
       .some(line=>line[2]==='upgrade:mightstone:dissolve');
     if(!spent)drawIllustration(ctx,images.mightstone,cx,cy+tile*.21,tile*.76,tile*.72);
-  } else if(point.kind==='cave-gate'){
-    drawPanel(ctx,[[cx-tile*.23,cy+tile*.66],[cx-tile*.26,cy-tile*.21],
-      [cx-tile*.12,cy-tile*.67],[cx+tile*.18,cy-tile*.91],[cx+tile*.51,cy-tile*.83],
-      [cx+tile*.51,cy+tile*.74]],'#6e6455');
-    drawPanel(ctx,[[cx-tile*.21,cy-tile*.23],[cx-tile*.09,cy-tile*.61],
-      [cx+tile*.19,cy-tile*.84],[cx+tile*.50,cy-tile*.76],
-      [cx+tile*.46,cy-tile*.52],[cx+tile*.16,cy-tile*.59]],'#9a8a70');
-    ellipse(ctx,cx+tile*.29,cy+tile*.02,tile*.37,tile*.63,'#3b3731');
-    ellipse(ctx,cx+tile*.37,cy+tile*.055,tile*.27,tile*.52,'#22282a');
-    ellipse(ctx,cx+tile*.15,cy+tile*.66,tile*.40,tile*.10,'#333b315e');
   } else if(point.kind==='boundary'){
     ctx.fillStyle='#5f4c35';
     ctx.fillRect(cx-tile*.29,cy-tile*.30,tile*.58,tile*.25);

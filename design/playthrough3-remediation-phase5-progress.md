@@ -6,7 +6,7 @@ Baseline `6ccbd866ac643fd8a72cc50b735c7d60e5570953` on main, including PR #118. 
 
 - [x] Review the visual audit, Phase 2 art and live Chapter 1 baseline.
 - [x] Priority A. Dedicated Sun-warmed Rock, shared spring identity and damaged trees.
-- [ ] Priority B. Exposed foothills rock and scree, investigate the cave-side scenery and illustrate the entrance.
+- [x] Priority B. Exposed foothills rock and scree, investigate the cave-side scenery and illustrate the entrance.
 - [ ] Priority C. Illustrate the Strange Shrine and Gaunt’s ledge, and light the alcove and chamber for both story states.
 - [ ] Priority D. Inventory each region and replace the remaining conspicuous placeholder placeables.
 - [ ] Verify production imagery, reduced motion, both editions and representative older saves. Publish the report and screenshots.
@@ -23,3 +23,10 @@ Use Clean Illustrated RPG proportions and subdued painted texture. Compose the a
 - Replaced the roadside rest rock and damaged-tree scene. The road, interaction anchor and script are unchanged.
 - Added wet and dry Hidden Hollow illustrations and a shared glint treatment. The cave spring keeps its rounded basin and ripples. Normal depletion dims the water, Hard stays dry, and reduced motion retains static glints.
 - Chromium loaded all six pool state combinations, the rock and tree interactions, and the active Hollow at phone landscape size. All 340 baseline tests passed. Final browser evidence and cross-package regression coverage are pending.
+
+## Priority B checkpoint
+
+- Reworked the foothills floor and elevation faces using authored bedrock, scree and cliff art. Routes, slopes, elevations and audio selectors are unchanged.
+- Identified the old pale curve and translucent green shapes as scenery for the authored Scenic Overlook. Replaced them with a rock lip over a distant canopy. Chromium still opens the woodland-view dialogue.
+- Illustrated the cave threshold at the existing east exit. Retained Gaunt’s sign, berry bushes, nest and encounter geometry.
+- Chromium rendered the route and tested keyboard walking across the slope and the overlook inspection. All 340 tests passed. Final verification will exercise the cave transition and capture the revised art after integration.

@@ -33,6 +33,7 @@ const chapter1Environment=[
   'elder-chair','ancient-oak','bridge-deck','bridge-rail','stepping-stone-a','stepping-stone-b',
   'ranger-tent','gatherer-tent','ranger-map-table','ranger-crate','ranger-campfire','ranger-bedroll',
   'sun-warmed-rock','hollow-spring','hollow-spring-dry','damaged-grove',
+  'gaunt-cave-entrance','foothills-bedrock-a','foothills-bedrock-b','foothills-cliff',
 ];
 const chapter1EnvironmentUrl=name=>new URL('../../assets/mode-d/chapter1/'+name+'.webp',import.meta.url).href;
 const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
