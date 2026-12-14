@@ -10,7 +10,7 @@ Baseline main commit `5c5c3ff03d30a0d57511847732f0bb1e10ac3606` includes merged 
 - [x] Gaunt’s chamber introduction and encounter transition.
 - [x] Angel’s battle posture and repeated Forced Healing reactions. Confirm the story dialogue placement.
 - [x] Post-battle approach, scripted Heal, recovery, celebration and optional Gaunt conversation.
-- [ ] Three importable production test saves, regression suite, browser captures and report.
+- [x] Three importable production test saves, regression suite, browser captures and report.
 - [ ] Open one unmerged PR targeting main.
 
 ## Choreography and dialogue
@@ -64,3 +64,10 @@ If interrupted, continue from the latest pushed milestone and check the unfinish
 - All 351 automated tests passed, including six Phase 6 regressions. Changed the Deep Woodland entry so Halo stays on the actual follower tile while Lyra walks ahead, refined the ledge reveal, and covered the Heal effect through impact.
 - Chromium imported all three fixtures, confirmed the Deep Woodland and shrine reactions, and exercised Hidden Hollow with touch emulation and reduced motion. The older Level 7 save reached purified Gaunt’s optional dialogue, and a suspended encounter from the Phase 5 baseline resumed at 1× and showed its next Forced Healing reaction.
 - The normal battle run reached all four Forced Healing reactions, the desperation beat, Radiant Blade and the scripted Heal. Final recruitment and playback checks are in progress.
+
+
+## Final verification and evidence
+
+- Completed the Normal Level 6 encounter and rescue in the browser. Confirmed both Heal sound layers in the running audio context, one Rising Paws playback, one Angel in the autosave, and continued walking and interaction after recruitment.
+- Confirmed the reduced-motion chamber settles before the first dialogue and the legacy Willowbrook save still opens its original menu. No asset request or page errors were reported during the successful verification runs.
+- Added the [implementation report](playthrough3-remediation-phase6-report.md), [screen captures and clips](playthrough3-phase6-evidence/README.md) and [Phase 6 observation updates](playthrough3-testing-log.md#phase-6-cinematic-storytelling). Physical-device and live-save review remain open.
