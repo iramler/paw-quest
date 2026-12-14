@@ -87,10 +87,10 @@ test('Buck offers optional practice and every outcome continues with the existin
   const ready=finishPages(advance(tutorialChoice(),1));
   let state=advance({...ready,mapId:'village',x:45,y:14,facing:'right'});
   while(state.dialogue.page<state.dialogue.lines.length-1)state=advance(state);
-  assert.equal(state.dialogue.choice,'buck-practice');
-  assert.ok(finishPages(advance(state,1)).opening.buckCleared);
+  assert.equal(state.dialogue.choice,'buck-practice-intro');
+  assert.ok(finishPages(advance(state,2)).opening.buckCleared);
   const started=finishPages(advance(state,0));
-  assert.equal(started.startBuckPractice,true);
+  assert.equal(started.startBuckPractice,'standard');
   const {startBuckPractice,...before}=started;
   const depleted={...before,party:before.party.map(member=>({...member,hp:1,mp:0}))};
   const {battle}=beginBuckPractice(depleted,data);

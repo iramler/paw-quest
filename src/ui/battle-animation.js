@@ -184,7 +184,7 @@ const clamp=x=>Math.max(0,Math.min(1,x));
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 const center=spots=>spots.reduce((sum,s)=>({x:sum.x+s.x/spots.length,y:sum.y+s.y/spots.length}),{x:0,y:0});
 const aim=s=>({x:s.x,y:s.y-s.offset-s.h*.52});
-const sword=(p,s,raised)=>({x:p.x+s.size*(raised?.18:-.26),y:p.y-s.size*(raised?.67:.41)});
+const sword=(p,s,raised)=>({x:p.x+s.size*(s.side==='enemy'?-1:1)*(raised?.18:-.26),y:p.y-s.size*(raised?.67:.41)});
 
 export function animationScene(frame,spots,reduced=false,ground) {
   if(!frame?.plan)return {moves:new Map(),targets:[]};

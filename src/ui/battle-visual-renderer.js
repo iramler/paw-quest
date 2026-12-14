@@ -1,4 +1,4 @@
-import {buckPracticeId} from '../data/willowbrook-remediation.js';
+import {buckSparring} from '../data/buck-sparring.js';
 import {woodlandEdition} from '../data/woodland-phase1.js';
 import {npcSpriteUrl,npcSpriteFrame} from './npc-sprite-art.js';
 import {npcSprites} from '../data/npc-sprites.js';
@@ -13,6 +13,8 @@ import {captiveHurtColumn,wibblePose} from './wibble-art.js';
 // The idle cell is 128px high, with visible alpha from rows 30 through 115.
 const lyraVisibleBattleHeight=86/128;
 const provisional = id => '../../assets/experimental/battle-visual/'+id+'.webp';
+const buckPracticeId=buckSparring.standard.enemy;
+const buckEnemies=new Set(Object.values(buckSparring).map(tier=>tier.enemy));
 const sprites = {
   green_slime:['../../assets/trail/green_slime.webp',.70],
   amber_slime:['../../assets/trail/amber_slime.webp',.82],
@@ -76,6 +78,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
     shapes[id]={width:approved?height*image.width/image.height:legacyWidth,
       height,float:hover?.20:0,headroom:hover?.17:hop?.13:0};
   }
+  if(art[buckPracticeId])for(const id of buckEnemies)shapes[id]=shapes[buckPracticeId];
   const ctx=canvas.getContext('2d');
   let width=0,height=0,dpr=1;
   new ResizeObserver(([entry])=>{
@@ -142,10 +145,16 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
         hurt,fade:!actor.hp&&!actor.collapsed&&spot.side==='enemy'?Math.max(0,1-since/440):1};
     }).sort((a,b)=>a.view.y-b.view.y);
     if(staged.ghosts?.length){
-      const lyraEntry=entries.find(e=>e.actor.id==='lyra');
+      const attacker=entries.find(entry=>entry.actor.id===frame.action.actor);
       staged.ghosts.forEach((point,i)=>{
         ctx.save();ctx.globalAlpha=.09+i*.09;
-        drawHero(lyraEntry.actor,lyraEntry.spot,{...point,key:'slash',flip:lyraEntry.view.flip},null,t,now,false);
+        if(attacker.actor.id==='lyra'){
+          drawHero(attacker.actor,attacker.spot,{...point,key:'slash',flip:attacker.view.flip},null,t,now,false);
+        }else if(buckEnemies.has(attacker.actor.definition)){
+          const {w,h,offset}=attacker.spot;
+          ctx.translate(point.x,point.y-offset);
+          ctx.drawImage(art[buckPracticeId],-w/2,-h,w,h);
+        }
         ctx.restore();
       });
     }
@@ -173,11 +182,14 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
         ctx.translate(view.x,view.y-spot.offset);
         ctx.drawImage(image,-image.width*scale/2,-image.height*scale,image.width*scale,image.height*scale);
       } else {
-        const image=art[actor.definition];
-        const flip=approvedMonster(actor.definition,edition)?.facesLeft??sprites[actor.definition][2];
+        const isBuck=buckEnemies.has(actor.definition);
+        const definition=isBuck?buckPracticeId:actor.definition;
+        const image=art[definition];
+        const flip=isBuck?view.flip:approvedMonster(definition,edition)?.facesLeft??sprites[definition][2];
         ctx.globalAlpha*=actor.hp||actor.collapsed?1:.54;
         ctx.translate(view.x,view.y-spot.offset-jump);
-        if(flip)ctx.scale(-1,1);
+        const squash=isBuck?view.squash??1:1;
+        if(flip||squash!==1)ctx.scale(flip?-squash:squash,1);
         if(!actor.hp&&(spot.side==='party'||actor.collapsed))ctx.rotate(-.30);
         if(production&&actor.definition==='iron_beetle'&&!approvedMonster(actor.definition,edition))ctx.filter='saturate(.5) brightness(.8)';
         ctx.drawImage(image,-spot.w/2,-spot.h,spot.w,spot.h);

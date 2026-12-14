@@ -1,3 +1,4 @@
+import {buckSparring,buckSparringHelp} from '../data/buck-sparring.js';
 import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
 import {beetleGuard,brooksideId,deepWoodlandId,entranceId,hollowSpring,mightstone,onSteppingStone,rockyFoothillsId,steppingStoneFlag,phaseOneMapForState,villageGrayson,woodlandEdition,woodlandVillageDepartures} from '../data/woodland-phase1.js';
 import {woodlandLines} from '../data/woodland-phase1-dialogue.js';
@@ -6,7 +7,7 @@ import {
   lockedRockyCave,openRockyCave,
   readWoodlandProgress,stopAtWoodlandBoundary,woodlandTarget,
 } from './woodland-phase1.js';
-import {buckPracticeDialogue,chairApproaches,changedWillowbrookTiles,elderChairEvent,unseatedFarewell} from '../data/willowbrook-remediation.js';
+import {chairApproaches,changedWillowbrookTiles,elderChairEvent,unseatedFarewell} from '../data/willowbrook-remediation.js';
 import {enterProximityEvent,startExplorationEvent} from './proximity-events.js';
 import {readPlaytime} from './playtime.js';
 import {temporaryActor} from './temporary-party.js';
@@ -104,10 +105,13 @@ const cue = (state, lines, next = null, choice = null) => ({...state,dialogue:{l
 const say = (state, id, text, next = null, choice = null) => cue(state,[[id,text]],next,choice);
 const play = (state, script, next, choice) => cue(state,scripts[script],next,choice);
 const yesNo = ['Yes','No'];
+const buckPracticeChoices=[buckSparring.standard.label,buckSparring.advanced.label];
 const options = {
   hat:yesNo, dragons:yesNo, wibbles:yesNo, rest:yesNo, bedtimeConfirm:yesNo,
   bedtime:['Rest and recover','Go to sleep — End Chapter 1','Cancel'],
-  'buck-practice':['Practice with Buck','Continue to the woodland'],
+  'buck-practice-intro':[...buckPracticeChoices,'Continue to the woodland'],
+  'buck-practice':[...buckPracticeChoices,'Maybe later'],
+  'buck-master-practice':[...buckPracticeChoices,buckSparring.master.label,'Maybe later'],
   tutorial:["Yes, please!","I think I'm ready!"],
   mentor:['Remind me about adventuring.','Just saying hello!'],
   tutorialReminder:yesNo,
@@ -146,8 +150,17 @@ function choose(state, index) {
       return say(closed,'','Are you ready to end Chapter 1? You can continue exploring after completing the chapter.',null,'bedtimeConfirm');
     }
     case 'bedtimeConfirm': return index===0 ? finaleDialogue(closed,'bedtime','chapter-finish') : closed;
+    case 'buck-practice-intro':
     case 'buck-practice':
-      return index===0?cue(closed,buckPracticeDialogue.lesson,'buck-practice-start'):buckFarewell(closed);
+    case 'buck-master-practice': {
+      const intro=state.dialogue.choice==='buck-practice-intro';
+      const tiers=state.dialogue.choice==='buck-master-practice'?['standard','advanced','master']:['standard','advanced'];
+      const tier=tiers[index];
+      if(!tier)return intro?buckFarewell(closed):rememberConversation(closed,state.dialogue);
+      const pages=intro?buckSparringHelp.lesson:[buckSparringHelp.ready];
+      const next=cue(closed,pages,'buck-practice-start');
+      return {...next,dialogue:{...next.dialogue,sparringTier:tier}};
+    }
     case 'tutorial': {
       const opening={...state.opening,tutorial:index===0?'completed':'declined'};
       const lesson=index===0 ? [...scripts.tutorialYes,...scripts.tutorial] : scripts.tutorialNo;
@@ -202,7 +215,7 @@ export function cancelVillageDialogue(state) {
 
 function ordinaryDialogue(before,after,target) {
   const dialogue=after.dialogue;
-  if(!dialogue||dialogue.next||['tutorial','buck-practice','mentor','gaunt','rest','bedtime','bedtimeConfirm','mirror'].includes(dialogue.choice))return after;
+  if(!dialogue||dialogue.next||['tutorial','buck-practice','buck-practice-intro','mentor','gaunt','rest','bedtime','bedtimeConfirm','mirror'].includes(dialogue.choice))return after;
   const actor=['finn','poppy'].includes(target?.id)?'foxes':target?.id;
   if(!ordinaryConversations.has(actor))return {...after,dialogue:{...dialogue,dismissible:true}};
   let context=['foxes','moss'].includes(actor)&&before.quest==='opening'?'opening':
@@ -258,7 +271,7 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
       return {...selected,dialogue:{...selected.dialogue,memory}};
     }
     const closed = rememberConversation({...state,dialogue:null},state.dialogue);
-    if(next==='buck-practice-start')return {...closed,startBuckPractice:true};
+    if(next==='buck-practice-start')return {...closed,startBuckPractice:state.dialogue.sparringTier};
     if (next === 'gaunt-intro') return {...closed,gauntAttempted:true,startGaunt:true};
     if(state.dialogue.woodlandFlags){
       const remembered=finishWoodlandDialogue(closed,state.dialogue);
@@ -318,8 +331,24 @@ function buckFarewell(state,feedback) {
     ...woodlandLines.buckFarewell,scripts.buckReady.at(-1)],'buck-cleared');
 }
 
-export function finishBuckPractice(state,outcome) {
-  return buckFarewell(state,buckPracticeDialogue[outcome]??buckPracticeDialogue.stopped);
+export function finishBuckPractice(state,outcome,tier='standard') {
+  const feedback=buckSparring[tier][outcome]??buckSparringHelp.stopped;
+  if(!woodlandOpen(state))return buckFarewell(state,feedback);
+  const next=tier==='master'&&outcome==='victory'&&state.radiantUnlocked&&!state.buckMastered?{...state,buckMastered:true}:state;
+  return cue(next,[feedback]);
+}
+
+function inviteBuckSparring(state) {
+  if(!woodlandOpen(state)){
+    return cue(state,[...scripts.buckReady.slice(0,-2),buckSparringHelp.intro],null,'buck-practice-intro');
+  }
+  if(!state.radiantUnlocked)return cue(state,[buckSparringHelp.repeat],null,'buck-practice');
+  const reported=reportedToElder(state);
+  const context=reported?'buck:reported':'buck:purified';
+  const greeting=state.conversations?.includes(context)?[]:
+    finaleDialogue(state,reported?'buckAfter':'buckBefore').dialogue.lines;
+  const invitation=state.buckMastered?buckSparringHelp.mastered:buckSparringHelp.master;
+  return cue(state,[...greeting,invitation],null,'buck-master-practice');
 }
 
 function beginInteraction(state,data,activeMaps,target) {
@@ -342,6 +371,7 @@ function beginInteraction(state,data,activeMaps,target) {
     if (state.quest==='ready') return say(state,'elder','Would you like an adventuring reminder?',null,'mentor');
     return cue(state,scripts.assignment.filter(([speaker])=>speaker==='elder').slice(-1));
   }
+  if(id==='buck'&&state.edition===woodlandEdition&&state.quest==='ready')return inviteBuckSparring(state);
   if (state.radiantUnlocked) {
     if(id==='buck')return finaleDialogue(state,reportedToElder(state)?'buckAfter':'buckBefore');
     if(id==='finn'||id==='poppy')return finaleDialogue(state,'wibbles',null,'wibbles');
@@ -364,9 +394,6 @@ function beginInteraction(state,data,activeMaps,target) {
   if (id==='buck') {
     if (state.quest==='ready') {
       if(woodlandOpen(state))return cue(state,scripts.buckReady.slice(0,-1));
-      if(state.edition===woodlandEdition)return cue(state,[
-        ...scripts.buckReady.slice(0,-2),buckPracticeDialogue.invitation,
-      ],null,'buck-practice');
       return play(state,'buckReady','buck-cleared');
     }
     const script={opening:'buckBefore',looking:'buckLooking',tipped:'buckLooking',escort:'buckEscort'};
@@ -657,6 +684,9 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
   if ((s.finale!==undefined&&(!finaleStages.includes(s.finale)||s.radiantUnlocked!==true||!woodlandOpen(s)))||
       (s.gauntAttempted!==undefined&&typeof s.gauntAttempted!=='boolean')||s.startGaunt||s.startGuard||s.startBuckPractice) {
     throw new Error('Invalid Chapter 1 finale progress.');
+  }
+  if(s.buckMastered!==undefined&&(!redesigned||s.buckMastered!==true||!s.radiantUnlocked||!woodlandOpen(s))){
+    throw new Error('Invalid Buck sparring progress.');
   }
   if(s.recoverySeen!==undefined&&(!Array.isArray(s.recoverySeen)||
       new Set(s.recoverySeen).size!==s.recoverySeen.length||

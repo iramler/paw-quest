@@ -1,3 +1,4 @@
+import {buckSparring} from '../data/buck-sparring.js';
 import {elevationLift} from './elevation-art.js';
 import {beetleGuard,onSteppingStone} from '../data/woodland-phase1.js';
 import {beginBuckPractice} from '../engine/buck-practice.js';
@@ -806,6 +807,22 @@ function playtestMenu(previewLevel){
       caveOptions.append(label);
     }
     difficulty.value=state?.difficulty??'normal';
+    const sparring=row();
+    for(const [tier,{title:match}] of Object.entries(buckSparring)){
+      button('Preview Buck · '+match,()=>{
+        const back=state&&{...state,playtime:playtime.snapshot()};
+        const selectedLevel=level.valueAsNumber;
+        const fixture=woodlandPlaytestFixture(data,tier==='master'?'complete':'entrance',selectedLevel,{
+          difficulty:difficulty.value,
+        });
+        loadGame(placeWoodlandPlaytest({...fixture,difficulty:difficulty.value},'village',[44,13,'right']));
+        startBuckSparring(tier,()=>{
+          if(back)loadGame(back);
+          else title();
+          playtestMenu(selectedLevel);
+        });
+      },sparring);
+    }
     for(const [key,label] of woodlandPlaytestStates)button(label,()=>{
       recentBattle=null;
       loadGame(woodlandPlaytestFixture(data,key,level.valueAsNumber,{
@@ -1103,7 +1120,7 @@ function finishInteraction(before,next,selection) {
   if(state.startBuckPractice){
     const {startBuckPractice,...ready}=state;
     state=ready;
-    mountBattle({...beginBuckPractice(ready,data),practice:true});
+    startBuckSparring(startBuckPractice);
     return;
   }
   if(state.startGuard){
@@ -1640,7 +1657,12 @@ function startBattle(encounter,guardId,options,restore) {
   const encounterId=encounter.soundtrack??(options?.bossStory?'gaunt':guardId);
   mountBattle({...begun,guardId,encounterId},restore);
 }
-function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion,practice=false},restore,resume) {
+function startBuckSparring(tier,restore){
+  mountBattle({...beginBuckPractice(state,data,tier),sparringTier:tier},restore);
+}
+
+function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion,sparringTier},restore,resume) {
+  const practice=!!sparringTier;
   fieldCelebration.stop();
   battlePadArmed=false;
   show('battle');
@@ -1652,7 +1674,7 @@ function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion,practice=f
   const region=activeMaps[state.mapId].zone===caveZone?'cave':'woodland';
   productionBattle.start({battle,rng,region,resume,practice,music:comparisonPage||practice?undefined:encounterSoundtrack(region,encounterId),
     purified:()=>audio.setExploration(explorationMusic({...state,radiantUnlocked:true},activeMaps[state.mapId])),
-    name:practice?'Practice with Buck':battle.bossStory?'Gaunt’s chamber':guardId===beetleGuard?'Beetle Nest':guardId?'Guarded clearing':maps[state.mapId].name,
+    name:practice?buckSparring[sparringTier].title+' with Buck':battle.bossStory?'Gaunt’s chamber':guardId===beetleGuard?'Beetle Nest':guardId?'Guarded clearing':maps[state.mapId].name,
     remembered:state.lastSpecials,remember:practice?undefined:(actor,skill)=>{
       state={...state,lastSpecials:{...state.lastSpecials,[actor]:skill}};
     },
@@ -1669,7 +1691,12 @@ function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion,practice=f
     },
     finish:battle=>{
       if(exitPreview){exitPreview();return;}
-      if(practice){enterGame(finishBuckPractice(state,battle.outcome));return;}
+      if(practice){
+        const next=finishBuckPractice(state,battle.outcome,sparringTier);
+        if(next.buckMastered&&!state.buckMastered)save('auto',{...next,dialogue:null});
+        enterGame(next);
+        return;
+      }
       recentBattle=battle.log;
       const next=finishStoryBattle(state,battle,guardId);
       enterGame(next);

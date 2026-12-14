@@ -437,8 +437,8 @@ test('Hazel’s opening dialogue preserves bush gating and the redesigned Hearts
   assert.equal(walkVillage(buck,'right').mapId,'village');
   let farewell=advance(buck);
   while(farewell.dialogue.page<farewell.dialogue.lines.length-1)farewell=advance(farewell);
-  assert.equal(farewell.dialogue.choice,'buck-practice');
-  farewell=advance(farewell,1);
+  assert.equal(farewell.dialogue.choice,'buck-practice-intro');
+  farewell=advance(farewell,2);
   assert.match(dialogueText(farewell),/say hello to Robert and my brother Henry/);
   assert.equal(farewell.dialogue.lines.at(-1)[2],'buck-step');
   assert.equal(walkVillage(finish(farewell),'right').mapId,entranceId);
