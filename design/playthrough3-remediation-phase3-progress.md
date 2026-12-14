@@ -10,7 +10,7 @@ Baseline `2ee389e6b190cc73a8ac245149fe9f12613540b2` on main, including merged PR
 - [x] Add the optional exploration compass and integrate it with Restore Defaults.
 - [x] Run complete tests and browser checks for save versions, input, settings and responsive layouts.
 - [x] Publish the report and visual evidence.
-- [ ] Open one unmerged pull request to main.
+- [x] Open one unmerged pull request to main.
 
 ## Dependencies and design decisions
 
@@ -38,3 +38,5 @@ Chromium exercised the original edition after its wake dialogue, the original No
 Published the [implementation report](playthrough3-remediation-phase3-report.md) and desktop, tablet and phone-landscape captures. All 329 automated tests passed. Chromium covered production fights and scroll input, departure and return focus, legacy boot, older and updated saves, portable JSON, separate slot deletion and reuse, and compass restoration. The report records scope and physical-device follow-up.
 
 Remote checkpoints are `322846d` for the plan, `c090961` for the menu implementation, and `241fc0d` for phone layout and focus refinements. To resume, run `npm test` and `npm run dev`, then open `/chapter1/`.
+
+Evidence was published in `5da9657`. [PR #117](https://github.com/iramler/paw-quest/pull/117) is open against `main`.
