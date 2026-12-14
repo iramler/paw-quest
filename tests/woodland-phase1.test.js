@@ -595,9 +595,9 @@ test('all developer states produce valid portable saves and are fresh on each se
   assert.equal(woodlandPlaytestFixture(data,'purified').treasures.includes('spiritstone'),false);
 });
 
-test('the Map table retains its description and leaves the field state unchanged',()=>{
+test('the Map table retains its description before quest activation and after acquisition',()=>{
   for(const profile of ['escort','complete']){
-    const atDesk=placeWoodlandPlaytest(woodlandPlaytestFixture(data,profile),'elder',[3,5,'up']);
+    const atDesk=placeWoodlandPlaytest({...woodlandPlaytestFixture(data,profile),regionalMapAcquired:profile==='complete'},'elder',[3,5,'up']);
     const reading=advance(atDesk);
     assert.match(dialogueText(reading),/A map shows the brook, the trail, and a rocky rise/);
     assert.equal(reading.dialogue.next,'regional-map');
@@ -607,4 +607,61 @@ test('the Map table retains its description and leaves the field state unchanged
   const description=interactVillage(legacy,legacyData);
   assert.match(dialogueText(description),/A map shows the brook/);
   assert.equal(description.dialogue.next,null);
+});
+
+test('Whiskerpaw offers the map during the rescue assignment and the desk awards it only once',()=>{
+  const escort=woodlandPlaytestFixture(data,'escort');
+  assert.equal(escort.regionalMapAcquired,false);
+  const assignment=advance(escort);
+  const lines=assignment.dialogue.lines;
+  const offer=lines.findIndex(([,text])=>text.startsWith('Oh, and feel free to take the map'));
+  assert.ok(offer>0);
+  assert.deepEqual(lines[offer+1].slice(0,2),['lyra',"Thanks! I'm sure it'll come in handy."]);
+  const ready=finish(assignment);
+  assert.equal(ready.quest,'ready');
+  assert.equal(ready.regionalMapAcquired,false);
+  const desk=placeWoodlandPlaytest(ready,'elder',[3,5,'up']);
+  const taking=advance(desk);
+  assert.equal(taking.regionalMapAcquired,false);
+  assert.equal(taking.dialogue.lines[0][0],null);
+  const awarded=advance(taking);
+  assert.equal(awarded.regionalMapAcquired,true);
+  assert.equal(awarded.dialogue.lines[awarded.dialogue.page][2],'regional-map-award');
+  const persisted=roundTrip(finish(awarded));
+  assert.equal(persisted.regionalMapAcquired,true);
+  assert.doesNotMatch(dialogueText(advance(persisted)),/acquired|folds the map/);
+});
+
+test('explicitly skipping the map survives woodland travel, reload and Chapter 1 completion',()=>{
+  const skipped=placeWoodlandPlaytest(woodlandPlaytestFixture(data,'entrance'),'village',[45,14,'right']);
+  const woodland=walkVillage(skipped,'right');
+  assert.equal(woodland.mapId,entranceId);
+  assert.equal(roundTrip(woodland).regionalMapAcquired,false);
+  const complete=woodlandPlaytestFixture(data,'complete');
+  assert.equal(roundTrip(complete).regionalMapAcquired,false);
+  const atDesk=placeWoodlandPlaytest(complete,'elder',[3,5,'up']);
+  const acquired=roundTrip(finish(advance(atDesk)));
+  assert.equal(acquired.finale,'complete');
+  assert.equal(acquired.regionalMapAcquired,true);
+});
+
+test('version 1 woodland and completion saves migrate only when the acquisition flag is absent',()=>{
+  for(const name of ['before-pr114-northern-crossroads','before-pr114-chapter1-complete']){
+    const raw=readFileSync(new URL('./fixtures/'+name+'.json',import.meta.url),'utf8');
+    const legacy=parseSave(raw,data,{edition});
+    assert.equal(legacy.regionalMapAcquired,true,name);
+    assert.equal(JSON.parse(serializeSave(legacy)).version,1);
+    const envelope=JSON.parse(raw);
+    envelope.game.regionalMapAcquired=false;
+    const skipped=parseSave(JSON.stringify(envelope),data,{edition});
+    assert.deepEqual(skipped,{...legacy,regionalMapAcquired:false});
+  }
+
+  const envelope=JSON.parse(serializeSave(woodlandPlaytestFixture(data,'escort')));
+  delete envelope.game.regionalMapAcquired;
+  assert.equal(parseSave(JSON.stringify(envelope),data,{edition}).regionalMapAcquired,false);
+  const visited=placeWoodlandPlaytest(woodlandPlaytestFixture(data,'rangers'),'village');
+  const returned=JSON.parse(serializeSave(visited));
+  delete returned.game.regionalMapAcquired;
+  assert.equal(parseSave(JSON.stringify(returned),data,{edition}).regionalMapAcquired,true);
 });

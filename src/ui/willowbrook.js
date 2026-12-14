@@ -412,7 +412,7 @@ function menu() {
   const grid=document.createElement('div');
   grid.className='menu-grid';
   panel.append(grid);
-  const available=entries.filter(entry=>entry!=='Regional Map'||state.quest==='ready');
+  const available=entries.filter(entry=>entry!=='Regional Map'||state.regionalMapAcquired);
   for (const entry of devMode?[...available,'Playtest tools']:available) button(entry,()=>submenu(entry),grid);
   const selected=edition&&[...grid.children].find(control=>control.textContent===pauseSelection);
   (selected||grid.firstElementChild).focus({preventScroll:true});
@@ -1078,6 +1078,10 @@ function act(selection) {
 function finishInteraction(before,next,selection) {
   state=next;
   if(before.mapId===state.mapId&&(before.x!==state.x||before.y!==state.y))previous=state;
+  if(edition&&!before.regionalMapAcquired&&state.regionalMapAcquired){
+    fieldCelebration.celebrateLevel();
+    save('auto',{...state,dialogue:null},{quiet:true});
+  }
   if(edition&&!before.treasures.includes('spiritstone')&&state.treasures.includes('spiritstone')){
     fieldCelebration.celebrateLevel();
     save('auto',{...state,dialogue:null},{quiet:true});

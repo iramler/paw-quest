@@ -12,7 +12,7 @@ Built on main at `2ee389e6b190cc73a8ac245149fe9f12613540b2`, the merge of PR #11
 | Settings and title-screen Accessibility | Existing accessibility options, including Show Compass and Restore Defaults |
 | Title-screen Load | Autosave and three numbered slots, export, import, and individual manual-slot deletion |
 
-The pause-menu Regional Map shortcut appears after introductory training and the woodland-opening objective. It opens the existing illustration and returns to the menu. Whiskerpaw’s desk still opens that map from the cottage. Journal continues to present quest information. The original Willowbrook edition keeps its separate Party, Abilities and Bestiary screens.
+The pause-menu Regional Map shortcut appears once Lyra acquires the map or loads a save that qualifies for grandfathering. It opens the existing illustration and returns to the menu. Whiskerpaw’s desk can open the illustration before the rescue quest. Journal continues to present quest information. The original Willowbrook edition keeps its separate Party, Abilities and Bestiary screens.
 
 ## Changes and visual evidence
 
@@ -26,6 +26,14 @@ The pause-menu Regional Map shortcut appears after introductory training and the
 | Menu organization | The opening menu groups the combined screens alongside Journal, Regional Map, saves and settings. | [Pause menu comparison](playthrough3-phase3-evidence/pause-menu.jpg) · [Original Willowbrook Abilities](playthrough3-phase3-evidence/legacy-abilities.jpg) |
 
 Comparison screenshots put the baseline on the left and the revised game on the right. Captures use actual game canvases in Chromium at 1120×755 desktop, 1024×700 tablet landscape, and 844×390 phone landscape. The compact phone examples use Extra Large and High Contrast. [Phone Party](playthrough3-phase3-evidence/phone-party.jpg) · [Phone Bestiary](playthrough3-phase3-evidence/phone-bestiary.jpg)
+
+## Regional Map acquisition
+
+Whiskerpaw offers Lyra his desk map near the end of the Angel rescue assignment. Once the quest is active, interacting with the desk shows Lyra taking the map, then displays the acquisition notice and plays the existing Rising Paws reward cue. The game autosaves as the notice appears, and advancing from the notice opens the map viewer. On a later visit, examining the desk opens the viewer through the familiar description.
+
+Players can leave and finish the rescue without the map. They can also return for it after Chapter 1. An explicit `regionalMapAcquired: false` survives travel, saving, and loading. Older redesigned saves without the flag gain access when their location, checkpoint, or recorded progression shows woodland travel. An older town save without that evidence can still acquire the map through the desk. The JSON save version remains 1.
+
+[Whiskerpaw’s offer](playthrough3-phase3-evidence/regional-map-offer.jpg) · [Lyra’s reply](playthrough3-phase3-evidence/regional-map-reply.jpg) · [Desk pickup](playthrough3-phase3-evidence/regional-map-pickup.jpg) · [Acquisition notification](playthrough3-phase3-evidence/regional-map-notification.jpg) · [Unlocked pause menu](playthrough3-phase3-evidence/regional-map-menu.jpg)
 
 ## Input and focus
 
@@ -45,7 +53,7 @@ Party field actions still use the existing restorative engine. Single-target cas
 
 ## Verification
 
-**Automated** — `npm test` passed all 329 tests. Six focused regressions cover character-specific abilities and the unlocked combo, hidden Bestiary data, bounded and ordered logs, exact-slot deletion and stale data, compass defaults and directional escape from a log.
+**Automated** — `npm test` passed all 332 tests. The original six Phase 3 regressions cover character-specific abilities and the unlocked combo, hidden Bestiary data, bounded and ordered logs, exact-slot deletion and stale data, compass defaults and directional escape from a log. Three additional tests cover the map offer and one-time award, explicit skipping through progression, and grandfathering older saves.
 
 | Production browser area | Verified |
 |---|---|
@@ -55,6 +63,7 @@ Party field actions still use the existing restorative engine. Single-target cas
 | Manual slots | Protected autosave and the unopened slot, canceled confirmation by keyboard and emulated controller, confirmed through touch and emulated controller, and wrote a new save into the freed slot. |
 | Existing saves | Loaded and resaved the checked-in pre-PR #114 Northern Crossroads fixture, preserving coordinates, checkpoint, party, quest, treasures, and woodland and Bestiary records. Exported the completed pre-PR #114 manual slot without changing its JSON and imported that downloaded file into the game. |
 | Settings and viewports | Checked that the compass is on by default, stays off after reload, and returns with Restore Defaults while retaining the audio value. Exercised high contrast and Extra Large text at phone width. |
+| Regional Map | Examined the desk before the quest by keyboard and opened the viewer with the mouse. Played the full quest offer, acquired the map with an emulated controller, and verified the autosave, immediate menu unlock, and a single reward cue request. Revisited the desk after reload. Left Willowbrook with the map locked, reloaded, and returned to town. Used emulated phone touch to acquire it after Chapter 1 and verified the unlock after reload. Both older redesigned save fixtures opened with map access. |
 | Editions | Opened the redesigned entry point and regional map. Started the original Willowbrook edition through its wake dialogue and opened its separate Abilities screen. |
 
 ## Outstanding manual checks

@@ -40,3 +40,15 @@ Published the [implementation report](playthrough3-remediation-phase3-report.md)
 Remote checkpoints are `322846d` for the plan, `c090961` for the menu implementation, and `241fc0d` for phone layout and focus refinements. To resume, run `npm test` and `npm run dev`, then open `/chapter1/`.
 
 Evidence was published in `5da9657`. [PR #117](https://github.com/iramler/paw-quest/pull/117) is open against `main`.
+
+
+## Regional Map follow-up
+
+- [x] Keep the desk viewer available before the Angel rescue quest.
+- [x] Add Whiskerpaw’s offer and Lyra’s reply to the existing assignment conversation.
+- [x] Award the optional map once at the desk. Autosave, play the existing reward cue and open the viewer.
+- [x] Gate the pause-menu entry on acquisition, including later return and post-completion pickup.
+- [x] Preserve version 1 saves and grandfather older saves with woodland progress. Preserve explicit skips.
+- [x] Run all 332 tests, verify the flow in Chromium and publish representative screenshots.
+
+Resumed the locally implemented changes after the interruption and reran the browser scenarios. Verified the Northern Crossroads and completed Chapter 1 fixtures, the original Willowbrook edition, the ordinary woodland exit and return with an explicit skip, and pickup after completion. The [implementation report](playthrough3-remediation-phase3-report.md#regional-map-acquisition) links the screenshots. Physical-device checks and the creator’s live save remain unverified.
