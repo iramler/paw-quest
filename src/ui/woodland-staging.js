@@ -38,10 +38,10 @@ function treeFlight(from,to,elapsed,cue,reduced) {
   if(reduced)return {...to,roll:0,moving:false,walkElapsed:null};
   const t=fraction(elapsed,0,cinematicTimes[cue]);
   const crossing=cue==='tree-cross';
-  const travel=ease(fraction(t,crossing?.23:.17,crossing?.84:.79));
+  const travel=ease(fraction(t,crossing ? .23 : .17,crossing ? .84 : .79));
   const lift=2.46;
-  const ascent=ease(fraction(t,.08,crossing?.34:.32));
-  const settle=ease(fraction(t,crossing?.69:.63,.89));
+  const ascent=ease(fraction(t,.08,crossing ? .34 : .32));
+  const settle=ease(fraction(t,crossing ? .69 : .63,.89));
   return {...to,
     x:lerp(from.x,to.x,travel)-(crossing?Math.sin(Math.PI*travel)*.8:0),
     y:lerp(from.y,to.y,travel),

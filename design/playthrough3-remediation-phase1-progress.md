@@ -12,7 +12,7 @@
 - [x] Audit cottage entrances, desk interaction, sign collision, and Ranger NPC placement (PT3-012, 015, 026, 051, 074).
 - [x] Use approved celebratory cues for recruitment and Spiritstones (PT3-019, 039, 064).
 - [x] Update berry recovery and Grayson's dialogue (PT3-034, 035).
-- [ ] Simulate Buck practice and critical hits and document recommendations (PT3-023, 033).
+- [x] Simulate Buck practice and critical hits and document recommendations (PT3-023, 033).
 - [x] Improve Ancient Oak and fallen-tree cutscenes and verify completed puzzle persistence (PT3-031, 055–058).
 - [x] Measure and refine basic attack pacing (PT3-065).
 - [x] Improve Bestiary, Battle Log, ability-learning screens, and portrait synchronization (PT3-042, 044, 062, 063).
@@ -64,3 +64,10 @@ The branch starts at the remotely verified main commit. The remote initial check
 - PT3-063. The field and battle dialogue boxes wait to reveal text and portrait together. Portraits preload on scene entry, decoded artwork is shared, and the synchronized reveal has an 800 ms image deadline. Narration without portraits reveals without an image wait.
 - PT3-065. Lyra’s basic attack advances in 650 ms instead of 420 ms and returns in 520 ms instead of 410 ms. Contact moved from 1,000 ms to 1,230 ms and total duration from 1,750 ms to 2,090 ms at 1×. Halo’s choreography is preserved. Automated playback verifies alignment across 1×, 1.5×, 2× and 3×.
 - The focused result-page and timing tests passed. The full suite previously passed after the scene and portrait changes. Browser verification is in progress.
+
+### Combat audit
+
+- PT3-033. Seeded resolver frequencies ranged from 4.54% to 5.27% around the shared 5% setting. No probability, damage multiplier, or draw-order changes.
+- PT3-023. The candidate has 168 HP, 19 ATK and 13 DEF, with existing speed and AI. At level one, ordinary attacks took a median of eight rounds, versus two currently. Candidate tuning is for approval.
+- Reproduction instructions and results are in [the combat audit](playthrough3-combat-audit.md). Two additional critical-hit tests passed.
+- Chapter 1’s in-battle Accessibility group also offers Restore Defaults for the accessibility controls it contains.

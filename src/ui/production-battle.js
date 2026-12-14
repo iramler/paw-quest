@@ -228,7 +228,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     body.append(theme,speedLabel,encounterSetting('enemyAnnouncements',preferences(),changePreferences),accessibilityControls(preferences(),patch=>{
       changePreferences(patch);
       updateLayout();
-    }));
+    },{restoreDefaults:!!edition}));
     for(const [group,name] of [['music','Music'],['effects','Sound effects']]){
       const volume=node('label'), caption=node('span'), range=node('input'), mute=node('label','check'), check=node('input');
       const key=group+'Volume', muted=group+'Muted';
