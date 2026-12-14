@@ -186,7 +186,7 @@ const center=spots=>spots.reduce((sum,s)=>({x:sum.x+s.x/spots.length,y:sum.y+s.y
 const aim=s=>({x:s.x,y:s.y-s.offset-s.h*.52});
 const sword=(p,s,raised)=>({x:p.x+s.size*(s.side==='enemy'?-1:1)*(raised?.18:-.26),y:p.y-s.size*(raised?.67:.41)});
 
-export function animationScene(frame,spots,reduced=false,ground) {
+export function animationScene(frame,spots,reduced=false,ground,{stationary=false}={}) {
   if(!frame?.plan)return {moves:new Map(),targets:[]};
   const {action,plan,t}=frame;
   const lookup=new Map(spots.map(spot=>[spot.id,spot]));
@@ -216,7 +216,7 @@ export function animationScene(frame,spots,reduced=false,ground) {
   })):[];
 
   function position(at) {
-    if(!arrive||at>=home||!targets.length)return {x:source.x,y:source.y};
+    if(stationary||!arrive||at>=home||!targets.length)return {x:source.x,y:source.y};
     if(at<=depart) {
       const anticipation=!reduced&&kind.startsWith('enemy-')?Math.sin(at/depart*Math.PI)*(-sign)*source.size*.10:0;
       return {x:source.x-anticipation,y:source.y};

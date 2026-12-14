@@ -30,6 +30,8 @@ const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub
 const chapter1Environment=[
   'trail-rock-a','trail-rock-b','sun-boulder','gray-boulder','cave-boulder','spiritstone','mightstone','berry-bush','berry-cluster',
   'brook-canoe','cottage-counter','cottage-table','cottage-desk','cottage-books',
+  'elder-chair','ancient-oak','bridge-deck','bridge-rail','stepping-stone-a','stepping-stone-b',
+  'ranger-tent','gatherer-tent','ranger-map-table','ranger-crate','ranger-campfire','ranger-bedroll',
 ];
 const chapter1EnvironmentUrl=name=>new URL('../../assets/mode-d/chapter1/'+name+'.webp',import.meta.url).href;
 const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
@@ -269,26 +271,18 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     if (w===15) surface('wall',6.1,1,.76,2);
   }
   function chair(item) {
-    ctx.save();
-    ctx.translate(item.x*tile,item.y*tile);
-    ctx.scale(item.w*tile,item.h*tile);
-    function wood(x,y,width,height,radius,color){
-      ctx.beginPath();
-      ctx.roundRect(x,y,width,height,radius);
-      ctx.fillStyle=color;
-      ctx.fill();
-      ctx.strokeStyle='#442c24';
-      ctx.lineWidth=.045;
-      ctx.stroke();
-    }
-    wood(.12,.51,.15,.46,.035,'#775136');
-    wood(.73,.51,.15,.46,.035,'#775136');
-    wood(.10,.04,.80,.65,.15,'#986541');
-    wood(.24,.13,.52,.49,.13,'#85584a');
-    wood(.08,.61,.84,.19,.05,'#b47a4c');
-    wood(.03,.51,.21,.16,.04,'#996742');
-    wood(.76,.51,.21,.16,.04,'#996742');
-    ctx.restore();
+    const image=images['elder-chair'];
+    const width=Math.min(item.w,item.h*image.width/image.height);
+    const height=width*image.height/image.width;
+    const cx=(item.x+item.w/2)*tile,base=(item.y+item.h)*tile;
+    const shadow=ctx.createRadialGradient(cx,base,0,cx,base,item.w*tile*.53);
+    shadow.addColorStop(0,'#4b322b76');
+    shadow.addColorStop(1,'#4b322b00');
+    ctx.fillStyle=shadow;
+    ctx.beginPath();
+    ctx.ellipse(cx,base-.06*tile,item.w*tile*.53,tile*.13,0,0,2*Math.PI);
+    ctx.fill();
+    ctx.drawImage(image,cx-width*tile/2,base-height*tile,width*tile,height*tile);
   }
   function actor(pose,now) {
     const {id,x,y,facing,moving,walkElapsed,crouching=false,tilt=0,glassesOn=false,art:override,sprite}=pose;
@@ -529,7 +523,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     for (const item of depth) {
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
       if(item.woodlandProp){
-        drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile,images);
+        drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile,images,now,reduced);
       } else if(item.art?.startsWith('cave-')&&['cave-shrine','cave-ledge','cave-supplies'].includes(item.art)){
         paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
       } else if(item.art==='elder-chair'){
