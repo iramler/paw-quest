@@ -69,9 +69,9 @@ test('woodland and shrine reactions turn before dialogue and preserve worried po
 
   const shrine=stage(walkVillage(fixture('cave-shrine'),'right'));
   const retreat=shrine.dialogue.lines.findIndex(line=>line[2]==='shrine-retreat');
-  const pair=[{id:'lyra',x:28,y:17},{id:'halo',x:27,y:18}];
+  const pair=[{id:'lyra',x:28,y:17},{id:'halo',x:28,y:18}];
   stageEarlierStory({...shrine,dialogue:{...shrine.dialogue,page:retreat}},pair,'shrine-retreat',1,1220);
-  assert.ok(find(pair,'halo').x>28);
+  assert.ok(find(pair,'halo').x<find(pair,'lyra').x);
   assert.equal(portrait(shrine.dialogue.lines[retreat]),'worried');
   assert.ok(storyCutawayDuration('shrine-look')>=1000);
 });

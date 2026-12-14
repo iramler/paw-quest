@@ -71,3 +71,5 @@ If interrupted, continue from the latest pushed milestone and check the unfinish
 - Completed the Normal Level 6 encounter and rescue in the browser. Confirmed both Heal sound layers in the running audio context, one Rising Paws playback, one Angel in the autosave, and continued walking and interaction after recruitment.
 - Confirmed the reduced-motion chamber settles before the first dialogue and the legacy Willowbrook save still opens its original menu. No asset request or page errors were reported during the successful verification runs.
 - Added the [implementation report](playthrough3-remediation-phase6-report.md), [screen captures and clips](playthrough3-phase6-evidence/README.md) and [Phase 6 observation updates](playthrough3-testing-log.md#phase-6-cinematic-storytelling). Physical-device and live-save review remain open.
+
+- The final shrine review corrected Halo’s retreat direction so the sprite moves away from the shrine and ends behind Lyra. Regenerated the woodland comparison after a clean browser replay and reran all 351 tests.

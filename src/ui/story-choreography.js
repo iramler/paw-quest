@@ -50,9 +50,10 @@ export function stageEarlierStory(state,cast,effect,beat,elapsed) {
   }
   if(lines[0][2]==='shrine-stop'){
     halo.y-=.22*progress('shrine-stop');
-    halo.x+=1.12*progress('shrine-retreat');
+    halo.x-=.86*progress('shrine-retreat');
     halo.y+=.30*progress('shrine-retreat');
-    halo.facing=seen('shrine-look')&&(effect!=='shrine-look'||beat>.36)?'left':seen('shrine-retreat')?'down':'up';
+    halo.facing=effect==='shrine-retreat'||seen('shrine-look')&&(effect!=='shrine-look'||beat>.36)?
+      'left':'up';
     lyra.facing=seen('shrine-look')&&(effect!=='shrine-look'||beat>.62)?'left':'right';
   }
   if(seen('hollow-rest')){
