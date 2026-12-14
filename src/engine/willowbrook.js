@@ -1,6 +1,6 @@
 import {buckSparring,buckSparringHelp} from '../data/buck-sparring.js';
 import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
-import {beetleGuard,brooksideId,deepWoodlandId,entranceId,gatheringId,hollowSpring,mightstone,onSteppingStone,rockyFoothillsId,steppingStoneFlag,phaseOneMapForState,villageGrayson,woodlandEdition,woodlandVillageDepartures} from '../data/woodland-phase1.js';
+import {beetleGuard,brooksideId,deepWoodlandId,entranceId,gatheringId,hollowSpring,isPhase4RelocationTile,mightstone,onSteppingStone,rockyFoothillsId,steppingStoneFlag,phaseOneMapForState,villageGrayson,woodlandEdition,woodlandVillageDepartures} from '../data/woodland-phase1.js';
 import {removedGatheringBridgeTiles} from '../data/woodland-phase2-layouts.js';
 import {woodlandLines} from '../data/woodland-phase1-dialogue.js';
 import {
@@ -640,8 +640,8 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
   if(redesigned&&s&&maps[s.mapId]?.redesign){
     const map=mapForState(s);
     const occupiedByUpdatedProp=map.scenery.some(point=>point.kind==='sign'&&point.x===s.x&&point.y===s.y)||
-      map.npcs.some(point=>(point.kind==='sign'||point.id==='robert'||point.id==='sun-rock'||
-        point.id.startsWith('hollow-approach-berries-'))&&point.x===s.x&&point.y===s.y);
+      map.npcs.some(point=>point.id==='robert'&&point.x===s.x&&point.y===s.y)||
+      isPhase4RelocationTile(s.mapId,s.x,s.y);
     if(occupiedByUpdatedProp&&!validPosition(map,s.x,s.y,s.scriptedDefeats)){
       const neighbor=Object.values(directions).map(([dx,dy])=>({x:s.x+dx,y:s.y+dy}))
         .find(({x,y})=>sameElevation(map,s.x,s.y,x,y)&&validPosition(map,x,y,s.scriptedDefeats)&&

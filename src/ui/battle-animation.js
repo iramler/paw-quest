@@ -44,6 +44,7 @@ export const animations={
 const ordinary={kind:'ordinary',impact:330,duration:720,poses:[]};
 const stance={kind:'stance',impact:240,duration:470,poses:[pose(470,'defend')]};
 const wait={kind:'wait',impact:325,duration:545,poses:[]};
+const breakFree={kind:'wait',impact:510,duration:1050,poses:[]};
 const enemyStrike=move('enemy-strike',980,440,420,540,950,[],{depart:150});
 const enemyCharge=move('enemy-charge',1190,560,540,650,1150,[],{depart:215});
 const enemyBuffet={kind:'enemy-buffet',duration:1160,impact:530,poses:[]};
@@ -57,7 +58,7 @@ export function animationFor(action,{chapter1=false}={}) {
   if(action.skill==='thorn_whip')return enemyWhip;
   if(action.skill==='tangled_vines')return enemyVines;
   if(action.skill==='defend')return stance;
-  if(action.skill==='wait')return wait;
+  if(action.skill==='wait')return chapter1?breakFree:wait;
   return animations[action.skill]??ordinary;
 }
 

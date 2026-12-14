@@ -23,7 +23,7 @@ import {chapterObjective,finishStoryBattle,reportedToElder} from '../engine/chap
 import {paintStoryFade,stageBedtime,stageCaveCry,stageFinale} from './chapter-finale-art.js';
 import {caveTreasure,caveZone,redesignedCaveId} from '../data/gaunt-cave.js';
 import {caveAreaAt,caveAreaNames} from '../data/gaunt-cave-redesign.js';
-import {advanceAmbient,discoveryPose,residentPose} from './willowbrook-staging.js';
+import {advanceAmbient,discoveryPose,explorationCompassVisible,residentPose} from './willowbrook-staging.js';
 import {scripts} from '../data/willowbrook-dialogue.js';
 import {currentDialoguePage} from '../data/dialogue.js';
 import {enhancementCue} from '../data/stat-enhancements.js';
@@ -1425,8 +1425,7 @@ function handleKey(event) {
 }
 function frame(now) {
   pollGamepad(now);
-  if(compass)compass.hidden=!(settings.showCompass&&scene==='play'&&!state.dialogue&&
-    !state.chapterTitle&&!state.scriptedEvent);
+  if(compass)compass.hidden=!explorationCompassVisible(settings.showCompass,scene,state,!!(cinematic||landingReveal));
   audio.update();
   playtime.tick();
   if(playtimeDisplay?.isConnected) {
@@ -1556,7 +1555,7 @@ function frame(now) {
     const gesture=dialogueGestures[effect]===n.id||leap ? Math.sin(beat*Math.PI)*(leap ? .3 : .11) : 0;
     const tilt=n.id==='poppy'&&!reducedMotion.matches
       ? pleading?(effect==='poppy-plead'?beat:1)*.21:effect==='poppy-straighten' ? .21*(1-beat):0 : 0;
-    const pose=current.npcPositions?.[current.mapId]?.[n.id]?n:residentPose(n,ambientElapsed,ambientActive);
+    const pose=current.npcPositions?.[current.mapId]?.[n.id]?n:residentPose(n,ambientElapsed,ambientActive,reducedMotion.matches);
     const facing=n.id==='hazel'&&effect==='hazel-bush'?'right':faces?reverse[state.facing]:pose.facing;
     const relocated=current.npcPositions?.[current.mapId]?.[n.id];
     if(relocated&&previous?.mapId===current.mapId){

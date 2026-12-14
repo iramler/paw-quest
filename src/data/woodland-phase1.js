@@ -1,7 +1,7 @@
 import {connectWoodlandTrailWidths} from './woodland-boundaries.js';
 import {redesignedCaveArrival,redesignedCaveId} from './gaunt-cave.js';
 import layouts from './woodland-phase1-layouts.js';
-import expansion from './woodland-phase2-layouts.js';
+import expansion,{removedGatheringBridgeTiles} from './woodland-phase2-layouts.js';
 import outdoors from './woodland-phase3-layouts.js';
 import {deepWoodlandEvent} from './deep-woodland-events.js';
 import {hiddenHollowEvent} from './hidden-hollow-events.js';
@@ -166,6 +166,12 @@ export const {maps:phaseOneMaps,villageDepartures:woodlandVillageDepartures}=con
   Object.fromEntries(Object.entries({...layouts,...expansion,...outdoors}).map(([id,layout])=>[id,makeMap(id,layout)])),
   entranceId,
 );
+export function isPhase4RelocationTile(mapId,x,y) {
+  if(mapId===gatheringId&&removedGatheringBridgeTiles.some(tile=>tile[0]===x&&tile[1]===y))return true;
+  return phaseOneMaps[mapId]?.npcs.some(point=>point.x===x&&point.y===y&&
+    (point.id==='gathering-north-sign'||point.id==='sun-rock'||point.id.startsWith('hollow-approach-berries-')))??false;
+}
+
 export const villageGrayson={id:'grayson',kind:'npc',name:'Grayson',sprite:'gray-rabbit',x:24,y:21,facing:'down'};
 
 export function phaseOneMapForState(state,map) {

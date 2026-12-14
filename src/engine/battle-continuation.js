@@ -1,7 +1,7 @@
 import {chapter1Monsters} from '../data/chapter1-monsters.js';
 import {caveMaps,isGauntBattleMap,redesignedCaveId} from '../data/gaunt-cave.js';
 import {caveAreaAt} from '../data/gaunt-cave-redesign.js';
-import {woodlandEdition} from '../data/woodland-phase1.js';
+import {isPhase4RelocationTile,woodlandEdition} from '../data/woodland-phase1.js';
 import {mapsForEdition} from '../data/game-editions.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
@@ -39,11 +39,13 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
   const guard=map.npcs.some(npc=>npc.id===guardId&&npc.guard);
   const encounter=boss?data.encounters.gaunt:guard?data.encounters[guardId]:undefined;
   const migrated=edition===woodlandEdition&&parsed.mapId===redesignedCaveId&&Object.hasOwn(caveMaps,game.mapId);
+  const relocated=edition===woodlandEdition&&parsed.mapId===game.mapId&&
+    isPhase4RelocationTile(game.mapId,game.x,game.y);
   const inheritedRegion=migrated?caveMaps[game.mapId].region:legacyCaveRegion;
   const region=map.region??inheritedRegion;
   const group=battle.foes.map(actor=>actor.definition);
   const sameGroup=enemies=>group.length===enemies.length&&group.every((id,i)=>id===enemies[i]);
-  if(game.dialogue||(!migrated&&(game.mapId!==parsed.mapId||game.x!==parsed.x||game.y!==parsed.y))||
+  if(game.dialogue||(!migrated&&!relocated&&(game.mapId!==parsed.mapId||game.x!==parsed.x||game.y!==parsed.y))||
       (legacyCaveRegion!==undefined&&(migrated||boss||guardId||parsed.mapId!==redesignedCaveId||
         !['cave_outer','cave_deep'].includes(legacyCaveRegion)))||
       !Number.isInteger(game.encounter.seed)||game.encounter.zone!==parsed.encounter.zone||
@@ -89,7 +91,7 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
   // Encounter rules come from the current edition, including old suspensions.
   const {allowFlee:storedPolicy,...restored}=presented;
   if(initial.allowFlee)restored.allowFlee=true;
-  return {game:migrated?parsed:game,guardId,encounterId,battle:restored,initial,selection,marked,rng:createRng(rngState),
+  return {game:migrated||relocated?parsed:game,guardId,encounterId,battle:restored,initial,selection,marked,rng:createRng(rngState),
     ...(inheritedRegion?{legacyCaveRegion:inheritedRegion}:{})};
 }
 
