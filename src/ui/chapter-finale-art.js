@@ -96,7 +96,7 @@ export function stageCaveCry(state,cast,beat) {
   if(lines?.[0][2]!=='cave-cry-listen')return;
   const halo=cast.find(actor=>actor.id==='halo');
   if(!halo)return;
-  const shift=page<2?.65:page===2?.65-.5*beat:page<7?.15:page===7?.15*(1-beat):0;
+  const shift=page===0?.65+.18*(1-beat):page===1?.65:page===2?.65-.5*beat:page<7?.15:page===7?.15*(1-beat):0;
   halo.y+=shift;
   halo.facing=page>=2&&page<7&&(page!==2||beat===1)?'down':'up';
   halo.moving=[2,7].includes(page)&&beat<1;
@@ -114,6 +114,6 @@ export function paintRescueHeal(ctx,cast,effect,elapsed,tile,reduced) {
   const origin={x:source.x,y:source.y-source.h*.60};
   ctx.save();
   drawAnimationEffects(ctx,[source,target],{plan:animations.halo_heal,t:elapsed},
-    {source,origin,targets:[target],moves:new Map([[source.id,source]])},reduced);
+    {source,origin,targets:[target],aim:[],moves:new Map([[source.id,source]])},reduced);
   ctx.restore();
 }

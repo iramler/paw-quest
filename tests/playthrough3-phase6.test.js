@@ -7,6 +7,7 @@ import {chamberPurification,finaleScenes,recruitmentCelebration} from '../src/da
 import {resolveDialoguePortrait} from '../src/data/dialogue-portraits.js';
 import {redesignedCave} from '../src/data/gaunt-cave-redesign.js';
 import {woodlandEdition as edition} from '../src/data/woodland-phase1.js';
+import {decodeBattleContinuation,encodeBattleContinuation} from '../src/engine/battle-continuation.js';
 import {commitPurification,finishStoryBattle} from '../src/engine/chapter-finale.js';
 import {resolvePartyRound} from '../src/engine/party-battle.js';
 import {advanceExplorationEvent} from '../src/engine/proximity-events.js';
@@ -14,7 +15,8 @@ import {createRng} from '../src/engine/rng.js';
 import {interactVillage,mapForState,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
 import {beginEncounter} from '../src/engine/woodland.js';
 import {animationClock,createChoreographedPlayback} from '../src/ui/battle-animation.js';
-import {stageFinale} from '../src/ui/chapter-finale-art.js';
+import {createBattleSession} from '../src/ui/battle-session.js';
+import {paintRescueHeal,stageFinale} from '../src/ui/chapter-finale-art.js';
 import {rescueHealAudio,stageEarlierStory,storyCutawayDuration} from '../src/ui/story-choreography.js';
 import {wibblePose} from '../src/ui/wibble-art.js';
 import {woodlandPlaytestFixture} from '../src/ui/woodland-playtest.js';
@@ -54,7 +56,10 @@ test('pre-scene developer files are version 1 imports and immediately trigger th
 });
 
 test('woodland and shrine reactions turn before dialogue and preserve worried portraits',()=>{
-  const deep=stage(walkVillage(fixture('deep-first'),'down'));
+  const entering=walkVillage(fixture('deep-first'),'down');
+  assert.ok(entering.scriptedEvent.steps.every(step=>step.actor==='lyra'));
+  const deep=stage(entering);
+  assert.deepEqual(deep.followers,entering.followers);
   const actors=[{id:'lyra',x:11,y:11,facing:'down'},{id:'halo',x:11,y:10,facing:'down'}];
   stageEarlierStory(deep,actors,'deep-turn',.8,700);
   assert.equal(find(actors,'lyra').facing,'up');
@@ -158,4 +163,34 @@ test('Angel stays exhausted until Heal, the cue cannot award twice, and rescue p
   assert.equal(loaded.dialogue,null);
   assert.equal(loaded.party.filter(actor=>actor.id==='angel').length,1);
   assert.ok(act(loaded).dialogue.lines.includes(finaleScenes.cleansed[0]));
+});
+
+
+test('the shared Heal effect draws through impact and a suspended boss retains the next story cue',()=>{
+  const calls=[];
+  const ctx=new Proxy({},{
+    get:(_,key)=>key==='createRadialGradient'?()=>({addColorStop(){}}):
+      (...args)=>calls.push([key,...args]),
+    set:()=>true,
+  });
+  paintRescueHeal(ctx,[{id:'halo',x:18,y:5},{id:'angel',x:18,y:3}],
+    'angel-heal',1825,24,false);
+  assert.ok(calls.some(([method])=>method==='ellipse'));
+
+  const finished=finish(stage(walkVillage(fixture('cave-gaunt'),'up')));
+  const {startGaunt,...game}=finished;
+  const begun=beginEncounter({...game,encounter:{...game.encounter,seed:7}},data.encounters.gaunt,data,{bossStory:true});
+  const {battle}=begun;
+  battle.foes[0].hp=80;
+  battle.foes[1].mp=9;
+  battle.healingShown=true;
+  const session=createBattleSession({...begun,data,chapter1:true});
+  session.select('defend');
+  session.select('defend');
+  const encoded=encodeBattleContinuation({game:begun.state,encounterId:'gaunt',...session.snapshot()});
+  const restored=decodeBattleContinuation(encoded,data,{edition});
+  const resumed=createBattleSession({data,battle:restored.battle,rng:restored.rng,resume:restored.selection,chapter1:true});
+  resumed.confirm();
+  for(let i=0;i<200&&!resumed.dialogue;i++)resumed.advance(80,1);
+  assert.equal(resumed.dialogue,'forcedHealingWeary');
 });

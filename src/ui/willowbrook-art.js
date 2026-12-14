@@ -367,7 +367,10 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       const scale=(pose.scale??1)*Math.min(2.9*tile/image.width,2.30*tile/image.height);
       const width=image.width*scale,height=image.height*scale;
       const bob=pose.wince?Math.sin(now/70)*1.3:0;
+      ctx.save();
+      ctx.globalAlpha*=pose.opacity??1;
       ctx.drawImage(image,(x+.5)*tile-width/2,(y+.74)*tile-height+bob,width,height);
+      ctx.restore();
       return;
     }
     if (sprite) {

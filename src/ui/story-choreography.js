@@ -19,6 +19,7 @@ const beats = {
   'hollow-rise': 840,
   'shrine-stop': 910,
   'shrine-retreat': 1220,
+  'cave-cry-listen': 880,
   'cave-cry-check': 980,
   'cave-cry-forward': 920,
 };
@@ -37,11 +38,14 @@ export function stageEarlierStory(state,cast,effect,beat,elapsed) {
   const seen=cue=>lines.slice(0,page+1).some(line=>line[2]===cue);
   const progress=cue=>effect===cue?ease(beat):Number(seen(cue));
   if(lines[0][2]==='deep-turn'){
-    const direction=Math.sign(halo.y-lyra.y);
-    if(effect!=='deep-turn'||beat>.28)lyra.facing=toward(0,direction);
-    halo.facing=toward(0,-direction);
-    lyra.y+=direction*.34*progress('deep-approach');
-    halo.y-=direction*.24*progress('deep-close');
+    const dx=halo.x-lyra.x,dy=halo.y-lyra.y;
+    if(effect!=='deep-turn'||beat>.28)lyra.facing=toward(dx,dy);
+    halo.facing=toward(-dx,-dy);
+    const approach=.31*progress('deep-approach'),close=.18*progress('deep-close');
+    lyra.x+=dx*approach;
+    lyra.y+=dy*approach;
+    halo.x-=dx*close;
+    halo.y-=dy*close;
     if(effect==='deep-approach'&&beat<1)lyra.walkElapsed=elapsed;
   }
   if(lines[0][2]==='shrine-stop'){
@@ -82,7 +86,7 @@ export function stageChamberIntroduction(state,cast,effect,beat) {
     const descent=between(t,.65,.90);
     cast.push({
       id:'gaunt',x:mix(perch.x,landing.x,descent),y:mix(perch.y,landing.y,descent),
-      facing:'down',scale:mix(.81,1,descent),wingsOpen:t>=.54&&t<.93,
+      facing:'down',scale:mix(.81,1,descent),opacity:between(t,.40,.52),wingsOpen:t>=.54&&t<.93,
     });
   }
   return true;

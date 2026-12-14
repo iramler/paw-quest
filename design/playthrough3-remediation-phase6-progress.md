@@ -58,3 +58,9 @@ If interrupted, continue from the latest pushed milestone and check the unfinish
 - Added three importable version 1 saves for the Deep Woodland, shrine and chamber entries. The chamber fixture starts with full Level 6 resources and earned upgrades. The instructions keep the creator’s current browser storage separate.
 - Five focused tests passed. They cover immediate fixture triggers, portrait changes, the ledge timeline, all four genuine Forced Healing uses without changing RNG or returned state, rescue posture, shared Heal sounds, once-only recruitment and older purified saves.
 - Battle animation now reads the encounter identity from the full battle state. The compact per-action snapshots do not contain that flag. Live verification and evidence are pending.
+
+## Production verification checkpoint
+
+- All 351 automated tests passed, including six Phase 6 regressions. Changed the Deep Woodland entry so Halo stays on the actual follower tile while Lyra walks ahead, refined the ledge reveal, and covered the Heal effect through impact.
+- Chromium imported all three fixtures, confirmed the Deep Woodland and shrine reactions, and exercised Hidden Hollow with touch emulation and reduced motion. The older Level 7 save reached purified Gaunt’s optional dialogue, and a suspended encounter from the Phase 5 baseline resumed at 1× and showed its next Forced Healing reaction.
+- The normal battle run reached all four Forced Healing reactions, the desperation beat, Radiant Blade and the scripted Heal. Final recruitment and playback checks are in progress.
