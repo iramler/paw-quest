@@ -9,13 +9,12 @@ Baseline `6ccbd866ac643fd8a72cc50b735c7d60e5570953` on main, including PR #118. 
 - [x] Priority B. Exposed foothills rock and scree, investigate the cave-side scenery and illustrate the entrance.
 - [x] Priority C. Illustrate the Strange Shrine and Gaunt’s ledge, and light the alcove and chamber for both story states.
 - [x] Priority D. Inventory each region and replace the remaining conspicuous placeholder placeables.
-- [ ] Verify production imagery, reduced motion, both editions and representative older saves. Publish the report and screenshots.
+- [x] Verify production imagery, reduced motion, both editions and representative older saves. Publish the report and screenshots.
 - [ ] Open one unmerged pull request.
 
 ## Art direction and safeguards
 
 Use Clean Illustrated RPG proportions and subdued painted texture. Compose the assets at gameplay scale with consistent top-left lighting, opaque silhouettes and transparent edges. Follow the existing canvas layers and load optimized local WebP. Keep the Phase 2 Ancient Oak, tents, table, crates, campfire, bridges, stepping stones and approved interior furniture. Preserve map terrain masks, walkable lanes, NPCs, collisions, encounter rules, audio and all story branches. Postpone new character art and Gaunt’s descent choreography to their dedicated phases.
-
 
 ## Priority A checkpoint
 
@@ -42,3 +41,9 @@ Use Clean Illustrated RPG proportions and subdued painted texture. Compose the a
 - Audited the ten requested regions and the Brookside Northern Crossroads connection. Replaced the gathering table, baskets and herb equipment, Beaver Workshop bench, tool rack, timber, spare planks and construction frame, and the exposed Deep Woodland root.
 - Reviewed all three replacements on the production map. The workshop’s beavers, bank, bridge staging deck and walkable lanes still use their existing data and art.
 - Chromium checked the furnishing and root views at desktop size and the workshop in phone landscape. The previously approved kit stayed in place. Full-branch verification, evidence publication and the testing-log update follow.
+
+## Verification checkpoint
+
+- All 345 automated tests passed. Five Phase 5 tests cover art anchors, state round-trips, safe approach and render behavior.
+- Chromium verified browser interactions, both spring recovery and reload flows, the foothill ramp, cave entry and return, pre- and post-purification presentation, old saves, Level 7 Angel escort, a suspended encounter and the legacy game.
+- Published the [report](playthrough3-remediation-phase5-report.md), [testing-log entries](playthrough3-testing-log.md#phase-5-environmental-artwork) and [evidence](playthrough3-phase5-evidence/README.md). The report records physical hardware and live playthrough checks and suggests Phase 6 ledge anchors.

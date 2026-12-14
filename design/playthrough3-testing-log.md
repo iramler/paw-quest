@@ -95,7 +95,7 @@ The entries below reflect implementation and verification in [the Phase 4 report
 | PT3-090 | Removed the redundant character name from Ability Learned cards and gave the description more space. | Review other abilities on the playthrough devices. |
 | PT3-099–PT3-101 | Changed the displayed command to Break Free and highlighted its actual status and narration. | Check readability across battle speeds and accessibility settings. |
 | PT3-102 | Added two berry bushes beside the Hidden Hollow approach. | Judge whether the branch feels enticing without a location reveal. |
-| PT3-108 | Moved the Sun-warmed Rock to the grass by the start of the southeastern diagonal. | Replacement rock artwork is deferred. |
+| PT3-108 | Moved the Sun-warmed Rock to the grass by the start of the southeastern diagonal. | See PT3-106–107 for the Phase 5 artwork. |
 | PT3-112 | Removed the longer southwest span, retained the shorter crossing and migrated saves on the old deck. | Walk the revised loop in the creator’s live save. |
 | PT3-120 | Changed the cave-side directions to Gaunt’s personal sign. | Review sign placement and line breaks on hardware. |
 | PT3-138 | Reduced unavailable Flee to a grayed-out command. | Check visibility in both battle palettes. |
@@ -105,3 +105,21 @@ The entries below reflect implementation and verification in [the Phase 4 report
 ### Deferred and outstanding
 
 The Phase 4 assignment defers comprehensive environment art, the Sun-warmed Rock replacement, Halo and Angel designs, dialogue portraits, Gaunt’s chamber cinematic, shrine lighting, Angel’s post-battle healing and recruitment, and the Forced Healing narrative. XP scaling, enemy levels, Let Go, combat stats, diagonal movement, native touchscreen navigation and Leo remain outside this phase. Other continuation observation IDs were not supplied with this assignment. Their descriptions and status need the corresponding playtest notes.
+
+## Phase 5 environmental artwork
+
+The [Phase 5 report](playthrough3-remediation-phase5-report.md) documents the approved artwork scope, regional audit, before-and-after comparisons and the Chromium and automated checks. The items below are implemented. The last column records follow-up on the creator’s live save or physical hardware.
+
+| Observation | Implemented correction | Manual follow-up |
+| --- | --- | --- |
+| PT3-085, PT3-086, PT3-096, PT3-123 | Replaced conspicuous placeholder furnishings, tools, construction materials, exposed roots and cave props. Preserved approved bridges and the Ranger kit. | Review the gathering and workshop silhouettes during ordinary exploration. |
+| PT3-104, PT3-105, PT3-124, PT3-125 | Gave both pools recognizable active, depleted and dry states. Hidden Hollow has a rounded shoreline and the cave keeps its animated basin. | Recheck spring visibility on a physical phone in both motion settings. |
+| PT3-106, PT3-107 | Added an inviting sunlit rock with a wide resting surface using the Phase 4 position. | Review the rest scene with the new silhouette. |
+| PT3-115–117 | Added broken limbs, exposed bark gouges, debris and damaged vegetation at the Deep Woodland inspection. | Check visibility when first approaching on the branch trail. |
+| PT3-119 | Added exposed rock, gravel, irregular grass transitions and natural cliff faces to the Foothills. | Walk the full route and listen to the existing regional transition. |
+| PT3-121 | Confirmed the ambiguous feature was the Scenic Overlook. Its new rock edge overlooks a layered canopy. | Check that it reads clearly from the approach. |
+| PT3-122 | Replaced the cave portal with a layered natural opening at the existing transition. | Review the entrance and sign together on phone hardware. |
+| PT3-128, PT3-129, PT3-160, PT3-161 | Illustrated the corrupted Strange Shrine and added nearby floor and rock lighting. Purification restores the existing subdued appearance. | Judge the glow before and after purification on the creator’s display. |
+| PT3-134, PT3-135 | Added a natural ledge and localized corruption atmosphere to the chamber. | Check contrast on the creator’s display and use the report’s proposed anchors for Phase 6. |
+
+The playthrough remains partial. Phase 6 choreography and Angel’s battle and rescue presentation remain deferred. The separate character, input and combat projects listed under Phase 4 remain outside this artwork pass.
