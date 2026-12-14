@@ -17,7 +17,7 @@ export function startExplorationEvent(state,map,event,entry) {
   if(!variant)return state;
   const steps=planScriptedMovement(state,map,variant.plan?.(state,map,entry)??variant.staging??[]);
   if(!steps)return state;
-  return {...state,scriptedEvent:{id:event.id,scene:variant.id,mapId:state.mapId,steps,index:0}};
+  return {...state,scriptedEvent:{id:event.id,scene:variant.id,mapId:state.mapId,steps,index:0,stepMs:variant.stepMs}};
 }
 
 export function enterProximityEvent(before,state,map) {

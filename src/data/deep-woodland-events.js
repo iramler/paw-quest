@@ -11,13 +11,12 @@ export function deepWoodlandEvent(trigger) {
     variants:[
       {
         id:'unease',completionFlag:before,eligible:state=>ready(state)&&!state.radiantUnlocked,
-        lines:lines.deepFirst,
+        lines:lines.deepFirst,stepMs:510,
         plan(state,map,entry) {
           const headingSouth=(entry?.y??9)<10;
           const far=headingSouth?south:north;
           return [
-            {actor:'halo',to:[far[0],10]},{actor:'lyra',to:[far[0],far[1]+(headingSouth?1:-1)]},
-            {actor:'lyra',to:far},
+            {actor:'halo',to:[far[0],10]},{actor:'lyra',to:far},
           ];
         },
       },

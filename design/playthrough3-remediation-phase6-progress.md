@@ -6,7 +6,7 @@ Baseline main commit `5c5c3ff03d30a0d57511847732f0bb1e10ac3606` includes merged 
 
 - [x] Reconcile the Phase 5 handoff and Playthrough 3 log with the Phase 6 assignment.
 - [x] Inspect proximity movement, dialogue cue timing, battle playback, cave staging and the purification save boundary.
-- [ ] Retiming and expressions in Deep Woodland, Hidden Hollow and Shrine Alcove.
+- [x] Retiming and expressions in Deep Woodland, Hidden Hollow and Shrine Alcove.
 - [ ] Gaunt’s chamber introduction and encounter transition.
 - [ ] Angel’s battle posture and repeated Forced Healing reactions. Confirm the story dialogue placement.
 - [ ] Post-battle approach, scripted Heal, recovery, celebration and optional Gaunt conversation.
@@ -27,3 +27,9 @@ Baseline main commit `5c5c3ff03d30a0d57511847732f0bb1e10ac3606` includes merged 
 Use the existing Gaunt, Halo and Angel sprites and dialogue portraits, scripted scene timing, battle dialogue controls, and shared battle effects. Reuse Rising Paws for the corrected Angel recruitment. Keep the Phase 5 cave art and collision, overworld movement speeds, Radiant Blade, Gaunt’s desperation presentation, and legacy Willowbrook. The existing purification boundary commits Angel’s roster entry, resources and autosave together. Older saves already at that boundary should continue without replaying any award. Prefer transient visual state and the existing save format. Check serialized and suspended saves, production input, reduced motion, and all three pre-scene imports before delivery.
 
 If interrupted, continue from the latest pushed milestone and check the unfinished boxes. Use separate browser storage when previewing the developer test saves.
+
+## Woodland checkpoint
+
+- Deep Woodland retains the same trigger and completion flag. Halo waits behind Lyra, who turns back during a closed-dialogue beat. The revised worried and concerned portraits keep the spoken exchange intact.
+- Authored Hollow staging steps are paced separately from player movement. Shrine narration starts with Halo’s stop and retreat, then the group looks toward the passage during a separate reaction beat.
+- Browser review of flow and timing is pending with the cross-scene verification.

@@ -20,6 +20,7 @@ import {encounterIntros} from '../data/encounter-intros.js';
 import {encounterPose,planEncounterIntro} from './encounter-intro.js';
 import {decodeImage,observeCanvasResolution} from './canvas-resolution.js';
 import {chapterObjective,finishStoryBattle,reportedToElder} from '../engine/chapter-finale.js';
+import {stageEarlierStory,storyBeatDuration,storyCutawayDuration} from './story-choreography.js';
 import {paintStoryFade,stageBedtime,stageCaveCry,stageFinale} from './chapter-finale-art.js';
 import {caveTreasure,caveZone,redesignedCaveId} from '../data/gaunt-cave.js';
 import {caveAreaAt,caveAreaNames} from '../data/gaunt-cave-redesign.js';
@@ -954,7 +955,7 @@ function renderDialogue() {
   if (!lastDialogue) return;
   const page=currentDialoguePage(lastDialogue);
   const [speaker,,effect]=page;
-  const duration=lastDialogue.woodlandScene&&woodlandCinematicDuration(effect);
+  const duration=(lastDialogue.woodlandScene&&woodlandCinematicDuration(effect))||(edition&&storyCutawayDuration(effect));
   if(duration){
     cinematic={page:lastDialogue,duration,elapsed:0,lastFrame:dialogueSince};
     return;
@@ -975,6 +976,7 @@ function renderDialogue() {
   if (upgrade) dialogueHold=enhancementDuration(upgrade.phase,reducedMotion.matches);
   if(lastDialogue.woodlandScene)dialogueHold=Math.max(dialogueHold,woodlandSceneHold(effect,reducedMotion.matches));
   if (['halo-approach','purify-charge','purify-strike','angel-joins','cave-cry-check','cave-cry-forward'].includes(effect)&&!reducedMotion.matches) dialogueHold=390;
+  if(edition&&!reducedMotion.matches)dialogueHold=Math.max(dialogueHold,storyBeatDuration(effect));
   if (['buck-step','recovery-dark','recovery-gold','recovery-wake'].includes(effect)&&!reducedMotion.matches)dialogueHold=390;
   if(effect==='recruited'&&state.party.some(hero=>hero.id==='halo')){
     if(edition)fieldCelebration.celebrateLevel();
@@ -1444,7 +1446,7 @@ function frame(now) {
     } else state=advanceExplorationEvent(state,activeMap);
     walkStarted=state.x!==previous.x||state.y!==previous.y?(walkStarted??now):null;
     started=now;
-    delay=state.scriptedEvent?movementDelay('walk'):movementDelay(settings.movement);
+    delay=state.scriptedEvent?(state.scriptedEvent.stepMs??movementDelay('walk')):movementDelay(settings.movement);
     if(state.mapId===redesignedCaveId){syncLocation();syncMusic();}
     if(!state.scriptedEvent){clearMovement();renderDialogue();}
   }
@@ -1539,7 +1541,7 @@ function frame(now) {
   const openingPage=currentDialoguePage(state?.dialogue);
   const effect=openingPage?.[2];
   const dialogueElapsed=cinematic?.elapsed??(edition&&dialogue.hidden?0:now-dialogueSince);
-  const beat=reducedMotion.matches?1:Math.min(1,Math.max(0,dialogueElapsed/390));
+  const beat=reducedMotion.matches?1:Math.min(1,Math.max(0,dialogueElapsed/((edition&&storyBeatDuration(effect))||390)));
   if (dialogueHold&&dialogueElapsed>=dialogueHold&&byId('next').disabled) byId('next').disabled=false;
   const ambientActive=scene==='play' && !state?.dialogue && !state?.chapterTitle;
   const pleading=effect==='poppy-plead'||openingPage?.[0]==='poppy'&&state?.dialogue?.choice==='dragons';
@@ -1611,6 +1613,7 @@ function frame(now) {
   }
   stageFinale(map,current,cast,effect,beat);
   stageCaveCry(current,cast,beat);
+  if(edition)stageEarlierStory(current,cast,effect,beat,dialogueElapsed);
   stageBedtime(current,cast,beat);
   stageWoodlandDialogue(map,current,cast,dialogueElapsed,reducedMotion.matches);
   const reveal=state?.chapterTitle?1:0;

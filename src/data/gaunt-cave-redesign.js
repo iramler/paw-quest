@@ -79,7 +79,7 @@ const events=[
     ]),
   ]),
   event('cave-shrine',areaTiles('S'),[
-    variant('entry',caveFlags.shrineBefore,before,caveLines.shrineEntry,shrineStaging,{stateOnComplete:onShrineVisit}),
+    variant('entry',caveFlags.shrineBefore,before,caveLines.shrineEntry,shrineStaging,{stateOnComplete:onShrineVisit,stepMs:475}),
     variant('return',caveFlags.shrineAfter,state=>after(state)&&sawCave(state,caveFlags.shrineBefore),state=>[
       ...caveLines.shrineReturn.slice(0,-1),
       ...(has(state,'angel')?angelReaction:[]),

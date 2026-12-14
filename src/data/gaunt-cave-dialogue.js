@@ -22,14 +22,15 @@ export const caveLines={
     speak("lyra", "Robert will be relieved to hear that Gaunt is himself again.", "neutral"),
   ],
   shrineEntry:[
-    narrate("Halo suddenly stops moving."),
+    narrate("Halo slows to a stop.","shrine-stop",{character:"halo",expression:"concerned"}),
     speak("lyra", "Halo? What's wrong?", "worried"),
     speak("halo", "Wibble...", "worried"),
-    narrate("Halo moves behind Lyra."),
+    narrate("Halo moves behind Lyra.","shrine-retreat",{character:"halo",expression:"worried"}),
     speak("lyra", "What is that thing?", "worried"),
     narrate("Lyra studies the strange shrine. Its crystal pulses with an unnatural light."),
     speak("lyra", "Whatever it is, I don't like it either.", "worried"),
     narrate("Halo stays close to Lyra."),
+    narrate("", "shrine-look"),
     speak("lyra", "We'd better find Gaunt.", "worried"),
   ],
   shrineRepeat:[
