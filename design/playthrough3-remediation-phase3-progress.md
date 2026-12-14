@@ -3,11 +3,11 @@
 Baseline `2ee389e6b190cc73a8ac245149fe9f12613540b2` on main, including merged PR #116. Branch `implementation/playthrough3-remediation-phase3`. Production target is redesigned Chapter 1.
 
 - [x] Review the [playthrough log](playthrough3-testing-log.md), [Phase 1 verification](playthrough3-phase1-verification.md) and [Phase 2 report](playthrough3-remediation-phase2-report.md).
-- [ ] Capture the original menus at gameplay scale.
-- [ ] Consolidate Party and Abilities with learned moves, targeting and field restorative actions.
-- [ ] Add Bestiary cards and a bounded Battle History view. Preserve discovery and practice isolation.
-- [ ] Add title-screen manual-save deletion with slot details, safe focus and cancellation.
-- [ ] Add the optional exploration compass and integrate it with Restore Defaults.
+- [x] Capture the original menus at gameplay scale.
+- [x] Consolidate Party and Abilities with learned moves, targeting and field restorative actions.
+- [x] Add Bestiary cards and a bounded Battle History view. Preserve discovery and practice isolation.
+- [x] Add title-screen manual-save deletion with slot details, safe focus and cancellation.
+- [x] Add the optional exploration compass and integrate it with Restore Defaults.
 - [ ] Run complete tests and browser checks for save versions, input, settings and responsive layouts.
 - [ ] Publish the report, evidence and one unmerged pull request.
 
@@ -16,3 +16,10 @@ Baseline `2ee389e6b190cc73a8ac245149fe9f12613540b2` on main, including merged PR
 Build on the existing Party card treatment, field-special resolution, Bestiary disclosure helper and chronological battle-log renderer. The previous Recent Battle Log was a single in-memory result cleared on loading a save or returning to the title, and ordinary battle completion was its only writer. Keep history bounded and separate from the save format. Verify the exact behavior of the existing history entry points before consolidation. Leave Buck's practice completion logic untouched.
 
 Manual deletion must be limited to numbered slots on title-screen Load, require an explicit confirmation and preserve neighboring slots and suspended battle data. Check that controller focus starts on the safe choice. The compass should use the accessibility setting group, be visible only during exploration, and keep maps and quest state private.
+
+
+## Interface implementation milestone
+
+Captured the original desktop menus. Implemented scrollable Party cards, selection, learned abilities and inline restorative targeting through the existing field resolver. Added Bestiary and Battle History tabs with per-entry detail and a ten-result session limit. Added explicit manual-slot confirmation, safe Cancel focus and stale-slot protection. Added an exploration-only compass to the accessibility group. The existing pause-menu Journal stays focused on quests and the regional map gains a shortcut after the introductory quest. The original cottage map interaction remains available.
+
+Six focused regressions cover progressive disclosure, history limits and ordering, numbered slot identity and stale data, compass defaults, generic ability presentation and log navigation. The full suite passed 329 tests. Browser checks across landscape viewports, save compatibility and physical-device follow-up are tracked separately.

@@ -56,9 +56,13 @@ test('both entry points use the same game shell and boot the intended edition',(
   assert.doesNotMatch(legacy,/data-chapter-one-redesign/);
   assert.doesNotMatch(legacy,/chapter1-release\.css/);
   assert.match(redesign,/chapter1-release\.css/);
+  assert.match(redesign,/chapter1-menus\.css/);
+  assert.match(redesign,/id="compass"/);
+  assert.doesNotMatch(legacy,/chapter1-menus\.css|id="compass"/);
   assert.equal(redesign
     .replace(' data-chapter-one-redesign','')
-    .replace(/^.*chapter1-release\.css.*\n/m,"")
+    .replace(/^.*chapter1-(release|menus)\.css.*\n/gm,"")
+    .replace(/^ *<span id="compass"[\s\S]*?^ *<\/span>\n/m,"")
     .replace('Paw Quest · Chapter 1 Development','Paw Quest')
     .replace('Chapter 1 world','Willowbrook')
     .replace('Loading Chapter 1…','Loading Willowbrook…'),legacy);
