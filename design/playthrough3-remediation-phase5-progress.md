@@ -7,7 +7,7 @@ Baseline `6ccbd866ac643fd8a72cc50b735c7d60e5570953` on main, including PR #118. 
 - [x] Review the visual audit, Phase 2 art and live Chapter 1 baseline.
 - [x] Priority A. Dedicated Sun-warmed Rock, shared spring identity and damaged trees.
 - [x] Priority B. Exposed foothills rock and scree, investigate the cave-side scenery and illustrate the entrance.
-- [ ] Priority C. Illustrate the Strange Shrine and Gaunt’s ledge, and light the alcove and chamber for both story states.
+- [x] Priority C. Illustrate the Strange Shrine and Gaunt’s ledge, and light the alcove and chamber for both story states.
 - [ ] Priority D. Inventory each region and replace the remaining conspicuous placeholder placeables.
 - [ ] Verify production imagery, reduced motion, both editions and representative older saves. Publish the report and screenshots.
 - [ ] Open one unmerged pull request.
@@ -30,3 +30,9 @@ Use Clean Illustrated RPG proportions and subdued painted texture. Compose the a
 - Identified the old pale curve and translucent green shapes as scenery for the authored Scenic Overlook. Replaced them with a rock lip over a distant canopy. Chromium still opens the woodland-view dialogue.
 - Illustrated the cave threshold at the existing east exit. Retained Gaunt’s sign, berry bushes, nest and encounter geometry.
 - Chromium rendered the route and tested keyboard walking across the slope and the overlook inspection. All 340 tests passed. Final verification will exercise the cave transition and capture the revised art after integration.
+
+## Priority C checkpoint
+
+- Integrated a painted corrupted shrine and kept the established purified shrine renderer. Added bounded localized purple lighting to the alcove and chamber with stationary reduced-motion lighting.
+- Replaced the northern ledge, fixed cave rock formations and scattered belongings with illustrations. Current cast, interaction positions and cinematic staging are unchanged.
+- Chromium rendered both shrine states, both chamber states including the actual confrontation dialogue, and the shrine at phone landscape size. All 340 tests passed. Phase 6 anchors and final state comparisons will be in the report.

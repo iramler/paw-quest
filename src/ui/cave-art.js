@@ -69,6 +69,33 @@ export function paintRedesignedCave(ctx,map,tile,drawModeDZone) {
   light(12.5,31.7,7.6,['#eddcaf88','#dabb7926','#e4d4aa00']);
   light(4.5,15.5,5.1,['#8cc7aa64','#74a99324','#74a99300']);
   light(18,5,6,['#c3b5a735','#bbaf9d17','#bbaf9d00']);
+  light(17.7,2.8,4.4,['#252235a2','#29253335','#29253300']);
+  ctx.restore();
+}
+
+const corruptionPools=[
+  // Shrine core, reflected floor light, then a quieter wash under the ledge.
+  {x:29.65,y:17.10,w:5.90,h:4.20,strength:.49},
+  {x:27.55,y:18.65,w:3.70,h:2.55,strength:.27},
+  {x:17.80,y:3.10,w:7.00,h:4.50,strength:.38},
+];
+
+export function paintCaveCorruption(ctx,tile,view,now,reduced) {
+  const shift=reduced?.92:.88+Math.sin(now/1030)*.12;
+  ctx.save();
+  for(const {x,y,w,h,strength} of corruptionPools){
+    if(x+w<view.x||x-w>view.x+view.width||y+h<view.y||y-h>view.y+view.height)continue;
+    ctx.save();
+    ctx.translate(x*tile,y*tile);
+    ctx.scale(w*tile,h*tile);
+    const wash=ctx.createRadialGradient(0,0,0,0,0,1);
+    wash.addColorStop(0,`rgba(172,93,217,${strength*shift})`);
+    wash.addColorStop(.47,`rgba(139,71,190,${strength*shift*.68})`);
+    wash.addColorStop(1,'#8a4abd00');
+    ctx.fillStyle=wash;
+    ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+  }
   ctx.restore();
 }
 
@@ -89,7 +116,7 @@ const ellipse=(ctx,x,y,rx,ry,color)=>{
   ctx.fill();
 };
 
-export function paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced) {
+export function paintRedesignedCaveProp(ctx,item,state,tile,now,reduced) {
   ctx.save();
   ctx.translate(item.x*tile,item.y*tile);
   ctx.scale(item.w*tile/100,item.h*tile/100);
@@ -130,21 +157,6 @@ export function paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced)
       ellipse(ctx,x-1,y-1,r*.61,r*.26,'#99a778');
     }
   }
-  if(item.art==='cave-ledge'){
-    shape(ctx,[[1,37],[13,14],[30,10],[46,3],[70,8],[95,20],[99,46],[87,78],[48,95],[19,81]],'#4c454d','#302a35');
-    shape(ctx,[[1,37],[13,14],[30,10],[46,3],[70,8],[95,20],[99,46],[77,64],[45,72],[15,61]],'#807778','#a49893');
-    shape(ctx,[[15,61],[45,72],[77,64],[87,78],[48,95],[19,81]],'#64585d');
-  }
-  if(item.art==='cave-supplies'){
-    shape(ctx,[[6,57],[35,48],[54,65],[47,81],[21,86],[5,75]],'#805949','#513b37');
-    ellipse(ctx,39,65,11,5,'#3f3333');
-    shape(ctx,[[53,25],[79,21],[92,39],[92,68],[75,75],[58,65],[48,40]],'#88715a','#514742');
-    ellipse(ctx,65,30,12,6,'#483d38');
-    for(const [x,y] of [[57,79],[80,86],[91,77],[28,39]]){
-      ellipse(ctx,x,y,6,3,'#58453e');
-      ellipse(ctx,x-1,y-2,5,3,'#ac8663');
-    }
-  }
   if(item.art==='cave-shrine'){
     ellipse(ctx,51,85,48,12,'#2d2836ad');
     shape(ctx,[[7,76],[17,66],[12,45],[17,23],[37,12],[58,10],[80,22],[88,43],[82,67],[94,77],[88,91],[15,93]],'#585361','#37313f');
@@ -154,14 +166,13 @@ export function paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced)
     for(const [x,y,orientation] of [[32,28,1],[33,59,-1],[65,28,-1],[70,60,1]]){
       ctx.beginPath();ctx.moveTo(x-5,y-3);ctx.lineTo(x+3,y);ctx.lineTo(x,y+7*orientation);ctx.stroke();
     }
-    const pulse=reduced?0:(1+Math.sin(now/600))/2;
-    const glow=ctx.createRadialGradient(50,45,1,50,45,cleared?22:43);
-    glow.addColorStop(0,cleared?'#be95da66':`rgba(200,141,244,${.6+pulse*.2})`);
+    const glow=ctx.createRadialGradient(50,45,1,50,45,22);
+    glow.addColorStop(0,'#be95da66');
     glow.addColorStop(1,'#a35ad900');
     ctx.fillStyle=glow;
     ctx.fillRect(0,0,100,95);
-    shape(ctx,[[50,25],[62,42],[56,62],[44,63],[39,45]],cleared?'#9a7cae':'#a077d1','#644b81');
-    shape(ctx,[[50,25],[54,46],[44,63],[39,45]],cleared?'#bc9bd3':'#d0a1ed');
+    shape(ctx,[[50,25],[62,42],[56,62],[44,63],[39,45]],'#9a7cae','#644b81');
+    shape(ctx,[[50,25],[54,46],[44,63],[39,45]],'#bc9bd3');
   }
   ctx.restore();
 }
