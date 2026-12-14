@@ -7,10 +7,10 @@
 ## Checklist
 
 - [x] Verify main, create the branch, and read the Phase 1 verification and PT3 observations.
-- [ ] Capture baseline scenes in the production renderer and inventory all Chapter 1 bridges.
-- [ ] Replace Whiskerpaw’s chair and redesign the Ancient Oak with connected trail paint.
-- [ ] Integrate bridge artwork and refine the stepping stones.
-- [ ] Overhaul Ranger Encampment furnishings as a cohesive set.
+- [x] Capture baseline scenes in the production renderer and inventory all Chapter 1 bridges.
+- [x] Replace Whiskerpaw’s chair and redesign the Ancient Oak with connected trail paint.
+- [x] Integrate bridge artwork and refine the stepping stones.
+- [x] Overhaul Ranger Encampment furnishings as a cohesive set.
 - [ ] Integrate Buck combat poses using existing move cues and timing.
 - [ ] Verify both editions, version 1 saves, navigation, all Buck attacks, and motion settings.
 - [ ] Write the final report with screenshots, inventory, and remaining manual checks.
@@ -23,3 +23,8 @@
 - Confirm bridge axes and bank ends from the collision and region maps. Bridge artwork and progression remain separate.
 - Inspect approved Buck reference art before commissioning a pose sheet, then check facing, pose registration, transparent edges and reduced motion.
 - Record unverified visual judgments or blocked artwork packages explicitly.
+
+
+## Environmental integration milestone
+
+Captured the baseline in the production browser renderer and inventoried eight completed bridge spans and one unfinished frame across four maps. Integrated the chair, Ancient Oak and its connecting trail, aligned deck artwork, embedded stones, and six ranger furnishings. The new art uses compressed transparent WebP. All original map data and collision were preserved. Initial normal-scale stills were reviewed and the existing 319 tests passed with the candidate code. Dynamic navigation and motion checks are tracked separately.

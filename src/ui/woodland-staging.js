@@ -3,7 +3,7 @@ import {walkable} from '../engine/exploration.js';
 
 const movement={
   'oak-look':{lyra:{facing:'up'}},
-  'oak-rise':{halo:{x:'objectX',y:'objectY',altitude:1.45,facing:'up',fly:true}},
+  'oak-rise':{halo:{x:'oakBough',y:'objectY',altitude:2.62,facing:'up',fly:true}},
   'oak-return':{halo:'formation',lyra:'formation'},
   'rock-tilt':{halo:{tilt:.20}},
   'rock-return':{halo:'formation'},
@@ -90,7 +90,7 @@ function resolvePose(map,state,scene,actor,from,patch,formation) {
   const deltaX=scene.x-state.x, deltaY=scene.y-state.y;
   const toward=Math.abs(deltaX)>Math.abs(deltaY)?deltaX<0?'left':'right':deltaY<0?'up':'down';
   const far=state.y<=scene.y?1:-1;
-  const x=patch.x==='objectX'?scene.x:
+  const x=patch.x==='oakBough'?scene.x-.91:patch.x==='objectX'?scene.x:
     patch.dx!==undefined?state.x+(patch.dx==='towardX'?deltaX*.56:patch.dx):from.x;
   const y=patch.y==='objectY'?scene.y:patch.y==='farSide'?scene.y+far:
     patch.dy!==undefined?state.y+(patch.dy==='towardY'?deltaY*.56:patch.dy):from.y;

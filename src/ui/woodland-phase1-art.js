@@ -6,6 +6,7 @@ import {springAppearance} from '../engine/woodland.js';
 import {eligibleEventVariant} from '../engine/proximity-events.js';
 import {scriptedStep} from '../engine/scripted-movement.js';
 import {entranceId,gatheringId,hollowId} from '../data/woodland-phase1.js';
+import {drawChapter1Bridges} from './chapter1-bridges.js';
 import {drawModeDWoodlandSurface} from './mode-d-ground.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
@@ -162,6 +163,13 @@ function paintGround(ground,map,tile,dry,mapId,images) {
       }
     }
   }
+  if(entrance){
+    // Keep the original encounter classes. This continuation paints the
+    // walkable shoulder in front of the roots and joins the old trail ends.
+    trail.moveTo(18.42*tile,6.5*tile);
+    trail.bezierCurveTo(18.89*tile,6.50*tile,18.71*tile,7.54*tile,19.39*tile,7.68*tile);
+    trail.quadraticCurveTo(19.87*tile,7.80*tile,20.5*tile,7.51*tile);
+  }
   const extensions=boundaryTrailSegments(map).map(({x,y,dx,dy,lanes})=>{
     const low=Math.min(...lanes),high=Math.max(...lanes),center=(low+high)/2;
     const cx=x+.5-dy*center,cy=y+.5+dx*center;
@@ -217,39 +225,28 @@ function paintGround(ground,map,tile,dry,mapId,images) {
     }
     if(kind==='~'&&dry&&seed%3!==0)ellipse(ground,cx,cy,tile*.17,tile*.11,'#b3ac9a');
     if(kind==='s'&&!map.secondaryTrails){
-      ellipse(ground,cx,cy,tile*.36,tile*.24,'#80a69b');
-      ellipse(ground,cx,cy-tile*.035,tile*.31,tile*.18,'#aeb19c');
-      ellipse(ground,cx-tile*.08,cy-tile*.07,tile*.17,tile*.08,'#d0cdb5');
-      ground.strokeStyle='#c7e0c6aa';
-      ground.lineWidth=tile*.028;
-      for(const [rx,ry] of [[.44,.27],[.52,.34]]){
+      const rock=images[seed%2===0?'stepping-stone-a':'stepping-stone-b'];
+      const shift=(seed%3-1)*tile*.027;
+      const contactX=cx+shift,contactY=cy+tile*.07;
+      ellipse(ground,contactX,contactY,tile*.42,tile*.19,'#76b0a99c');
+      drawIllustration(ground,rock,contactX,contactY+tile*.11,tile*.77,tile*.48);
+      ground.strokeStyle='#c4e3d4bb';
+      ground.lineWidth=tile*.024;
+      for(const [rx,ry] of [[.43,.20],[.51,.27]]){
         ground.beginPath();
-        ground.ellipse(cx,cy,tile*rx,tile*ry,0,Math.PI*.13,Math.PI*.87);
+        ground.ellipse(contactX,contactY,tile*rx,tile*ry,0,Math.PI*.18,Math.PI*.79);
         ground.stroke();
-      }
-    }
-    if(kind==='b'){
-      for(const offset of [.25,.69]){
-        ground.fillStyle='#78583e';
-        ground.fillRect(x*tile,(y+offset)*tile,tile*.88,tile*.11);
-        ellipse(ground,(x+.84)*tile,(y+offset)*tile,tile*.069,tile*.08,'#ae895d');
       }
     }
     if(kind==='i'){
       ellipse(ground,cx,cy,tile*.60,tile*.50,'#789b76');
       if(seed%3===0)ellipse(ground,cx-tile*.15,cy+tile*.17,tile*.27,tile*.15,'#557c59');
     }
-    if(kind==='='){
-      ground.fillStyle='#8d6345';
-      ground.fillRect(x*tile,y*tile,tile,tile);
-      const vertical=terrain.length===42&&y<9;
-      for(let plank=0;plank<4;plank++){
-        ground.fillStyle=plank%2?'#be996b':'#cca473';
-        const offset=(plank/4+.018)*tile;
-        if(vertical)ground.fillRect(x*tile,y*tile+offset,tile,tile*.216);
-        else ground.fillRect(x*tile+offset,y*tile,tile*.216,tile);
-      }
-    }
+  }
+  drawChapter1Bridges(ground,mapId,tile,{deck:images['bridge-deck'],rail:images['bridge-rail']});
+  if(entrance){
+    ellipse(ground,19.56*tile,6.79*tile,tile*1.37,tile*.40,'#414a2b42',-.08);
+    ellipse(ground,19.62*tile,6.91*tile,tile*.95,tile*.26,'#3a422b59',-.05);
   }
   drawElevationGround(ground,map,tile);
 }
@@ -320,12 +317,17 @@ export function woodlandProps(map,treeSlide=0) {
   for(const point of [...map.npcs,...map.scenery]){
     if(!point.object||point.kind==='spring')continue;
     const {x,y,kind}=point;
-    if(kind==='oak')props.push({art:'oak',x:x-1.15,y:y-2.25,w:3.3,h:3.1,depth:y+.88});
+    if(kind==='oak')props.push({art:'ancient-oak',x:x-2.69,y:y-3.25,w:6.38,h:4.20,depth:y+.92});
     else if(kind==='sign')props.push({art:'sign',x:x-.10,y:y-.31,w:1.20,h:1.17,depth:y+.88,ground:[x,y]});
     else if(kind==='timber')props.push({art:'fallen-log',x,y:y-.18,w:2,h:1.95,depth:y+1.70});
     else if(point.decorative)props.push({x,y,w:3,h:2,depth:y+.86,woodlandProp:point});
     else if(kind==='station')props.push({x,y,w:3,h:2,depth:y+1.86,woodlandProp:point});
-    else if(kind==='tent')props.push({x,y,w:3,h:3,depth:y+2.86,woodlandProp:point});
+    else if(kind==='tent'){
+      props.push({x,y,w:3,h:3,depth:y+2.86,woodlandProp:point});
+      if(point.id==='TENT2'||point.id==='TENT3'){
+        props.push({x:x+2.12,y:y+2.08,w:.78,h:.54,depth:y+2.91,woodlandProp:{kind:'ranger-bedroll'}});
+      }
+    }
     else if(kind==='map-table')props.push({x,y,w:2,h:1,depth:y+.85,woodlandProp:point});
     else if(kind==='rock')props.push({art:'sun-boulder',x:x-.31,y:y-.37,w:1.62,h:1.23,depth:y+.87});
     else if(kind!=='tree')props.push({x,y,depth:y+.86,woodlandProp:point});
@@ -342,77 +344,20 @@ function drawPanel(ctx,vertices,color) {
   ctx.fill();
 }
 
-function drawTent(ctx,x,y,tile,ranger) {
-  ctx.save();
-  ctx.translate(x*tile,y*tile);
-  ctx.scale(tile,tile);
-  ellipse(ctx,1.5,2.58,1.46,.32,'#26362850');
-  const cloth=ranger?'#729492':'#bf9a6b';
-  const ridge=ranger?'#a1b7a8':'#e1bb83';
-  const shade=ranger?'#456c6e':'#8f684b';
-  const seam=ranger?'#b8c8ac':'#ecd2a1';
-  drawPanel(ctx,[[.12,2.50],[.57,.47],[1.92,.24],[2.87,1.93],[2.81,2.57],[.26,2.76]],shade);
-  drawPanel(ctx,[[.12,2.50],[.57,.47],[1.92,.24],[2.87,1.93],[1.20,2.10]],cloth);
-  drawPanel(ctx,[[.12,2.50],[.57,.47],[1.20,2.10],[1.39,2.61],[.26,2.76]],ridge);
-  drawPanel(ctx,[[.42,2.64],[.65,1.25],[.99,2.55]],shade);
-  drawPanel(ctx,[[.53,2.63],[.67,1.65],[.88,2.58]],'#37463b');
-  ctx.beginPath();
-  ctx.moveTo(.57,.47);ctx.lineTo(1.92,.24);ctx.moveTo(1.20,2.10);ctx.lineTo(2.87,1.93);
-  ctx.strokeStyle=seam;ctx.lineWidth=.052;ctx.stroke();
-  ctx.restore();
+function drawRangerFurnishing(ctx,image,x,base,width,height){
+  const shadow=ctx.createRadialGradient(x,base,0,x,base,width*.48);
+  shadow.addColorStop(0,'#303a285e');
+  shadow.addColorStop(1,'#303a2800');
+  ellipse(ctx,x,base,width*.55,Math.min(height,width)*.22,shadow);
+  drawIllustration(ctx,image,x,base,width,height);
 }
 
-function drawCampfire(ctx,cx,cy,tile) {
-  ctx.save();
-  ctx.translate(cx,cy);
-  ctx.scale(tile,tile);
-  ellipse(ctx,0,.15,.46,.28,'#575a40');
-  for(let i=0;i<7;i++){
-    const angle=i*Math.PI*2/7;
-    ellipse(ctx,Math.cos(angle)*.36,Math.sin(angle)*.19+.16,.10,.072,'#a4a189');
+function paintCampfireEmbers(ctx,cx,base,tile,now){
+  for(let i=0;i<3;i++){
+    const life=(now/920+i/3)%1;
+    ellipse(ctx,cx+Math.sin(life*3+i)*tile*.08,base-tile*(.54+life*.38),
+      tile*.025*(1-life*.5),tile*.029,'rgba(253,198,115,'+((1-life)*.78)+')');
   }
-  ellipse(ctx,0,.15,.22,.12,'#654931');
-  ctx.beginPath();
-  ctx.moveTo(-.21,.13);
-  ctx.bezierCurveTo(-.30,-.01,-.09,-.10,-.14,-.28);
-  ctx.bezierCurveTo(-.04,-.24,.03,-.13,.04,-.40);
-  ctx.bezierCurveTo(.14,-.29,.26,-.15,.23,.05);
-  ctx.bezierCurveTo(.19,.22,-.10,.24,-.21,.13);
-  ctx.fillStyle='#e78443';
-  ctx.fill();
-  ellipse(ctx,.01,.02,.12,.14,'#ffd281');
-  ctx.restore();
-}
-
-function drawMapTable(ctx,x,y,tile) {
-  ctx.save();
-  ctx.translate(x*tile,y*tile);
-  ctx.scale(tile,tile);
-  ellipse(ctx,1,.79,.94,.18,'#26362850');
-  ctx.fillStyle='#6a4933';
-  for(const leg of [.21,1.63])ctx.fillRect(leg,.42,.15,.39);
-  drawPanel(ctx,[[.10,.43],[1.89,.43],[1.87,.56],[.10,.56]],'#805639');
-  drawPanel(ctx,[[.10,.43],[.34,.01],[1.69,.01],[1.89,.43]],'#b4814e');
-  drawPanel(ctx,[[.50,.36],[.66,.08],[1.39,.08],[1.65,.34]],'#ead5a5');
-  ctx.beginPath();
-  ctx.moveTo(.66,.29);ctx.lineTo(.87,.24);ctx.lineTo(.96,.15);ctx.lineTo(1.18,.19);ctx.lineTo(1.36,.12);
-  ctx.moveTo(1.19,.20);ctx.lineTo(1.24,.29);ctx.lineTo(1.49,.30);
-  ctx.lineWidth=.024;ctx.lineCap='round';ctx.strokeStyle='#8f7752';ctx.stroke();
-  ctx.restore();
-}
-
-function drawCrate(ctx,x,y,tile) {
-  ctx.save();
-  ctx.translate(x*tile,y*tile);
-  ctx.scale(tile,tile);
-  ellipse(ctx,.49,.78,.44,.13,'#26362850');
-  drawPanel(ctx,[[.14,.29],[.64,.29],[.65,.76],[.14,.76]],'#b2804e');
-  drawPanel(ctx,[[.64,.29],[.85,.11],[.85,.59],[.65,.76]],'#846044');
-  drawPanel(ctx,[[.14,.29],[.37,.11],[.85,.11],[.64,.29]],'#d1a36b');
-  ctx.strokeStyle='#705039';ctx.lineWidth=.044;ctx.lineJoin='round';
-  ctx.strokeRect(.16,.31,.46,.43);
-  ctx.beginPath();ctx.moveTo(.21,.69);ctx.lineTo(.57,.36);ctx.stroke();
-  ctx.restore();
 }
 
 function drawGatheringStation(ctx,x,y,tile) {
@@ -475,7 +420,7 @@ function drawWorkshopProp(ctx,kind,x,y,tile) {
   ctx.restore();
 }
 
-export function drawWoodlandProp(ctx,point,x,y,state,tile,images) {
+export function drawWoodlandProp(ctx,point,x,y,state,tile,images,now=0,reduced=false) {
   const cx=(x+.5)*tile,cy=(y+.61)*tile;
   if(point.decorative){
     drawWorkshopProp(ctx,point.kind,x,y,tile);
@@ -491,13 +436,17 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile,images) {
       ellipse(ctx,px,py-tile*.08,tile*(mushroom?.11:.055),tile*.052,mushroom?'#b07b53':'#eee1a9');
     }
   } else if(point.kind==='tent'){
-    drawTent(ctx,x,y,tile,point.id==='TENT1'||point.id==='TENT2');
+    const art=point.id==='TENT1'||point.id==='TENT2'?'ranger-tent':'gatherer-tent';
+    drawRangerFurnishing(ctx,images[art],(x+1.52)*tile,(y+2.84)*tile,2.95*tile,2.69*tile);
   } else if(point.kind==='crate'){
-    drawCrate(ctx,x,y,tile);
+    drawRangerFurnishing(ctx,images['ranger-crate'],cx,(y+.85)*tile,.95*tile,.92*tile);
   } else if(point.kind==='map-table'){
-    drawMapTable(ctx,x,y,tile);
+    drawRangerFurnishing(ctx,images['ranger-map-table'],(x+.99)*tile,(y+.91)*tile,2.02*tile,1.47*tile);
   } else if(point.kind==='campfire'){
-    drawCampfire(ctx,cx,cy,tile);
+    drawRangerFurnishing(ctx,images['ranger-campfire'],cx,(y+.87)*tile,1.10*tile,1.00*tile);
+    if(!reduced)paintCampfireEmbers(ctx,cx,(y+.87)*tile,tile,now);
+  } else if(point.kind==='ranger-bedroll'){
+    drawRangerFurnishing(ctx,images['ranger-bedroll'],(x+.35)*tile,(y+.46)*tile,.78*tile,.47*tile);
   } else if(point.kind==='berry'){
     ellipse(ctx,cx,cy+tile*.23,tile*.43,tile*.12,'#26392966');
     drawIllustration(ctx,images['berry-bush'],cx,cy+tile*.27,tile*.99,tile*.75);
