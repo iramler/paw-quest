@@ -10,7 +10,7 @@ Baseline `6ccbd866ac643fd8a72cc50b735c7d60e5570953` on main, including PR #118. 
 - [x] Priority C. Illustrate the Strange Shrine and Gaunt’s ledge, and light the alcove and chamber for both story states.
 - [x] Priority D. Inventory each region and replace the remaining conspicuous placeholder placeables.
 - [x] Verify production imagery, reduced motion, both editions and representative older saves. Publish the report and screenshots.
-- [ ] Open one unmerged pull request.
+- [x] Open one unmerged pull request. [PR #119](https://github.com/iramler/paw-quest/pull/119).
 
 ## Art direction and safeguards
 
