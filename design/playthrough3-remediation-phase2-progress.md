@@ -12,9 +12,9 @@
 - [x] Integrate bridge artwork and refine the stepping stones.
 - [x] Overhaul Ranger Encampment furnishings as a cohesive set.
 - [x] Integrate Buck combat poses using existing move cues and timing.
-- [ ] Verify both editions, version 1 saves, navigation, all Buck attacks, and motion settings.
-- [ ] Write the final report with screenshots, inventory, and remaining manual checks.
-- [ ] Open one unmerged pull request to main.
+- [x] Verify both editions, the checked-in Northern Crossroads save, crossing navigation, all Buck attacks, and motion settings.
+- [x] Write the final report with screenshots, inventory, and remaining manual checks.
+- [ ] Open one unmerged pull request to main after publishing this checkpoint.
 
 ## Dependencies and decisions
 
@@ -33,3 +33,12 @@ Captured the baseline in the production browser renderer and inventoried eight c
 ## Buck presentation milestone
 
 Integrated a shared foot-registered atlas for all three sparring tiers. The renderer selects Buck’s sword poses on existing windup, contact, return and result cues. Reduced motion keeps Buck at his battle anchor and suppresses his Blade Storm trails. The battle engine, approved data and audio cues are untouched. Added four focused tests for bridge coverage, Oak flight staging and Buck’s poses and reduced motion. The full suite passed all 323 tests.
+
+
+## Verification and handoff milestone
+
+Browser checks passed on all eight completed bridges, the unfinished workshop blocker, Whiskerpaw’s map desk, the Oak scene in both motion modes, both directions of the stepping-stone crossing, and camp navigation and interactions with Robert, Henry and the campfire. All three normal sparring entries and all five techniques ran through seeded rounds at the supported speed settings, including Blade Storm under reduced motion. The pre-PR #114 Northern Crossroads save loaded and resaved with equivalent progress. The original Willowbrook edition opened and started an adventure.
+
+Milestones on the remote branch are `27fbfa9` for the initial checklist, `e4cdd5c` for environmental artwork, and `150645a` for Buck’s pose integration and focused tests. The final report contains the evidence index and outstanding device, visual pacing and audio checks. To resume, use this branch and run `npm test` and `npm run dev`. The production browser entry is `/chapter1/`. The original edition is `/willowbrook/`.
+
+[Final report](playthrough3-remediation-phase2-report.md)
