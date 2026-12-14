@@ -1,0 +1,97 @@
+{
+  "format": "paw-quest",
+  "version": 1,
+  "edition": "woodland-redesign",
+  "game": {
+    "mapId": "deep_woodland",
+    "facing": "down",
+    "followers": [
+      {
+        "id": "halo",
+        "x": 11,
+        "y": 9
+      }
+    ],
+    "steps": 0,
+    "x": 11,
+    "y": 9,
+    "edition": "woodland-redesign",
+    "woodland": {
+      "flags": [
+        "rangers"
+      ],
+      "harvested": []
+    },
+    "regionalMapAcquired": false,
+    "checkpoint": {
+      "mapId": "home",
+      "x": 3,
+      "y": 3
+    },
+    "difficulty": "normal",
+    "quest": "ready",
+    "party": [
+      {
+        "id": "lyra",
+        "definition": "lyra",
+        "name": "Lyra",
+        "level": 6,
+        "xp": 1500,
+        "bonuses": {
+          "hp": 5
+        },
+        "stats": {
+          "hp": 120,
+          "mp": 28,
+          "atk": 61,
+          "def": 54,
+          "spd": 33
+        },
+        "hp": 120,
+        "mp": 28
+      },
+      {
+        "id": "halo",
+        "definition": "halo",
+        "name": "Halo",
+        "level": 6,
+        "xp": 1500,
+        "bonuses": {},
+        "stats": {
+          "hp": 100,
+          "mp": 38,
+          "atk": 40,
+          "def": 40,
+          "spd": 37
+        },
+        "hp": 100,
+        "mp": 38
+      }
+    ],
+    "treasures": [
+      "heartstone"
+    ],
+    "scriptedDefeats": [],
+    "bestiary": [],
+    "springs": {},
+    "encounter": {
+      "zone": "woodland",
+      "steps": 0,
+      "threshold": null
+    },
+    "chapter": 1,
+    "playtime": {
+      "totalMs": 0,
+      "completedChapters": {}
+    },
+    "opening": {
+      "wakeSeen": true,
+      "titleSeen": true,
+      "dinner": 0,
+      "tutorial": "declined",
+      "buckCleared": true,
+      "heartstone": true
+    },
+    "chapterTitle": false
+  }
+}

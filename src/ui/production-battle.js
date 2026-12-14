@@ -512,7 +512,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       if(session){
         if(session.phase!=='result')playBattleMusic(encounterPhaseTrack(soundtrack,session.dialogue,session.frame));
         renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
-          {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue});
+          {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue,storyBoss:session.state.bossStory});
       }
       audio.update();
     },

@@ -111,7 +111,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       -footX*scale,-footY*scale,spriteSize,spriteSize);
     ctx.restore();
   }
-  function draw(state,layout,frame,now,reduced,debug,{shake=true,brightEffects=true,textScale=1,sceneCue}={}) {
+  function draw(state,layout,frame,now,reduced,debug,{shake=true,brightEffects=true,textScale=1,sceneCue,storyBoss=state.bossStory}={}) {
     if(!width||!height)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,width,height);
@@ -174,9 +174,9 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       }
       if(actor.id==='lyra'||actor.id==='halo'||actor.definition==='angel'){
         const onCaptiveSide=spot.side==='enemy'&&actor.definition==='angel';
-        const storyCaptive=!!edition&&state.bossStory&&onCaptiveSide;
+        const storyCaptive=!!edition&&storyBoss&&onCaptiveSide;
         const exhausted=storyCaptive&&(actor.mp<=actor.stats.mp*.25||state.outcome==='victory'||
-          state.radiantUnlocked||sceneCue==='gaunt-cleansed');
+          state.radiantUnlocked||!unpurified||sceneCue==='gaunt-cleansed');
         const oriented=storyCaptive?{...view,flip:true}:view;
         drawHero(actor,spot,oriented,hurt?'hurt':null,t,reduced?0:now,
           state.outcome==='victory'&&!frame&&spot.side==='party',storyCaptive||unpurified&&onCaptiveSide,exhausted);

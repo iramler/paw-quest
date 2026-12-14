@@ -99,7 +99,7 @@ export function createChoreographedPlayback(before,events,options) {
     const plan=animationFor(action,options);
     const impact=events[i+1]?.type==='impact'?events[++i]:null;
     const launch=action.state, result=impact?.state??launch;
-    if(options?.chapter1&&launch.bossStory&&action.skill==='heal'&&action.assistedBy&&
+    if(options?.chapter1&&before.bossStory&&action.skill==='heal'&&action.assistedBy&&
        !(dialogues.at(-1)?.at===elapsed&&dialogues.at(-1)?.scene==='forcedHealing')){
       const captive=launch.foes.find(actor=>actor.id===action.assistedBy);
       if(captive?.definition==='angel'){

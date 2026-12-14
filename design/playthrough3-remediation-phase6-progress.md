@@ -52,3 +52,9 @@ If interrupted, continue from the latest pushed milestone and check the unfinish
 - The rescue uses Halo’s existing cast art, Heal rings and two Heal audio cues. It preserves the heroes’ battle result resources and carries Angel’s existing recruitment resource fractions into the party.
 - The recruitment notification uses Rising Paws on entry. The original commitment and autosave remain at scene completion. Older purified saves do not enter the rescue scene. Speaking to purified Gaunt remains optional, and the age reflection is available with or without his shrine conversation.
 - The existing cave and finale regression cases passed. Extended tests and production browser verification follow.
+
+## Test saves and regression checkpoint
+
+- Added three importable version 1 saves for the Deep Woodland, shrine and chamber entries. The chamber fixture starts with full Level 6 resources and earned upgrades. The instructions keep the creator’s current browser storage separate.
+- Five focused tests passed. They cover immediate fixture triggers, portrait changes, the ledge timeline, all four genuine Forced Healing uses without changing RNG or returned state, rescue posture, shared Heal sounds, once-only recruitment and older purified saves.
+- Battle animation now reads the encounter identity from the full battle state. The compact per-action snapshots do not contain that flag. Live verification and evidence are pending.
