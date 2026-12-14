@@ -7,7 +7,7 @@ Baseline `505a1348d74e32d9976696e6bc01a2af3b4e137b` on main, including PR #117. 
 - [x] Refine compass visibility, ability cards and combat feedback.
 - [x] Add short workstation and campsite routines with conversation and collision checks.
 - [x] Update the playthrough log and implementation report, capture browser evidence and verify representative saves and inputs.
-- [ ] Open a single unmerged pull request.
+- [x] Open a single unmerged pull request.
 
 ## Dependencies
 
@@ -27,3 +27,5 @@ The compass now stays visible in ordinary exploration dialogue. Dedicated abilit
 ## Verification milestone
 
 All 340 tests passed. Verified keyboard, mouse, emulated controller and touch in Chromium and loaded representative woodland, cave, Level 7 rescue and completion saves. Published the [report and screenshots](playthrough3-remediation-phase4-report.md). The map checkpoint is `7311d70` and the interface, movement and suspended-save checkpoint is `f7aaca9`. Resume with `npm test` and `npm run dev` if further review is needed.
+
+Evidence checkpoint `cc8c486` is published in [PR #118](https://github.com/iramler/paw-quest/pull/118).
