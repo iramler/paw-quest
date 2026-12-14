@@ -43,6 +43,7 @@ test('Buck offers both introductory tiers and declining still opens departures',
 test('older Chapter 1 saves can rematch and the master’s challenge stays hidden until purification',()=>{
   const crossroads=parseSave(readFileSync(new URL('./fixtures/before-pr114-northern-crossroads.json',import.meta.url),'utf8'),data,{edition:woodlandEdition});
   const repeat=advance(act(speakingToBuck(crossroads)));
+  assert.throws(()=>beginBuckPractice(crossroads,data,'master'),/not available/);
   assert.deepEqual(dialogueChoices(repeat.dialogue),[
     'A typical sparring match',"Give me everything you've got!",'Maybe later',
   ]);
@@ -89,10 +90,10 @@ test('all sparring outcomes preserve exploration resources, progression and RNG,
 });
 
 test('Buck uses the same damage, target and MP rules for every approved sword technique',()=>{
-  const ready=woodlandPlaytestFixture(data,'entrance',1);
+  const ready=woodlandPlaytestFixture(data,'purified',1);
   for(const [skill,multiplier,mp,count] of [
-    ['attack',1,0,1],['power_slash',1.8,4,1],['sweeping_slash',.75,3,2],
-    ['whirlwind',1.25,6,2],['blade_storm',2,12,2],
+    ['attack',1,0,1],['power_slash',1.8,4,1],['sweeping_slash',.75,3,3],
+    ['whirlwind',1.25,6,3],['blade_storm',2,12,3],
   ]){
     const {enemy}=buckSparring.master;
     const config={...data,enemies:{...data.enemies,[enemy]:{
@@ -132,6 +133,15 @@ test('Defend is applied before Buck’s faster attack via the existing resolver'
     attempts.push(events[action+1].damage[0].amount);
   }
   assert.ok(attempts[0]>attempts[1]);
+
+  // Lyra is within one unguarded hit. The same hostile roll takes place
+  // before Halo’s heal, and that heal cannot revive a knocked-out target.
+  const endangered={...battle,party:battle.party.map(hero=>hero.id==='lyra'?{...hero,hp:5}:hero)};
+  const haloHeal={actor:'halo',skill:'halo_heal',target:'lyra'};
+  const unguarded=resolvePartyRound(endangered,[attacks[0],haloHeal],config,()=>.05);
+  const covered=resolvePartyRound(endangered,[{actor:'lyra',skill:'defend'},haloHeal],config,()=>.05);
+  assert.equal(unguarded.party[0].hp,0);
+  assert.ok(covered.party[0].hp>5);
 });
 
 test('the original edition keeps its original training data and skill availability',()=>{

@@ -334,7 +334,7 @@ function buckFarewell(state,feedback) {
 export function finishBuckPractice(state,outcome,tier='standard') {
   const feedback=buckSparring[tier][outcome]??buckSparringHelp.stopped;
   if(!woodlandOpen(state))return buckFarewell(state,feedback);
-  const next=tier==='master'&&outcome==='victory'&&!state.buckMastered?{...state,buckMastered:true}:state;
+  const next=tier==='master'&&outcome==='victory'&&state.radiantUnlocked&&!state.buckMastered?{...state,buckMastered:true}:state;
   return cue(next,[feedback]);
 }
 

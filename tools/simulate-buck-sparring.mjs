@@ -3,7 +3,6 @@ import {fileURLToPath} from 'node:url';
 import {buckSparring} from '../src/data/buck-sparring.js';
 import {dataForEdition} from '../src/data/game-editions.js';
 import {woodlandEdition} from '../src/data/woodland-phase1.js';
-import {beginBuckPractice} from '../src/engine/buck-practice.js';
 import {awakenRadiantBlade,canRadiant,resolvePartyRound} from '../src/engine/party-battle.js';
 import {beginEncounter} from '../src/engine/woodland.js';
 
@@ -39,7 +38,8 @@ function planRound(battle,strategy,config){
   }));
   if(strategy==='basic'||strategy==='offense')return [...commands.values()];
 
-  const tactical=strategy==='tactics';
+  const useDefense=strategy==='tactics';
+  const tactical=useDefense||strategy==='proactive';
   const earlyDuel=tactical&&targets.every(hero=>hero.level<3)&&targets.every(hero=>foe.stats.spd>hero.stats.spd);
   const available=new Map(targets.map(hero=>[hero.id,hero.hp]));
   // Decisions use visible HP, MP and relative speed. They never read the
@@ -72,8 +72,8 @@ function planRound(battle,strategy,config){
     if(!knows(hero,skill,config))continue;
     const hurt=earlyDuel&&hero.hp<=likelyHit(hero)*1.3?hero:mostInjured();
     const projected=available.get(hurt.id);
-    const needsHealing=earlyDuel?projected<hurt.stats.hp*.64||projected<likelyHit(hurt)*1.55:
-      projected<hurt.stats.hp*.73||tactical&&projected<likelyHit(hurt)*1.85;
+    const threshold=tactical ? .73 : .52;
+    const needsHealing=projected<hurt.stats.hp*threshold||tactical&&projected<likelyHit(hurt)*(earlyDuel?1.50:1.85);
     if(!needsHealing)continue;
     const deficits=targets.map(member=>member.stats.hp-available.get(member.id));
     const waveUseful=hero.id==='halo'&&tactical&&knows(hero,'healing_wave',config)&&
@@ -87,24 +87,33 @@ function planRound(battle,strategy,config){
       available.set(hurt.id,Math.min(hurt.stats.hp,projected+Math.ceil(hurt.stats.hp*.40)));
     }
   }
-  if(tactical)for(const hero of targets){
+  if(useDefense)for(const hero of targets){
     const isStriking=commands.get(hero.id).target===foe.id;
     const healingIncoming=available.get(hero.id)>hero.hp;
-    if(isStriking&&healingIncoming&&hero.hp<likelyHit(hero)*(earlyDuel?1.85:1.45)&&
+    if(isStriking&&healingIncoming&&hero.hp<likelyHit(hero)*(earlyDuel?1.10:1.45)&&
       (foe.stats.spd>=hero.stats.spd||available.get(hero.id)<likelyHit(hero)*2)){
       commands.set(hero.id,{actor:hero.id,skill:'defend'});
     }
+  }
+  const halo=targets.find(hero=>hero.id==='halo');
+  const lyraAttack=commands.get('lyra')?.target===foe.id;
+  const canClose=lyraAttack&&foe.hp<=2*Math.max(1,battle.party[0].stats.atk-.5*foe.stats.def);
+  if(useDefense&&earlyDuel&&halo&&canClose&&halo.hp<likelyHit(halo)*1.10){
+    commands.set('halo',{actor:'halo',skill:'defend'});
+  }
+  if(useDefense&&foe.definition===buckSparring.standard.enemy&&battle.round===2&&commands.has('lyra')){
+    commands.set('lyra',{actor:'lyra',skill:'defend'});
   }
   return [...commands.values()];
 }
 
 export function simulate({tier,level,strategy,difficulty='normal',profile=
-    tier==='master'?'escort':tier==='gaunt'?'upgraded':'heartstone',runs=1000,opponent}){
+    tier==='master'?'escort':tier==='gaunt'?'upgraded':'heartstone',runs=1000,firstSeed=1,opponent}){
   const practice=buckSparring[tier];
   const config=opponent?{...data,enemies:{...data.enemies,[practice.enemy]:opponent}}:data;
   const rounds=[],winningRounds=[];
   let wins=0,heals=0,guards=0,combos=0,waves=0,partyMp=0,buckMp=0;
-  for(let seed=1;seed<=runs;seed++){
+  for(let seed=firstSeed;seed<firstSeed+runs;seed++){
     const party=heroRoster(level,profile);
     const game={party,difficulty,radiantUnlocked:tier==='master',encounter:{seed}};
     // Practice starts fully restored. beginEncounter derives the same full
@@ -141,11 +150,14 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   for(const tier of ['standard','advanced','master','gaunt']){
     if(selected&&tier!==selected)continue;
     const levels=tier==='standard'?[1]:tier==='advanced'?[1,2]:[4,5,6,7,8];
-    for(const level of levels)for(const strategy of strategies){
+    for(const level of levels)for(const strategy of tier==='advanced'?[...strategies,'proactive']:strategies){
       console.log(JSON.stringify(simulate({tier,level,strategy,runs})));
     }
     for(const difficulty of ['easy','hard'])for(const level of (tier==='master'||tier==='gaunt'?[5,6,7]:[1])){
       console.log(JSON.stringify(simulate({tier,level,strategy:'tactics',difficulty,runs})));
+    }
+    if(tier==='master')for(const level of [1,2,3]){
+      console.log(JSON.stringify(simulate({tier,level,strategy:'tactics',runs})));
     }
     if(tier==='master')for(const profile of ['heartstone','upgraded'])for(const level of [5,6,7,8]){
       console.log(JSON.stringify(simulate({tier,level,profile,strategy:'tactics',runs})));
