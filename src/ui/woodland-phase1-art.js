@@ -8,6 +8,7 @@ import {scriptedStep} from '../engine/scripted-movement.js';
 import {entranceId,gatheringId,hollowId} from '../data/woodland-phase1.js';
 import {drawChapter1Bridges} from './chapter1-bridges.js';
 import {drawModeDWoodlandSurface} from './mode-d-ground.js';
+import {paintHollowSpring} from './recovery-spring-art.js';
 
 const key=(x,y)=>((x*73856093)^(y*19349663))>>>0;
 const isTrail=tile=>'p=s'.includes(tile??'#');
@@ -28,7 +29,7 @@ const hollowFerns=[[9,8.21,.85],[10,8.12,1.08],[14,8.22,.91],[5,9.19,.96],
 const understoryByMap={
   [entranceId]:entranceFerns,[gatheringId]:gatheringFerns,[hollowId]:hollowFerns,
 };
-const groundCache=new WeakMap(), dryGroundCache=new WeakMap();
+const groundCache=new WeakMap();
 
 function ellipse(ctx,x,y,w,h,color,rotation=0) {
   ctx.fillStyle=color;
@@ -119,7 +120,7 @@ function paintForestUnderstory(ctx,terrain,tile,forest,fern,placements){
   ctx.restore();
 }
 
-function paintGround(ground,map,tile,dry,mapId,images) {
+function paintGround(ground,map,tile,mapId,images) {
   const entrance=mapId===entranceId,plants=understoryByMap[mapId];
   const {terrain}=map;
   const width=terrain[0].length*tile,height=terrain.length*tile;
@@ -187,16 +188,16 @@ function paintGround(ground,map,tile,dry,mapId,images) {
     for(const {path,span} of extensions)stroke(ground,path,color,tile*(width+span));
   }
 
-  const river=traceEdges(terrain,tile,kind=>kind==='~'||kind==='b'||kind==='='||kind==='s'&&!map.secondaryTrails);
+  const river=traceEdges(terrain,tile,kind=>kind==='~'&&!map.spring||kind==='b'||kind==='='||kind==='s'&&!map.secondaryTrails);
   const water=ground.createLinearGradient(0,0,width,height);
-  water.addColorStop(0,dry?'#969087':'#3f8593');
-  water.addColorStop(.7,dry?'#888579':'#519a9b');
-  water.addColorStop(1,dry?'#b8a683':'#76ada2');
+  water.addColorStop(0,'#3f8593');
+  water.addColorStop(.7,'#519a9b');
+  water.addColorStop(1,'#76ada2');
   stroke(ground,river.edge,'#768c5d',tile*.47);
   stroke(ground,river.edge,'#acaa79',tile*.28);
   ground.fillStyle=water;
   ground.fill(river.fill);
-  stroke(ground,river.edge,dry?'#d2bd9266':'#afd0ae99',tile*.09);
+  stroke(ground,river.edge,'#afd0ae99',tile*.09);
 
   for(const [y,row] of terrain.entries())for(const [x,kind] of Array.from(row).entries()){
     const seed=key(x,y), cx=(x+.5)*tile,cy=(y+.5)*tile;
@@ -214,7 +215,7 @@ function paintGround(ground,map,tile,dry,mapId,images) {
       const rock=images[seed%3===0?'trail-rock-b':'trail-rock-a'];
       drawRock(ground,rock,cx,cy+tile*.43,tile*.99,tile*.85);
     }
-    if(kind==='~'&&seed%4<2&&!dry){
+    if(kind==='~'&&!map.spring&&seed%4<2){
       const offset=(seed%9-4)*tile*.065;
       ground.strokeStyle='#afe0c58f';
       ground.lineWidth=.8;
@@ -223,7 +224,6 @@ function paintGround(ground,map,tile,dry,mapId,images) {
       ground.quadraticCurveTo(cx,cy+offset-tile*.10,cx+tile*.26,cy+offset);
       ground.stroke();
     }
-    if(kind==='~'&&dry&&seed%3!==0)ellipse(ground,cx,cy,tile*.17,tile*.11,'#b3ac9a');
     if(kind==='s'&&!map.secondaryTrails){
       const rock=images[seed%2===0?'stepping-stone-a':'stepping-stone-b'];
       const shift=(seed%3-1)*tile*.027;
@@ -252,10 +252,7 @@ function paintGround(ground,map,tile,dry,mapId,images) {
 }
 
 export function drawWoodlandGround(ctx,map,state,tile,now,reduced,images) {
-  const appearance=map.spring&&springAppearance(state,map.spring.id);
-  const dry=appearance==='spring-dry';
-  const cache=dry?dryGroundCache:groundCache;
-  let canvas=cache.get(map.terrain);
+  let canvas=groundCache.get(map.terrain);
   if(!canvas){
     const density=2;
     canvas=document.createElement('canvas');
@@ -263,17 +260,11 @@ export function drawWoodlandGround(ctx,map,state,tile,now,reduced,images) {
     canvas.height=map.tiles.length*tile*density;
     const ground=canvas.getContext('2d');
     ground.scale(density,density);
-    paintGround(ground,map,tile,dry,state.mapId,images);
-    cache.set(map.terrain,canvas);
+    paintGround(ground,map,tile,state.mapId,images);
+    groundCache.set(map.terrain,canvas);
   }
   ctx.drawImage(canvas,0,0,canvas.width/2,canvas.height/2);
-  if(appearance==='spring'){
-    for(const [index,[x,y]] of map.spring.footprint.entries()){
-      if(index%3!==1)continue;
-      const alpha=reduced?.5:.35+Math.sin(now/520+index)*.22;
-      ellipse(ctx,(x+.46)*tile,(y+.49)*tile,tile*.045,tile*.08,'rgba(223,255,222,'+alpha+')');
-    }
-  }
+  if(map.spring)paintHollowSpring(ctx,tile,map.spring,springAppearance(state,map.spring.id),images,now,reduced);
 }
 
 const decorations=new WeakMap();
@@ -311,8 +302,7 @@ export function woodlandProps(map,treeSlide=0) {
   }
   for(const point of map.inspections.filter(point=>point.kind==='damaged-trees')){
     const {x,y}=point;
-    props.push({art:'oak',x:x-.54,y:y-1.63,w:1.85,h:2.57,depth:y+.68});
-    props.push({x,y,depth:y+.92,woodlandProp:point});
+    props.push({art:'damaged-grove',x:x-.89,y:y-2.26,w:3.05,h:3.15,depth:y+.88});
   }
   for(const point of [...map.npcs,...map.scenery]){
     if(!point.object||point.kind==='spring')continue;
@@ -329,7 +319,7 @@ export function woodlandProps(map,treeSlide=0) {
       }
     }
     else if(kind==='map-table')props.push({x,y,w:2,h:1,depth:y+.85,woodlandProp:point});
-    else if(kind==='rock')props.push({art:'sun-boulder',x:x-.31,y:y-.37,w:1.62,h:1.23,depth:y+.87});
+    else if(kind==='rock')props.push({art:'sun-warmed-rock',x:x-.55,y:y-.40,w:2.10,h:1.27,depth:y+.87});
     else if(kind!=='tree')props.push({x,y,depth:y+.86,woodlandProp:point});
   }
   return props;
@@ -472,14 +462,6 @@ export function drawWoodlandProp(ctx,point,x,y,state,tile,images,now=0,reduced=f
     ctx.beginPath();ctx.moveTo(cx-tile*.56,cy+tile*.31);
     ctx.quadraticCurveTo(cx-tile*.2,cy-tile*1.14,cx+tile*.61,cy+tile*.22);ctx.stroke();
     ctx.strokeStyle='#987952';ctx.lineWidth=tile*.07;ctx.stroke();
-  } else if(point.kind==='damaged-trees'){
-    drawPanel(ctx,[[cx-tile*.29,cy+tile*.16],[cx+tile*.82,cy+.24*tile],
-      [cx+tile*.77,cy+.40*tile],[cx-tile*.31,cy+.35*tile]],'#8c694b');
-    ctx.strokeStyle='#cca17c';ctx.lineWidth=tile*.045;
-    for(let i=0;i<3;i++){
-      ctx.beginPath();ctx.moveTo(cx+tile*(i*.10-.17),cy-tile*.62);
-      ctx.lineTo(cx+tile*(i*.10-.23),cy-tile*.35);ctx.stroke();
-    }
   } else if(point.kind==='foothills-rock'||point.kind==='nest-overhang'){
     const cap=point.kind==='nest-overhang';
     const art=cap?'gray-boulder':key(point.x,point.y)%3===0?'trail-rock-b':'sun-boulder';

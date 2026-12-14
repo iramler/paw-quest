@@ -1,3 +1,7 @@
+import {caveSpring} from '../data/gaunt-cave.js';
+import {springAppearance} from '../engine/woodland.js';
+import {paintSpringGlints} from './recovery-spring-art.js';
+
 // Provisional terrain. The floor mask is exactly the collision map.
 export function paintCaveGround(ctx,map,rock,tile) {
   const {tiles,corruption}=map;
@@ -100,10 +104,11 @@ export function paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced)
     ctx.bezierCurveTo(8,32,6,24,15,16);
     ctx.closePath();
     const water=ctx.createLinearGradient(0,8,90,93);
-    const dry=state.difficulty==='hard';
-    water.addColorStop(0,dry?'#978a72':'#779f8a');
-    water.addColorStop(.48,dry?'#716457':'#437b73');
-    water.addColorStop(1,dry?'#534741':'#234f56');
+    const appearance=springAppearance(state,caveSpring);
+    const dry=appearance==='spring-dry',active=appearance==='spring';
+    water.addColorStop(0,dry?'#978a72':active?'#82b7a4':'#748b80');
+    water.addColorStop(.48,dry?'#716457':active?'#458f8d':'#4d6d68');
+    water.addColorStop(1,dry?'#534741':active?'#245a67':'#30484b');
     ctx.fillStyle=water;
     ctx.fill();
     ctx.strokeStyle='#706b58';ctx.lineWidth=8;ctx.stroke();
@@ -115,8 +120,9 @@ export function paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced)
       for(const [x,y,length] of [[23,27,26],[54,49,23],[19,53,18],[47,70,22],[46,89,13]]){
         ctx.beginPath();ctx.moveTo(x,y+flash);
         ctx.quadraticCurveTo(x+length*.5,y+flash-3,x+length,y+flash);
-        ctx.strokeStyle=state.springs.cave_spring?'#afc6a866':'#c1e0bd93';ctx.lineWidth=1.2;ctx.stroke();
+        ctx.strokeStyle=active?'#c1e0bdad':'#afc6a866';ctx.lineWidth=1.2;ctx.stroke();
       }
+      if(active)paintSpringGlints(ctx,'cave',now,reduced);
       ctx.restore();
     }
     for(const [x,y,r] of [[7,61,5],[13,68,4],[31,13,6],[66,15,4],[79,29,5],[82,81,4],[48,95,6]]){

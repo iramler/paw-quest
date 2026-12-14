@@ -32,6 +32,7 @@ const chapter1Environment=[
   'brook-canoe','cottage-counter','cottage-table','cottage-desk','cottage-books',
   'elder-chair','ancient-oak','bridge-deck','bridge-rail','stepping-stone-a','stepping-stone-b',
   'ranger-tent','gatherer-tent','ranger-map-table','ranger-crate','ranger-campfire','ranger-bedroll',
+  'sun-warmed-rock','hollow-spring','hollow-spring-dry','damaged-grove',
 ];
 const chapter1EnvironmentUrl=name=>new URL('../../assets/mode-d/chapter1/'+name+'.webp',import.meta.url).href;
 const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
@@ -106,7 +107,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         ctx.fillStyle='#40362649';
         ctx.fill();
       }else if (['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder','cave-boulder','well','sofa','table','counter','bed','chest','chest-open',
-        'cottage-counter','cottage-table','cottage-desk','cottage-books'].includes(name)||name.endsWith('-house')) {
+        'cottage-counter','cottage-table','cottage-desk','cottage-books','sun-warmed-rock','damaged-grove'].includes(name)||name.endsWith('-house')) {
         ctx.beginPath();
         ctx.ellipse(w*tile*.52,h*tile-1,width*.45,Math.min(6,height*.11),0,0,2*Math.PI);
         ctx.fillStyle='#352f2038';
