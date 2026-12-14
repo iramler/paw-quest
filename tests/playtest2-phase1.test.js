@@ -279,3 +279,34 @@ test('Robert stands beside the continuous trail and old saves on his new tile re
   const restored=reload({...approach,y:10});
   assert.ok(walkable(map,restored.x,restored.y));
 });
+
+test('the stepping stones work in both directions and the landing exchange persists once',()=>{
+  const base=woodlandPlaytestFixture(data,'guard-cleared');
+  for(const [x,facing,destination] of [[19,'right',23],[23,'left',19]]){
+    let state=at(base,'brookside_trail',x,31,facing);
+    state=reload(walkVillage(state,facing));
+    assert.equal(state.stepStoneEntry,x);
+    for(let i=0;i<3;i++)state=walkVillage(state,facing);
+    assert.equal(state.x,destination);
+    assert.match(text(state),/pretty nimble/);
+    state=reload(advance(state));
+    assert.ok(state.woodland.flags.includes('stepping-stone-crossing'));
+    const reverse=facing==='right'?'left':'right';
+    for(let i=0;i<4;i++)state=walkVillage(state,reverse);
+    assert.deepEqual([state.x,state.dialogue],[x,null]);
+  }
+  const entering=walkVillage(at(base,'brookside_trail',19,31,'right'),'right');
+  assert.equal(walkVillage(entering,'left').dialogue,null);
+});
+
+test('legacy saves on the settled trunk footprint keep progress and load onto clear ground',()=>{
+  const base=woodlandPlaytestFixture(data,'guard-cleared');
+  const map=mapForState(base);
+  assert.equal(map.settledTreeTiles.length,5);
+  for(const [x,y] of map.settledTreeTiles){
+    const restored=reload({...base,x,y});
+    assert.deepEqual([restored.x,restored.y],[x,y+1]);
+    assert.ok(walkable(map,restored.x,restored.y));
+    assert.deepEqual(restored.scriptedDefeats,base.scriptedDefeats);
+  }
+});

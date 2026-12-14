@@ -7,10 +7,11 @@ import {startExplorationEvent} from './proximity-events.js';
 import workshopLines from '../data/beaver-workshop-dialogue.js';
 import hollowLines from '../data/hidden-hollow-dialogue.js';
 import laterLines from '../data/woodland-phase3-dialogue.js';
+import {walkable} from './exploration.js';
 import {sameElevation} from './elevation.js';
 import gatheringLines from '../data/gathering-grounds-dialogue.js';
 import {rangerLines} from '../data/ranger-encampment-dialogue.js';
-import {beetleGuard,boarGuard,brooksideId,entranceId,fallenTree,mightstone,phaseOneMaps,rockyFoothillsId} from '../data/woodland-phase1.js';
+import {beetleGuard,boarGuard,brooksideId,entranceId,fallenTree,fallenTreePushPlan,mightstone,onSteppingStone,phaseOneMapForState,phaseOneMaps,rockyFoothillsId,steppingStoneFlag} from '../data/woodland-phase1.js';
 
 const say=(actor,text)=>[actor,text];
 const hasFlag=(state,flag)=>state.woodland.flags.includes(flag);
@@ -30,7 +31,7 @@ const eventFlags=Object.values(phaseOneMaps).flatMap(map=>
   map.events.flatMap(event=>event.variants.flatMap(variant=>variant.completionFlag?[variant.completionFlag]:[])));
 const knownFlags=new Set([
   'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-berries','grayson-village',
-  'mary-first','mary-purified','mary-reward','mary-spiritstone',
+  'mary-first','mary-purified','mary-reward','mary-spiritstone',steppingStoneFlag,
   'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','beaver-a-met','beaver-b-met','beaver-workshop-reunion','scenic-overlook-after','billy-first','billy-after','billy-bridge','beetle-nest-seen',...inspectionIds,...eventFlags,...Object.values(caveFlags),
 ]);
 const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
@@ -65,7 +66,26 @@ export function harvestBerry(state,id) {
 }
 
 export function finishWoodlandDialogue(state,dialogue) {
-  return mark(state,...(dialogue.woodlandFlags??[]));
+  const next=mark(state,...(dialogue.woodlandFlags??[]));
+  if(dialogue.woodlandScene?.id!=='fallenTree')return next;
+  const map=phaseOneMapForState(next,phaseOneMaps[brooksideId]);
+  const {finish}=fallenTreePushPlan(dialogue.woodlandScene,state.y);
+  if(!walkable(map,finish.x,finish.y))return next;
+  const followers=next.followers.map(follower=>walkable(map,follower.x,follower.y)?follower:{...follower,...finish});
+  return {...next,...finish,facing:'left',followers};
+}
+
+export function crossSteppingStones(before,next,map) {
+  if(next.mapId!==brooksideId||next.steps===before.steps||next.dialogue||
+      hasFlag(next,steppingStoneFlag)||!hasFollower(next,'halo'))return next;
+  const wasOnStone=onSteppingStone(map,before.x,before.y);
+  const isOnStone=onSteppingStone(map,next.x,next.y);
+  if(isOnStone&&!wasOnStone)return {...next,stepStoneEntry:before.x};
+  if(isOnStone||!wasOnStone)return next;
+  const {stepStoneEntry,...landing}=next;
+  if(stepStoneEntry===undefined||next.x===stepStoneEntry)return landing;
+  return show(landing,[['lyra',"You might have wings, Halo, but I’m pretty nimble myself. I am a cat, after all!",'stone-landing'],
+    ['halo','Wibble!']],{flags:[steppingStoneFlag]});
 }
 
 export function canCollectSpiritstone(state) {

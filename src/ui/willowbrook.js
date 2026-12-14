@@ -1,11 +1,11 @@
 import {elevationLift} from './elevation-art.js';
-import {beetleGuard} from '../data/woodland-phase1.js';
+import {beetleGuard,onSteppingStone} from '../data/woodland-phase1.js';
 import {beginBuckPractice} from '../engine/buck-practice.js';
 import {advanceExplorationEvent} from '../engine/proximity-events.js';
 import {dataForEdition,mapsForEdition,progressionKey} from '../data/game-editions.js';
 import {boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
 import {woodlandObjective} from '../engine/woodland-phase1.js';
-import {stageWoodlandDialogue,woodlandSceneHold} from './woodland-staging.js';
+import {stageWoodlandDialogue,woodlandCinematicDuration,woodlandSceneHold} from './woodland-staging.js';
 import {placeWoodlandPlaytest,woodlandDestinations,woodlandPlaytestStates,woodlandPlaytestFixture} from './woodland-playtest.js';
 import {chapterOneJournal} from '../data/chapter1-journal.js';
 import {bestiaryDisclosure} from '../data/bestiary.js';
@@ -149,7 +149,7 @@ function syncMusic() {
   const musicalState=state.dialogue?.next==='purification'?{...state,radiantUnlocked:true}:state;
   audio.setExploration(explorationMusic(musicalState,map)??'willowbrook');
 }
-let dialogueSince=0,dialogueHold=0,releaseIntro,recentBattle,battlePadArmed=false;
+let dialogueSince=0,dialogueHold=0,cinematic,landingReveal,releaseIntro,recentBattle,battlePadArmed=false;
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion={get matches(){return settings.reducedMotion||systemMotion.matches;}};
 const dialogueGestures={hat:'thimble',glasses:'pebble',inspect:'elder','elder-gesture':'elder',
@@ -948,15 +948,33 @@ function renderDialogue() {
   byId('menu').hidden=!!(state.dialogue||state.chapterTitle||state.scriptedEvent);
   byId('movement').hidden=!!(state.dialogue||state.chapterTitle||state.scriptedEvent);
   byId('touch-movement').disabled=byId('movement').hidden;
-  if (lastDialogue===state.dialogue && !dialogue.hidden) return;
+  if(lastDialogue===state.dialogue&&(!dialogue.hidden||cinematic?.page===lastDialogue))return;
   const previousLines=lastDialogue?.lines;
+  cinematic=undefined;
   lastDialogue=state.dialogue;
   dialogueSince=performance.now();
-  dialogue.hidden=!lastDialogue;
+  dialogue.hidden=true;
   dialogueHold=0;
   if (!lastDialogue) return;
   const page=currentDialoguePage(lastDialogue);
   const [speaker,,effect]=page;
+  const duration=lastDialogue.woodlandScene&&woodlandCinematicDuration(effect);
+  if(duration){
+    cinematic={page:lastDialogue,duration,elapsed:0,lastFrame:dialogueSince};
+    return;
+  }
+  const presented=lastDialogue;
+  const portraitContext={purified:state.radiantUnlocked||presented.next==='purification'};
+  if(presented.lines!==previousLines)preloadDialoguePortraits(presented.lines,portraitContext);
+  const reveal=()=>{
+    if(state?.dialogue!==presented||scene!=='play'||lastDialogue!==presented)return;
+    dialogueSince=performance.now();
+    dialogue.hidden=false;
+    (byId('dialogue-choices').querySelector('[aria-pressed=true]')??byId('dialogue-choices').firstElementChild)
+      ?.focus({preventScroll:true});
+  };
+  if(edition)showPortrait(page,portraitContext).then(reveal);
+  else {showPortrait(page,portraitContext);reveal();}
   byId('speaker').textContent=people[speaker]??speaker??'';
   renderDialogueText(byId('line'),page);
   const upgrade=enhancementCue(effect);
@@ -972,9 +990,6 @@ function renderDialogue() {
     synth.stop('field');
     for(const cue of miracleImpact)synth.play(cue,{channel:'field'});
   }
-  const portraitContext={purified:state.radiantUnlocked||lastDialogue.next==='purification'};
-  showPortrait(page,portraitContext);
-  if(lastDialogue.lines!==previousLines)preloadDialoguePortraits(lastDialogue.lines,portraitContext);
   dialogueCopy.scrollTop=0;
   dialogue.scrollTop=0;
   const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);
@@ -994,8 +1009,7 @@ function renderDialogue() {
         b.setAttribute('aria-pressed',String(label.toLowerCase()===state.difficulty));
       }
     }
-    const selected=row.querySelector('[aria-pressed=true]')??row.firstElementChild;
-    if (selected) selected.focus({preventScroll:true});
+    if(!edition)(row.querySelector('[aria-pressed=true]')??row.firstElementChild)?.focus({preventScroll:true});
   }
 }
 
@@ -1042,7 +1056,7 @@ function persistChapterEnding(clockSnapshot) {
 }
 
 function act(selection) {
-  if (scene!=='play'||state.scriptedEvent) return;
+  if (scene!=='play'||state.scriptedEvent||state.dialogue&&dialogue.hidden) return;
   if (state.chapterTitle) {finishTitle();return;}
   if (performance.now()-started<delay ||
       state.dialogue&&performance.now()-dialogueSince<dialogueHold) return;
@@ -1065,6 +1079,7 @@ function act(selection) {
 }
 function finishInteraction(before,next,selection) {
   state=next;
+  if(before.mapId===state.mapId&&(before.x!==state.x||before.y!==state.y))previous=state;
   if(edition&&!before.treasures.includes('spiritstone')&&state.treasures.includes('spiritstone')){
     fieldCelebration.celebrateLevel();
     save('auto',{...state,dialogue:null},{quiet:true});
@@ -1148,7 +1163,7 @@ function finishTitle() {
   renderDialogue();
 }
 function cancel() {
-  if (scene==='approach'||scene==='story-transition'||state?.scriptedEvent) return;
+  if (scene==='approach'||scene==='story-transition'||state?.scriptedEvent||state?.dialogue&&dialogue.hidden) return;
   if (scene==='battle') {productionBattle.back();return;}
   if (scene==='title') return;
   if(scene==='ending-replay'){title({focusEnding:true});return;}
@@ -1412,6 +1427,18 @@ function frame(now) {
     if(state.mapId===redesignedCaveId){syncLocation();syncMusic();}
     if(!state.scriptedEvent){clearMovement();renderDialogue();}
   }
+  if(scene==='play'&&cinematic&&state.dialogue===cinematic.page&&!document.hidden){
+    cinematic.elapsed+=Math.min(80,now-(cinematic.lastFrame??now));
+    cinematic.lastFrame=now;
+    if(reducedMotion.matches||cinematic.elapsed>=cinematic.duration){
+      cinematic=undefined;
+      finishInteraction(state,interactVillage(state,data,activeMaps));
+    }
+  }
+  if(scene==='play'&&landingReveal&&now>=landingReveal.time){
+    if(state.dialogue===landingReveal.page)renderDialogue();
+    landingReveal=undefined;
+  }
   if(scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&state.encounter.deferred&&!document.hidden){
     const travel=releaseDeferredEncounter(state,data);
     state=travel.state;
@@ -1449,7 +1476,15 @@ function frame(now) {
         walkStarted=null;
       }
       if(state.scriptedEvent)delay=movementDelay('walk');
-      if (state.dialogue||state.scriptedEvent) {clearMovement();renderDialogue();}
+      if (state.dialogue||state.scriptedEvent) {
+        clearMovement();
+        if(state.dialogue?.lines[0]?.[2]==='stone-landing'&&!reducedMotion.matches){
+          landingReveal={page:state.dialogue,time:now+delay+140};
+          byId('menu').hidden=true;
+          byId('movement').hidden=true;
+          byId('touch-movement').disabled=true;
+        }else renderDialogue();
+      }
     }
   }
   ambientElapsed=advanceAmbient(ambientElapsed,now-(previousFrameTime??now),scene,state);
@@ -1482,7 +1517,7 @@ function frame(now) {
   const x=state?mix(previous.x,state.x):28.6, y=state?mix(previous.y,state.y):14.2;
   const openingPage=currentDialoguePage(state?.dialogue);
   const effect=openingPage?.[2];
-  const dialogueElapsed=now-dialogueSince;
+  const dialogueElapsed=cinematic?.elapsed??now-dialogueSince;
   const beat=reducedMotion.matches?1:Math.min(1,Math.max(0,dialogueElapsed/390));
   if (dialogueHold&&dialogueElapsed>=dialogueHold&&byId('next').disabled) byId('next').disabled=false;
   const ambientActive=scene==='play' && !state?.dialogue && !state?.chapterTitle;
@@ -1541,7 +1576,10 @@ function frame(now) {
     const look=effect==='look-mirror'?'up':state.facing;
     const resting=state.dialogue?.lines.slice(0,state.dialogue.page+1)
       .filter(line=>line[2]==='hollow-rest'||line[2]==='hollow-rise').at(-1)?.[2]==='hollow-rest';
-    cast.push({id:'lyra',lift:mix(elevationLift(map,previous.x,previous.y),elevationLift(map,state.x,state.y)),x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
+    const hopping=!reducedMotion.matches&&state.mapId===previous.mapId&&previous.steps!==state.steps&&
+      (onSteppingStone(map,previous.x,previous.y)||onSteppingStone(map,state.x,state.y));
+    cast.push({id:'lyra',altitude:hopping?Math.sin(Math.PI*progress)*.39:0,
+      lift:mix(elevationLift(map,previous.x,previous.y),elevationLift(map,state.x,state.y)),x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
       crouching:resting||effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }
   if(pendingApproach){
@@ -1701,6 +1739,7 @@ try {
     if (hidden) {
       clearMovement();battleEntryKeys.clear();
       if(pendingApproach)pendingApproach.lastFrame=undefined;
+      if(cinematic)cinematic.lastFrame=undefined;
       openingAudio.stop();productionBattle.suspend();synth.stop('field');
     }
     audio.setHidden(hidden);

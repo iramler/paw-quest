@@ -1,8 +1,8 @@
 import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
-import {beetleGuard,brooksideId,deepWoodlandId,entranceId,hollowSpring,mightstone,rockyFoothillsId,phaseOneMapForState,villageGrayson,woodlandEdition,woodlandVillageDepartures} from '../data/woodland-phase1.js';
+import {beetleGuard,brooksideId,deepWoodlandId,entranceId,hollowSpring,mightstone,onSteppingStone,rockyFoothillsId,steppingStoneFlag,phaseOneMapForState,villageGrayson,woodlandEdition,woodlandVillageDepartures} from '../data/woodland-phase1.js';
 import {woodlandLines} from '../data/woodland-phase1-dialogue.js';
 import {
-  awardEnhancement,canCollectMightstone,canCollectSpiritstone,finishWoodlandDialogue,interactWoodland,
+  awardEnhancement,canCollectMightstone,canCollectSpiritstone,crossSteppingStones,finishWoodlandDialogue,interactWoodland,
   lockedRockyCave,openRockyCave,
   readWoodlandProgress,stopAtWoodlandBoundary,woodlandTarget,
 } from './woodland-phase1.js';
@@ -521,7 +521,8 @@ export function walkVillage(state, direction, activeMaps = mapsForEdition(state.
       return ordinaryDialogue(moved,beginInteraction(moved,null,activeMaps,buck),buck);
     }
   }
-  return enterProximityEvent(state,boundaryFeedback(state,moved,map,state.x+dx,state.y+dy),current);
+  const next=enterProximityEvent(state,boundaryFeedback(state,moved,map,state.x+dx,state.y+dy),current);
+  return state.edition===woodlandEdition&&state.mapId===brooksideId?crossSteppingStones(state,next,current):next;
 }
 
 function boundaryFeedback(before,moved,map,x,y) {
@@ -533,7 +534,7 @@ function boundaryFeedback(before,moved,map,x,y) {
 
 export function serializeSave(state) {
   if (state.dialogue||state.chapterTitle||state.startGaunt||state.startGuard||state.startBuckPractice||state.scriptedEvent) throw new Error('Finish the scene before saving.');
-  const {dialogue, ...game} = state;
+  const {dialogue,...game} = state;
   return JSON.stringify({format:'paw-quest',version:1,...(state.edition?{edition:state.edition}:{}),game});
 }
 function validPosition(map, x, y, defeats) {
@@ -614,6 +615,12 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
     const map=mapForState(s);
     const free=[23,21].find(y=>walkable(map,s.x,y));
     if(free!==undefined)s={...s,y:free};
+  }
+  if(redesigned&&s?.mapId===brooksideId){
+    const map=mapForState(s);
+    if(map.settledTreeTiles?.some(([x,y])=>x===s.x&&y===s.y)&&walkable(map,s.x,s.y+1)){
+      s={...s,y:s.y+1};
+    }
   }
   if(s&&(maps[s.mapId]?.zone===caveZone||s.mapId==='foothills')){
     const map=mapForState(s);
@@ -704,10 +711,17 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
       &&validSavedElevation(map,saved)
       ? placeAt(map,{id},saved.x,saved.y) : placeAt(map,{id},s.x,s.y);
   });
+  if(s.stepStoneEntry!==undefined&&(s.mapId!==brooksideId||!onSteppingStone(map,s.x,s.y)||
+      ![19,23].includes(s.stepStoneEntry))){
+    const {stepStoneEntry,...restored}=s;
+    s=restored;
+  }
   const zone=maps[s.mapId].zone??null;
   const counter=s.encounter;
   const deferred=counter.deferred!==undefined;
-  if(deferred&&(!redesigned||s.mapId!==deepWoodlandId||zone!==counter.zone||
+  const pendingStoneEncounter=s.mapId===brooksideId&&s.y===31&&[19,23].includes(s.x)&&
+    s.woodland?.flags.includes(steppingStoneFlag);
+  if(deferred&&(!redesigned||s.mapId!==deepWoodlandId&&!pendingStoneEncounter||zone!==counter.zone||
       counter.deferred!==map.region||counter.steps!==counter.threshold))throw new Error('Invalid deferred encounter.');
   if (!Number.isSafeInteger(counter.steps)||counter.steps<0||
       (counter.trailQuarter!==undefined&&(!Number.isInteger(counter.trailQuarter)||counter.trailQuarter<0||counter.trailQuarter>3))||

@@ -20,6 +20,17 @@ export const mightstone='mightstone';
 export const hollowSpring='hollow_spring';
 export const boarGuard='guard_boar';
 export const fallenTree='fallen-tree';
+export const fallenTreeDisplacement={x:-3,y:1};
+export const steppingStoneFlag='stepping-stone-crossing';
+
+export const onSteppingStone=(map,x,y)=>map.terrain?.[y]?.[x]==='s'&&!map.secondaryTrails;
+export function fallenTreePushPlan(scene,y) {
+  const side=y<scene.y?-1:1;
+  return {
+    brace:{x:scene.x+2,y:scene.y+side},
+    finish:{x:scene.x+2+fallenTreeDisplacement.x,y:scene.y+side+fallenTreeDisplacement.y},
+  };
+}
 
 const content={
   [deepWoodlandId]:{C2:['damaged-trees','damaged-trees']},
@@ -172,5 +183,9 @@ export function phaseOneMapForState(state,map) {
   for(const [x,y] of tree.footprint){
     tiles[y]=tiles[y].slice(0,x)+(map.terrain[y][x]==='p'?'.':'g')+tiles[y].slice(x+1);
   }
-  return {...map,npcs,tiles,fallenTreeCleared:true};
+  const settledTreeTiles=tree.footprint.map(([x,y])=>[x+fallenTreeDisplacement.x,y+fallenTreeDisplacement.y]);
+  for(const [x,y] of settledTreeTiles){
+    tiles[y]=tiles[y].slice(0,x)+'#'+tiles[y].slice(x+1);
+  }
+  return {...map,npcs,tiles,fallenTreeCleared:true,settledTreeTiles};
 }

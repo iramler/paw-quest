@@ -1,3 +1,4 @@
+import {fallenTreePushPlan} from '../data/woodland-phase1.js';
 import {walkable} from '../engine/exploration.js';
 
 const movement={
@@ -20,23 +21,27 @@ const movement={
 };
 
 const stepMs=480;
-const treeTimings={'tree-cross':1580,'tree-return':820,'tree-slide':620};
-export const woodlandSceneHold=(effect,reduced)=>reduced?0:treeTimings[effect]??(movement[effect]?stepMs:0);
+const cinematicTimes={
+  'oak-rise':2700,'oak-return':2050,
+  'tree-cross':3200,'tree-return':2450,'tree-slide':3400,
+};
+export const woodlandCinematicDuration=effect=>cinematicTimes[effect]??0;
+export const woodlandSceneHold=(effect,reduced)=>reduced?0:woodlandCinematicDuration(effect)||(movement[effect]?stepMs:0);
 const fraction=(value,start,end)=>Math.max(0,Math.min(1,(value-start)/(end-start)));
 const ease=value=>value*value*(3-2*value);
 
 export function fallenTreeSlide(elapsed,reduced) {
-  return reduced?1:ease(fraction(elapsed,0,treeTimings['tree-slide']));
+  return reduced?1:ease(fraction(elapsed,1250,2975));
 }
 
 function treeFlight(from,to,elapsed,cue,reduced) {
   if(reduced)return {...to,roll:0,moving:false,walkElapsed:null};
-  const t=fraction(elapsed,0,treeTimings[cue]);
+  const t=fraction(elapsed,0,cinematicTimes[cue]);
   const crossing=cue==='tree-cross';
-  const travel=ease(fraction(t,crossing ? .21 : .10,crossing ? .88 : .76));
+  const travel=ease(fraction(t,crossing?.23:.17,crossing?.84:.79));
   const lift=2.46;
-  const ascent=ease(fraction(t,0,crossing ? .30 : .24));
-  const settle=ease(fraction(t,crossing ? .72 : .63,1));
+  const ascent=ease(fraction(t,.08,crossing?.34:.32));
+  const settle=ease(fraction(t,crossing?.69:.63,.89));
   return {...to,
     x:lerp(from.x,to.x,travel)-(crossing?Math.sin(Math.PI*travel)*.8:0),
     y:lerp(from.y,to.y,travel),
@@ -46,6 +51,28 @@ function treeFlight(from,to,elapsed,cue,reduced) {
   };
 }
 const lerp=(a,b,t)=>a+(b-a)*t;
+
+function oakFlight(from,to,elapsed,cue,reduced){
+  const duration=cinematicTimes[cue];
+  const progress=reduced?1:ease(fraction(elapsed,250,duration-350));
+  const arc=Math.sin(Math.PI*progress);
+  const spin=cue==='oak-rise'?progress*Math.PI*2:progress*Math.PI;
+  return {...to,x:lerp(from.x,to.x,progress)+.35*arc*Math.cos(spin),
+    y:lerp(from.y,to.y,progress)+.20*arc*Math.sin(spin),
+    altitude:lerp(from.altitude??0,to.altitude??0,progress)+arc*.26,
+    moving:progress>0&&progress<1};
+}
+
+function pushTree(formation,scene,elapsed,reduced){
+  const {brace,finish}=fallenTreePushPlan(scene,formation.y);
+  const approach=reduced?1:ease(fraction(elapsed,300,1080));
+  const push=fallenTreeSlide(elapsed,reduced);
+  return {...formation,x:lerp(lerp(formation.x,brace.x,approach),finish.x,push),
+    y:lerp(lerp(formation.y,brace.y,approach),finish.y,push),
+    facing:approach<1?(formation.x<brace.x?'right':'left'):'left',
+    crouching:!reduced&&elapsed>=1080&&elapsed<1250,
+    walkElapsed:((approach>0&&approach<1)||(push>0&&push<1))?elapsed:null};
+}
 
 function positionOnPath(map,from,to){
   const distance=Math.hypot(to.x-from.x,to.y-from.y);
@@ -89,6 +116,14 @@ export function stageWoodlandDialogue(map,state,cast,elapsed,reduced) {
       if(patch)to=resolvePose(map,state,dialogue.woodlandScene,actor,from,patch,formation);
     }
     const cue=dialogue.lines[dialogue.page][2];
+    if(actor==='lyra'&&cue==='tree-slide'){
+      cast[index]=pushTree(formation,dialogue.woodlandScene,elapsed,reduced);
+      continue;
+    }
+    if(actor==='halo'&&(cue==='oak-rise'||cue==='oak-return')){
+      cast[index]=oakFlight(from,to,elapsed,cue,reduced);
+      continue;
+    }
     if(actor==='halo'&&(cue==='tree-cross'||cue==='tree-return')){
       cast[index]=treeFlight(from,to,elapsed,cue,reduced);
       continue;
