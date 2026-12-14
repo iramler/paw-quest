@@ -8,8 +8,8 @@
 | Repository audit and asset validation | Complete |
 | Approved dialogue, overworld, battle and interface files | Complete |
 | Angel narrative integration | Complete |
-| Automated and browser regression checks | Pending |
-| Report and pull request | Pending |
+| Automated and browser regression checks | Complete |
+| Implementation report and browser evidence | Complete |
 
 All 206 entries in the attached `flying_wibbles_assets.zip` passed size, SHA-256 and declared image-dimension checks. The archive SHA-256 is `1695f92ff471f391f8a2aaa179fd654a97ec5e480bd5648ce8e4de01b02b4d70`. Reviewed its README and production and QC reports, plus the Phase 6 report and browser evidence. The exhausted-to-recovering seam is pixel-identical.
 
@@ -19,6 +19,6 @@ The live portraits and standard sheets retain their existing paths, so older sav
 
 Angel’s Chapter 1 presentation follows the battle’s resolved MP and HP, the existing Forced Healing action window, and the existing field cues for Heal and recovery. Exhaustion holds through purification and the Heal effect. The field resumes with the identical recovery opening frame, then uses the restored loop through the naming and celebration. Classic Willowbrook retains its original rescue flow and uses the new captivity and exhaustion art until recruitment.
 
-## Resume
+## Verification
 
-Check out the branch above. The targeted presentation tests pass locally. Finish the full suite and production-browser checks, capture live evidence, and publish the implementation report. Review with the [Phase 6 test saves](playthrough3-phase6-evidence/test-saves/README.md).
+All 352 tests passed and all 60 seeded balance simulations ran. Chromium covered the Phase 6 test saves, the rescue on desktop and landscape touch, a separate knockout, normal-speed regular combat, all four overworld directions, post-rescue reloads and restoration of a suspended battle. The [implementation report](flying-wibble-redesign-report.md) records the verification and remaining artwork. [Browser evidence](flying-wibble-redesign-evidence/README.md)
