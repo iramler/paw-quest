@@ -7,7 +7,7 @@ import {actingCombatants,animationScene,assistedCastEnd,lyraPose} from './battle
 import {drawAnimationEffects,drawPersistentEffects} from './battle-animation-effects.js';
 import {gauntArtUrl,gauntBattlePose,gauntBattlePoses} from './gaunt-art.js';
 import {battleFormation,enemyLabelSize} from './battle-formation.js';
-import {captiveExhaustionTime,drawWibbleNarrative,wibblePose} from './wibble-art.js';
+import {captiveExhaustionTime,drawWibbleBattleCell,drawWibbleNarrative,wibblePose} from './wibble-art.js';
 
 // The idle cell is 128px high, with visible alpha from rows 30 through 115.
 const lyraVisibleBattleHeight=86/128;
@@ -80,8 +80,8 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
     const {size,offset}=spot, {x,y,key,flip,squash=1}=view;
     ctx.save();
     ctx.translate(x,y);
-    ctx.scale(flip?-squash:squash,1);
     if(actor.id==='lyra'){
+      ctx.scale(flip?-squash:squash,1);
       const resting=actor.defendMultiplier?'defend':victory?'raise':'idle';
       const selected=lyraPose(!actor.hp?'defeated':event==='hurt'?'hurt':key??resting,standalone);
       const [col,row]=lyra.manifest.poses[selected.key]??[0,0];
@@ -89,21 +89,22 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       if(selected.image)ctx.drawImage(selected.image,-size/2,top,size,size);
       else ctx.drawImage(lyra.image,col*128,row*128,128,128,-size/2,top,size,size);
     } else {
-      const {manifest,image}=actor.definition==='angel'?angel:halo;
+      const sheet=actor.definition==='angel'?angel:halo;
       const pose=wibblePose(actor,{key,hurt:event==='hurt',victory,captive,exhausted});
       if(captive&&pose!=='defeated'){
         const elapsed=pose==='exhausted'?settleElapsed??captiveExhaustionTime(actor,angelNarrative.manifest,exhausted):
           pose==='forced_healing'?t:now;
         const reserve=exhausted?0:actor.mp/actor.stats.mp;
         const hover=offset*(.18+.52*reserve);
+        // The narrative cells already lean right toward the party.
         drawWibbleNarrative(ctx,angelNarrative,pose,elapsed,0,-hover,size,reduced);
       }else{
-        const {frameWidth:w,frameHeight:h,frameMs,rows,columns}=manifest;
+        const {frameHeight,frameMs,columns}=sheet.manifest;
         const resting=pose==='idle'||pose==='victory';
         const column=pose==='defeated'?columns-1:reduced?(pose==='attack'?2:0):
           Math.floor(resting?now/frameMs:t/110)%columns;
         const float=actor.hp?offset:0;
-        ctx.drawImage(image,column*w,rows.indexOf(pose)*h,w,h,-size/2,-size*100/h-float,size,size);
+        drawWibbleBattleCell(ctx,sheet,pose,column,0,-size*100/frameHeight-float,size,spot.side);
       }
     }
     ctx.restore();
@@ -186,9 +187,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
 
         const settleElapsed=!reduced&&storyCaptive&&actor.mp===0&&phase&&frame.action.assistedBy===actor.id?
           Math.max(0,t-assistedCastEnd(phase)):undefined;
-        // Captive Angel is on the opposing side and looks toward the party.
-        const oriented=onCaptiveSide?{...view,flip:true}:view;
-        drawHero(actor,spot,oriented,hurt?'hurt':null,t,now,
+        drawHero(actor,spot,view,hurt?'hurt':null,t,now,
           state.outcome==='victory'&&!frame&&spot.side==='party',
           {captive:storyCaptive||unpurified&&onCaptiveSide,exhausted,settleElapsed,reduced});
       } else if(actor.definition==='gaunt'){

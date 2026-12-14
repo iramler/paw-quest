@@ -6,6 +6,7 @@ import {enemySprite} from '../src/ui/enemy-art.js';
 import {characterPortrait} from '../src/ui/character-portrait.js';
 import {stageFinale} from '../src/ui/chapter-finale-art.js';
 import {caveMaps} from '../src/data/gaunt-cave.js';
+import {drawWibbleBattleCell} from '../src/ui/wibble-art.js';
 
 test('Angel sheets match Halo’s frame geometry and have their own production art and UI sprite',()=>{
   for(const path of ['overworld/overworld_walk.png','overworld/portrait.png','battle/battle.png']){
@@ -42,5 +43,31 @@ test('exploration staging changes Gaunt’s artwork on the existing purification
     stageFinale(map,state,cast,null,1);
     assert.equal(cast.find(actor=>actor.id==='gaunt').cleared,Boolean(state.dialogue||state.radiantUnlocked));
     assert.equal(cast.some(actor=>actor.id==='angel'),!state.radiantUnlocked);
+  }
+});
+
+test('Flying Wibble battle cells turn toward their opponent around the existing anchor',()=>{
+  for(const id of ['halo','angel']){
+    const manifest=JSON.parse(readFileSync(new URL(`../assets/${id}/battle/sprites.json`,import.meta.url)));
+    const {rows,columns,frameWidth:w,frameHeight:h}=manifest;
+    const image={id};
+    for(const side of ['party','enemy']){
+      for(const [row,pose] of rows.entries()){
+        for(let column=0;column<columns;column++){
+          const directions=[];
+          const cells=[];
+          const offsets=[];
+          const ctx={save(){},restore(){},scale(...scale){directions.push(scale);},
+            translate(...offset){offsets.push(offset);},drawImage(...cell){cells.push(cell);}};
+          drawWibbleBattleCell(ctx,{image,manifest},pose,column,70,32,128,side);
+          const lunge=pose==='attack'&&column===2;
+          const result=pose==='victory'||pose==='defeated';
+          const mirror=!result&&(side==='party'?!lunge:lunge);
+          assert.deepEqual(directions,mirror?[[-1,1]]:[],`${id} ${pose} ${column} ${side}`);
+          assert.deepEqual(offsets,[[70,32]]);
+          assert.deepEqual(cells,[[image,column*w,row*h,w,h,-64,0,128,128]]);
+        }
+      }
+    }
   }
 });

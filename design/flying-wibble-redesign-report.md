@@ -23,14 +23,30 @@ All 206 archive manifest entries matched their declared size and SHA-256. The fi
 
 ## Rendering decisions
 
-The party stands on the right, so the approved left-facing third attack frame is used as delivered. The renderer flips captive Angel to face the party. The overworld uses the package’s row order, bottom anchor and bob. The narrative and field cast use the existing tile scale and a shared bottom anchor. Temporary cinematic vertical positioning comes from the authored choreography. I chose the icon crop, the reserve thresholds for static exhaustion poses and the representative reduced-motion cells as technical mappings. I also kept the true KO sprite visible through the existing enraged response. The deployed character artwork is unchanged apart from the two interface crops.
+The overworld uses the package’s row order, bottom anchor and bob. The narrative and field cast use the existing tile scale and a shared bottom anchor. Temporary cinematic vertical positioning comes from the authored choreography. I chose the icon crop, the reserve thresholds for static exhaustion poses and the representative reduced-motion cells as technical mappings. I also kept the true KO sprite visible through the existing enraged response. The deployed character artwork is unchanged apart from the two interface crops.
+
+## Battle orientation review
+
+The browser evidence showed Halo’s preparation and recovery poses leaning away from the enemies. I reviewed all 28 standard battle cells for each character and the 12 narrative cells used by captive Angel in battle. The change is applied per cell at draw time around the existing horizontal anchor.
+
+| Sequence | Halo and recruited Angel on the right side |
+| --- | --- |
+| Idle, cast, guard and hurt | Reflect all four right-leaning cells in each row so the party members face left. |
+| Attack | Reflect frames 1, 2 and 4. Use the already left-facing lunge in frame 3 as delivered so the attack keeps the same direction through follow-through. |
+| Defeated and victory | Use the approved forward-facing cells. The true KO still holds the last defeated frame. |
+
+Captive Angel uses the right-leaning captive, Forced Healing and exhausted cells as authored. The renderer now keeps that facing through depletion and purification. Reflection keeps Halo’s markings on a consistent visible side across the active battle rows, including the lunge. Both standard atlases and the narrative atlas still match the production files byte for byte. Animation timing, frame geometry, combat positions, field staging and the scripted Heal are preserved. The basic sandbox uses the same frame-facing rule for Halo.
+
+[Halo’s 28 frames](flying-wibble-redesign-evidence/halo-battle-frames.webp) · [Recruited Angel’s 28 frames](flying-wibble-redesign-evidence/angel-battle-frames.webp) · [Captive Angel’s 12 battle frames](flying-wibble-redesign-evidence/captive-battle-frames.webp) · [In-game comparisons](flying-wibble-redesign-evidence/angel-battle-orientation.jpg)
 
 ## Verification
 
-- **Automated.** All 352 tests passed, including frame timing and artwork geometry checks, forced-cast playback at multiple speeds, genuine KO versus exhaustion, recovery gating, once-only recruitment and the Version 1 save and suspension regressions. All 60 seeded balance scenarios completed.
+- **Automated.** All 353 tests passed after the orientation correction. Coverage includes per-cell facing and anchors on both sides, frame timing and artwork geometry checks, forced-cast playback at multiple speeds, genuine KO versus exhaustion, recovery gating, once-only recruitment and the Version 1 save and suspension regressions. All 60 seeded balance scenarios completed.
 - **Chromium desktop combat.** At 1×, played regular combat and a separate failed rescue. Inspected basic attack, offensive magic, healing, guard, hurt, KO, and victory across the recorded encounters. At 3×, completed all four Forced Healing reactions and the Radiant Blade rescue using the unmodified Phase 6 save. Captured the prison pose, depletion, post-purification exhaustion, Heal effects, gradual recovery and restored expressions in [the browser evidence](flying-wibble-redesign-evidence/README.md).
 - **Resources and restore.** The run suspended between Forced Healing rounds, reloaded the page, resumed the battle and reached its next reaction. The completed rescue saved one Angel with Halo at the expected 42 MP after rewards. Browser audio recorded one start of Rising Paws in both the desktop and landscape rescue. Manual slot and autosave reloads restored Angel without replaying the rescue. The older pre-PR #114 Chapter 1 completion save and a Version 1 classic Willowbrook save both resolved the new artwork.
 - **Field and layouts.** Inspected Halo’s first portrait, four directional rows, the three unique hover cells, party menu expression cycling and the battle HUD. Verified keyboard and mouse, a standard emulated gamepad D-pad, and the touch D-pad in a 740×390 landscape touch profile with reduced motion. Reviewed chronological browser frames for the reveal, overworld movement, Forced Healing and recovery.
+
+The orientation pass reran 1× regular combat, the captive KO and the complete 3× rescue with desktop suspension and reload, as well as the reduced-motion landscape rescue. In a separate normal encounter with recruited Angel, Chromium rendered all four frames of the idle, attack and Heal animations facing left. The frame sheets were rendered in Chromium using the battle drawing function, and all 56 standard cells and 12 captive cells were checked individually. The sandbox idle and attack also passed a browser smoke check. The updated captures show the corrected battle direction.
 
 The other two Phase 6 saves also loaded in Chromium. Deep Woodland displayed Halo’s concerned portrait and the Shrine Alcove displayed the worried portrait in landscape.
 

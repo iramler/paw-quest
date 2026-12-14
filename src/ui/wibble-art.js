@@ -1,3 +1,26 @@
+// Both approved battle atlases use the same facing for each cell. The
+// lunging attack is already left-facing, and the result poses face the camera.
+const battleFacing={
+  idle:['right','right','right','right'],
+  attack:['right','right','left','right'],
+  cast:['right','right','right','right'],
+  guard:['right','right','right','right'],
+  hurt:['right','right','right','right'],
+  defeated:['front','front','front','front'],
+  victory:['front','front','front','front'],
+};
+
+export function drawWibbleBattleCell(ctx,{image,manifest},pose,column,center,top,size,side) {
+  const {frameWidth:w,frameHeight:h,rows}=manifest;
+  const facing=battleFacing[pose][column];
+  const target=side==='party'?'left':'right';
+  ctx.save();
+  ctx.translate(center,top);
+  if(facing!=='front'&&facing!==target)ctx.scale(-1,1);
+  ctx.drawImage(image,column*w,rows.indexOf(pose)*h,w,h,-size/2,0,size,size);
+  ctx.restore();
+}
+
 export function wibblePose(actor,{key,hurt=false,victory=false,captive=false,exhausted=false}={}) {
   if(!actor.hp)return 'defeated';
   if(captive){

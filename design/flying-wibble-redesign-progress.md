@@ -10,6 +10,7 @@
 | Angel narrative integration | Complete |
 | Automated and browser regression checks | Complete |
 | Implementation report and browser evidence | Complete |
+| Battle orientation correction and enlarged frame sheets | Complete |
 
 All 206 entries in the attached `flying_wibbles_assets.zip` passed size, SHA-256 and declared image-dimension checks. The archive SHA-256 is `1695f92ff471f391f8a2aaa179fd654a97ec5e480bd5648ce8e4de01b02b4d70`. Reviewed its README and production and QC reports, plus the Phase 6 report and browser evidence. The exhausted-to-recovering seam is pixel-identical.
 
@@ -21,4 +22,6 @@ Angel’s Chapter 1 presentation follows the battle’s resolved MP and HP, the 
 
 ## Verification
 
-All 352 tests passed and all 60 seeded balance simulations ran. Chromium covered the Phase 6 test saves, the rescue on desktop and landscape touch, a separate knockout, normal-speed regular combat, all four overworld directions, post-rescue reloads and restoration of a suspended battle. The [implementation report](flying-wibble-redesign-report.md) records the verification and remaining artwork. [Browser evidence](flying-wibble-redesign-evidence/README.md)
+All 353 tests passed after the orientation correction. All 60 seeded balance simulations ran during the redesign verification. Chromium covered the Phase 6 test saves, the rescue on desktop and landscape touch, a separate knockout, normal-speed regular combat, all four overworld directions, post-rescue reloads and restoration of a suspended battle. The [implementation report](flying-wibble-redesign-report.md) records the verification and remaining artwork. [Browser evidence](flying-wibble-redesign-evidence/README.md)
+
+During review of PR #121, all 56 standard battle frames and 12 captive narrative battle frames were checked. Party members face left and captive Angel faces right. Browser evidence includes Halo’s normal battle, recruited Angel’s attack and Heal, and the complete Gaunt rescue. The approved atlas files were preserved.
