@@ -1,5 +1,15 @@
 // Approved lines from design/woodland-redesign at b10e4ae. Branch selection lives in the engine.
+import {narrate,speak} from './dialogue.js';
+
 export const woodlandLines={
+  regionalMapOffer: [
+    speak("elder", "Oh, and feel free to take the map from my desk, Lyra. It should help you find your way through the woodland.", "warm_proud"),
+    speak("lyra", "Thanks! I'm sure it'll come in handy.", "happy"),
+  ],
+  regionalMapAcquisition: [
+    narrate("Lyra carefully folds the map and takes it with her."),
+    ["notification", "Regional Map acquired!\nYou can now view the Regional Map from the pause menu.", "regional-map-award"],
+  ],
   trailFirst:[
     ["trail-keeper", "Hello there! Heading into the woodland?"],
     ["lyra", "We're looking for a missing Flying Wibble. Have you seen one around here?"],

@@ -56,7 +56,7 @@ export function newGame(data, difficulty = 'normal', edition) {
   if (!Object.hasOwn(difficulties, difficulty)) throw new Error('Invalid difficulty');
   return {
     ...startExploration(maps,home.mapId,home.x,home.y),
-    ...(edition===woodlandEdition?{edition,woodland:{flags:[],harvested:[]}}:{}),
+    ...(edition===woodlandEdition?{edition,woodland:{flags:[],harvested:[]},regionalMapAcquired:false}:{}),
     checkpoint:{...home},difficulty,quest:'opening',party:[hero('lyra',data)],
     treasures:[],scriptedDefeats:[],bestiary:[],springs:{},
     encounter:{zone:null,steps:0,threshold:null},chapter:1,playtime:readPlaytime(),
@@ -240,7 +240,9 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
     const {lines,page,next} = state.dialogue;
     if (page + 1 < lines.length) {
       let advanced={...state,dialogue:{...state.dialogue,page:page+1}};
-      const reward=enhancementCue(lines[page+1][2]);
+      const effect=lines[page+1][2];
+      const reward=enhancementCue(effect);
+      if(effect==='regional-map-award'&&next==='regional-map')advanced={...advanced,regionalMapAcquired:true};
       if (reward?.id==='heartstone' && reward.phase==='award' && state.quest==='escort' && !state.opening.heartstone) {
         if(state.edition===woodlandEdition)advanced=awardEnhancement(advanced,'heartstone',data);
         const lyra=state.edition===woodlandEdition?advanced.party[0]:
@@ -354,7 +356,10 @@ function inviteBuckSparring(state) {
 function beginInteraction(state,data,activeMaps,target) {
   const id=target?.id;
   if (!id) return state;
-  if(id==='desk'&&state.edition===woodlandEdition)return say(state,target.name,flavor.desk,'regional-map');
+  if(id==='desk'&&state.edition===woodlandEdition){
+    if(state.quest==='ready'&&!state.regionalMapAcquired)return cue(state,woodlandLines.regionalMapAcquisition,'regional-map');
+    return say(state,target.name,flavor.desk,'regional-map');
+  }
   if (id === 'elder') {
     if (state.radiantUnlocked&&!reportedToElder(state)) return finaleDialogue(state,'elder','elder-reported');
     if (reportedToElder(state)) return finaleDialogue(state,'elderAfter');
@@ -365,6 +370,7 @@ function beginInteraction(state,data,activeMaps,target) {
         ...scripts.rescue.slice(0,26),
         ['elder','The rangers know these woods well. Ask them at their encampment if they can help you find Halo’s friend.'],
         ...scripts.rescue.slice(37),
+        ...woodlandLines.regionalMapOffer,
       ]:scripts.rescue;
       return cue(state,[...rescue,...(redesigned?woodlandLines.heartstone:scripts.heartstone),...scripts.tutorialPrompt],null,'tutorial');
     }
@@ -704,6 +710,18 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
       !walkable(maps[s.checkpoint.mapId],s.checkpoint.x,s.checkpoint.y) ||
       !['treasures','scriptedDefeats','bestiary'].every(key=>Array.isArray(s[key])) ||
       !s.springs || !s.encounter) throw new Error('Save is missing progress data.');
+  if(redesigned){
+    if(!Object.hasOwn(s,'regionalMapAcquired')){
+      // Grandfather older saves in the woodland, including players who have
+      // since returned to town with evidence of their travels.
+      const explored=maps[s.mapId].zone||maps[s.checkpoint.mapId].zone||s.gauntAttempted||s.radiantUnlocked||
+        s.bestiary.length||s.scriptedDefeats.length||s.treasures.some(id=>id!=='heartstone')||
+        s.woodland.harvested.length||s.woodland.flags.some(flag=>flag!=='grayson-village');
+      s={...s,regionalMapAcquired:!!explored};
+    }else if(typeof s.regionalMapAcquired!=='boolean'){
+      throw new Error('Invalid regional map progress.');
+    }
+  }
   const party = s.party.map((member,index) => {
     const id = expected[index];
     const max = Math.min(data.balance.globalCap,data.balance.chapterCap);

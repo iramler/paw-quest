@@ -5,7 +5,7 @@ const choice=(options,value)=>options.some(([key])=>key===value)?value:options[0
 export function accessibilityPreferences(saved={}) {
   return {textSize:choice(textSizes,saved.textSize),palette:choice(palettes,saved.palette),
     reducedMotion:saved.reducedMotion===true,screenShake:saved.screenShake!==false,
-    brightEffects:saved.brightEffects!==false,movement:saved.movement==='run'?'run':'walk'};
+    brightEffects:saved.brightEffects!==false,showCompass:saved.showCompass!==false,movement:saved.movement==='run'?'run':'walk'};
 }
 
 export const movementDelay=movement=>movement==='run'?140:215;
@@ -18,7 +18,7 @@ export function applyAccessibility(root,settings) {
   root.style.setProperty('--text-scale',textScale(settings.textSize));
 }
 
-export function accessibilityControls(settings,change,{includeMovement=false,restoreDefaults=false}={}) {
+export function accessibilityControls(settings,change,{includeMovement=false,includeCompass=false,restoreDefaults=false}={}) {
   const group=document.createElement('fieldset');
   group.className='accessibility-controls';
   const legend=document.createElement('legend');
@@ -40,7 +40,9 @@ export function accessibilityControls(settings,change,{includeMovement=false,res
   }
   options('textSize','Text size',textSizes);
   options('palette','Color and contrast',palettes);
-  for(const [key,title] of [['reducedMotion','Reduce motion'],['screenShake','Screen shake'],['brightEffects','Bright battle effects']]){
+  const toggles=[['reducedMotion','Reduce motion'],['screenShake','Screen shake'],['brightEffects','Bright battle effects']];
+  if(includeCompass)toggles.push(['showCompass','Show Compass']);
+  for(const [key,title] of toggles){
     const label=document.createElement('label'), input=document.createElement('input');
     label.className='check';
     input.type='checkbox';

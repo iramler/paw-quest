@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../src/ui/battle-visual.css">
   <link rel="stylesheet" href="../src/ui/accessibility.css">
   <link rel="stylesheet" href="../src/ui/chapter1-release.css">
+  <link rel="stylesheet" href="../src/ui/chapter1-menus.css">
 </head>
 <body>
   <main data-chapter-one-redesign aria-label="Paw Quest">
@@ -36,6 +37,10 @@
       </div>
       <div id="screen">
         <canvas id="world" width="768" height="432" aria-label="Chapter 1 world"></canvas>
+        <span id="compass" role="img" aria-label="Compass, north is up" hidden>
+          <span aria-hidden="true">N</span><span aria-hidden="true">W</span><span class="compass-needle" aria-hidden="true"></span>
+          <span aria-hidden="true">E</span><span aria-hidden="true">S</span>
+        </span>
         <p id="prompt" hidden></p>
         <p id="save-indicator" role="status" hidden></p>
         <section id="dialogue" aria-live="polite" hidden>
