@@ -1,5 +1,5 @@
-import {isGauntBattleMap} from '../data/gaunt-cave.js';
-import {finaleScenes} from '../data/chapter-finale.js';
+import {isGauntBattleMap,redesignedCaveId} from '../data/gaunt-cave.js';
+import {chamberPurification,finaleScenes} from '../data/chapter-finale.js';
 import {recoveryPresentation} from '../data/defeat-recovery.js';
 import {recruitTemporary} from './temporary-party.js';
 import {finishEncounter} from './woodland.js';
@@ -20,6 +20,7 @@ export function finishStoryBattle(state,battle,guardId) {
   if (battle.bossStory&&battle.outcome==='victory') {
     const captive=battle.foes.find(foe=>foe.definition==='angel');
     const scene=finaleDialogue(next,'purification','purification');
+    if(state.mapId===redesignedCaveId)scene.dialogue.lines=chamberPurification;
     // This data is part of the pending scene. The existing save boundary
     // commits the roster, resources and unlock together after the rescue.
     scene.dialogue.captiveResources={hp:captive.hp/captive.stats.hp,mp:captive.mp/captive.stats.mp};

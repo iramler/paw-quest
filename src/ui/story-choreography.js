@@ -1,11 +1,20 @@
+import {animations} from './battle-animation.js';
+import {abilityAudio} from './battle-audio-cues.js';
+
 const cutaways = {
   'deep-turn': 920,
   'deep-approach': 980,
   'shrine-look': 1150,
   'gaunt-descent': 6200,
+  'rescue-approach': 3100,
+  'angel-heal': animations.halo_heal.duration,
+  'angel-recover': 1490,
+  'rescue-regroup': 2150,
 };
 const beats = {
   'deep-close': 790,
+  'angel-joins': 1120,
+  'halo-celebrates': 980,
   'hollow-rest': 1020,
   'hollow-rise': 840,
   'shrine-stop': 910,
@@ -76,5 +85,43 @@ export function stageChamberIntroduction(state,cast,effect,beat) {
       facing:'down',scale:mix(.81,1,descent),wingsOpen:t>=.54&&t<.93,
     });
   }
+  return true;
+}
+
+const healSounds=abilityAudio(animations.halo_heal,true);
+
+export function rescueHealAudio(previous,elapsed,reduced) {
+  if(reduced)return previous===0?healSounds.slice(-1):[];
+  return healSounds.filter(cue=>previous<cue.at&&elapsed>=cue.at);
+}
+
+export function stageChamberRescue(map,state,cast,effect,beat,elapsed) {
+  const dialogue=state.dialogue;
+  if(dialogue?.next!=='purification'||!dialogue.lines.some(line=>line[2]==='angel-heal'))return false;
+  const seen=cue=>dialogue.lines.slice(0,dialogue.page+1).some(line=>line[2]===cue);
+  const progress=(cue,start=0,end=1)=>effect===cue?between(beat,start,end):Number(seen(cue));
+  const lyra=cast.find(actor=>actor.id==='lyra'),halo=cast.find(actor=>actor.id==='halo');
+  const retreat=progress('rescue-regroup',.12,.89), joined=progress('angel-joins',.18,.81);
+  const rose=progress('angel-recover',.18,.87);
+  if(lyra){
+    const approach=progress('rescue-approach',.23,.72);
+    Object.assign(lyra,{x:mix(lyra.x,19.57,approach*(1-retreat)),y:mix(lyra.y,5.11,approach*(1-retreat)),
+      facing:seen('rescue-regroup')?'down':effect==='rescue-approach'&&beat<.23?'right':'up'});
+    if(effect==='rescue-approach'&&approach>0&&approach<1||effect==='rescue-regroup'&&retreat>0&&retreat<1)
+      lyra.walkElapsed=elapsed;
+  }
+  if(halo){
+    const approach=progress('rescue-approach',.40,.87);
+    Object.assign(halo,{x:mix(halo.x,18.61,approach*(1-retreat)),y:mix(halo.y,4.68,approach*(1-retreat)),
+      facing:seen('rescue-regroup')?'down':seen('rescue-approach')?'up':'right',
+      casting:effect==='angel-heal'&&beat>.12&&beat<.56,
+      altitude:effect==='halo-celebrates'?.59*Math.sin(beat*Math.PI):0});
+  }
+  const x=mix(mix(chamber.shelter.x,19.02,joined),state.x,retreat);
+  const y=mix(mix(chamber.shelter.y,4.50,joined),state.y,retreat);
+  cast.push({id:'angel',x,y,facing:seen('rescue-regroup')?'down':joined>.3?'left':'down',
+    captive:rose<.54,exhausted:true,recovery:rose,hoverDrop:1-rose});
+  const [gx,gy]=map.staging.cleansedGaunt;
+  cast.push({id:'gaunt',x:gx,y:gy,facing:'down',cleared:true});
   return true;
 }

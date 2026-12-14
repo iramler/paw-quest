@@ -4,7 +4,7 @@ import {beetleGuard,boarGuard,woodlandEdition} from '../data/woodland-phase1.js'
 import {loadEnemySprite} from './enemy-art.js';
 import {drawWoodlandDiagnostics,drawWoodlandGround,drawWoodlandProp,drawWoodlandReflections,woodlandProps} from './woodland-phase1-art.js';
 import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone,chapter1Brook} from './mode-d-ground.js';
-import {paintPurification} from './chapter-finale-art.js';
+import {paintPurification,paintRescueHeal} from './chapter-finale-art.js';
 import {gauntArtUrl} from './gaunt-art.js';
 import {caveZone} from '../data/gaunt-cave.js';
 import {paintCaveGround,paintCaveCorruption,paintRedesignedCave,paintRedesignedCaveSpring} from './cave-art.js';
@@ -54,11 +54,12 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
   const sharedIllustrations=['well','cave-mushrooms','crystals'];
   const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name)&&name!=='fountain')]):[...oldNames,...sharedIllustrations];
-  const [lyra,halo,angel,angelBattle,sprites,npcs,gauntArt,woodlandMonsters,environment]=await Promise.all([
+  const [lyra,halo,angel,angelBattle,haloBattle,sprites,npcs,gauntArt,woodlandMonsters,environment]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
     loadCharacterSheet('angel','overworld','overworld_walk.png',{manifestCharacter:'halo'}),
     loadCharacterSheet('angel','battle','battle.png',{manifestCharacter:'halo'}),
+    outdoors?loadCharacterSheet('halo','battle','battle.png'):null,
     Promise.all([...names].map(async name=>{
       return [name,await load((modeD&&modeDProps.has(name)||sharedIllustrations.includes(name))?modeDUrl(name):asset(name))];
     })),
@@ -325,13 +326,22 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       const {directions,frameWidth,frameHeight,sequence,bob,frameMs}=manifest;
       const phase=Math.floor(now/frameMs)%sequence.length;
       const scale=1.28*tile/80;
-      const hover=(pose.lowHover?-74:modeD?-96:-80)+bob[phase];
+      const hover=(pose.lowHover?-74:modeD?-96:-80)+bob[phase]+(pose.hoverDrop??0)*19;
+      if(id==='halo'&&pose.casting&&haloBattle){
+        const {frameWidth:w,frameHeight:h,rows}=haloBattle.manifest;
+        const castScale=scale*.82;
+        ctx.drawImage(haloBattle.image,2*w,rows.indexOf('cast')*h,w,h,
+          (x+.5)*tile-w*castScale/2,(y+.89)*tile+hover*scale-6*scale,w*castScale,h*castScale);
+        return;
+      }
       const react=pose.wince?Math.sin(now/70)*1.3:0;
       if(id==='angel'&&pose.captive){
         const {frameWidth:w,frameHeight:h,rows}=angelBattle.manifest;
         // Keep the battle pose near the overworld silhouette size and hover anchor.
         const distressScale=scale*.82;
-        ctx.drawImage(angelBattle.image,captiveHurtColumn*w,rows.indexOf('hurt')*h,w,h,
+        const row=pose.exhausted?'defeated':'hurt';
+        const column=pose.exhausted?Math.round(3-(pose.recovery??0)*4):captiveHurtColumn;
+        ctx.drawImage(angelBattle.image,column*w,rows.indexOf(row)*h,w,h,
           (x+.5)*tile-w*distressScale/2,(y+.89)*tile+hover*scale+react-6*scale,w*distressScale,h*distressScale);
         return;
       }
@@ -595,5 +605,6 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     }
     drawEnhancement(ctx,enhancement,cast,tile);
     paintPurification(ctx,cast,effect,storyBeat,tile);
+    paintRescueHeal(ctx,cast,effect,sceneTime,tile,reduced);
   };
 }

@@ -211,7 +211,7 @@ test('Gaunt’s deliberate shrine dialogue requires both observations and remain
     const flags=[...(before?[caveFlags.shrineBefore]:[]),...(after?[caveFlags.shrineAfter]:[])];
     const state=reload({...base,finale:'complete',woodland:{...base.woodland,flags}});
     const dialogue=act(state);
-    assert.deepEqual(dialogue.dialogue.lines,before&&after?caveLines.gauntShrine:finaleScenes.cleansed);
+    assert.deepEqual(dialogue.dialogue.lines,before&&after?[...caveLines.gauntShrine,...finaleScenes.cleansed]:finaleScenes.cleansed);
     assert.deepEqual(act(finish(dialogue)).dialogue.lines,dialogue.dialogue.lines);
     assert.ok(findRoute(mapForState(state),state,[redesignedCaveArrival]));
     assert.equal(state.party.length,3);

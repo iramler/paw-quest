@@ -1,8 +1,11 @@
-import {stageChamberIntroduction} from './story-choreography.js';
+import {stageChamberIntroduction,stageChamberRescue} from './story-choreography.js';
+import {drawAnimationEffects} from './battle-animation-effects.js';
+import {animations} from './battle-animation.js';
 
-export function stageFinale(map,state,cast,effect,beat) {
+export function stageFinale(map,state,cast,effect,beat,elapsed=0) {
   if (!map.staging) return;
-  if(map.caveLayout&&stageChamberIntroduction(state,cast,effect,beat))return;
+  if(map.caveLayout&&(stageChamberIntroduction(state,cast,effect,beat)||
+    stageChamberRescue(map,state,cast,effect,beat,elapsed)))return;
   const {gaunt,angel,lyra,halo}=map.staging;
   const point=(id,[x,y],pose={})=>({id,x,y,facing:'down',...pose});
   const cues=state.dialogue?.lines.slice(0,state.dialogue.page+1).map(line=>line[2])??[];
@@ -97,4 +100,20 @@ export function stageCaveCry(state,cast,beat) {
   halo.y+=shift;
   halo.facing=page>=2&&page<7&&(page!==2||beat===1)?'down':'up';
   halo.moving=[2,7].includes(page)&&beat<1;
+}
+
+export function paintRescueHeal(ctx,cast,effect,elapsed,tile,reduced) {
+  if(effect!=='angel-heal'||reduced)return;
+  const spot=id=>{
+    const pose=cast.find(actor=>actor.id===id);
+    if(!pose)return;
+    return {id,x:(pose.x+.5)*tile,y:(pose.y+.86)*tile,h:tile*.66,size:tile*1.14,offset:0};
+  };
+  const source=spot('halo'),target=spot('angel');
+  if(!source||!target)return;
+  const origin={x:source.x,y:source.y-source.h*.60};
+  ctx.save();
+  drawAnimationEffects(ctx,[source,target],{plan:animations.halo_heal,t:elapsed},
+    {source,origin,targets:[target],moves:new Map([[source.id,source]])},reduced);
+  ctx.restore();
 }

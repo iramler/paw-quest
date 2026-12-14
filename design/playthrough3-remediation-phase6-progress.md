@@ -9,7 +9,7 @@ Baseline main commit `5c5c3ff03d30a0d57511847732f0bb1e10ac3606` includes merged 
 - [x] Retiming and expressions in Deep Woodland, Hidden Hollow and Shrine Alcove.
 - [x] Gaunt’s chamber introduction and encounter transition.
 - [x] Angel’s battle posture and repeated Forced Healing reactions. Confirm the story dialogue placement.
-- [ ] Post-battle approach, scripted Heal, recovery, celebration and optional Gaunt conversation.
+- [x] Post-battle approach, scripted Heal, recovery, celebration and optional Gaunt conversation.
 - [ ] Three importable production test saves, regression suite, browser captures and report.
 - [ ] Open one unmerged PR targeting main.
 
@@ -45,3 +45,10 @@ If interrupted, continue from the latest pushed milestone and check the unfinish
 - The captive now faces the party. MP loss moves Angel from a frightened pose to a lower, exhausted posture, and the victory and Radiant Blade views retain that posture. Wibbles have a longer story-specific beat without a leap.
 - The first Forced Healing still uses the existing engine dialogue cue. Later reactions come from the presentation snapshot for each real healing action and hold until acknowledged in the lower battle dialogue panel. Boss selection, MP, RNG and action resolution remain in the engine.
 - The cave and finale suite passed all 42 targeted tests. Browser review across multiple Forced Healing uses and playback speeds is pending.
+
+## Post-battle checkpoint
+
+- Added the Chapter 1-only rescue dialogue. Gaunt acknowledges the harm and Lyra redirects the group to helping Angel. A turn and approach cutaway precedes Heal. Angel keeps the low, tired sprite until the Heal effect is complete, then rises and nestles beside Halo.
+- The rescue uses Halo’s existing cast art, Heal rings and two Heal audio cues. It preserves the heroes’ battle result resources and carries Angel’s existing recruitment resource fractions into the party.
+- The recruitment notification uses Rising Paws on entry. The original commitment and autosave remain at scene completion. Older purified saves do not enter the rescue scene. Speaking to purified Gaunt remains optional, and the age reflection is available with or without his shrine conversation.
+- The existing cave and finale regression cases passed. Extended tests and production browser verification follow.
