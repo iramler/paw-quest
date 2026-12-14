@@ -1,4 +1,5 @@
-import {buckPracticeId,buckPracticeOpponent,redesignedCottage,redesignedHome,redesignedVillage} from './willowbrook-remediation.js';
+import {buckSparring,laterSwordSkills} from './buck-sparring.js';
+import {redesignedCottage,redesignedHome,redesignedVillage} from './willowbrook-remediation.js';
 import {chapter1Monsters} from './chapter1-monsters.js';
 import {maps} from './willowbrook.js';
 import {redesignedCaveId} from './gaunt-cave.js';
@@ -35,5 +36,6 @@ export function dataForEdition(data,edition) {
   return {...data,encounters:{...data.encounters,
     [boarGuard]:{...data.encounters[boarGuard],allowFlee:true},
     [beetleGuard]:{enemies:nest.enemies,scripted:true,allowFlee:true}},
-    enemies:{...data.enemies,...names,[buckPracticeId]:buckPracticeOpponent}};
+    skills:{...data.skills,...laterSwordSkills},
+    enemies:{...data.enemies,...names,...Object.fromEntries(Object.values(buckSparring).map(tier=>[tier.enemy,tier.opponent]))}};
 }

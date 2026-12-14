@@ -1,4 +1,4 @@
-import {narrate,speak} from './dialogue.js';
+import {narrate} from './dialogue.js';
 import {scripts} from './willowbrook-dialogue.js';
 
 const chairTile={x:9,y:1};
@@ -61,23 +61,6 @@ export function redesignedVillage(map) {
   });
   return {...map,tiles,art,name:'Willowbrook Village',redesignVillage:true};
 }
-
-export const buckPracticeId='buck_practice';
-export const buckPracticeOpponent={
-  name:'Buck',level:1,stats:{hp:46,mp:0,atk:17,def:12,spd:8},xp:0,ai:{attack:100},
-  description:'Lyra’s swordsmanship instructor. He’s helping the party practice before they leave Willowbrook.',
-};
-
-export const buckPracticeDialogue={
-  invitation:speak('buck','Want a quick practice round before you go? Halo can join us, too.','friendly_amused'),
-  lesson:[
-    speak('buck','Choose a command for each of you, then start the round. Try Attack, use an Ability, or Defend to brace for a hit.','focused_determined'),
-    speak('buck','Your health and magic will be just as they were when we finish. Choose End Practice whenever you’re ready.','friendly_amused'),
-  ],
-  victory:speak('buck','Nicely done, both of you. Keep looking out for each other like that.','proud_approving'),
-  defeat:speak('buck','Let’s call it there. Every round teaches us something. You’ll do fine out there.','friendly_amused'),
-  stopped:speak('buck','Good practice, you two. Knowing when to stop is part of the lesson.','proud_approving'),
-};
 
 export const unseatedFarewell=[
   narrate('Whiskerpaw looks warmly at Lyra and Halo.'),

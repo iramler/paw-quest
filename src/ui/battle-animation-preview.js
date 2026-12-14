@@ -1,3 +1,4 @@
+import {laterSwordSkills} from '../data/buck-sparring.js';
 import {heal} from '../engine/calculations.js';
 import {previewBattle,presets} from './battle-preview-model.js';
 import {animationClock,createChoreographedPlayback} from './battle-animation.js';
@@ -5,16 +6,20 @@ import {animationClock,createChoreographedPlayback} from './battle-animation.js'
 // These fixtures follow canonical targeting and restorative percentages for
 // visual review. They never enter a playable encounter or award progression.
 const move=(id,label,kind,level,mp,amount)=>({id,label,kind,level,mp,amount});
+const swordPreview=(id,label)=>{
+  const {target,level,mp}=laterSwordSkills[id];
+  return move(id,label,target,level,mp);
+};
 export const previewMoves={
   lyra:[
     move('attack','Attack','enemy',0,0),
     move('sweeping_slash','Sweeping Slash','enemies',1,3),
     move('lyra_heal','Heal','ally',3,3,.4),
     move('power_slash','Power Slash','enemy',5,4),
-    move('whirlwind','Whirlwind','enemies',10,6),
+    swordPreview('whirlwind','Whirlwind'),
     move('greater_heal','Greater Heal','ally',14,6,.8),
     move('healing_wave','Healing Wave','allies',20,10,.3),
-    move('blade_storm','Blade Storm','enemies',25,12),
+    swordPreview('blade_storm','Blade Storm'),
   ],
   halo:[
     move('attack','Attack','enemy',0,0),

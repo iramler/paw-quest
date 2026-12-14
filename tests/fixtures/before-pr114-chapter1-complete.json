@@ -1,0 +1,125 @@
+{
+  "format": "paw-quest",
+  "version": 1,
+  "edition": "woodland-redesign",
+  "game": {
+    "mapId": "village",
+    "facing": "left",
+    "followers": [
+      {
+        "id": "halo",
+        "x": 25,
+        "y": 22
+      },
+      {
+        "id": "angel",
+        "x": 25,
+        "y": 22
+      }
+    ],
+    "steps": 0,
+    "x": 25,
+    "y": 22,
+    "edition": "woodland-redesign",
+    "woodland": {
+      "flags": [
+        "rangers"
+      ],
+      "harvested": []
+    },
+    "checkpoint": {
+      "mapId": "home",
+      "x": 3,
+      "y": 3
+    },
+    "difficulty": "normal",
+    "quest": "ready",
+    "party": [
+      {
+        "id": "lyra",
+        "definition": "lyra",
+        "name": "Lyra",
+        "level": 6,
+        "xp": 1500,
+        "bonuses": {
+          "hp": 5
+        },
+        "stats": {
+          "hp": 120,
+          "mp": 28,
+          "atk": 61,
+          "def": 54,
+          "spd": 33
+        },
+        "hp": 120,
+        "mp": 28
+      },
+      {
+        "id": "halo",
+        "definition": "halo",
+        "name": "Halo",
+        "level": 6,
+        "xp": 1500,
+        "bonuses": {},
+        "stats": {
+          "hp": 100,
+          "mp": 38,
+          "atk": 40,
+          "def": 40,
+          "spd": 37
+        },
+        "hp": 100,
+        "mp": 38
+      },
+      {
+        "id": "angel",
+        "definition": "angel",
+        "name": "Angel",
+        "level": 6,
+        "xp": 1500,
+        "stats": {
+          "hp": 50,
+          "mp": 19,
+          "atk": 20,
+          "def": 20,
+          "spd": 19
+        },
+        "bonuses": {},
+        "hp": 50,
+        "mp": 19
+      }
+    ],
+    "treasures": [
+      "heartstone"
+    ],
+    "scriptedDefeats": [],
+    "bestiary": [],
+    "springs": {},
+    "encounter": {
+      "zone": null,
+      "steps": 0,
+      "threshold": null
+    },
+    "chapter": 1,
+    "playtime": {
+      "totalMs": 0,
+      "completedChapters": {
+        "1": 0
+      }
+    },
+    "opening": {
+      "wakeSeen": true,
+      "titleSeen": true,
+      "dinner": 0,
+      "tutorial": "declined",
+      "buckCleared": true,
+      "heartstone": true
+    },
+    "radiantUnlocked": true,
+    "finale": "complete",
+    "temporaryCompanions": [
+      "angel"
+    ],
+    "chapterTitle": false
+  }
+}
