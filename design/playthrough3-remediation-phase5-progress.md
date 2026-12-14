@@ -47,3 +47,9 @@ Use Clean Illustrated RPG proportions and subdued painted texture. Compose the a
 - All 345 automated tests passed. Five Phase 5 tests cover art anchors, state round-trips, safe approach and render behavior.
 - Chromium verified browser interactions, both spring recovery and reload flows, the foothill ramp, cave entry and return, pre- and post-purification presentation, old saves, Level 7 Angel escort, a suspended encounter and the legacy game.
 - Published the [report](playthrough3-remediation-phase5-report.md), [testing-log entries](playthrough3-testing-log.md#phase-5-environmental-artwork) and [evidence](playthrough3-phase5-evidence/README.md). The report records physical hardware and live playthrough checks and suggests Phase 6 ledge anchors.
+
+## Final shrine correction
+
+- Recolored the original shrine illustration for the purified state using a source-registered palette grade. Verified identical dimensions and transparency. Both states use the same render anchor and contact shadow.
+- Rechecked inspections, the loss of the environmental purple wash, and the stable purified art with motion enabled and after loading the existing Level 7 Angel save. Updated the [comparison](playthrough3-phase5-evidence/shrine-alcove.jpg).
+- All 345 tests passed. The existing Phase 5 asset test now includes the purified WebP and checks matching shrine dimensions.

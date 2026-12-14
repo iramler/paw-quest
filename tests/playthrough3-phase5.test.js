@@ -85,19 +85,25 @@ test('cave lighting draws only pools near the exploration camera',()=>{
   assert.deepEqual([pools(entry),pools(alcove),pools(chamber)],[0,2,1]);
 });
 
-test('the eighteen environmental assets are optimized local WebP files',()=>{
+test('the nineteen environmental assets are optimized local WebP files',()=>{
   const assets=[
     'sun-warmed-rock','damaged-grove','hollow-spring','hollow-spring-dry',
     'gaunt-cave-entrance','foothills-bedrock-a','foothills-bedrock-b','foothills-cliff',
-    'strange-shrine','gaunt-ledge','cave-stone-shelf','cave-supplies','gathering-station',
+    'strange-shrine','strange-shrine-purified','gaunt-ledge','cave-stone-shelf','cave-supplies','gathering-station',
     'workshop-bench','workshop-timber','workshop-tool-rack','workshop-frame','deep-woodland-root',
   ];
   let size=0;
+  const shrineSize=new Map();
   for(const name of assets){
     const bytes=readFileSync(new URL(`../assets/mode-d/chapter1/${name}.webp`,import.meta.url));
     assert.equal(bytes.toString('ascii',0,4),'RIFF',name);
     assert.equal(bytes.toString('ascii',8,12),'WEBP',name);
+    if(name.startsWith('strange-shrine')){
+      assert.equal(bytes.toString('ascii',12,16),'VP8X',name);
+      shrineSize.set(name,[bytes.readUIntLE(24,3)+1,bytes.readUIntLE(27,3)+1]);
+    }
     size+=bytes.length;
   }
+  assert.deepEqual(shrineSize.get('strange-shrine-purified'),shrineSize.get('strange-shrine'));
   assert.ok(size<550*1024,`environmental art totals ${size} bytes`);
 });

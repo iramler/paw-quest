@@ -119,7 +119,7 @@ The [Phase 5 report](playthrough3-remediation-phase5-report.md) documents the ap
 | PT3-119 | Added exposed rock, gravel, irregular grass transitions and natural cliff faces to the Foothills. | Walk the full route and listen to the existing regional transition. |
 | PT3-121 | Confirmed the ambiguous feature was the Scenic Overlook. Its new rock edge overlooks a layered canopy. | Check that it reads clearly from the approach. |
 | PT3-122 | Replaced the cave portal with a layered natural opening at the existing transition. | Review the entrance and sign together on phone hardware. |
-| PT3-128, PT3-129, PT3-160, PT3-161 | Illustrated the corrupted Strange Shrine and added nearby floor and rock lighting. Purification restores the existing subdued appearance. | Judge the glow before and after purification on the creator’s display. |
+| PT3-128, PT3-129, PT3-160, PT3-161 | Illustrated the corrupted Strange Shrine and added nearby floor and rock lighting. After the final art correction, purification retains the illustrated shrine with neutral stone, a pale blue crystal and no environmental corruption lighting. | Judge the glow before and after purification on the creator’s display. |
 | PT3-134, PT3-135 | Added a natural ledge and localized corruption atmosphere to the chamber. | Check contrast on the creator’s display and use the report’s proposed anchors for Phase 6. |
 
 The playthrough remains partial. Phase 6 choreography and Angel’s battle and rescue presentation remain deferred. The separate character, input and combat projects listed under Phase 4 remain outside this artwork pass.
