@@ -7,7 +7,7 @@
 | --- | --- |
 | Repository audit and asset validation | Complete |
 | Approved dialogue, overworld, battle and interface files | Complete |
-| Angel narrative integration | Pending |
+| Angel narrative integration | Complete |
 | Automated and browser regression checks | Pending |
 | Report and pull request | Pending |
 
@@ -15,6 +15,10 @@ All 206 entries in the attached `flying_wibbles_assets.zip` passed size, SHA-256
 
 The live portraits and standard sheets retain their existing paths, so older saves, neutral portrait fallback and the shared combat and field renderers resolve the new artwork. Small transparent menu/HUD icons use the approved down-facing first frame cropped to its central 64×64 region. Angel has independent metadata for both sheets. The asset directories contain the original processed atlases and portraits, with no source masters, previews or booklet art. The third attack frame is already left-facing, matching the party’s position on the right.
 
+## Runtime integration
+
+Angel’s Chapter 1 presentation follows the battle’s resolved MP and HP, the existing Forced Healing action window, and the existing field cues for Heal and recovery. Exhaustion holds through purification and the Heal effect. The field resumes with the identical recovery opening frame, then uses the restored loop through the naming and celebration. Classic Willowbrook retains its original rescue flow and uses the new captivity and exhaustion art until recruitment.
+
 ## Resume
 
-Check out this branch, then bind the Angel narrative atlas to the existing Phase 6 cue and battle snapshot readers. Keep the version-1 save schema and existing Heal timing. For visual verification, use the [Phase 6 test saves](playthrough3-phase6-evidence/test-saves/README.md) and the game’s production Chapter 1 entry point.
+Check out the branch above. The targeted presentation tests pass locally. Finish the full suite and production-browser checks, capture live evidence, and publish the implementation report. Review with the [Phase 6 test saves](playthrough3-phase6-evidence/test-saves/README.md).
