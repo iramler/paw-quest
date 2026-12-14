@@ -1067,7 +1067,7 @@ function finishInteraction(before,next,selection) {
   state=next;
   if(edition&&!before.treasures.includes('spiritstone')&&state.treasures.includes('spiritstone')){
     fieldCelebration.celebrateLevel();
-    save('auto',state,{quiet:true});
+    save('auto',{...state,dialogue:null},{quiet:true});
   }
   if(before.dialogue?.next==='recovery-checkpoint'&&state.dialogue?.next==='recovery-finished'){
     enterGame(state);

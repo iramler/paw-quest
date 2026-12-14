@@ -155,7 +155,7 @@ export default {
       "#####ggggxxxgggxxxxggg######",
       "####ggggxgggggggggggggg#####",
       "#ggxgggggggggggggggxxgg#####",
-      "#ppppppxppppppggggggxgg#####",
+      "#pppppppppppppggggggxgg#####",
       "pppppppppppppppxgggggggg####",
       "#ppppppppppppppgggggggg#####",
       "#gggggxxxxggpppggxxxggg#####",
@@ -184,7 +184,7 @@ export default {
       {"id": "CR1", "name": "Supply crate", "kind": "crate", "tiles": [[8, 9]], "approach": null},
       {"id": "CR2", "name": "Supply crate", "kind": "crate", "tiles": [[18, 8]], "approach": null},
       {"id": "CR3", "name": "Supply crate", "kind": "crate", "tiles": [[9, 16]], "approach": null},
-      {"id": "ROB", "name": "Robert", "kind": "npc", "tiles": [[7, 11]], "approach": [7, 12], "sprite": "goat", "required": true},
+      {"id": "ROB", "name": "Robert", "kind": "npc", "tiles": [[7, 10]], "approach": [7, 11], "sprite": "goat", "required": true},
       {"id": "HEN", "name": "Henry", "kind": "npc", "tiles": [[20, 11]], "approach": [20, 12], "sprite": "buck"},
       {"id": "GEO", "name": "George", "kind": "npc", "tiles": [[9, 14]], "approach": [10, 14], "sprite": "beaver-a"},
       {"id": "MAR", "name": "Martha", "kind": "npc", "tiles": [[16, 15]], "approach": [15, 15], "sprite": "chipmunk"}

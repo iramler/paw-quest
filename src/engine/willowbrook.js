@@ -596,6 +596,18 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
       .find(([x,y])=>walkable(map,x,y)&&!map.doors.some(door=>door.x===x&&door.y===y));
     if(available)s={...s,x:available[0],y:available[1]};
   }
+  // These sign bases and Robert's new position were formerly walkable.
+  if(redesigned&&s&&maps[s.mapId]?.redesign){
+    const map=mapForState(s);
+    const occupiedByUpdatedProp=map.scenery.some(point=>point.kind==='sign'&&point.x===s.x&&point.y===s.y)||
+      map.npcs.some(point=>point.id==='robert'&&point.x===s.x&&point.y===s.y);
+    if(occupiedByUpdatedProp&&!validPosition(map,s.x,s.y,s.scriptedDefeats)){
+      const neighbor=Object.values(directions).map(([dx,dy])=>({x:s.x+dx,y:s.y+dy}))
+        .find(({x,y})=>sameElevation(map,s.x,s.y,x,y)&&validPosition(map,x,y,s.scriptedDefeats)&&
+          !map.doors.some(door=>door.x===x&&door.y===y));
+      if(neighbor)s={...s,...neighbor};
+    }
+  }
   // The old west-bank bypass and the bank at the other end of the trunk
   // used to allow standing on either side of the blocked trail.
   if(redesigned&&s?.mapId===brooksideId&&s.y===22&&[11,12,13,14,20,21].includes(s.x)){

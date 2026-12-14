@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {scripts} from '../src/data/willowbrook-dialogue.js';
-import {dataForEdition} from '../src/data/game-editions.js';
+import {dataForEdition,mapsForEdition} from '../src/data/game-editions.js';
 import {beetleGuard,boarGuard,woodlandEdition} from '../src/data/woodland-phase1.js';
-import {canCancelDialogue,cancelVillageDialogue,dialogueChoices,findTarget,interactVillage,mapForState,parseSave,serializeSave} from '../src/engine/willowbrook.js';
+import {canCancelDialogue,cancelVillageDialogue,dialogueChoices,findTarget,interactVillage,mapForState,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
 import {directions,walkable} from '../src/engine/exploration.js';
 import {attemptFlee,canFlee,fleeChance,startPartyBattle} from '../src/engine/party-battle.js';
 import {beginEncounter,finishEncounter} from '../src/engine/woodland.js';
@@ -173,7 +173,7 @@ test('berries report full, partial and zero recovery without healing KO or cappe
   }
 });
 
-test('new Entrance signs are reachable, nonblocking and match the doors they point toward',()=>{
+test('Entrance sign bases are solid, reachable and match the doors they point toward',()=>{
   const entrance=woodlandPlaytestFixture(data,'entrance'), map=mapForState(entrance);
   const signs=map.scenery.filter(point=>point.kind==='sign');
   assert.equal(signs.length,4);
@@ -187,7 +187,7 @@ test('new Entrance signs are reachable, nonblocking and match the doors they poi
     const sign=signs.find(point=>point.id===id), door=map.doors.find(point=>point.id===doorId);
     const [dx,dy]=directions[direction];
     assert.ok((door.x-sign.x)*dx+(door.y-sign.y)*dy>0);
-    assert.ok(walkable(map,sign.x,sign.y));
+    assert.ok(!walkable(map,sign.x,sign.y));
     const stance=face(entrance,sign);
     assert.ok(walkable(map,stance.x,stance.y));
     assert.equal(findTarget(stance).id,id);
@@ -227,4 +227,55 @@ test('both sides dispatch critical feedback through the speed-scaled effects mix
     sound.cue({event:'critical',time:200,end:1000},2);
   }
   assert.deepEqual(cues,Array(2).fill([{event:'critical',time:200,end:1000},{channel:'action',seconds:.4}]));
+});
+
+test('Chapter 1 sign bases block movement and every sign remains readable',()=>{
+  const initial=woodlandPlaytestFixture(data,'entrance');
+  let audited=0;
+  for(const [mapId,map] of Object.entries(mapsForEdition(edition))){
+    const signs=[...map.npcs,...map.scenery??[]].filter(point=>point.kind==='sign'||point.id==='sign');
+    for(const sign of signs){
+      const [x,y]=sign.interactionTile??[sign.x,sign.y-1];
+      const facing=Object.keys(directions).find(key=>directions[key][0]===sign.x-x&&directions[key][1]===sign.y-y);
+      const stance=at(initial,mapId,x,y,facing);
+      assert.ok(walkable(map,x,y),sign.id);
+      assert.equal(findTarget(stance)?.id,sign.id);
+      assert.ok(act(stance).dialogue,sign.id);
+      assert.equal(walkVillage(stance,facing).steps,stance.steps,sign.id);
+      if(sign.decorative){
+        const saved=reload({...stance,x:sign.x,y:sign.y});
+        assert.ok(walkable(map,saved.x,saved.y),sign.id);
+        assert.equal(Math.abs(saved.x-sign.x)+Math.abs(saved.y-sign.y),1,sign.id);
+      }
+      audited++;
+    }
+  }
+  assert.equal(audited,11);
+});
+
+test('both cottage doors round trip and Whiskerpaw’s desk is usable from the open perimeter',()=>{
+  const base=woodlandPlaytestFixture(data,'entrance');
+  for(const x of [20,37]){
+    const inside=walkVillage(at(base,'village',x,8,'up'),'up');
+    assert.equal(inside.mapId,x===20?'home':'elder');
+    const outside=walkVillage(inside,'down');
+    assert.deepEqual([outside.mapId,outside.x,outside.y],['village',x,8]);
+  }
+  for(const [x,y,direction] of [[1,3,'down'],[2,3,'down'],[3,3,'down'],[1,5,'up'],[2,5,'up'],[3,5,'up'],[4,4,'left']]){
+    const stance=at(base,'elder',x,y,direction);
+    assert.equal(findTarget(stance)?.id,'desk');
+    assert.equal(act(stance).dialogue.next,'regional-map');
+    assert.equal(walkVillage(stance,direction).steps,stance.steps);
+  }
+});
+
+test('Robert stands beside the continuous trail and old saves on his new tile remain loadable',()=>{
+  const base=woodlandPlaytestFixture(data,'entrance');
+  const approach=at(base,'ranger_encampment',7,11,'up');
+  const map=mapForState(approach);
+  assert.equal(map.terrain[11].slice(1,14),'ppppppppppppp');
+  assert.equal(findTarget(approach)?.id,'robert');
+  assert.equal(act(approach).dialogue.lines[0][0],'robert');
+  const restored=reload({...approach,y:10});
+  assert.ok(walkable(map,restored.x,restored.y));
 });

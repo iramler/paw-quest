@@ -143,7 +143,7 @@ test('detailed geography connects both routes and leaves only the optional clear
   assert.equal(entrance.tiles.length,34);
   assert.ok(entrance.tiles.every(row=>row.length===48));
   const west=reach(entrance,[0,17]);
-  assert.equal(west.count,725);
+  assert.equal(west.count,721);
   const safe=entrance.terrain.flatMap((row,y)=>Array.from(row).filter((_,x)=>entrance.safe(x,y)));
   assert.equal(safe.length,101);
   assert.equal(entrance.terrain.flatMap((row,y)=>Array.from(row).filter((c,x)=>c==='='&&!entrance.safe(x,y))).length,0);
@@ -242,7 +242,7 @@ test('the encampment matches the approved bounds, footprints and reachable appro
   assert.equal(walkableCount.length,232);
   assert.deepEqual(boundary,[[0,11],[0,12],[0,13],[12,23],[13,23],[14,23]]);
   const approaches={
-    robert:[7,11,7,12,'goat'],henry:[20,11,20,12,'buck'],
+    robert:[7,10,7,11,'goat'],henry:[20,11,20,12,'buck'],
     george:[9,14,10,14,'beaver-a'],martha:[16,15,15,15,'chipmunk'],
     campfire:[15,12,14,12,undefined],'camp-map-table':[19,10,19,11,undefined],
     'camp-sign':[3,10,3,11,undefined],
@@ -383,11 +383,11 @@ test('George and Martha stay in camp and their optional dialogue grants no progr
   }
 });
 
-test('berries award one capped HP per living member, support full HP, and persist through saves and doors',()=>{
+test('berries award up to five HP per living member, support full HP, and persist through saves and doors',()=>{
   const state=face(ready(),'B01');
   const injured={...state,party:state.party.map((hero,i)=>({...hero,hp:i===0?hero.hp-3:0,mp:hero.mp-1}))};
   const reward=advance(injured);
-  assert.equal(reward.party[0].hp,injured.party[0].hp+1);
+  assert.equal(reward.party[0].hp,injured.party[0].stats.hp);
   assert.equal(reward.party[1].hp,0);
   assert.deepEqual(reward.party.map(hero=>hero.mp),injured.party.map(hero=>hero.mp));
   assert.equal(reward.encounter,injured.encounter);

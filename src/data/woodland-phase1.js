@@ -112,7 +112,7 @@ function makeMap(id,layout) {
   const tileTypes={o:'g',g:'g',p:'.','=':'.',s:'.',X:'g','~':'~'};
   if(id===deepWoodlandId||id===rockyFoothillsId)tileTypes.x='g';
   const tree=points.find(point=>point.id===fallenTree);
-  const solid=new Set(points.filter(point=>['damaged-trees','overlook','tree'].includes(point.kind))
+  const solid=new Set(points.filter(point=>['damaged-trees','overlook','tree','sign'].includes(point.kind))
     .flatMap(point=>(point.footprint??[[point.x,point.y]]).map(([x,y])=>xyKey(x,y))));
   const tiles=terrain.map((row,y)=>Array.from(row,(tile,x)=>
     solid.has(xyKey(x,y))?'#':tileTypes[tile]??'#').join(''));

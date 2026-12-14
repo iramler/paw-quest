@@ -9,7 +9,7 @@
 - [x] Create the branch and record the starting state.
 - [x] Recover PT3-001 through PT3-075 and document gaps in the partial playthrough log.
 - [x] Restore accessibility defaults and verify settings persistence (PT3-002).
-- [ ] Audit cottage entrances, desk interaction, sign collision, and Ranger NPC placement (PT3-012, 015, 026, 051, 074).
+- [x] Audit cottage entrances, desk interaction, sign collision, and Ranger NPC placement (PT3-012, 015, 026, 051, 074).
 - [x] Use approved celebratory cues for recruitment and Spiritstones (PT3-019, 039, 064).
 - [x] Update berry recovery and Grayson's dialogue (PT3-034, 035).
 - [ ] Simulate Buck practice and critical hits and document recommendations (PT3-023, 033).
@@ -41,3 +41,11 @@ The branch starts at the remotely verified main commit. The remote initial check
 - Halo recruitment and successful Spiritstone acquisition use the existing Rising Paws fanfare. Spiritstone progress autosaves at the award. Other reward effects use their existing cues.
 - Recent Battle Log has a focusable scroll region. Bestiary hides remaining unlock counts while retaining the existing party statistics threshold.
 - Focused playtest Phase 1 unit tests passed. Browser verification remains pending.
+
+### Village and woodland interactions
+
+- PT3-012 and PT3-015. Shifted only the Whiskerpaw approach paint, retained all cottage art, and confirmed both playable doors return to their original approach tiles. The other two cottages are scenery. Expanded the desk interaction to all seven open orthogonal stances around the existing three-tile desk base.
+- PT3-026 and PT3-051. Audited the village Trail sign, Woodland Entrance crossroads and four trail signs (including the Brookside Trail sign), Ranger directional sign, both Gathering Grounds crossroads signs, and both Rocky Foothills signs. Four decorative sign bases gained collision. The other seven were already solid. The Brookside Trail sign is on the Woodland Entrance approach.
+- PT3-074. Verified the NPC is Robert. Moved him from (7,11) to (7,10) and repainted his former tile to continue the trail. The four formerly walkable sign bases and Robert’s tile can redirect an older save to a neighboring free tile.
+- All 302 existing tests passed after updating expected recovery and sign coverage. Three additional tests now cover all sign bases and interaction, cottage doors and desk perimeter, and Robert’s placement and save migration.
+- Corrected the award-time Spiritstone autosave to pass a saveable snapshot with the dialogue cleared.

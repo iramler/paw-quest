@@ -189,7 +189,7 @@ test('all four new berries persist independently without changing the original f
       assert.ok(state.woodland.harvested.includes(berry));
       assert.deepEqual(state.party.map(actor=>actor.mp),[0,0]);
       assert.equal(state.party[1].hp,0);
-      assert.equal(state.party[0].hp,approach.party[0].hp+1);
+      assert.equal(state.party[0].hp,Math.min(approach.party[0].stats.hp,approach.party[0].hp+5));
       assert.match(text(interact(state)),/already been picked/);
     }
   }
