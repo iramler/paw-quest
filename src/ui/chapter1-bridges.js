@@ -12,7 +12,6 @@ export const chapter1Bridges={
   ],
   gathering_grounds:[
     {id:'gathering-north',from:[25.99,7.00],to:[29.13,10.14],width:3.38},
-    {id:'gathering-west',from:[5.02,21.02],to:[12.25,15.70],width:1.88},
     {id:'gathering-east',from:[13.64,14.76],to:[18.00,17.82],width:1.90},
   ],
   beaver_workshop:[

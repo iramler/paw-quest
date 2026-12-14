@@ -33,7 +33,7 @@ test('continuous deck art covers every Chapter 1 bridge square once',()=>{
   }
   assert.deepEqual(mapIds.sort(),Object.keys(chapter1Bridges).sort());
   const bridges=Object.values(chapter1Bridges).flat();
-  assert.equal(bridges.length,9);
+  assert.equal(bridges.length,8);
   assert.deepEqual(bridges.filter(bridge=>bridge.unfinished).map(bridge=>bridge.id),['workshop']);
 });
 

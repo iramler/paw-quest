@@ -372,7 +372,7 @@ export function interactWoodland(state,target,map) {
       else if(healed.length)recovery=names.format(healed.map(hero=>hero.name+' recovers '+hero.hp+' HP'))+'.';
       return show(updated,[narrate('The party shares the berries. '+recovery)],{next:'woodland-berry'});
     }
-    case 'sign': return show(state,[say('',target.directions.join('\n'))],{dismissible:true});
+    case 'sign': return show(state,[say('',target.narration??target.directions.join('\n'))],{dismissible:true});
     case 'oak':
     case 'rock':
     case 'scene': {

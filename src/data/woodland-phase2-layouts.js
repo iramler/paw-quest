@@ -1,4 +1,7 @@
 // Approved detailed layouts from design/woodland-regional-redesign at f481d70.
+// Version 1 saves may still place Lyra on one of these former deck tiles.
+export const removedGatheringBridgeTiles=[[10, 16], [11, 16], [8, 17], [9, 17], [7, 18], [8, 18], [6, 19], [7, 19], [5, 20], [6, 20]];
+
 export default {
   gathering_grounds:{
     zone:{"id": "4", "name": "Gathering Grounds", "x": 48, "y": 24, "width": 40, "height": 38, "encounters": true, "tier": "central"},
@@ -11,19 +14,19 @@ export default {
       "#gg########ggpgg####gggg##ggggg~~~~~~~~#",
       "sssss######ggpgg###gggggg#gg~~~~~~~~~~~#",
       "#gggssgg###ggpgg###gggggpp===~~~~~~#####",
-      "#ggggsssssssxpppppppppppp~====~~gg######",
-      "##ggggggggggsggggggggggg~~~==xggggg#####",
+      "#ggggsssssssppppppppppppp~====~~gg######",
+      "##gggggggggxspgggggggggg~~~==xggggg#####",
       "#####gggggggsggg##gggg#~~~~ggpgggggg####",
       "#######gggggsgggg#gg##~~~~gggpgggxxx####",
       "#########gggsggggg##~~~~~ggggpgggxxxggg#",
       "#########gggsgggg##~~~~~#ggggpssssssssss",
       "#########gggssssg~~~~~~##ggggpggggggggg#",
       "########gggggg==~~~~~~####gggpgggggg####",
-      "#######ggg==~~~==~~~~######ggpgg##gg####",
-      "#~~~##~~==~~~~~~==sg#######ggpggggg#####",
-      "#~~~~~~==~~~~~~gggsgg######ggpggggg#####",
-      "#~~~~~==~~~####gggsgg####ggggpggggg#####",
-      "#gg~~==ggg#####gggsg##ggggppppgggg######",
+      "#######ggg~~~~~==~~~~######ggpgg##gg####",
+      "#~~~##~~~~~~~~~~==sg#######ggpggggg#####",
+      "#~~~~~~~~~~~~~~gggsgg######ggpggggg#####",
+      "#~~~~~~~~~~####gggsgg####ggggpggggg#####",
+      "#gg~~~~ggg#####gggsg##ggggppppgggg######",
       "#gggggggggg####gggsgggggggpggggggg######",
       "#gggxggggg####ggggsgggggggpggggggg######",
       "#ggggggggg####ggggsgggggggpggggggg######",
@@ -37,8 +40,8 @@ export default {
       "#ggggggggggsggg#######ggggpgggggggggg###",
       "#ggggggggggsg#########ggggpggggggggg####",
       "##########gsg##########gggpggggggggg####",
-      "##########gsg##########gggpggggggg######",
-      "##########gsg##########gggpgggg#########",
+      "##########xsg##########gggpggggggg######",
+      "##########gsx##########gggpgggg#########",
       "##########gsg###########ggpgg###########",
       "###########s##############p#############",
     ],
@@ -53,9 +56,11 @@ export default {
     objects:[
       {"id": "B08", "name": "Berry bush", "kind": "berry", "tiles": [[4, 22]], "approach": [5, 22]},
       {"id": "B09", "name": "Berry bush", "kind": "berry", "tiles": [[29, 9]], "approach": [30, 9]},
+      {"id": "hollow-approach-berries-west", "kind": "berry", "tiles": [[10, 34]], "approach": [11, 34]},
+      {"id": "hollow-approach-berries-east", "kind": "berry", "tiles": [[12, 35]], "approach": [11, 35]},
       {"id": "B10", "name": "Berry bush", "kind": "berry", "tiles": [[30, 30]], "approach": [29, 30]},
       {"id": "C1", "name": "Abandoned gathering station", "kind": "station", "tiles": [[33, 11], [34, 11], [35, 11], [33, 12], [34, 12], [35, 12]], "approach": [34, 13], "components": ["workbench", "bench", "two wicker baskets (one overturned)", "herb bundles"]},
-      {"id": "S1", "name": "Northern crossroads sign", "kind": "sign", "tiles": [[12, 8]], "approach": [13, 8], "directions": ["North — Ranger Encampment", "West — Woodland Entrance", "East — Beaver Workshop", "South — Deep Woodland"]},
+      {"id": "S1", "name": "Northern crossroads sign", "kind": "sign", "tiles": [[11, 9]], "approach": [12, 9], "directions": ["North — Ranger Encampment", "West — Woodland Entrance", "East — Beaver Workshop", "South — Deep Woodland"]},
       {"id": "S2", "name": "Southern crossroads sign", "kind": "sign", "tiles": [[27, 27]], "approach": [26, 27], "directions": ["North — Ranger Encampment", "Northeast — Beaver Workshop", "West — Brookside Trail", "South — Deep Woodland"]},
     ],
     gathering_clearings:[
