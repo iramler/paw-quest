@@ -7,11 +7,11 @@
 ## Checklist
 
 - [x] Create the branch and record the starting state.
-- [ ] Recover PT3-001 through PT3-075 and document gaps in the partial playthrough log.
-- [ ] Restore accessibility defaults and verify settings persistence (PT3-002).
+- [x] Recover PT3-001 through PT3-075 and document gaps in the partial playthrough log.
+- [x] Restore accessibility defaults and verify settings persistence (PT3-002).
 - [ ] Audit cottage entrances, desk interaction, sign collision, and Ranger NPC placement (PT3-012, 015, 026, 051, 074).
-- [ ] Use approved celebratory cues for recruitment and Spiritstones (PT3-019, 039, 064).
-- [ ] Update berry recovery and Grayson's dialogue (PT3-034, 035).
+- [x] Use approved celebratory cues for recruitment and Spiritstones (PT3-019, 039, 064).
+- [x] Update berry recovery and Grayson's dialogue (PT3-034, 035).
 - [ ] Simulate Buck practice and critical hits and document recommendations (PT3-023, 033).
 - [ ] Improve Ancient Oak and fallen-tree cutscenes and verify completed puzzle persistence (PT3-031, 055–058).
 - [ ] Measure and refine basic attack pacing (PT3-065).
@@ -31,4 +31,13 @@
 
 ## Milestones
 
-The branch starts at the remotely verified main commit. Transcript recovery and implementation are pending. No gameplay changes are included in this checkpoint.
+The branch starts at the remotely verified main commit. The remote initial checkpoint is c78c29a.
+
+### Playtest log, settings, recovery and audio
+
+- Recovered all 75 numbered summaries and recorded provenance limits in the testing log.
+- Added Restore Defaults for the Chapter 1 accessibility controls. It also restores the walk/run preference in that group. Audio, battle, and encounter settings are separate.
+- Berries restore up to 5 HP to each living party member. The notification reports the actual gain. Grayson’s first conversation now includes Lyra’s acknowledgment.
+- Halo recruitment and successful Spiritstone acquisition use the existing Rising Paws fanfare. Spiritstone progress autosaves at the award. Other reward effects use their existing cues.
+- Recent Battle Log has a focusable scroll region. Bestiary hides remaining unlock counts while retaining the existing party statistics threshold.
+- Focused playtest Phase 1 unit tests passed. Browser verification remains pending.

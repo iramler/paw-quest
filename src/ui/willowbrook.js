@@ -50,6 +50,7 @@ import {recordTravel,releaseDeferredEncounter,beginEncounter,springCheckpoints} 
 import {chapter1Monsters} from '../data/chapter1-monsters.js';
 import {approvedMonster,enemySprite,loadEnemySprite} from './enemy-art.js';
 import {specialDescription,titleCase} from './battle-session.js';
+import {createBattleResultsAudio} from './battle-results-audio.js';
 import {battleSpeed,battleSpeeds} from './battle-interface-view.js';
 import {createProductionBattle} from './production-battle.js';
 import {decodeBattleContinuation,encodeBattleContinuation} from '../engine/battle-continuation.js';
@@ -129,6 +130,7 @@ const audio=createAudioManager({tracks:{...musicTracks,...encounterMusicTracks,.
   inform('Tap, click, or press a key to enable music.');
 }});
 const openingAudio=createOpeningAudio(audio);
+const fieldCelebration=createBattleResultsAudio(audio);
 const synth=createBattleSynth(audio);
 const battleSounds=createBattleSound(synth);
 function syncLocation() {
@@ -229,6 +231,7 @@ function show(mode) {
   });
 }
 function loadGame(nextState) {
+  fieldCelebration.stop();
   playtime.load(nextState.playtime);
   enterGame(nextState);
 }
@@ -339,6 +342,7 @@ function title({focusEnding=false}={}) {
   comparisonVisit=false;
   syncMusic();
   openingAudio.stop();
+  fieldCelebration.stop();
   show('title');
   byId('location').textContent='Chapter 1';
   const h=document.createElement('h1');
@@ -529,7 +533,8 @@ function submenu(entry) {
       if(description)line(description);
       if(observed.length)line('Observed abilities · '+observed.map(titleCase).join(', '));
       if(stats)line(Object.entries(stats).map(([stat,value])=>stat.toUpperCase()+' '+value).join(' · ')+' · '+foe.xp+' XP');
-      else if(remaining!==null)line('Complete statistics after '+remaining+' more '+(remaining===1?'defeat.':'defeats.'));
+      else if(remaining!==null)line(edition?'Complete statistics undiscovered.':
+        'Complete statistics after '+remaining+' more '+(remaining===1?'defeat.':'defeats.'));
     }
   }
 }
@@ -760,9 +765,15 @@ function showJournal() {
 }
 
 function showRecentBattle(){
-  show('submenu');
+  show(edition?'recent-battle':'submenu');
   heading('Recent battle log',()=>submenu('Journal'));
-  renderHistory(panel.appendChild(document.createElement('section')),recentBattle);
+  const entries=panel.appendChild(document.createElement('section'));
+  if(edition){
+    entries.dataset.menuScroll='';
+    entries.tabIndex=0;
+    entries.setAttribute('aria-label','Battle log entries');
+  }
+  renderHistory(entries,recentBattle);
 }
 
 function playtestMenu(previewLevel){
@@ -871,7 +882,7 @@ function encounterPreviewControls(){
 function preferencesPanel(fromTitle=false) {
   show(fromTitle?'title-settings':'submenu');
   heading(fromTitle?'Accessibility':'Settings',fromTitle?title:backToMenu);
-  panel.append(accessibilityControls(settings,changePreferences,{includeMovement:true}),
+  panel.append(accessibilityControls(settings,changePreferences,{includeMovement:true,restoreDefaults:!!edition}),
     encounterSetting('enemyAnnouncements',settings,changePreferences),encounterSetting('encounterIntroduction',settings,changePreferences));
   if(!fromTitle) {
     const speed=document.createElement('fieldset');
@@ -953,8 +964,11 @@ function renderDialogue() {
   if(lastDialogue.woodlandScene)dialogueHold=Math.max(dialogueHold,woodlandSceneHold(effect,reducedMotion.matches));
   if (['halo-approach','purify-charge','purify-strike','angel-joins','cave-cry-check','cave-cry-forward'].includes(effect)&&!reducedMotion.matches) dialogueHold=390;
   if (['buck-step','recovery-dark','recovery-gold','recovery-wake'].includes(effect)&&!reducedMotion.matches)dialogueHold=390;
-  if(effect==='recruited'&&state.party.some(hero=>hero.id==='halo'))openingAudio.play('recruit');
-  if(upgrade?.phase==='award'&&upgrade.id!=='heartstone') {
+  if(effect==='recruited'&&state.party.some(hero=>hero.id==='halo')){
+    if(edition)fieldCelebration.celebrateLevel();
+    else openingAudio.play('recruit');
+  }
+  if(upgrade?.phase==='award'&&!['heartstone','spiritstone'].includes(upgrade.id)) {
     synth.stop('field');
     for(const cue of miracleImpact)synth.play(cue,{channel:'field'});
   }
@@ -1051,6 +1065,10 @@ function act(selection) {
 }
 function finishInteraction(before,next,selection) {
   state=next;
+  if(edition&&!before.treasures.includes('spiritstone')&&state.treasures.includes('spiritstone')){
+    fieldCelebration.celebrateLevel();
+    save('auto',state,{quiet:true});
+  }
   if(before.dialogue?.next==='recovery-checkpoint'&&state.dialogue?.next==='recovery-finished'){
     enterGame(state);
     return;
@@ -1165,6 +1183,12 @@ function padMenu(direction) {
     return;
   }
   if (index>=0&&adjustPadControl(current,direction)) return;
+  if(scene==='recent-battle'&&['up','down'].includes(direction)){
+    const entries=panel.querySelector('[data-menu-scroll]');
+    if(current!==entries)entries.focus({preventScroll:true});
+    entries.scrollBy(0,direction==='up'?-46:46);
+    return;
+  }
   if(current.dataset.menuScroll!==undefined&&['up','down'].includes(direction)&&current.scrollHeight>current.clientHeight){
     current.scrollBy(0,direction==='up'?-46:46);
     return;
@@ -1337,7 +1361,7 @@ function handleKey(event) {
   }
   if (event.target.matches('select,input') && !['Escape','Tab'].includes(k)) return;
   const mapConfirm=scene==='regional-map'&&k==='Enter';
-  if(edition&&(['party-detail','journal','regional-map','ending-replay'].includes(scene)||endingSession)&&(controls[k]||k==='z'||mapConfirm)){
+  if(edition&&(['party-detail','journal','regional-map','ending-replay','recent-battle'].includes(scene)||endingSession)&&(controls[k]||k==='z'||mapConfirm)){
     event.preventDefault();
     if(k!=='z'||!event.repeat)padMenu(controls[k]??'confirm');
     return;

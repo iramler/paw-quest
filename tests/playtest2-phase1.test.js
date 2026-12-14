@@ -142,6 +142,10 @@ test('Grayson gives the exact berry advice once, including on older saves',()=>{
       ['grayson','There are plenty of ripe berries growing along these trails, but with all these monsters around, hardly anyone has been out gathering them.'],
       ['grayson',"If you come across a berry bush and you're feeling hungry, help yourselves!"],
     ]);
+    if(!flags.includes('grayson-woodland')){
+      assert.deepEqual(first.dialogue.lines[advice+2],['lyra',"Thanks! We'll keep an eye out for them."]);
+      assert.match(first.dialogue.lines[advice+3][1],/another Flying Wibble/);
+    }
     const seen=reload(advance(first));
     assert.ok(seen.woodland.flags.includes('grayson-berries'));
     assert.doesNotMatch(text(act(seen)),/berry bush/);
@@ -154,9 +158,9 @@ test('berries report full, partial and zero recovery without healing KO or cappe
   const point=mapForState(entrance).npcs.find(npc=>npc.kind==='berry');
   const before=face(entrance,point);
   const expected=[
-    [[2,2],'Each party member recovers 1 HP.',[3,3]],
-    [[0,2],'Halo recovers 1 HP.',[0,3]],
-    [[2,before.party[1].stats.hp],'Lyra recovers 1 HP.',[3,before.party[1].stats.hp]],
+    [[2,2],'Each party member recovers 5 HP.',[7,7]],
+    [[0,2],'Halo recovers 5 HP.',[0,7]],
+    [[before.party[0].stats.hp-2,before.party[1].stats.hp],'Lyra recovers 2 HP.',[before.party[0].stats.hp,before.party[1].stats.hp]],
     [[before.party[0].stats.hp,0],'No HP is recovered.',[before.party[0].stats.hp,0]],
   ];
   for(const [hp,line,result] of expected){

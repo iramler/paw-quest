@@ -54,11 +54,13 @@ export function awardEnhancement(state,id,data) {
     hero.id===recipient?applyUpgrade(hero,data.characters[recipient],stat,tier,data.balance,{anyStat:true}):hero)};
 }
 
+const berryRecovery=5;
+
 export function harvestBerry(state,id) {
   if(!berryIds.has(id)||state.woodland.harvested.includes(id))return state;
   return {
     ...state,woodland:{...state.woodland,harvested:[...state.woodland.harvested,id]},
-    party:state.party.map(hero=>hero.hp>0&&hero.hp<hero.stats.hp?{...hero,hp:hero.hp+1}:hero),
+    party:state.party.map(hero=>hero.hp>0&&hero.hp<hero.stats.hp?{...hero,hp:Math.min(hero.stats.hp,hero.hp+berryRecovery)}:hero),
   };
 }
 
@@ -118,6 +120,7 @@ function grayson(state) {
   if(hasFlag(state,'grayson-berries'))return show(state,lines.graysonRepeat,{dismissible:true});
   if(hasFlag(state,'grayson-woodland'))return show(state,[...lines.graysonBerries,...lines.graysonRepeat],{flags:['grayson-berries']});
   return show(state,[...lines.graysonFirst.slice(0,8),...lines.graysonBerries,
+    say('lyra',"Thanks! We'll keep an eye out for them."),
     ...lines.graysonFirst.slice(8,10),lines.graysonFirst[hasFlag(state,'rangers')?11:10],
     lines.graysonFirst[12]],{flags:['grayson-woodland','grayson-berries']});
 }
@@ -335,11 +338,14 @@ export function interactWoodland(state,target,map) {
     case 'berry': {
       const updated=harvestBerry(state,target.id);
       if(updated===state)return show(state,[narrate('The berries have already been picked.')],{dismissible:true});
-      const healed=updated.party.filter((hero,i)=>hero.hp>state.party[i].hp);
-      const recovery=healed.length===updated.party.length?'Each party member recovers 1 HP.':
-        healed.length===0?'No HP is recovered.':
-        new Intl.ListFormat('en',{style:'long',type:'conjunction'}).format(healed.map(hero=>hero.name))+
-          (healed.length===1?' recovers 1 HP.':' each recover 1 HP.');
+      const gains=updated.party.map((hero,i)=>({name:hero.name,hp:hero.hp-state.party[i].hp}));
+      const healed=gains.filter(hero=>hero.hp>0);
+      const sameAmount=healed.every(hero=>hero.hp===healed[0].hp);
+      const names=new Intl.ListFormat('en',{style:'long',type:'conjunction'});
+      let recovery='No HP is recovered.';
+      if(healed.length===1)recovery=healed[0].name+' recovers '+healed[0].hp+' HP.';
+      else if(healed.length&&sameAmount)recovery='Each party member recovers '+healed[0].hp+' HP.';
+      else if(healed.length)recovery=names.format(healed.map(hero=>hero.name+' recovers '+hero.hp+' HP'))+'.';
       return show(updated,[narrate('The party shares the berries. '+recovery)],{next:'woodland-berry'});
     }
     case 'sign': return show(state,[say('',target.directions.join('\n'))],{dismissible:true});
