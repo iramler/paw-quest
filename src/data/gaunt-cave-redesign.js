@@ -3,7 +3,7 @@ import {caveLines} from './gaunt-cave-dialogue.js';
 import {caveSpring,caveZone,redesignedCaveId} from './gaunt-cave.js';
 import {rockyFoothillsId} from './woodland-phase1.js';
 import {narrate} from './dialogue.js';
-import {finaleScenes} from './chapter-finale.js';
+import {chamberConfrontation,chamberRetry} from './chapter-finale.js';
 
 export const caveAreaNames={
   E:'Entrance Cavern',I:'Inner Cavern',R:'Recovery Spring',S:'Shrine Alcove',
@@ -92,8 +92,8 @@ const events=[
     variant('cry',caveFlags.cry,before,cry,[stage('lyra',18,13),stage('halo',18,12)]),
   ]),
   event('cave-confrontation',cut(10),[
-    variant('confrontation',null,before,state=>finaleScenes[state.gauntAttempted?'retry':'confrontation'],
-      chamberStaging,{next:'gaunt-intro'}),
+    variant('confrontation',null,before,state=>state.gauntAttempted?chamberRetry:chamberConfrontation,
+      chamberStaging,{next:'gaunt-intro',stepMs:430}),
   ]),
 ];
 

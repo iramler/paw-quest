@@ -1,5 +1,8 @@
+import {stageChamberIntroduction} from './story-choreography.js';
+
 export function stageFinale(map,state,cast,effect,beat) {
   if (!map.staging) return;
+  if(map.caveLayout&&stageChamberIntroduction(state,cast,effect,beat))return;
   const {gaunt,angel,lyra,halo}=map.staging;
   const point=(id,[x,y],pose={})=>({id,x,y,facing:'down',...pose});
   const cues=state.dialogue?.lines.slice(0,state.dialogue.page+1).map(line=>line[2])??[];

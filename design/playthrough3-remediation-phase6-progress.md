@@ -7,7 +7,7 @@ Baseline main commit `5c5c3ff03d30a0d57511847732f0bb1e10ac3606` includes merged 
 - [x] Reconcile the Phase 5 handoff and Playthrough 3 log with the Phase 6 assignment.
 - [x] Inspect proximity movement, dialogue cue timing, battle playback, cave staging and the purification save boundary.
 - [x] Retiming and expressions in Deep Woodland, Hidden Hollow and Shrine Alcove.
-- [ ] Gaunt’s chamber introduction and encounter transition.
+- [x] Gaunt’s chamber introduction and encounter transition.
 - [ ] Angel’s battle posture and repeated Forced Healing reactions. Confirm the story dialogue placement.
 - [ ] Post-battle approach, scripted Heal, recovery, celebration and optional Gaunt conversation.
 - [ ] Three importable production test saves, regression suite, browser captures and report.
@@ -33,3 +33,9 @@ If interrupted, continue from the latest pushed milestone and check the unfinish
 - Deep Woodland retains the same trigger and completion flag. Halo waits behind Lyra, who turns back during a closed-dialogue beat. The revised worried and concerned portraits keep the spoken exchange intact.
 - Authored Hollow staging steps are paced separately from player movement. Shrine narration starts with Halo’s stop and retreat, then the group looks toward the passage during a separate reaction beat.
 - Browser review of flow and timing is pending with the cross-scene verification.
+
+## Chamber entrance checkpoint
+
+- Added a silent reveal and a 6.2-second story cue for the ledge. Angel is visible first, then Gaunt spreads the approved battle wings and descends to a point between Angel and the party. Existing collision and triggers still define the approach and retry.
+- Chapter 1 proceeds into the existing confrontation lines and automatic battle entry. Reduced motion shows the settled composition before dialogue. Legacy confrontation still uses its original entry.
+- The approved sprite and anchors still need browser review during the final pass.

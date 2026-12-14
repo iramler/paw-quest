@@ -63,7 +63,10 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       return [name,await load((modeD&&modeDProps.has(name)||sharedIllustrations.includes(name))?modeDUrl(name):asset(name))];
     })),
     Promise.all(Object.keys(npcSprites).map(async id=>[id,await load(npcSpriteUrl(id))])),
-    Promise.all(['corrupted','purified'].map(async id=>[id,await load(gauntArtUrl('overworld',id))])),
+    Promise.all([
+      ...['corrupted','purified'].map(async id=>[id,await load(gauntArtUrl('overworld',id))]),
+      ...(outdoors?[load(gauntArtUrl('battle','frantic')).then(image=>['wingsOpen',image])]:[]),
+    ]),
     outdoors?Promise.all(['iron_beetle','cave_beetle','shadow_touched_boar'].map(async id=>
       [id,await loadEnemySprite(id,woodlandEdition,load)])):[],
     outdoors?Promise.all(chapter1Environment.map(async name=>[name,await load(chapter1EnvironmentUrl(name))])):[],
@@ -350,8 +353,8 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       return;
     }
     if (id==='gaunt') {
-      const image=gauntImages[pose.cleared?'purified':'corrupted'];
-      const scale=Math.min(2.9*tile/image.width,2.30*tile/image.height);
+      const image=gauntImages[pose.cleared?'purified':pose.wingsOpen?'wingsOpen':'corrupted'];
+      const scale=(pose.scale??1)*Math.min(2.9*tile/image.width,2.30*tile/image.height);
       const width=image.width*scale,height=image.height*scale;
       const bob=pose.wince?Math.sin(now/70)*1.3:0;
       ctx.drawImage(image,(x+.5)*tile-width/2,(y+.74)*tile-height+bob,width,height);

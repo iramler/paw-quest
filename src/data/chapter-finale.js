@@ -59,3 +59,11 @@ export const finaleScenes={
   cleansed:gauntExplanation,
   ...homecomingScenes,
 };
+
+// Chapter 1 uses a cinematic reveal before the existing confrontation.
+export const chamberConfrontation=[
+  narrate('', 'gaunt-descent'),
+  narrate('A faint wibble echoes across the chamber.','captive-wibble',{character:'angel',expression:'worried'}),
+  ...finaleScenes.confrontation.slice(1,-1),
+];
+export const chamberRetry=[narrate('', 'gaunt-descent'),...finaleScenes.retry];
