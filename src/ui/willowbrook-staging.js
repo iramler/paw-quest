@@ -1,3 +1,5 @@
+import {currentDialoguePage} from '../data/dialogue.js';
+import {enhancementCue} from '../data/stat-enhancements.js';
 import {haloBush} from '../data/willowbrook.js';
 import {directions} from '../engine/exploration.js';
 
@@ -15,28 +17,47 @@ const strolls = {
   father: ['down', 7300, 700],
   elder: ['right', 8200, 4600],
 };
+const workRoutines={
+  'beaver-a':['up',11800,400,2200],
+  'beaver-b':['right',13900,4400,2400],
+  robert:['right',13800,1700,2200],
+  henry:['up',15200,5600,2900],
+  george:['down',16600,9700,3200],
+  martha:['up',18200,11900,2200],
+};
 const stride = 500;
 const pause = 1450;
 const opposite = {left:'right',right:'left',up:'down',down:'up'};
 const lerp = (a,b,t)=>a+(b-a)*t;
 
 export function advanceAmbient(elapsed, delta, scene, state) {
-  if (scene!=='play' || !state || state.dialogue || state.chapterTitle) return elapsed;
+  if (scene!=='play' || !state || state.dialogue || state.chapterTitle || state.scriptedEvent) return elapsed;
   return elapsed + Math.min(delta,50);
 }
 
-export function residentPose(npc, elapsed, active) {
-  const stroll=strolls[npc.id];
+export function residentPose(npc, elapsed, active, reduced=false) {
+  const routine=npc.kind==='npc'&&workRoutines[npc.id];
+  if(routine&&reduced)return npc;
+  const stroll=routine||strolls[npc.id];
   if (!stroll) return npc;
-  const [direction,period,offset]=stroll;
+  const [direction,period,offset,rest=pause]=stroll;
   const phase=(elapsed+offset)%period;
   const [dx,dy]=directions[direction];
-  const returnAt=stride+pause;
-  const distance=.34*Math.max(0,Math.min(phase/stride,1,(returnAt+stride-phase)/stride));
+  const returnAt=stride+rest;
+  const distance=(routine ? .42 : .34)*Math.max(0,Math.min(phase/stride,1,(returnAt+stride-phase)/stride));
   const outbound=phase<stride, inbound=phase>=returnAt&&phase<returnAt+stride;
-  const facing=outbound ? direction : inbound ? opposite[direction] : npc.facing;
+  const facing=outbound ? direction : inbound ? opposite[direction] : routine&&phase<returnAt ? direction : npc.facing;
   return {...npc,x:npc.x+dx*distance,y:npc.y+dy*distance,
     facing,moving:active&&(outbound||inbound),walkElapsed:inbound?phase-returnAt:phase};
+}
+
+const compassScenes=new Set(['purification','recovery-checkpoint','recovery-finished','chapter-finish','wake']);
+const compassEffects=new Set(['ending-fade','cave-cry-check','cave-cry-forward','captive-wibble','angel-joins']);
+
+export function explorationCompassVisible(enabled,scene,state,cutaway=false) {
+  if(!enabled||scene!=='play'||!state||state.chapterTitle||state.scriptedEvent||cutaway)return false;
+  const effect=currentDialoguePage(state.dialogue)?.[2];
+  return !compassScenes.has(state.dialogue?.next)&&!compassEffects.has(effect)&&!enhancementCue(effect);
 }
 
 const west = {x:haloBush.x-1.37,y:haloBush.y+.28};

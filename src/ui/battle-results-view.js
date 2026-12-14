@@ -63,7 +63,7 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
         details.append(portrait);
       }
       const description=node('div','learned-ability-copy');
-      description.append(node('h3','',titleCase(ability)),node('p','learned-character',hero.name),
+      description.append(node('h3','',titleCase(ability)),
         node('p','',specialDescription(ability,data.skills[ability])));
       details.append(description);
       box.append(details);

@@ -60,13 +60,27 @@ function resource(label,value,max) {
   el.append(node('span','',label),node('span','',value+'/'+max),meter(value,max,label.toLowerCase()));
   return el;
 }
-function queueLabel(command) {
-  return command?titleCase(command.skill):'';
+const commandName=(id,chapter1)=>chapter1&&id==='wait'?'Break Free':titleCase(id);
+function queueLabel(command,chapter1) {
+  return command?commandName(command.skill,chapter1):'';
 }
-export function actionNarration(frame,actorName,round) {
+export function actionNarration(frame,actorName,round,chapter1=false) {
   const action=frame?.action;
   if(!action)return 'Resolving round '+(frame?.state.round||round);
   const actor=actorName(action.actor);
+  if(chapter1&&['wait','tangled_vines'].includes(action.skill)){
+    const launch=[...action.state.party,...action.state.foes];
+    const current=[...frame.state.party,...frame.state.foes];
+    if(action.skill==='wait'&&launch.some(member=>member.id===action.actor&&member.entangled)){
+      if(!frame.contact)return actor+' struggles to break free from the vines!';
+      return current.some(member=>member.id===action.actor&&member.entangled)
+        ? 'The vines continue to restrain '+actor+'.' : actor+' breaks free from the vines!';
+    }
+    if(frame.contact&&action.skill==='tangled_vines'){
+      const bound=current.filter(member=>member.entangled&&!launch.find(before=>before.id===member.id)?.entangled);
+      if(bound.length)return bound.map(member=>member.name).join(' and ')+' tangled in vines!';
+    }
+  }
   const name=action.skill==='radiant_blade'?'Lyra and Halo':actor;
   const outcome=frame.feedback.find(hit=>hit.type!=='mp');
   if(outcome){
@@ -172,7 +186,7 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
   }));
 }
 
-export function renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,result,abilityLabel='Special',autoAttack=false,endPractice}) {
+export function renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,result,abilityLabel='Special',autoAttack=false,endPractice,chapter1=false}) {
   function actionButton(label, activate, {disabled=false, detail, cls, ariaLabel}={}) {
     const button=node('button',cls,label);
     button.type='button';
@@ -201,14 +215,14 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
   };
   if(phase==='command') {
     heading(actorName(active));
-    for(const [id,label] of [['attack','Attack'],['special',abilityLabel],[session.defenseCommand,titleCase(session.defenseCommand)],['flee','Flee']]) {
+    for(const [id,label] of [['attack','Attack'],['special',abilityLabel],[session.defenseCommand,commandName(session.defenseCommand,chapter1)],['flee','Flee']]) {
       if(id==='flee'&&endPractice){
         add('End Practice',endPractice).dataset.command='end-practice';
         continue;
       }
       const reason=id==='special'?(session.specials().length?'':'No learned abilities'):session.blocked(id);
       const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
-      add(label,activate,{disabled:reason,detail:reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')}).dataset.command=id;
+      add(label,activate,{disabled:reason,detail:chapter1&&id==='flee'&&reason?'':reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')}).dataset.command=id;
     }
     if(autoAttack&&session.autoAvailable)add('Auto Attack',()=>commit(()=>session.autoAttack())).dataset.command='auto';
     if(session.actions().length)add('Back',back);
@@ -216,7 +230,7 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
     heading('Lyra + Halo');
     if(phase==='awakening')add('Combo',()=>commit(()=>session.openAwakening()));
     else {
-      add('Radiant Blade',()=>commit(()=>session.confirm()),{detail:'Awaken together · 0 MP',cls:'confirm-button'});
+      add('Radiant Blade',()=>commit(()=>session.confirm()),{detail:chapter1?'Combo Ability · 0 MP':'Awaken together · 0 MP',cls:'confirm-button'});
       add('Back',back);
     }
   } else if(phase==='special') {
@@ -245,7 +259,7 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
       const combo=data.combos[action.skill];
       const kind=(data.skills[action.skill]??combo)?.target;
       const target=action.target?actorName(action.target):kind==='enemies'?'All enemies':kind==='allies'?'All allies':'';
-      list.append(actionButton((combo?combo.participants.map(actorName).join(' + '):actorName(action.actor))+' · '+queueLabel(action),
+      list.append(actionButton((combo?combo.participants.map(actorName).join(' + '):actorName(action.actor))+' · '+queueLabel(action,chapter1),
         ()=>commit(()=>session.choose(action.actor)),{detail:target}));
     }
     add('Resolve round',()=>commit(()=>session.confirm()),{cls:'confirm-button'});

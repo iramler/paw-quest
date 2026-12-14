@@ -1,6 +1,6 @@
 # Chapter 1 Playthrough 3 testing log
 
-The release-candidate playthrough is paused at the Northern Crossroads sign after the Ranger Encampment. This log covers the first portion, PT3-001 through PT3-075.
+The first portion of the release-candidate playthrough ended at the Northern Crossroads. The continuation reached Level 7, purified Gaunt and recruited Angel. The Phase 4 section records the observation IDs supplied with the approved continuation assignment.
 
 Sources include the numbered notes recovered from the Dec. 13 playthrough discussion and the Phase 1 assignment. The recovered notes provide ID mappings and summaries. The full verbatim transcript and the original screenshots were unavailable for direct inspection here. Positive feedback describes the original playtest. Priorities are Phase 1 triage estimates. The [verification report](playthrough3-phase1-verification.md) records which checks were automated or completed in Chromium. The manual column lists creator checks for the ongoing playthrough.
 
@@ -81,3 +81,27 @@ Sources include the numbered notes recovered from the Dec. 13 playthrough discus
 | PT3-073 | Robert’s conversation works well. | Dialogue | Low | Positive feedback | Existing behavior | Chapter 1 baseline | — |
 | PT3-074 | Move Robert off the grass indentation and restore the straight trail edge. | Environment | Medium | Approved for this phase | Implemented | [1f119a3](https://github.com/iramler/paw-quest/commit/1f119a3063290446a4b2055ea517cb13ce648e1a) | Inspect the encampment trail and talk to Robert. |
 | PT3-075 | Replace additional Ranger furnishings, including tables, crates, and campfires. | Artwork | Low | Deferred | Out of scope | Phase 1 scope | — |
+
+## Phase 4 continuation
+
+The entries below reflect implementation and verification in [the Phase 4 report](playthrough3-remediation-phase4-report.md). Playtest the pacing and presentation during the continuing run.
+
+| Observation | Implemented correction | Manual follow-up |
+| --- | --- | --- |
+| PT3-076 | Moved the Northern Crossroads sign off the intersection and connected the four approaches. | Check readability and positioning on the continuing route. |
+| PT3-083 | Kept the compass visible during NPC dialogue, signs and inspections. | Check against a full session with the preferred accessibility settings. |
+| PT3-088 | Added short, staggered beaver work movements. | Judge pacing around the tools and construction area. |
+| PT3-089, PT3-110 | Added short camp movements, including Henry turning toward his map table. | Judge how the routines read during ordinary exploration. |
+| PT3-090 | Removed the redundant character name from Ability Learned cards and gave the description more space. | Review other abilities on the playthrough devices. |
+| PT3-099–PT3-101 | Changed the displayed command to Break Free and highlighted its actual status and narration. | Check readability across battle speeds and accessibility settings. |
+| PT3-102 | Added two berry bushes beside the Hidden Hollow approach. | Judge whether the branch feels enticing without a location reveal. |
+| PT3-108 | Moved the Sun-warmed Rock to the grass by the start of the southeastern diagonal. | Replacement rock artwork is deferred. |
+| PT3-112 | Removed the longer southwest span, retained the shorter crossing and migrated saves on the old deck. | Walk the revised loop in the creator’s live save. |
+| PT3-120 | Changed the cave-side directions to Gaunt’s personal sign. | Review sign placement and line breaks on hardware. |
+| PT3-138 | Reduced unavailable Flee to a grayed-out command. | Check visibility in both battle palettes. |
+| PT3-143 | Simplified ordinary enemy ability announcements to the enemy and ability name. | Check manual and automatic announcement modes in longer battles. |
+| PT3-149 | Renamed the awakening card detail to Combo Ability and retained the heading and MP note. | Check the initial awakening during normal progression. |
+
+### Deferred and outstanding
+
+The Phase 4 assignment defers comprehensive environment art, the Sun-warmed Rock replacement, Halo and Angel designs, dialogue portraits, Gaunt’s chamber cinematic, shrine lighting, Angel’s post-battle healing and recruitment, and the Forced Healing narrative. XP scaling, enemy levels, Let Go, combat stats, diagonal movement, native touchscreen navigation and Leo remain outside this phase. Other continuation observation IDs were not supplied with this assignment. Their descriptions and status need the corresponding playtest notes.

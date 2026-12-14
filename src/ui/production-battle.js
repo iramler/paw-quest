@@ -84,10 +84,11 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     else if(intro>0)text=session.state.boss?'Gaunt blocks the way.':'An encounter!';
     else if(session.phase==='group')text=titleCase(session.choice)+' · '+(data.skills[session.choice]?.target==='enemies'?'All enemies':'All allies');
     else if(session.phase==='target')text=titleCase(session.choice)+' · Select target';
-    else if(session.phase==='playback')text=actionNarration(session.frame,actorName,session.state.round);
+    else if(session.phase==='playback')text=actionNarration(session.frame,actorName,session.state.round,!!edition);
     else if(session.phase!=='result')text+=' · Round '+(session.state.round+1);
     const actor=session.frame?.action;
     root.toggleAttribute('data-enemy-ability',session.phase==='playback'&&actor?.actor?.startsWith('enemy_')&&actor.skill!=='attack');
+    root.toggleAttribute('data-entanglement',!!edition&&session.phase==='playback'&&['wait','tangled_vines'].includes(actor?.skill));
     if(narration.textContent!==text)narration.textContent=text;
   }
   function fighters() {
@@ -109,7 +110,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     syncTools();
     if(intro>0||results){commandBox.replaceChildren();return;}
     renderCommands({session,data,commandBox,beginTarget,commit,back,actorName,audio,sounds,
-      result:()=>{},abilityLabel:'Abilities',autoAttack:!practice,endPractice:practice?stopPractice:undefined});
+      result:()=>{},chapter1:!!edition,abilityLabel:'Abilities',autoAttack:!practice,endPractice:practice?stopPractice:undefined});
     if(focus&&!dialog.open)focusCommands();
   }
   function focusCommands() {
@@ -375,7 +376,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       announcementText.replaceChildren(
         node('span','',actorName(action.actor)),
         node('strong','',enemyAbilityName(action.skill)),
-        node('span','','Preparing special attack!'),
+        ...(!edition?[node('span','','Preparing special attack!')]:[]),
       );
       announcement.hidden=false;
       acknowledge.hidden=mode!=='manual';

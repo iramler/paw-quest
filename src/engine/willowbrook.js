@@ -1,6 +1,7 @@
 import {buckSparring,buckSparringHelp} from '../data/buck-sparring.js';
 import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
-import {beetleGuard,brooksideId,deepWoodlandId,entranceId,hollowSpring,mightstone,onSteppingStone,rockyFoothillsId,steppingStoneFlag,phaseOneMapForState,villageGrayson,woodlandEdition,woodlandVillageDepartures} from '../data/woodland-phase1.js';
+import {beetleGuard,brooksideId,deepWoodlandId,entranceId,gatheringId,hollowSpring,isPhase4RelocationTile,mightstone,onSteppingStone,rockyFoothillsId,steppingStoneFlag,phaseOneMapForState,villageGrayson,woodlandEdition,woodlandVillageDepartures} from '../data/woodland-phase1.js';
+import {removedGatheringBridgeTiles} from '../data/woodland-phase2-layouts.js';
 import {woodlandLines} from '../data/woodland-phase1-dialogue.js';
 import {
   awardEnhancement,canCollectMightstone,canCollectSpiritstone,crossSteppingStones,finishWoodlandDialogue,interactWoodland,
@@ -630,11 +631,17 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
       .find(([x,y])=>walkable(map,x,y)&&!map.doors.some(door=>door.x===x&&door.y===y));
     if(available)s={...s,x:available[0],y:available[1]};
   }
-  // These sign bases and Robert's new position were formerly walkable.
+  if(redesigned&&s?.mapId===gatheringId&&removedGatheringBridgeTiles.some(([x,y])=>s.x===x&&s.y===y)){
+    const [x,y]=[[5,21],[12,15]].sort(([ax,ay],[bx,by])=>
+      Math.abs(s.x-ax)+Math.abs(s.y-ay)-Math.abs(s.x-bx)-Math.abs(s.y-by))[0];
+    s={...s,x,y};
+  }
+  // These props occupy tiles that were walkable in earlier versions.
   if(redesigned&&s&&maps[s.mapId]?.redesign){
     const map=mapForState(s);
     const occupiedByUpdatedProp=map.scenery.some(point=>point.kind==='sign'&&point.x===s.x&&point.y===s.y)||
-      map.npcs.some(point=>point.id==='robert'&&point.x===s.x&&point.y===s.y);
+      map.npcs.some(point=>point.id==='robert'&&point.x===s.x&&point.y===s.y)||
+      isPhase4RelocationTile(s.mapId,s.x,s.y);
     if(occupiedByUpdatedProp&&!validPosition(map,s.x,s.y,s.scriptedDefeats)){
       const neighbor=Object.values(directions).map(([dx,dy])=>({x:s.x+dx,y:s.y+dy}))
         .find(({x,y})=>sameElevation(map,s.x,s.y,x,y)&&validPosition(map,x,y,s.scriptedDefeats)&&

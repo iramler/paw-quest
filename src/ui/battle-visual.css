@@ -318,10 +318,13 @@ body.battle-sandbox { margin:0; }
 .learned-ability-details {
   display:flex; gap:.9em; align-items:center; justify-content:center; margin:.4em auto .6em;
 }
-.learned-ability-copy { text-align:left; }
+.learned-ability-copy { text-align:left; max-width:28ch; }
 .learned-ability-copy h3 { color:var(--accent); margin:0; font:700 1.25em Georgia,serif; }
-.learned-ability-copy p { margin:.2em 0; }
-.learned-ability-copy .learned-character { font-weight:700; }
+.learned-ability-copy p { margin:.38em 0 0; line-height:1.36; }
 .learned-ability-details .level-portrait {
   width:clamp(50px,16dvh,105px); height:clamp(50px,16dvh,105px); flex:none;
 }
+
+.production-battle[data-entanglement] #narration{border:2px solid var(--accent);font-weight:750}
+[data-chapter-one-redesign] .production-battle .effect[aria-label=Entangled] {width:auto;padding-inline:.35em}
+[data-chapter-one-redesign] .production-battle .effect[aria-label=Entangled]::after {content:' Entangled'}
