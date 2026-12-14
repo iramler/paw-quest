@@ -1,0 +1,23 @@
+{
+  "frameWidth": 64,
+  "frameHeight": 96,
+  "directions": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "sequence": [
+    0,
+    1,
+    0,
+    2
+  ],
+  "bob": [
+    0,
+    -2,
+    0,
+    2
+  ],
+  "frameMs": 180
+}

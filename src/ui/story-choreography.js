@@ -82,7 +82,7 @@ export function stageChamberIntroduction(state,cast,effect,beat) {
   if(lyra)lyra.facing=t>.30&&t<.41?'left':'up';
   if(halo)Object.assign(halo,{x:17+.38*haloAdvance,y:6-.39*haloAdvance,
     facing:t>.27&&t<.38?'right':'up'});
-  if(t>=.14)cast.push({id:'angel',...shelter,facing:'down',captive:true,lowHover:true,wince:effect==='captive-wibble'});
+  if(t>=.14)cast.push({id:'angel',...shelter,facing:'down',narrative:{key:'captive'},hoverDrop:1});
   if(t>=.40){
     const descent=between(t,.65,.90);
     cast.push({
@@ -120,12 +120,19 @@ export function stageChamberRescue(map,state,cast,effect,beat,elapsed) {
     Object.assign(halo,{x:mix(halo.x,18.61,approach*(1-retreat)),y:mix(halo.y,4.68,approach*(1-retreat)),
       facing:seen('rescue-regroup')?'down':seen('rescue-approach')?'up':'right',
       casting:effect==='angel-heal'&&beat>.12&&beat<.56,
+      castElapsed:Math.max(0,elapsed-animations.halo_heal.duration*.12),
       altitude:effect==='halo-celebrates'?.59*Math.sin(beat*Math.PI):0});
   }
   const x=mix(mix(chamber.shelter.x,19.02,joined),state.x,retreat);
   const y=mix(mix(chamber.shelter.y,4.50,joined),state.y,retreat);
-  cast.push({id:'angel',x,y,facing:seen('rescue-regroup')?'down':joined>.3?'left':'down',
-    captive:rose<.54,exhausted:true,recovery:rose,hoverDrop:1-rose});
+  const narrative=effect==='angel-recover'?{key:'recovering',elapsed:beat*cutaways['angel-recover']}:
+    seen('angel-recover')?{key:'restored'}:{key:'exhausted',elapsed:Infinity};
+  if(!seen('rescue-regroup')){
+    cast.push({id:'angel',x,y,facing:joined>.3?'left':'down',narrative,hoverDrop:1-rose});
+  }else{
+    // Use directional art when Angel flies back to the party.
+    cast.push({id:'angel',x,y,facing:'down'});
+  }
   const [gx,gy]=map.staging.cleansedGaunt;
   cast.push({id:'gaunt',x:gx,y:gy,facing:'down',cleared:true});
   return true;

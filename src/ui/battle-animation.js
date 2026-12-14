@@ -4,6 +4,7 @@ import {abilityAudio,battleEvents} from './battle-audio-cues.js';
 // Presentation timing in milliseconds. Impact times are the only points at
 // which the view adopts the corresponding engine results.
 const pose=(until,key)=>({until,key});
+export const assistedCastEnd=plan=>plan.impact+350;
 const move=(kind,duration,impact,arrive,hold,home,poses,extra={})=>
   ({kind,duration,impact,arrive,hold,home,poses,...extra});
 
@@ -258,7 +259,7 @@ export function animationScene(frame,spots,reduced=false,ground,{stationary=fals
   // The cost is already reflected in the launch snapshot. Keep the
   // assisting caster in the cast pose through the heal's impact.
   const assistant=lookup.get(action.assistedBy);
-  if(assistant&&t<impact+350)moves.set(assistant.id,{x:assistant.x,y:assistant.y,key:'cast'});
+  if(assistant&&t<assistedCastEnd(plan))moves.set(assistant.id,{x:assistant.x,y:assistant.y,key:'cast'});
   if(kind==='radiant'&&halo&&t<depart)moves.set('halo',{x:halo.x,y:halo.y,key:'cast'});
   return {
     moves,source,targets,position,angle,

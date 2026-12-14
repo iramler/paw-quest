@@ -625,20 +625,21 @@ test('assist metadata drives captive casting through impact at every speed, with
         const key=animationScene(frame,spots).moves.get(angel.id)?.key;
         return wibblePose(visible,{key,captive:true});
       }
-      assert.equal(poseAt(healing.time+plan.impact-1),'cast');
-      assert.equal(poseAt(healing.time+plan.impact+349),'cast');
+      assert.equal(poseAt(healing.time+plan.impact-1),'forced_healing');
+      assert.equal(poseAt(healing.time+plan.impact+349),'forced_healing');
       clock.advance(3000,speed,true);
-      assert.equal(poseAt(healing.time+plan.impact+351),mp===3?'defeated':'hurt');
+      assert.equal(poseAt(healing.time+plan.impact+351),mp>9?'captive':'exhausted');
     }
   }
 });
 
 test('Wibble presentation distinguishes distress, exhaustion, knockout and normal party behavior',()=>{
-  const pose=(hp,mp,options={})=>wibblePose({hp,mp},{captive:true,...options});
-  assert.equal(pose(50,12),'hurt');
-  assert.equal(pose(10,4),'hurt');
-  assert.equal(pose(20,0),'defeated');
-  assert.equal(pose(20,0,{hurt:true}),'hurt');
+  const pose=(hp,mp,options={})=>wibblePose({hp,mp,stats:{mp:12}},{captive:true,...options});
+  assert.equal(pose(50,12),'captive');
+  assert.equal(pose(10,9),'captive');
+  assert.equal(pose(10,6),'exhausted');
+  assert.equal(pose(20,0),'exhausted');
+  assert.equal(pose(20,0,{hurt:true}),'exhausted');
   assert.equal(pose(0,12,{key:'cast',hurt:true}),'defeated');
   assert.equal(pose(0,0,{key:'cast'}),'defeated');
   assert.equal(pose(20,0,{captive:false}),'idle');
@@ -655,14 +656,14 @@ test('Wibble presentation distinguishes distress, exhaustion, knockout and norma
   assert.equal(awakenRadiantBlade(won,data).outcome,'victory');
 });
 
-test('exploration distress ends with Gaunt’s release before Angel joins the party',()=>{
+test('classic exploration holds the exhausted artwork from release until Angel joins',()=>{
   const map=maps.gaunt_room;
   const state=legacy();
-  for(const [lines,page,captive] of [[finaleScenes.confrontation,0,true],[finaleScenes.purification,0,false]]){
+  for(const [lines,key] of [[finaleScenes.confrontation,'captive'],[finaleScenes.purification,'exhausted']]){
     assert.ok(lines);
     const cast=[];
-    stageFinale(map,{...state,dialogue:{lines,page}},cast,'',0);
-    assert.equal(cast.find(actor=>actor.id==='angel').captive,captive);
-    assert.equal(cast.find(actor=>actor.id==='angel').lowHover,true);
+    stageFinale(map,{...state,dialogue:{lines,page:0}},cast,'',0);
+    assert.equal(cast.find(actor=>actor.id==='angel').narrative.key,key);
+    assert.equal(cast.find(actor=>actor.id==='angel').hoverDrop,1);
   }
 });

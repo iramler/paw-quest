@@ -3,6 +3,7 @@ import {startPartyBattle,resolvePartyRound,availableSkills,attemptFlee,fleeChanc
 import {applyUpgrade} from '../engine/calculations.js';
 import {lyraBattlePoses} from './lyra-art.js';
 import {loadCharacterSheet} from './sprite-sheet.js';
+import {drawWibbleBattleCell} from './wibble-art.js';
 import {createBattlePlayback} from './battle-playback.js';
 import {drawHealing} from './healing-art.js';
 const get=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d');
@@ -62,8 +63,7 @@ function drawBattle(frame,now=performance.now()) {
    ctx.font='11px system-ui';
    ctx.fillText(f.name,x+42,y+119,85);
   }else if(f.id==='halo'){
-   const {image,manifest}=halo;
-   const {rows,columns,frameWidth,frameHeight,frameMs}=manifest;
+   const {columns,frameMs}=halo.manifest;
    const pose=!f.hp?'defeated':event?.type==='damage'?'hurt':event?.skill==='attack'?'attack':
      event?.skill==='defend'?'guard':event||frame?.action?.skill==='radiant_blade'?'cast':
      !playback&&state.outcome==='victory'?'victory':'idle';
@@ -72,8 +72,7 @@ function drawBattle(frame,now=performance.now()) {
    const index=pose==='defeated'?columns-1:resting?loop[Math.floor(now/frameMs)%loop.length]:
      Math.min(columns-1,Math.floor(posePhase*columns));
    x-=38;
-   ctx.drawImage(image,index*frameWidth,rows.indexOf(pose)*frameHeight,frameWidth,frameHeight,
-     x-(pose==='attack'&&index===2?10:0),y+14,112,112);
+   drawWibbleBattleCell(ctx,halo,pose,index,x+56-(pose==='attack'&&index===2?10:0),y+14,112,'party');
    ctx.fillStyle='#f5e8c9';
    ctx.font='11px system-ui';
    ctx.fillText(f.name,x+42,y+119,85);

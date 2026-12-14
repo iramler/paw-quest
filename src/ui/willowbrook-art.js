@@ -14,7 +14,7 @@ import {camera} from '../engine/exploration.js';
 import {paintEncounterApproach} from './encounter-intro.js';
 import {walkCell} from './lyra-art.js';
 import {loadCharacterSheet} from './sprite-sheet.js';
-import {captiveHurtColumn} from './wibble-art.js';
+import {drawWibbleNarrative} from './wibble-art.js';
 import {npcSprites} from '../data/npc-sprites.js';
 import {drawNpcSprite,npcSpriteUrl} from './npc-sprite-art.js';
 import {springAppearance} from '../engine/woodland.js';
@@ -54,11 +54,11 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
   const sharedIllustrations=['well','cave-mushrooms','crystals'];
   const names=modeD?new Set([...modeDProps,...oldNames.filter(name=>!modeDTerrain.includes(name)&&name!=='fountain')]):[...oldNames,...sharedIllustrations];
-  const [lyra,halo,angel,angelBattle,haloBattle,sprites,npcs,gauntArt,woodlandMonsters,environment]=await Promise.all([
+  const [lyra,halo,angel,angelNarrative,haloBattle,sprites,npcs,gauntArt,woodlandMonsters,environment]=await Promise.all([
     loadCharacterSheet('lyra','overworld','overworld_walk.png'),
     loadCharacterSheet('halo','overworld','overworld_walk.png'),
-    loadCharacterSheet('angel','overworld','overworld_walk.png',{manifestCharacter:'halo'}),
-    loadCharacterSheet('angel','battle','battle.png',{manifestCharacter:'halo'}),
+    loadCharacterSheet('angel','overworld','overworld_walk.png'),
+    loadCharacterSheet('angel','narrative','narrative.png'),
     outdoors?loadCharacterSheet('halo','battle','battle.png'):null,
     Promise.all([...names].map(async name=>{
       return [name,await load((modeD&&modeDProps.has(name)||sharedIllustrations.includes(name))?modeDUrl(name):asset(name))];
@@ -296,7 +296,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     ctx.fill();
     ctx.drawImage(image,cx-width*tile/2,base-height*tile,width*tile,height*tile);
   }
-  function actor(pose,now) {
+  function actor(pose,now,reduced=false) {
     const {id,x,y,facing,moving,walkElapsed,crouching=false,tilt=0,glassesOn=false,art:override,sprite}=pose;
     const altitude=pose.altitude??0;
     if(!pose.reflectionOnly){
@@ -324,35 +324,34 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     if (id==='halo'||id==='angel') {
       const {image,manifest}=id==='angel'?angel:halo;
       const {directions,frameWidth,frameHeight,sequence,bob,frameMs}=manifest;
-      const phase=Math.floor(now/frameMs)%sequence.length;
+      const phase=reduced?0:Math.floor(now/frameMs)%sequence.length;
       const scale=1.28*tile/80;
-      const hover=(pose.lowHover?-74:modeD?-96:-80)+bob[phase]+(pose.hoverDrop??0)*19;
+      const center=(x+.5)*tile;
+      const shadow=(y+.89-altitude)*tile;
+      const hover=(modeD?-20:-4)*scale;
+      const base=shadow+hover;
       if(id==='halo'&&pose.casting&&haloBattle){
-        const {frameWidth:w,frameHeight:h,rows}=haloBattle.manifest;
+        const {frameWidth:w,frameHeight:h,rows,columns}=haloBattle.manifest;
         const castScale=scale*.82;
-        ctx.drawImage(haloBattle.image,2*w,rows.indexOf('cast')*h,w,h,
-          (x+.5)*tile-w*castScale/2,(y+.89)*tile+hover*scale-6*scale,w*castScale,h*castScale);
+        const column=Math.min(columns-1,Math.floor(pose.castElapsed/275));
+        ctx.drawImage(haloBattle.image,column*w,rows.indexOf('cast')*h,w,h,
+          center-w*castScale/2,base-100*castScale,w*castScale,h*castScale);
         return;
       }
-      const react=pose.wince?Math.sin(now/70)*1.3:0;
-      if(id==='angel'&&pose.captive){
-        const {frameWidth:w,frameHeight:h,rows}=angelBattle.manifest;
-        // Keep the battle pose near the overworld silhouette size and hover anchor.
-        const distressScale=scale*.82;
-        const row=pose.exhausted?'defeated':'hurt';
-        const column=pose.exhausted?Math.round(3-(pose.recovery??0)*4):captiveHurtColumn;
-        ctx.drawImage(angelBattle.image,column*w,rows.indexOf(row)*h,w,h,
-          (x+.5)*tile-w*distressScale/2,(y+.89)*tile+hover*scale+react-6*scale,w*distressScale,h*distressScale);
+      if(id==='angel'&&pose.narrative){
+        const {key,elapsed}=pose.narrative;
+        drawWibbleNarrative(ctx,angelNarrative,key,elapsed??now,center,
+          base+(pose.hoverDrop??0)*19*scale,128*scale*.82,reduced);
         return;
       }
-      const center=(x+.5)*tile, base=(y+.89-altitude)*tile+hover*scale+react;
+      const top=base+(reduced?0:bob[phase])*scale-76*scale;
       const turn=pose.roll??tilt;
       if(turn){
-        const pivot=base+(pose.roll?frameHeight*scale*.50:0);
+        const pivot=top+(pose.roll?frameHeight*scale*.50:0);
         ctx.save();ctx.translate(center,pivot);ctx.rotate(turn);ctx.translate(-center,-pivot);
       }
       ctx.drawImage(image,sequence[phase]*frameWidth,directions.indexOf(facing)*frameHeight,frameWidth,frameHeight,
-        center-frameWidth*scale/2,base,frameWidth*scale,frameHeight*scale);
+        center-frameWidth*scale/2,top,frameWidth*scale,frameHeight*scale);
       if(turn)ctx.restore();
       return;
     }
@@ -497,7 +496,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       state.dialogue?.lines.slice(0,state.dialogue.page+1).some(line=>line[2]==='gaunt-cleansed'));
     if(map.redesign){
       drawWoodlandGround(ctx,map,state,tile,now,reduced,images);
-      drawWoodlandReflections(ctx,map,cast,actor,now,tile);
+      drawWoodlandReflections(ctx,map,cast,(pose,time)=>actor(pose,time,reduced),now,tile);
     } else if (modeD) modeDField(map,state.mapId,cleared);
     else if (state.mapId==='village'&&smooth) {
       if (!villageGround) {
@@ -565,7 +564,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         paintEncounterApproach(ctx,item.approach,item.image,tile,item.facesLeft);
       } else if (item.id) {
         ctx.imageSmoothingEnabled=smooth&&!modeD;
-        actor(item,now);
+        actor(item,now,reduced);
         ctx.imageSmoothingEnabled=smooth;
       }
       else {

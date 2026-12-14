@@ -3,11 +3,11 @@ import {woodlandEdition} from '../data/woodland-phase1.js';
 import {buckBattlePose,buckPoseSheet} from './buck-battle-art.js';
 import {approvedMonster,loadEnemySprite} from './enemy-art.js';
 import {characterAsset,loadCharacterSheet} from './sprite-sheet.js';
-import {actingCombatants,animationScene,lyraPose} from './battle-animation.js';
+import {actingCombatants,animationScene,assistedCastEnd,lyraPose} from './battle-animation.js';
 import {drawAnimationEffects,drawPersistentEffects} from './battle-animation-effects.js';
 import {gauntArtUrl,gauntBattlePose,gauntBattlePoses} from './gaunt-art.js';
 import {battleFormation,enemyLabelSize} from './battle-formation.js';
-import {captiveHurtColumn,wibblePose} from './wibble-art.js';
+import {captiveExhaustionTime,drawWibbleBattleCell,drawWibbleNarrative,wibblePose} from './wibble-art.js';
 
 // The idle cell is 128px high, with visible alpha from rows 30 through 115.
 const lyraVisibleBattleHeight=86/128;
@@ -38,10 +38,11 @@ const loadImage = async path => {
 export async function createBattleRenderer(canvas,{production=false,edition}={}) {
   const assets=Object.entries(sprites).filter(([id])=>!production||!['tibbons','silkena','spruce'].includes(id));
   const extraNames={powerReady:'power_slash_ready',powerStrike:'power_slash_strike',raise:'raise'};
-  const [lyra,halo,angel,gauntImages,optional,buck,...images]=await Promise.all([
+  const [lyra,halo,angel,angelNarrative,gauntImages,optional,buck,...images]=await Promise.all([
     loadCharacterSheet('lyra','battle','battle.png'),
     loadCharacterSheet('halo','battle','battle.png'),
-    loadCharacterSheet('angel','battle','battle.png',{manifestCharacter:'halo'}),
+    loadCharacterSheet('angel','battle','battle.png'),
+    loadCharacterSheet('angel','narrative','narrative.png'),
     Promise.all(gauntBattlePoses.map(pose=>loadImage(gauntArtUrl('battle',pose)))),
     Promise.allSettled(Object.values(extraNames).map(name=>loadImage(characterAsset('lyra','battle/'+name+'.png')))),
     edition===woodlandEdition?loadImage('../../assets/combat/buck/poses.webp'):null,
@@ -75,12 +76,12 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
     canvas.width=Math.round(width*dpr);
     canvas.height=Math.round(height*dpr);
   }).observe(canvas);
-  function drawHero(actor,spot,view,event,t,now,victory,captive=false,exhausted=false) {
+  function drawHero(actor,spot,view,event,t,now,victory,{captive=false,exhausted=false,settleElapsed,reduced=false}={}) {
     const {size,offset}=spot, {x,y,key,flip,squash=1}=view;
     ctx.save();
     ctx.translate(x,y);
-    ctx.scale(flip?-squash:squash,1);
     if(actor.id==='lyra'){
+      ctx.scale(flip?-squash:squash,1);
       const resting=actor.defendMultiplier?'defend':victory?'raise':'idle';
       const selected=lyraPose(!actor.hp?'defeated':event==='hurt'?'hurt':key??resting,standalone);
       const [col,row]=lyra.manifest.poses[selected.key]??[0,0];
@@ -88,16 +89,23 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       if(selected.image)ctx.drawImage(selected.image,-size/2,top,size,size);
       else ctx.drawImage(lyra.image,col*128,row*128,128,128,-size/2,top,size,size);
     } else {
-      const {manifest,image}=actor.definition==='angel'?angel:halo;
+      const sheet=actor.definition==='angel'?angel:halo;
       const pose=wibblePose(actor,{key,hurt:event==='hurt',victory,captive,exhausted});
-      const row=Math.max(0,manifest.rows.indexOf(pose));
-      const col=pose==='defeated'?3:pose==='idle'||pose==='victory'?[0,1,2,1][Math.floor(now/manifest.frameMs)%4]:
-        captive&&pose==='hurt'&&event!=='hurt'?
-          (edition&&actor.mp<=actor.stats.mp*.5?2:captiveHurtColumn):Math.floor(t/110)%4;
-      const {frameWidth:w,frameHeight:h}=manifest;
-      const float=actor.hp?offset:0;
-      const droop=exhausted?float*.18:captive&&edition?float*.70:float;
-      ctx.drawImage(image,col*w,row*h,w,h,-size/2,-size*100/128-droop,size,size);
+      if(captive&&pose!=='defeated'){
+        const elapsed=pose==='exhausted'?settleElapsed??captiveExhaustionTime(actor,angelNarrative.manifest,exhausted):
+          pose==='forced_healing'?t:now;
+        const reserve=exhausted?0:actor.mp/actor.stats.mp;
+        const hover=offset*(.18+.52*reserve);
+        // The narrative cells already lean right toward the party.
+        drawWibbleNarrative(ctx,angelNarrative,pose,elapsed,0,-hover,size,reduced);
+      }else{
+        const {frameHeight,frameMs,columns}=sheet.manifest;
+        const resting=pose==='idle'||pose==='victory';
+        const column=pose==='defeated'?columns-1:reduced?(pose==='attack'?2:0):
+          Math.floor(resting?now/frameMs:t/110)%columns;
+        const float=actor.hp?offset:0;
+        drawWibbleBattleCell(ctx,sheet,pose,column,0,-size*100/frameHeight-float,size,spot.side);
+      }
     }
     ctx.restore();
   }
@@ -133,8 +141,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       const emphatic=['power','storm','radiant'].includes(phase?.kind);
       const recoil=hurt&&!reduced?Math.sin(since/300*Math.PI)*Math.min(emphatic?22:12,spot.size*.22):0;
       const monster=approvedMonster(actor.definition,edition);
-      const react=!reduced&&(actor.definition==='angel'&&(sceneCue==='captive-wibble'||phase?.kind==='captive-wibble'&&frame.action.actor===actor.id) ||
-        actor.definition==='gaunt'&&sceneCue==='gaunt-stirs' || actor.id==='halo'&&sceneCue==='purify-charge');
+      const react=!reduced&&(actor.definition==='gaunt'&&sceneCue==='gaunt-stirs' || actor.id==='halo'&&sceneCue==='purify-charge');
       const hovering=!reduced&&(actor.definition==='gaunt'||monster?.id==='buzzbloom')&&actor.hp&&!acting.has(actor.id);
       const bob=react?Math.sin(now/95)*Math.min(4,spot.size*.06):
         hovering?Math.sin(now/390)*Math.min(3,spot.size*.04):0;
@@ -160,10 +167,11 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       });
     }
     for(const {spot,actor,view,hurt,fade,jump} of entries){
+      const onCaptiveSide=spot.side==='enemy'&&actor.definition==='angel';
       const scriptedResponse=actor.definition==='gaunt'&&frame?.action?.actor===actor.id&&frame.action.narration?.includes('enraged');
-      if(!actor.hp&&spot.side==='enemy'&&!actor.collapsed&&!scriptedResponse&&(!frame?.fallen?.includes(actor.id)||fade<=0))continue;
+      if(!actor.hp&&spot.side==='enemy'&&!actor.collapsed&&!scriptedResponse&&!onCaptiveSide&&(!frame?.fallen?.includes(actor.id)||fade<=0))continue;
       ctx.save();
-      ctx.globalAlpha=scriptedResponse?1:fade;
+      ctx.globalAlpha=scriptedResponse||onCaptiveSide?1:fade;
       ctx.fillStyle='#161c2477';
       ctx.beginPath();ctx.ellipse(view.x,view.y+1,Math.max(6,spot.w*.34),Math.max(2,spot.w*.06),0,0,2*Math.PI);ctx.fill();
       if(acting.has(actor.id)){
@@ -173,13 +181,15 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
         ctx.strokeStyle='#fff2c4';ctx.lineWidth=2;ctx.stroke();
       }
       if(actor.id==='lyra'||actor.id==='halo'||actor.definition==='angel'){
-        const onCaptiveSide=spot.side==='enemy'&&actor.definition==='angel';
-        const storyCaptive=!!edition&&storyBoss&&onCaptiveSide;
-        const exhausted=storyCaptive&&(actor.mp<=actor.stats.mp*.25||state.outcome==='victory'||
+        const storyCaptive=storyBoss&&onCaptiveSide;
+        const exhausted=storyCaptive&&(state.outcome==='victory'||
           state.radiantUnlocked||!unpurified||sceneCue==='gaunt-cleansed');
-        const oriented=storyCaptive?{...view,flip:true}:view;
-        drawHero(actor,spot,oriented,hurt?'hurt':null,t,reduced?0:now,
-          state.outcome==='victory'&&!frame&&spot.side==='party',storyCaptive||unpurified&&onCaptiveSide,exhausted);
+
+        const settleElapsed=!reduced&&storyCaptive&&actor.mp===0&&phase&&frame.action.assistedBy===actor.id?
+          Math.max(0,t-assistedCastEnd(phase)):undefined;
+        drawHero(actor,spot,view,hurt?'hurt':null,t,now,
+          state.outcome==='victory'&&!frame&&spot.side==='party',
+          {captive:storyCaptive||unpurified&&onCaptiveSide,exhausted,settleElapsed,reduced});
       } else if(actor.definition==='gaunt'){
         const pose=gauntBattlePose(actor,frame?.action,{hurt,sceneCue});
         const image=gaunt[pose];

@@ -18,7 +18,7 @@ import {animationClock,createChoreographedPlayback} from '../src/ui/battle-anima
 import {createBattleSession} from '../src/ui/battle-session.js';
 import {paintRescueHeal,stageFinale} from '../src/ui/chapter-finale-art.js';
 import {rescueHealAudio,stageEarlierStory,storyCutawayDuration} from '../src/ui/story-choreography.js';
-import {wibblePose} from '../src/ui/wibble-art.js';
+import {captiveExhaustionTime,narrativeColumn,wibblePose} from '../src/ui/wibble-art.js';
 import {woodlandPlaytestFixture} from '../src/ui/woodland-playtest.js';
 
 const data=dataForEdition(baseData,edition);
@@ -120,7 +120,7 @@ test('each real Forced Healing pauses for a lower-panel story cue independently 
       assert.equal(clock.done,true);
     }
   }
-  assert.equal(wibblePose({hp:20,mp:6},{captive:true,exhausted:true,victory:true}),'defeated');
+  assert.equal(wibblePose({hp:20,mp:6},{captive:true,exhausted:true,victory:true}),'exhausted');
 });
 
 test('Angel stays exhausted until Heal, the cue cannot award twice, and rescue preserves resources',()=>{
@@ -138,10 +138,13 @@ test('Angel stays exhausted until Heal, the cue cannot award twice, and rescue p
     stageFinale(redesignedCave,{...rescue,dialogue:{...rescue.dialogue,page}},actors,cue,beat,1000);
     return actors;
   };
-  assert.ok(find(pose('gaunt-cleansed',1),'angel').captive);
-  assert.ok(find(pose('angel-heal',.8),'angel').captive);
+  assert.deepEqual(find(pose('gaunt-cleansed',1),'angel').narrative,{key:'exhausted',elapsed:Infinity});
+  assert.deepEqual(find(pose('angel-heal',.8),'angel').narrative,{key:'exhausted',elapsed:Infinity});
   assert.equal(find(pose('angel-heal',.3),'halo').casting,true);
-  assert.equal(find(pose('angel-recover',1),'angel').captive,false);
+  assert.deepEqual(find(pose('angel-recover',0),'angel').narrative,{key:'recovering',elapsed:0});
+  assert.equal(find(pose('angel-recover',1),'angel').hoverDrop,0);
+  assert.deepEqual(find(pose('angel-joins',.5),'angel').narrative,{key:'restored'});
+  assert.equal(find(pose('rescue-regroup',.5),'angel').narrative,undefined);
   assert.deepEqual(rescueHealAudio(0,3050,false).map(cue=>cue.sound),['swell','waters']);
   assert.deepEqual(rescueHealAudio(0,40,true).map(cue=>cue.sound),['waters']);
   assert.deepEqual(rescueHealAudio(40,80,true),[]);
@@ -193,4 +196,19 @@ test('the shared Heal effect draws through impact and a suspended boss retains t
   resumed.confirm();
   for(let i=0;i<200&&!resumed.dialogue;i++)resumed.advance(80,1);
   assert.equal(resumed.dialogue,'forcedHealingWeary');
+});
+
+test('Angel narrative cells use the production timing, with held exhaustion and reduced-motion poses',()=>{
+  const manifest=JSON.parse(readFileSync(new URL('../assets/angel/narrative/sprites.json',import.meta.url)));
+  const image=readFileSync(new URL('../assets/angel/narrative/narrative.png',import.meta.url));
+  assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],
+    [manifest.columns*manifest.frameWidth,manifest.rows.length*manifest.frameHeight]);
+  assert.deepEqual([0,220,440,539,540,760].map(t=>narrativeColumn(manifest,'captive',t)),[0,1,2,2,3,0]);
+  assert.deepEqual([0,180,400,640,2100].map(t=>narrativeColumn(manifest,'forced_healing',t)),[0,1,2,3,3]);
+  assert.deepEqual([6,3,0].map(mp=>narrativeColumn(manifest,'exhausted',
+    captiveExhaustionTime({mp,stats:{mp:12}},manifest,false))),[0,2,3]);
+  assert.equal(narrativeColumn(manifest,'exhausted',Infinity,true),3);
+  assert.deepEqual([0,300,650,1000,1490].map(t=>narrativeColumn(manifest,'recovering',t)),[0,1,2,3,3]);
+  assert.equal(narrativeColumn(manifest,'recovering',0,true),3);
+  assert.equal(narrativeColumn(manifest,'restored',880),0);
 });
