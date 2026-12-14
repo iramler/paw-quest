@@ -63,7 +63,7 @@ import {mountChapterEnding,mountRegionalMap} from './chapter1-release.js';
 const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
 const dialogueCopy=dialogue.querySelector('.dialogue-copy');
-const showPortrait=createDialoguePortrait(byId('portrait'));
+const showPortrait=createDialoguePortrait(byId('portrait'),{decodeBudget:800});
 const game=document.querySelector('main');
 const edition=game.hasAttribute('data-chapter-one-redesign')?woodlandEdition:undefined;
 const maps=mapsForEdition(edition);
@@ -1517,7 +1517,7 @@ function frame(now) {
   const x=state?mix(previous.x,state.x):28.6, y=state?mix(previous.y,state.y):14.2;
   const openingPage=currentDialoguePage(state?.dialogue);
   const effect=openingPage?.[2];
-  const dialogueElapsed=cinematic?.elapsed??now-dialogueSince;
+  const dialogueElapsed=cinematic?.elapsed??(edition&&dialogue.hidden?0:now-dialogueSince);
   const beat=reducedMotion.matches?1:Math.min(1,Math.max(0,dialogueElapsed/390));
   if (dialogueHold&&dialogueElapsed>=dialogueHold&&byId('next').disabled) byId('next').disabled=false;
   const ambientActive=scene==='play' && !state?.dialogue && !state?.chapterTitle;

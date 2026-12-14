@@ -9,6 +9,8 @@ const move=(kind,duration,impact,arrive,hold,home,poses,extra={})=>
 
 const lyraAttack=move('sword',1750,1000,420,1240,1650,
   [pose(545,'idle'),pose(765,'slash'),pose(900,'idle'),pose(1205,'slash')],{strikes:[650,1000]});
+const chapter1LyraAttack=move('sword',2090,1230,650,1470,1990,
+  [pose(775,'idle'),pose(995,'slash'),pose(1130,'idle'),pose(1435,'slash')],{strikes:[880,1230]});
 const haloAttack=move('lunge',1900,1050,1050,1110,1780,[pose(1460,'attack')]);
 const restorative=(kind='restore',strength=1)=>{
   const revive=kind==='revive'||kind==='miracle';
@@ -47,8 +49,8 @@ const enemyCharge=move('enemy-charge',1190,560,540,650,1150,[],{depart:215});
 const enemyBuffet={kind:'enemy-buffet',duration:1160,impact:530,poses:[]};
 const enemyWhip={kind:'enemy-whip',duration:1160,impact:570,poses:[]};
 const enemyVines={kind:'enemy-vines',duration:1030,impact:510,poses:[]};
-export function animationFor(action) {
-  if(action.skill==='attack')return action.actor==='lyra'?lyraAttack:['halo','angel'].includes(action.actor)?haloAttack:
+export function animationFor(action,{chapter1=false}={}) {
+  if(action.skill==='attack')return action.actor==='lyra'?(chapter1?chapter1LyraAttack:lyraAttack):['halo','angel'].includes(action.actor)?haloAttack:
     action.actor.startsWith('enemy_')?enemyStrike:ordinary;
   if(action.skill==='wing_buffet')return enemyBuffet;
   if(action.skill==='reckless_charge')return enemyCharge;
@@ -73,7 +75,7 @@ const changes=(before,after,key,predicate,type)=>{
   });
 };
 
-export function createChoreographedPlayback(before,events) {
+export function createChoreographedPlayback(before,events,options) {
   const actions=[], audioCues=[], dialogues=[];
   let elapsed=0,state=before,logLength=before.log?.length??0;
   for(let i=0;i<events.length;i++){
@@ -91,7 +93,7 @@ export function createChoreographedPlayback(before,events) {
       continue;
     }
     if(action.type!=='action')continue;
-    const plan=animationFor(action);
+    const plan=animationFor(action,options);
     const impact=events[i+1]?.type==='impact'?events[++i]:null;
     const launch=action.state, result=impact?.state??launch;
     const damage=impact?.damage??[];

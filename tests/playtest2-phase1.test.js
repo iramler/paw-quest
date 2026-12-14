@@ -9,6 +9,9 @@ import {directions,walkable} from '../src/engine/exploration.js';
 import {attemptFlee,canFlee,fleeChance,startPartyBattle} from '../src/engine/party-battle.js';
 import {beginEncounter,finishEncounter} from '../src/engine/woodland.js';
 import {adjustPadControl,readGamepad} from '../src/ui/gamepad.js';
+import {battleResultScreens} from '../src/ui/battle-results-view.js';
+import {animationClock,animationFor,createChoreographedPlayback} from '../src/ui/battle-animation.js';
+import {battleSpeeds} from '../src/ui/battle-interface-view.js';
 import {battleEvents,createBattleSound} from '../src/ui/battle-audio-cues.js';
 import {playtestParty} from '../src/ui/playtest-tools.js';
 import {placeWoodlandPlaytest,woodlandPlaytestFixture} from '../src/ui/woodland-playtest.js';
@@ -308,5 +311,44 @@ test('legacy saves on the settled trunk footprint keep progress and load onto cl
     assert.deepEqual([restored.x,restored.y],[x,y+1]);
     assert.ok(walkable(map,restored.x,restored.y));
     assert.deepEqual(restored.scriptedDefeats,base.scriptedDefeats);
+  }
+});
+
+test('Chapter 1 results present each new ability after its character and keep the victory summary last',()=>{
+  const plain={id:'lyra',learned:[]};
+  const hero={id:'halo',learned:['holy_light','healing_wave']};
+  const stages=[{level:2},{level:3}], progress={stages,levelPages:[{level:3,heroes:[plain,hero]}]};
+  const pages=battleResultScreens(progress,true);
+  assert.deepEqual(pages,[
+    {stage:stages[0]},{level:3},{hero:plain,level:3},{hero,level:3},
+    {hero,ability:'holy_light',level:3},{hero,ability:'healing_wave',level:3},
+    {stage:stages[1],summary:true},
+  ]);
+  assert.ok(battleResultScreens(progress,false).every(page=>!page.ability));
+  assert.deepEqual(battleResultScreens({stages:[stages[0]],levelPages:[]},true),
+    [{stage:stages[0],summary:true}]);
+});
+
+test('Chapter 1 slows only Lyra’s basic attack and damage and contact audio stay aligned at each speed',()=>{
+  const old=animationFor({actor:'lyra',skill:'attack'});
+  const action={type:'action',actor:'lyra',skill:'attack',targets:['enemy_0']};
+  const revised=animationFor(action,{chapter1:true});
+  assert.ok(revised.arrive>old.arrive);
+  assert.ok(revised.home-revised.hold>old.home-old.hold);
+  assert.deepEqual(revised.strikes,[880,revised.impact]);
+  for(const action of [{actor:'halo',skill:'attack'},{actor:'lyra',skill:'sweeping_slash'},{actor:'enemy_0',skill:'attack'}]){
+    assert.equal(animationFor(action,{chapter1:true}),animationFor(action));
+  }
+  const before={party:[{id:'lyra',hp:50,mp:19}],foes:[{id:'enemy_0',hp:30,mp:0}],log:[]};
+  const state={...before,foes:[{...before.foes[0],hp:18}]};
+  const timeline=createChoreographedPlayback(before,[{...action,state:before},
+    {type:'impact',state,damage:[{actor:'enemy_0',amount:12,critical:false}]}],{chapter1:true});
+  for(const speed of battleSpeeds){
+    const clock=animationClock(timeline), fired=[];
+    const justBefore=clock.advance((revised.impact-1)/speed,speed,false,cue=>fired.push(cue));
+    assert.equal(justBefore.state.foes[0].hp,30);
+    const contact=clock.advance(2/speed,speed,false,cue=>fired.push(cue));
+    assert.equal(contact.state.foes[0].hp,18);
+    assert.ok(fired.some(cue=>cue.time===revised.impact&&cue.sound));
   }
 });

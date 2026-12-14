@@ -18,7 +18,7 @@ export function specialDescription(id,skill) {
 
 const commandPhases=new Set(['command','special','target','group','decision','warning','review','awakening','awakeningChoice']);
 
-export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0,announce=false,resume}) {
+export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0,announce=false,resume,chapter1=false}) {
   let state=battle, clock, frame, active, phase, choice, origin, pending, revising=false;
   let error='', logLength=state.log.length;
   const observed=new Map();
@@ -95,7 +95,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     try {
       const resolved=awakening?awakenRadiantBlade(before,data,events):
         flee?attemptFlee(before,data,rng,events):resolvePartyRound(before,commands,data,rng,events);
-      const playback=createChoreographedPlayback(before,events);
+      const playback=createChoreographedPlayback(before,events,{chapter1});
       clock=animationClock(playback,announce);
       if(resolved.log[before.log.length]==='Round '+resolved.round)logLength=before.log.length+1;
       frame=announce?{state:before,feedback:[],logLength}:clock.advance(0,1,true);

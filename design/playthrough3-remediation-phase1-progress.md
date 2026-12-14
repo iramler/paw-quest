@@ -14,8 +14,8 @@
 - [x] Update berry recovery and Grayson's dialogue (PT3-034, 035).
 - [ ] Simulate Buck practice and critical hits and document recommendations (PT3-023, 033).
 - [x] Improve Ancient Oak and fallen-tree cutscenes and verify completed puzzle persistence (PT3-031, 055–058).
-- [ ] Measure and refine basic attack pacing (PT3-065).
-- [ ] Improve Bestiary, Battle Log, ability-learning screens, and portrait synchronization (PT3-042, 044, 062, 063).
+- [x] Measure and refine basic attack pacing (PT3-065).
+- [x] Improve Bestiary, Battle Log, ability-learning screens, and portrait synchronization (PT3-042, 044, 062, 063).
 - [x] Add stepping-stone hops, water-contact rendering, and first-crossing dialogue (PT3-066–068).
 - [ ] Run focused and full-suite regression tests, check existing saves and both editions, and capture browser evidence where practical.
 - [ ] Open one unmerged pull request to main.
@@ -57,3 +57,10 @@ The branch starts at the remotely verified main commit. The remote initial check
 - PT3-066–068. The existing stones now use water ripples and Lyra’s field sprite follows a short hop arc. The first completed crossing in either direction plays Lyra’s line after she lands. The first-crossing flag is optional for old saves. An encounter due on the landing waits until the exchange completes.
 - Field portrait reveals are synchronized with each dialogue page. Remaining portrait cache and battle-scene work is tracked with the battle presentation milestone.
 - All 307 tests passed, including old positioned saves, collision before and after the push, and crossings in both directions.
+
+### Battle presentation and portrait synchronization
+
+- PT3-062. Chapter 1 results render each character’s stat gains (with their happy portrait), then a separate blue-and-gold presentation for each ability learned, followed by Victory. Skip to summary is available throughout the presentation. The engine still grants rewards before the screens render.
+- PT3-063. The field and battle dialogue boxes wait to reveal text and portrait together. Portraits preload on scene entry, decoded artwork is shared, and the synchronized reveal has an 800 ms image deadline. Narration without portraits reveals without an image wait.
+- PT3-065. Lyra’s basic attack advances in 650 ms instead of 420 ms and returns in 520 ms instead of 410 ms. Contact moved from 1,000 ms to 1,230 ms and total duration from 1,750 ms to 2,090 ms at 1×. Halo’s choreography is preserved. Automated playback verifies alignment across 1×, 1.5×, 2× and 3×.
+- The focused result-page and timing tests passed. The full suite previously passed after the scene and portrait changes. Browser verification is in progress.

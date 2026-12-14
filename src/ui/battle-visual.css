@@ -310,3 +310,18 @@ body.battle-sandbox { margin:0; }
 .production-battle .stat-gains { grid-template-columns:max-content minmax(0,1fr); gap:.23em .55em; }
 .production-battle .stat-gains dd { white-space:nowrap; }
 [data-palette=high-contrast] .scripted-battle-dialogue { background:#121212; color:white; border-color:#eee; }
+
+.battle-ui .ability-learned {
+  background:var(--panel);
+  border-color:var(--accent);
+}
+.learned-ability-details {
+  display:flex; gap:.9em; align-items:center; justify-content:center; margin:.4em auto .6em;
+}
+.learned-ability-copy { text-align:left; }
+.learned-ability-copy h3 { color:var(--accent); margin:0; font:700 1.25em Georgia,serif; }
+.learned-ability-copy p { margin:.2em 0; }
+.learned-ability-copy .learned-character { font-weight:700; }
+.learned-ability-details .level-portrait {
+  width:clamp(50px,16dvh,105px); height:clamp(50px,16dvh,105px); flex:none;
+}

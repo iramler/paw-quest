@@ -4,10 +4,24 @@ import {titleCase,specialDescription} from './battle-session.js';
 import {victoryProgression} from './battle-progression.js';
 import {node} from './battle-interface-view.js';
 
+export function battleResultScreens(progress,chapter1){
+  if(!progress)return [{summary:true}];
+  return progress.stages.flatMap((stage,i)=>{
+    const gain=progress.levelPages[i];
+    if(!gain)return [{stage,summary:chapter1}];
+    const details=gain.heroes.flatMap(hero=>[
+      {hero,level:gain.level},
+      ...(chapter1?hero.learned.map(ability=>({hero,ability,level:gain.level})):[]),
+    ]);
+    return [{stage},{level:gain.level},...details];
+  });
+}
+
 export function showBattleResults(box,{start,state,data,finish,audio,reduced,edition,practice=false,manualDetails=()=>false}) {
   const victory=state.outcome==='victory';
   const progress=victory&&!practice?victoryProgression(start,state,data):null;
-  let screens, index=0, elapsed=0, bar, timer, focus;
+  const screens=battleResultScreens(progress,!!edition);
+  let index=0, elapsed=0, bar, timer, focus;
 
   function advancingButton(label,activate) {
     const button=node('button','',label);
@@ -16,27 +30,21 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
     box.append(button);
     return button;
   }
-  if (progress) {
-    screens=progress.stages.flatMap((stage,i)=>{
-      const gain=progress.levelPages[i];
-      return [{stage},...(gain?[{level:gain.level},...gain.heroes.map(hero=>({hero,level:gain.level}))]:[])];
-    });
-  } else screens=[{summary:true}];
-
   function next() {
     if(index===screens.length-1){finish();return;}
     index++;
     render(true);
   }
   function render(moveFocus) {
-    const {stage,level,hero,summary}=screens[index];
+    const {stage,level,hero,summary,ability}=screens[index];
     elapsed=0;
     timer=Infinity;
     bar=null;
     box.replaceChildren();
     box.hidden=false;
     box.classList.toggle('level-celebration',!!level&&!hero&&!reduced());
-    box.append(node('h2','',summary?(practice?'Practice complete':{victory:'Victory',defeat:'The party fell',fled:'Escaped'}[state.outcome]):
+    box.classList.toggle('ability-learned',!!ability);
+    box.append(node('h2','',ability?'Ability Learned!':summary?(practice?'Practice complete':{victory:'Victory',defeat:'The party fell',fled:'Escaped'}[state.outcome]):
       (stage?'Party experience':hero?hero.name+' · Level '+level:'Party reaches level '+level+'!')));
     if(stage) {
       box.append(node('p','',(progress.gained?'+'+progress.gained+' XP · ':'')+'Level '+stage.level));
@@ -45,6 +53,20 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
       bar.max=1;
       bar.value=reduced()?stage.to:stage.from;
       box.append(bar,node('p','',stage.level===stage.cap?'Chapter level cap reached':stage.xp+' / '+stage.required+' XP'));
+    } else if(ability) {
+      const details=node('div','learned-ability-details');
+      const image=celebratoryDialoguePortrait(hero.id)||characterPortrait(hero.id);
+      if(image){
+        const portrait=node('img','level-portrait level-portrait-dialogue');
+        portrait.src=image;
+        portrait.alt='';
+        details.append(portrait);
+      }
+      const description=node('div','learned-ability-copy');
+      description.append(node('h3','',titleCase(ability)),node('p','learned-character',hero.name),
+        node('p','',specialDescription(ability,data.skills[ability])));
+      details.append(description);
+      box.append(details);
     } else if(hero) {
       const details=node('div','level-up-details');
       const celebration=edition&&celebratoryDialoguePortrait(hero.id);
@@ -63,7 +85,9 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
       }
       details.append(table);
       box.append(details);
-      for (const id of hero.learned) box.append(node('p','new-special','Ability learned · '+titleCase(id)+' · '+specialDescription(id,data.skills[id])));
+      if(!edition)for(const id of hero.learned){
+        box.append(node('p','new-special','Ability learned · '+titleCase(id)+' · '+specialDescription(id,data.skills[id])));
+      }
       if(!hero.learned.length&&!manualDetails())timer=3800;
     } else if(level) {
       audio.celebrateLevel();

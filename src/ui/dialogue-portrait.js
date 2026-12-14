@@ -21,7 +21,16 @@ export function preloadDialoguePortraits(pages,context) {
   }
 }
 
-export function createDialoguePortrait(slot) {
+async function decodePortrait(portrait,budget){
+  const artwork=async()=>await prepare(portrait.url)??await prepare(portrait.fallbackURL);
+  if(!budget)return artwork();
+  let timer;
+  const deadline=new Promise(resolve=>{timer=setTimeout(()=>resolve(undefined),budget);});
+  try {return await Promise.race([artwork(),deadline]);}
+  finally {clearTimeout(timer);}
+}
+
+export function createDialoguePortrait(slot,{decodeBudget=0}={}) {
   let request=0;
   let displayed;
   return async function showPortrait(page,context) {
@@ -44,7 +53,7 @@ export function createDialoguePortrait(slot) {
     slot.dataset.expression=portrait.expression;
     if(portrait.url===displayed)return;
 
-    const image=await prepare(portrait.url)??await prepare(portrait.fallbackURL);
+    const image=await decodePortrait(portrait,decodeBudget);
     if(current!==request)return;
     if(!image){
       displayed=undefined;
