@@ -610,7 +610,7 @@ function showChapter1Records(){
   show('records-overview');
   heading(recordsLabel,backToMenu);
   mountChapter1Records({panel,edition,bestiary:state.bestiary,data,history:battleHistory,button,
-    view:recordView,onChange:view=>{recordView=view;}}).focus();
+    view:recordView}).focus();
 }
 
 function partyMeter(label,value,max,parent=panel){
@@ -1199,7 +1199,7 @@ function padMenu(direction) {
   }
   if (index>=0&&adjustPadControl(current,direction)) return;
   if(['party-overview','records-overview'].includes(scene)&&direction!=='confirm'){
-    moveOverviewFocus(panel,options,current,direction);
+    moveOverviewFocus(options,current,direction);
     return;
   }
   if(scene==='recent-battle'&&['up','down'].includes(direction)){

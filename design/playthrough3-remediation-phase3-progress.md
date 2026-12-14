@@ -23,3 +23,10 @@ Manual deletion must be limited to numbered slots on title-screen Load, require 
 Captured the original desktop menus. Implemented scrollable Party cards, selection, learned abilities and inline restorative targeting through the existing field resolver. Added Bestiary and Battle History tabs with per-entry detail and a ten-result session limit. Added explicit manual-slot confirmation, safe Cancel focus and stale-slot protection. Added an exploration-only compass to the accessibility group. The existing pause-menu Journal stays focused on quests and the regional map gains a shortcut after the introductory quest. The original cottage map interaction remains available.
 
 Six focused regressions cover progressive disclosure, history limits and ordering, numbered slot identity and stale data, compass defaults, generic ability presentation and log navigation. The full suite passed 329 tests. Browser checks across landscape viewports, save compatibility and physical-device follow-up are tracked separately.
+
+
+## Browser layout and navigation milestone
+
+The production browser checks found cards crowding each other at Extra Large on a phone-sized view. Changed the lists to keep full card heights and retested selection outlines, High Contrast, independently scrolling panes and target selection. Record views now expose tab semantics and support directional focus and activation. The 329-test suite remains green.
+
+Chromium exercised the original edition after its wake dialogue, the original Northern Crossroads autosave, the completed party including Angel, and a synthetic five-member roster through the real Party component. Save verification covered both JSON directions, cancellation with safe focus, and freeing and reusing a manual slot while preserving neighboring slots. The evidence and final verification matrix are the remaining delivery milestone.

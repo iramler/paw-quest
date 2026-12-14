@@ -25,12 +25,12 @@ export function selectMenuCard(cards,selected) {
   for(const card of cards)card.setAttribute('aria-pressed',String(card===selected));
 }
 
-export function moveOverviewFocus(panel,options,current,direction) {
+export function moveOverviewFocus(options,current,direction) {
   const inLane=lane=>options.filter(control=>control.dataset.overviewLane===lane);
   const list=inLane('list'),detail=inLane('detail'),tabs=inLane('tabs');
   const top=options.filter(control=>!control.dataset.overviewLane);
   const selected=list.find(control=>control.getAttribute('aria-pressed')==='true')??list[0];
-  const chosenTab=tabs.find(control=>control.getAttribute('aria-pressed')==='true');
+  const chosenTab=tabs.find(control=>control.getAttribute('aria-selected')==='true');
   const section=detail.find(control=>control.dataset.menuScroll!==undefined);
   const primary=detail.find(control=>control.dataset.primaryAction!==undefined);
   const lane=current.dataset.overviewLane;
@@ -51,7 +51,7 @@ export function moveOverviewFocus(panel,options,current,direction) {
       next=adjacent(detail,up?-1:1)??(up?chosenTab??top[0]:null);
     }
   }else if(lane==='tabs'){
-    next=left||right?adjacent(tabs,left?-1:1)??top[0]:
+    next=left||right?adjacent(tabs,left?-1:1)??tabs[left?tabs.length-1:0]:
       up?top[0]:selected??section;
   }else {
     next=right||left?chosenTab??selected??section:

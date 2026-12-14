@@ -57,32 +57,42 @@ function battleSummary(record) {
   return record.outcome+' · '+rounds+xp;
 }
 
-export function mountChapter1Records({panel,edition,bestiary,data,history,button,view,onChange}){
+export function mountChapter1Records({panel,edition,bestiary,data,history,button,view}){
   const tabs=menuNode('div','overview-tabs');
-  tabs.setAttribute('role','group');
+  tabs.setAttribute('role','tablist');
   tabs.setAttribute('aria-label','Record views');
   panel.append(tabs);
   const bestiaryButton=button('Bestiary',()=>open('bestiary'),tabs);
   const historyButton=button('Battle History',()=>open('history'),tabs);
   const tabControls=[bestiaryButton,historyButton];
-  for(const control of tabControls)control.dataset.overviewLane='tabs';
+  for(const [index,control] of tabControls.entries()){
+    control.id='chapter-records-tab-'+index;
+    control.dataset.overviewLane='tabs';
+    control.setAttribute('role','tab');
+    control.setAttribute('aria-controls','chapter-records-detail');
+  }
   const entries=discoveredBestiary(bestiary,data.enemies);
   let root;
   function open(tab){
     view.tab=tab;
-    onChange(view);
-    selectMenuCard(tabControls,tab==='history'?historyButton:bestiaryButton);
-    root?.remove();
     const bestiaryTab=tab==='bestiary';
+    const active=bestiaryTab?bestiaryButton:historyButton;
+    for(const control of tabControls){
+      control.setAttribute('aria-selected',String(control===active));
+      control.tabIndex=control===active?0:-1;
+    }
+    root?.remove();
     const {list,detail}=menuOverview(panel,bestiaryTab?'Discovered enemies':'Recent battles',
       bestiaryTab?'Enemy entry':'Battle log entries');
     root=list.parentElement;
+    root.id='chapter-records-detail';
+    root.setAttribute('role','tabpanel');
+    root.setAttribute('aria-labelledby',active.id);
     const records=bestiaryTab?entries:history;
     const cards=[];
     function select(index){
       const entry=records[index];
       view[tab]=bestiaryTab?entry.id:entry;
-      onChange(view);
       selectMenuCard(cards,cards[index]);
       if(bestiaryTab){
         const heading=menuNode('div','overview-enemy-heading');
@@ -127,5 +137,5 @@ export function mountChapter1Records({panel,edition,bestiary,data,history,button
     }
   }
   open(view.tab);
-  return {focus:()=>tabControls.find(control=>control.getAttribute('aria-pressed')==='true').focus()};
+  return {focus:()=>tabControls.find(control=>control.getAttribute('aria-selected')==='true').focus()};
 }

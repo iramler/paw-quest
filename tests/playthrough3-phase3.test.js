@@ -93,12 +93,12 @@ test('overview directional focus can leave a scrolled log and reach the selected
   const log={...mock('detail',{menuScroll:''}),scrollHeight:300,clientHeight:100,scrollTop:0,
     scrollBy(x,y){scroll+=y;}};
   const choices=[back,tab,card,other,log];
-  moveOverviewFocus({},choices,card,'right');
+  moveOverviewFocus(choices,card,'right');
   assert.equal(focused,log);
-  moveOverviewFocus({},choices,log,'down');
+  moveOverviewFocus(choices,log,'down');
   assert.equal(scroll,48);
-  moveOverviewFocus({},choices,log,'left');
+  moveOverviewFocus(choices,log,'left');
   assert.equal(focused,card);
-  moveOverviewFocus({},choices,card,'up');
+  moveOverviewFocus(choices,card,'up');
   assert.equal(focused,back);
 });
