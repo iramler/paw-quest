@@ -7,7 +7,7 @@ import {modeDProps,modeDUrl,drawModeDVillage,drawModeDInterior,drawModeDZone,cha
 import {paintPurification} from './chapter-finale-art.js';
 import {gauntArtUrl} from './gaunt-art.js';
 import {caveZone} from '../data/gaunt-cave.js';
-import {paintCaveGround,paintRedesignedCave,paintRedesignedCaveProp} from './cave-art.js';
+import {paintCaveGround,paintCaveCorruption,paintRedesignedCave,paintRedesignedCaveSpring} from './cave-art.js';
 import {decodeImage,logicalWidth} from './canvas-resolution.js';
 import {drawEnhancement} from './stat-enhancement-art.js';
 import {camera} from '../engine/exploration.js';
@@ -32,7 +32,16 @@ const chapter1Environment=[
   'brook-canoe','cottage-counter','cottage-table','cottage-desk','cottage-books',
   'elder-chair','ancient-oak','bridge-deck','bridge-rail','stepping-stone-a','stepping-stone-b',
   'ranger-tent','gatherer-tent','ranger-map-table','ranger-crate','ranger-campfire','ranger-bedroll',
+  'sun-warmed-rock','hollow-spring','hollow-spring-dry','damaged-grove',
+  'gaunt-cave-entrance','foothills-bedrock-a','foothills-bedrock-b','foothills-cliff',
+  'strange-shrine','strange-shrine-purified','gaunt-ledge','cave-stone-shelf','cave-supplies',
+  'gathering-station','workshop-bench','workshop-tool-rack','workshop-timber','workshop-frame','deep-woodland-root',
 ];
+const contactShadowArt=new Set(['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder',
+  'cave-boulder','well','sofa','table','counter','bed','chest','chest-open','cottage-counter','cottage-table',
+  'cottage-desk','cottage-books','sun-warmed-rock','damaged-grove','strange-shrine','strange-shrine-purified','gaunt-ledge',
+  'cave-stone-shelf','cave-supplies','gathering-station','workshop-bench','workshop-tool-rack',
+  'workshop-timber','workshop-frame','deep-woodland-root']);
 const chapter1EnvironmentUrl=name=>new URL('../../assets/mode-d/chapter1/'+name+'.webp',import.meta.url).href;
 const actors = 'elder elder-right elder-up elder-left tortoise hedgehog fox badger otter raccoon deer';
 const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry cave-mouth guard-boar chipmunk beaver goat fern scree rock-floor'.split(' ');
@@ -105,8 +114,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         ctx.ellipse(w*tile*.51,h*tile-height*.40,width*.44,2.2,-.41,0,Math.PI*2);
         ctx.fillStyle='#40362649';
         ctx.fill();
-      }else if (['oak','amber-tree','crag','cave-rock','sun-boulder','gray-boulder','cave-boulder','well','sofa','table','counter','bed','chest','chest-open',
-        'cottage-counter','cottage-table','cottage-desk','cottage-books'].includes(name)||name.endsWith('-house')) {
+      }else if (contactShadowArt.has(name)||name.endsWith('-house')) {
         ctx.beginPath();
         ctx.ellipse(w*tile*.52,h*tile-1,width*.45,Math.min(6,height*.11),0,0,2*Math.PI);
         ctx.fillStyle='#352f2038';
@@ -491,8 +499,9 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     else if(map.zone)woodland(map,cleared);
     else interior(map);
     if(state.mapId==='village'&&!reduced)paintBrookFlow(map,now,c);
+    if(map.caveLayout&&!cleared)paintCaveCorruption(ctx,tile,c,now,reduced);
     for(const item of map.art.filter(item=>item.ground)){
-      if(item.art==='cave-pool')paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
+      if(item.art==='cave-pool')paintRedesignedCaveSpring(ctx,item,state,tile,now,reduced);
       else stamp(item.art,item.x,item.y,item.w,item.h);
     }
     const slide=effect==='tree-slide'?fallenTreeSlide(sceneTime,reduced):0;
@@ -524,8 +533,13 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       if (item.x+Math.max(item.w??1,1)<c.x || item.x>c.x+w || item.y+Math.max(item.h??1,1)<c.y || item.y>c.y+h+1) continue;
       if(item.woodlandProp){
         drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile,images,now,reduced);
-      } else if(item.art?.startsWith('cave-')&&['cave-shrine','cave-ledge','cave-supplies'].includes(item.art)){
-        paintRedesignedCaveProp(ctx,item,state,tile,now,cleared,reduced);
+      } else if(item.art==='cave-shrine'){
+        stamp(cleared?'strange-shrine-purified':'strange-shrine',item.x,item.y,item.w,item.h);
+      } else if(item.corruptionTint&&!cleared){
+        ctx.save();
+        ctx.filter='brightness(1.05) drop-shadow(0 0 3px #ad6bd589)';
+        stamp(item.art,item.x,item.y,item.w,item.h);
+        ctx.restore();
       } else if(item.art==='elder-chair'){
         chair(item);
       } else if(item.beetle){

@@ -42,10 +42,13 @@ const decor=[
   art('crates',8.78,26.38,1.25,1.66),art('scree',15.92,26,1.13,.93),
   art('cave-boulder',11.55,15.74,2.6,2.25),
   art('crates',12.82,16.47,1.1,1.5),art('cave-supplies',11.6,17.33,1.83,1.65),
-  art('cave-ledge',13.8,1.7,7.4,1.32),
+  art('gaunt-ledge',13.54,.49,7.78,2.66,3.02),
   art('cave-pool',2.88,13.8,2.73,4.4,14,true),
   art('cave-shrine',28.72,15.06,2.55,3.1),
-  ...blocks.rock_formations.map(([x,y])=>art('crag',x-.19,y-.63,1.4,1.7)),
+  ...blocks.rock_formations.map(([x,y])=>({
+    ...art('cave-stone-shelf',x-.49,y-.44,2.08,1.4),
+    corruptionTint:y<9||x>=29,
+  })),
   art('fern',1.55,15.44,.8,.59),art('fern',6.21,17.82,.81,.65),
   art('scree',10.11,23.7,.83,.54),art('scree',22.4,6.26,.8,.56),
 ];

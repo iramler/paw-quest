@@ -3,7 +3,7 @@ import {elevationAt,elevationEdge} from '../engine/elevation.js';
 const rampCache=new WeakMap();
 
 // Keep the look of the same top-down camera. Height is shown through a
-// shallow projected lift, face hatching and a continuous slope profile.
+// shallow projected lift, exposed rock faces and a continuous slope profile.
 export function elevationLift(map,x,y) {
   if(!map.elevations)return 0;
   let ramps=rampCache.get(map.elevations);
@@ -23,31 +23,29 @@ export function elevationLift(map,x,y) {
   return (ramps.get(x+','+y)??elevationAt(map,x,y))*.19;
 }
 
-export function drawElevationGround(ctx,map,tile) {
+export function drawElevationGround(ctx,map,tile,cliff) {
   if(!map.elevations)return;
+  const sides=[[1,0],[0,1],[-1,0],[0,-1]];
+  const hasDrop=(x,y,dx,dy)=>{
+    const level=map.elevations[y]?.[x],neighbor=map.elevations[y+dy]?.[x+dx];
+    return Number.isInteger(level)&&Number.isInteger(neighbor)&&neighbor<level&&
+      !elevationEdge(map,{x,y},{x:x+dx,y:y+dy});
+  };
   for(const [y,row] of map.elevations.entries())for(const [x,level] of row.entries()){
     if(!Number.isInteger(level))continue;
-    const terrain=map.terrain[y][x];
-    if(terrain!=='#'){
-      ctx.fillStyle=level===2?'#d9ca963a':level===1?'#a6a59926':'#34493a24';
-      if(terrain!=='p'&&terrain!=='s')ctx.fillRect(x*tile,y*tile,tile,tile);
-    }
-    const point={x,y};
-    for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
-      const neighbor=map.elevations[y+dy]?.[x+dx];
-      if(!Number.isInteger(neighbor)||neighbor>=level||elevationEdge(map,point,{x:x+dx,y:y+dy}))continue;
-      const left=(x+(dx===1||dy!==0?0:.02))*tile, top=y*tile;
-      if(dx){
-        const edge=left+(dx===1?tile:0);
-        ctx.fillStyle='#544d43';ctx.fillRect(edge-tile*.14,top,tile*.24,tile);
-        ctx.fillStyle='#a69b7b';ctx.fillRect(edge-tile*.16,top,tile*.07,tile);
-        ctx.fillStyle='#756a5d';ctx.fillRect(edge-tile*.02,top+tile*.42,tile*.085,tile*.48);
-      }else{
-        const edge=top+(dy===1?tile:0);
-        ctx.fillStyle='#504a43';ctx.fillRect(left,edge-tile*.12,tile,tile*.23);
-        ctx.fillStyle='#aa9d80';ctx.fillRect(left,edge-tile*.16,tile,tile*.09);
-        ctx.fillStyle='#756a5d';ctx.fillRect(left+tile*.27,edge-tile*.01,tile*.61,tile*.08);
+    for(const [dx,dy] of sides){
+      if(!hasDrop(x,y,dx,dy)||hasDrop(x-Math.abs(dy),y-Math.abs(dx),dx,dy))continue;
+      let length=1;
+      while(hasDrop(x+length*Math.abs(dy),y+length*Math.abs(dx),dx,dy))length++;
+      const segments=Math.ceil(length/2.8),span=length/segments;
+      ctx.save();
+      ctx.translate((x+Math.max(0,dx))*tile,(y+Math.max(0,dy))*tile);
+      if(dx)ctx.rotate(Math.PI/2);
+      for(let i=0;i<segments;i++){
+        const start=i*span*tile;
+        ctx.drawImage(cliff,start,-tile*.21,span*tile+.03*tile,tile*(.38+.06*(i%2)));
       }
+      ctx.restore();
     }
   }
   for(const {visual_ramp_tiles:tiles=[]} of map.slopes??[])for(const [x,y] of tiles){
