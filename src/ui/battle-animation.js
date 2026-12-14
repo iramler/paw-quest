@@ -42,6 +42,7 @@ export const animations={
     {depart:1000,restore:3050,shake:3}),
 };
 const ordinary={kind:'ordinary',impact:330,duration:720,poses:[]};
+const captiveWibble={kind:'captive-wibble',impact:480,duration:1200,poses:[]};
 const stance={kind:'stance',impact:240,duration:470,poses:[pose(470,'defend')]};
 const wait={kind:'wait',impact:325,duration:545,poses:[]};
 const breakFree={kind:'wait',impact:510,duration:1050,poses:[]};
@@ -53,6 +54,7 @@ const enemyVines={kind:'enemy-vines',duration:1030,impact:510,poses:[]};
 export function animationFor(action,{chapter1=false}={}) {
   if(action.skill==='attack')return action.actor==='lyra'?(chapter1?chapter1LyraAttack:lyraAttack):['halo','angel'].includes(action.actor)?haloAttack:
     action.actor.startsWith('enemy_')?enemyStrike:ordinary;
+  if(chapter1&&action.skill==='wibble')return captiveWibble;
   if(action.skill==='wing_buffet')return enemyBuffet;
   if(action.skill==='reckless_charge')return enemyCharge;
   if(action.skill==='thorn_whip')return enemyWhip;
@@ -97,6 +99,17 @@ export function createChoreographedPlayback(before,events,options) {
     const plan=animationFor(action,options);
     const impact=events[i+1]?.type==='impact'?events[++i]:null;
     const launch=action.state, result=impact?.state??launch;
+    if(options?.chapter1&&before.bossStory&&action.skill==='heal'&&action.assistedBy&&
+       !(dialogues.at(-1)?.at===elapsed&&dialogues.at(-1)?.scene==='forcedHealing')){
+      const captive=launch.foes.find(actor=>actor.id===action.assistedBy);
+      if(captive?.definition==='angel'){
+        const fraction=captive.mp/captive.stats.mp;
+        const scene=fraction>.25?'forcedHealingWeary':fraction>0?'forcedHealingExhausted':'forcedHealingFaint';
+        // Pause before the existing action plays. The round has already resolved,
+        // and the previous snapshot keeps the displayed MP in sync with launch.
+        dialogues.push({at:elapsed,scene,frame:{state,feedback:[],logLength}});
+      }
+    }
     const damage=impact?.damage??[];
     const heals=changes(launch,result,'hp',n=>n>0,'heal');
     const revived=heals.filter(hit=>actors(launch).find(actor=>actor.id===hit.actor).hp===0).map(hit=>hit.actor);

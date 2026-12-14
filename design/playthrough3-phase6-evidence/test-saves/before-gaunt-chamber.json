@@ -1,0 +1,108 @@
+{
+  "format": "paw-quest",
+  "version": 1,
+  "edition": "woodland-redesign",
+  "game": {
+    "mapId": "gaunts_cave",
+    "facing": "up",
+    "followers": [
+      {
+        "id": "halo",
+        "x": 18,
+        "y": 11
+      }
+    ],
+    "steps": 0,
+    "x": 18,
+    "y": 11,
+    "edition": "woodland-redesign",
+    "woodland": {
+      "flags": [
+        "rangers",
+        "cave-arrival",
+        "cave-cry"
+      ],
+      "harvested": []
+    },
+    "regionalMapAcquired": false,
+    "checkpoint": {
+      "mapId": "gaunts_cave",
+      "x": 6,
+      "y": 16
+    },
+    "difficulty": "normal",
+    "quest": "ready",
+    "party": [
+      {
+        "id": "lyra",
+        "definition": "lyra",
+        "name": "Lyra",
+        "level": 6,
+        "xp": 1500,
+        "bonuses": {
+          "hp": 5,
+          "atk": 2
+        },
+        "stats": {
+          "hp": 120,
+          "mp": 28,
+          "atk": 63,
+          "def": 54,
+          "spd": 33
+        },
+        "hp": 120,
+        "mp": 28
+      },
+      {
+        "id": "halo",
+        "definition": "halo",
+        "name": "Halo",
+        "level": 6,
+        "xp": 1500,
+        "bonuses": {
+          "mp": 2
+        },
+        "stats": {
+          "hp": 100,
+          "mp": 40,
+          "atk": 40,
+          "def": 40,
+          "spd": 37
+        },
+        "hp": 100,
+        "mp": 40
+      }
+    ],
+    "treasures": [
+      "heartstone",
+      "spiritstone",
+      "mightstone"
+    ],
+    "scriptedDefeats": [
+      "guard_boar",
+      "beetle_nest"
+    ],
+    "bestiary": [],
+    "springs": {},
+    "encounter": {
+      "zone": "gaunts_cave",
+      "seed": 7,
+      "steps": 0,
+      "threshold": null
+    },
+    "chapter": 1,
+    "playtime": {
+      "totalMs": 0,
+      "completedChapters": {}
+    },
+    "opening": {
+      "wakeSeen": true,
+      "titleSeen": true,
+      "dinner": 0,
+      "tutorial": "declined",
+      "buckCleared": true,
+      "heartstone": true
+    },
+    "chapterTitle": false
+  }
+}

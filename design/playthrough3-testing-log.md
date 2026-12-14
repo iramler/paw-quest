@@ -123,3 +123,16 @@ The [Phase 5 report](playthrough3-remediation-phase5-report.md) documents the ap
 | PT3-134, PT3-135 | Added a natural ledge and localized corruption atmosphere to the chamber. | Check contrast on the creator’s display and use the report’s proposed anchors for Phase 6. |
 
 The playthrough remains partial. Phase 6 choreography and Angel’s battle and rescue presentation remain deferred. The separate character, input and combat projects listed under Phase 4 remain outside this artwork pass.
+
+## Phase 6 cinematic storytelling
+
+See the [Phase 6 report](playthrough3-remediation-phase6-report.md) and [developer test saves](playthrough3-phase6-evidence/test-saves/README.md).
+
+| Observation | Implemented correction | Manual follow-up |
+| --- | --- | --- |
+| PT3-092–095 | Halo holds position, Lyra turns after noticing, and the dialogue uses concerned and worried portraits. | Judge the pause on the normal approach. |
+| PT3-103 | Retimed the Hollow approach, rest and rise, including the lead-in to dialogue. | Review the pace on a first visit and a reunion. |
+| PT3-126–127, PT3-130–131 | Timed Halo’s stop and retreat to the shrine narration and staged a quiet turn to the passage. | Review motion and text together on a physical phone. |
+| PT3-132–137 | Staged the ledge reveal, wing spread and descent in front of the captive. | Review the reveal and retry at normal speed. |
+| PT3-140–145, PT3-151, PT3-153 | Kept the captive’s orientation and exhaustion consistent and put each Forced Healing reaction in the lower story dialogue. | Review on the creator’s preferred battle and text settings. |
+| PT3-150–159 | Added Lyra’s response, a visible change of focus, Halo’s Heal, Angel’s recovery, and the recruitment fanfare. Moved Gaunt’s age reflection to his optional interaction. | Review the rescue on the live setup and listen for the transition back to exploration music. |

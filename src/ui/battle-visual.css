@@ -300,6 +300,11 @@ body.battle-sandbox { margin:0; }
   color:var(--ink,#fff2dc); background:var(--panel,#182634); border:1px solid var(--accent,#f4cf84);
   border-radius:9px; box-shadow:0 5px 16px #101521c0;
 }
+.production-battle[data-chapter-one] .scripted-battle-dialogue {
+  z-index:9; inset:auto 4% 3%;
+  min-height:min(94px,23%);
+  border-width:2px;
+}
 .scripted-battle-dialogue[hidden] { display:none; }
 .scripted-battle-dialogue .dialogue-copy { flex:1; min-width:0; max-height:min(48dvh,37cqw); overflow:auto; overscroll-behavior:contain; }
 .scripted-battle-dialogue strong { color:var(--accent,#f4cf84); font-family:Georgia,serif; font-size:1.15em; }

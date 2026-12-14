@@ -1,3 +1,5 @@
+import {narrate,speak} from './dialogue.js';
+
 // Authored dialogue from the approved outdoor designs on PR #97.
 export default {
   damagedFirst:[
@@ -22,18 +24,18 @@ export default {
     [null,"The trees still bear scratches and broken branches from the recent disturbances."],
   ],
   deepFirst:[
-    [null,"Halo suddenly stops. Lyra takes a few more steps before noticing."],
-    ["lyra","Halo?"],
-    [null,"Halo stares into the surrounding woodland."],
-    ["halo","Wibble...","wibble-pair"],
-    [null,"Lyra walks back to Halo."],
-    ["lyra","Something doesn't feel right, does it?"],
-    [null,"Halo moves closer to Lyra."],
-    ["lyra","Don't worry. Whatever's out there, we'll face it together."],
-    [null,"Halo looks up at Lyra and flutters with renewed determination.","flutter"],
-    ["halo","Wibble!","urgent-wibble"],
-    ["lyra","Come on. Your friend is counting on us."],
-    [null,"They continue along the trail."],
+    narrate('', 'deep-turn'),
+    speak('lyra','Halo?','worried'),
+    narrate('Halo stares into the surrounding woodland.',undefined,{character:'halo',expression:'concerned'}),
+    speak('halo','Wibble...','concerned','wibble-pair'),
+    narrate('', 'deep-approach'),
+    speak('lyra',"Something doesn't feel right, does it?",'worried'),
+    narrate('Halo moves closer to Lyra.','deep-close',{character:'halo',expression:'concerned'}),
+    speak('lyra',"Don't worry. Whatever's out there, we'll face it together.",'determined'),
+    narrate("Halo looks up at Lyra and flutters with renewed determination.",'flutter',{character:'halo',expression:'determined'}),
+    speak('halo','Wibble!','determined','urgent-wibble'),
+    speak('lyra',"Come on. Your friend is counting on us.",'determined'),
+    narrate('They continue along the trail.'),
   ],
   deepReturn:[
     [null,"Halo pauses and looks around the woodland. Angel floats alongside Halo."],

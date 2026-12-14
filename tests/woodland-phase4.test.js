@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {caveLines} from '../src/data/gaunt-cave-dialogue.js';
 import {caveMaps,caveSpring,caveSpringCheckpoint,caveTreasure,caveZone,redesignedCaveArrival,redesignedCaveId} from '../src/data/gaunt-cave.js';
 import {caveAreaAt,caveFlags,redesignedSpringCheckpoint,sawCave} from '../src/data/gaunt-cave-redesign.js';
-import {finaleScenes} from '../src/data/chapter-finale.js';
+import {chamberConfrontation,chamberRetry,finaleScenes} from '../src/data/chapter-finale.js';
 import {dataForEdition,mapsForEdition,progressionKey} from '../src/data/game-editions.js';
 import {explorationMusic,musicTracks} from '../src/data/music.js';
 import {rockyFoothillsId,woodlandEdition as edition} from '../src/data/woodland-phase1.js';
@@ -211,7 +211,7 @@ test('Gaunt’s deliberate shrine dialogue requires both observations and remain
     const flags=[...(before?[caveFlags.shrineBefore]:[]),...(after?[caveFlags.shrineAfter]:[])];
     const state=reload({...base,finale:'complete',woodland:{...base.woodland,flags}});
     const dialogue=act(state);
-    assert.deepEqual(dialogue.dialogue.lines,before&&after?caveLines.gauntShrine:finaleScenes.cleansed);
+    assert.deepEqual(dialogue.dialogue.lines,before&&after?[...caveLines.gauntShrine,...finaleScenes.cleansed]:finaleScenes.cleansed);
     assert.deepEqual(act(finish(dialogue)).dialogue.lines,dialogue.dialogue.lines);
     assert.ok(findRoute(mapForState(state),state,[redesignedCaveArrival]));
     assert.equal(state.party.length,3);
@@ -222,7 +222,7 @@ test('Gaunt’s deliberate shrine dialogue requires both observations and remain
 test('automatic confrontation starts the canonical encounter, re-arms after defeat and stays disabled after purification',()=>{
   const entry=fixture('cave-gaunt');
   const intro=stage(move(entry,'up').state);
-  assert.deepEqual(intro.dialogue.lines,finaleScenes.confrontation);
+  assert.deepEqual(intro.dialogue.lines,chamberConfrontation);
   assert.equal(intro.dialogue.choice,undefined);
   const {startGaunt,...ready}=finish(intro);
   assert.equal(startGaunt,true);
@@ -233,7 +233,7 @@ test('automatic confrontation starts the canonical encounter, re-arms after defe
   assert.deepEqual(position(returning),[6,16]);
   assert.ok(returning.gauntAttempted);
   const retry=stage(move(travel(returning,[18,11]),'up').state);
-  assert.deepEqual(retry.dialogue.lines,finaleScenes.retry);
+  assert.deepEqual(retry.dialogue.lines,chamberRetry);
   const purified=commitPurification(ready,data,{hp:.5,mp:.25});
   assert.equal(purified.party[2].id,'angel');
   assert.equal(purified.party[2].level,purified.party[0].level);

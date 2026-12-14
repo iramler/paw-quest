@@ -1,4 +1,4 @@
-import {narrate,speak} from './dialogue.js';
+import {currentDialoguePage,narrate,speak} from './dialogue.js';
 import {homecomingScenes} from './chapter-homecoming.js';
 
 const gauntExplanation=[
@@ -59,3 +59,54 @@ export const finaleScenes={
   cleansed:gauntExplanation,
   ...homecomingScenes,
 };
+
+// Chapter 1 uses a cinematic reveal before the existing confrontation.
+export const chamberConfrontation=[
+  narrate('', 'gaunt-descent'),
+  narrate('A faint wibble echoes across the chamber.','captive-wibble',{character:'angel',expression:'worried'}),
+  ...finaleScenes.confrontation.slice(1,-1),
+];
+export const chamberRetry=[narrate('', 'gaunt-descent'),...finaleScenes.retry];
+
+// Angel's name is still unknown during the encounter.
+export const chapterOneBattleScenes={
+  forcedHealing:[
+    speak('gaunt','It hurts! Please… a little more light.','pained'),
+    narrate('The captive pulls back with a frightened wibble.','captive-wibble',{character:'angel',expression:'worried'}),
+  ],
+  forcedHealingWeary:[
+    narrate('The captive trembles. Their wings beat more slowly as the light gathers.','captive-wibble',
+      {character:'angel',expression:'concerned'}),
+  ],
+  forcedHealingExhausted:[
+    narrate('The captive droops. A faint wibble is all they can manage.','captive-wibble',
+      {character:'angel',expression:'sleepy'}),
+  ],
+  forcedHealingFaint:[
+    narrate('The captive can barely lift their wings.','captive-wibble',{character:'angel',expression:'sleepy'}),
+  ],
+};
+
+export const chamberPurification=[
+  speak('gaunt',"What happened? Everything feels like a terrible dream.",'confused','gaunt-cleansed'),
+  speak('gaunt',"I remember frightening you. I'm sorry. You're free to go.",'remorseful'),
+  speak('lyra',"I know you weren't yourself, Gaunt, but that little Wibble is hurt. We need to help them first.",'worried'),
+  narrate('', 'rescue-approach'),
+  speak('lyra',"You're safe now. Halo's here to help.",'worried'),
+  narrate('', 'angel-heal'),
+  narrate('', 'angel-recover'),
+  speak('lyra',"Look! You have a halo, just like your friend. How about I call you Angel?",'happy'),
+  narrate('Angel gives a little wibble and nestles beside Halo.','angel-joins',{character:'angel',expression:'happy'}),
+  narrate('Halo spins in the air, wings fluttering. A burst of delighted wibbles fills the cavern.','halo-celebrates',
+    {character:'halo',expression:'excited'}),
+  narrate('', 'rescue-regroup'),
+  ['notification','Angel joins the party.','angel-recruited'],
+];
+
+export function recruitmentCelebration(state,previousDialogue) {
+  if(state.dialogue===previousDialogue)return false;
+  const effect=currentDialoguePage(state.dialogue)?.[2];
+  if(effect==='recruited')return state.party.some(hero=>hero.id==='halo');
+  return effect==='angel-recruited'&&state.dialogue?.next==='purification'&&
+    !state.party.some(hero=>hero.id==='angel');
+}

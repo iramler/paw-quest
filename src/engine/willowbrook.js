@@ -21,6 +21,7 @@ import {canoeTiles,maps,mirrorPosition,villageMap,woodlandOpen} from '../data/wi
 import {caveSpring,caveTreasure,caveZone,gauntRoomMap,redesignedCaveId} from '../data/gaunt-cave.js';
 import {caveAreaAt,caveFlags,redesignedCaveForState,sawCave,shrineInspect} from '../data/gaunt-cave-redesign.js';
 import {caveLines} from '../data/gaunt-cave-dialogue.js';
+import {finaleScenes} from '../data/chapter-finale.js';
 import {migrateCaveSave} from './gaunt-cave-save.js';
 import {collectGuardedTreasure,recoverAtSpring,springAppearance,springCheckpoints} from './woodland.js';
 
@@ -323,7 +324,8 @@ function interactRedesignedCave(state,id) {
   }
   if(id==='gaunt_confrontation'&&state.radiantUnlocked){
     return sawCave(state,caveFlags.shrineBefore)&&sawCave(state,caveFlags.shrineAfter)
-      ? cue(state,caveLines.gauntShrine) : finaleDialogue(state,'cleansed');
+      ? cue(state,[...caveLines.gauntShrine,...finaleScenes.cleansed])
+      : finaleDialogue(state,'cleansed');
   }
   // The unpurified chamber is entered through its proximity event.
   if(id==='gaunt_confrontation'||id==='captive_angel')return state;

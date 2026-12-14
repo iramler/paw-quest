@@ -17,16 +17,16 @@ export function hiddenHollowEvent(trigger) {
     variants:[
       {
         id:'friendship',completionFlag:original,eligible:state=>ready(state)&&!state.radiantUnlocked,
-        lines:lines.hollowFirst,
+        lines:lines.hollowFirst,stepMs:510,
         staging:[{actor:'lyra',to:[15,10],follow:true},{actor:'halo',to:[14,10]}],
       },
       {
         id:'reunion',completionFlag:reunion,eligible:state=>rescued(state)&&state.woodland.flags.includes(original),
-        lines:lines.hollowKnown,staging:lead,
+        lines:lines.hollowKnown,stepMs:510,staging:lead,
       },
       {
         id:'first-after-rescue',completionFlag:reunion,eligible:state=>rescued(state)&&!state.woodland.flags.includes(original),
-        lines:lines.hollowNew,
+        lines:lines.hollowNew,stepMs:510,
         staging:[{actor:'lyra',to:[14,11],follow:true},...lead.slice(0,2)],
       },
     ],

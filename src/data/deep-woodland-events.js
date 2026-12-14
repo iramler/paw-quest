@@ -1,3 +1,4 @@
+import {walkable} from '../engine/exploration.js';
 import lines from './woodland-phase3-dialogue.js';
 
 const has=(state,id)=>state.followers.some(follower=>follower.id===id);
@@ -11,14 +12,14 @@ export function deepWoodlandEvent(trigger) {
     variants:[
       {
         id:'unease',completionFlag:before,eligible:state=>ready(state)&&!state.radiantUnlocked,
-        lines:lines.deepFirst,
+        lines:lines.deepFirst,stepMs:510,
         plan(state,map,entry) {
           const headingSouth=(entry?.y??9)<10;
           const far=headingSouth?south:north;
-          return [
-            {actor:'halo',to:[far[0],10]},{actor:'lyra',to:[far[0],far[1]+(headingSouth?1:-1)]},
-            {actor:'lyra',to:far},
-          ];
+          const ahead=[state.x,far[1]];
+          // The follower stays where the normal entry step left them while
+          // Lyra takes one more step into the clearing.
+          return [{actor:'lyra',to:walkable(map,...ahead)?ahead:far}];
         },
       },
       {

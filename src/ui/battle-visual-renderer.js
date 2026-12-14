@@ -75,7 +75,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
     canvas.width=Math.round(width*dpr);
     canvas.height=Math.round(height*dpr);
   }).observe(canvas);
-  function drawHero(actor,spot,view,event,t,now,victory,captive=false) {
+  function drawHero(actor,spot,view,event,t,now,victory,captive=false,exhausted=false) {
     const {size,offset}=spot, {x,y,key,flip,squash=1}=view;
     ctx.save();
     ctx.translate(x,y);
@@ -89,12 +89,15 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       else ctx.drawImage(lyra.image,col*128,row*128,128,128,-size/2,top,size,size);
     } else {
       const {manifest,image}=actor.definition==='angel'?angel:halo;
-      const pose=wibblePose(actor,{key,hurt:event==='hurt',victory,captive});
+      const pose=wibblePose(actor,{key,hurt:event==='hurt',victory,captive,exhausted});
       const row=Math.max(0,manifest.rows.indexOf(pose));
       const col=pose==='defeated'?3:pose==='idle'||pose==='victory'?[0,1,2,1][Math.floor(now/manifest.frameMs)%4]:
-        captive&&pose==='hurt'&&event!=='hurt'?captiveHurtColumn:Math.floor(t/110)%4;
+        captive&&pose==='hurt'&&event!=='hurt'?
+          (edition&&actor.mp<=actor.stats.mp*.5?2:captiveHurtColumn):Math.floor(t/110)%4;
       const {frameWidth:w,frameHeight:h}=manifest;
-      ctx.drawImage(image,col*w,row*h,w,h,-size/2,-size*100/128-(actor.hp?offset:0),size,size);
+      const float=actor.hp?offset:0;
+      const droop=exhausted?float*.18:captive&&edition?float*.70:float;
+      ctx.drawImage(image,col*w,row*h,w,h,-size/2,-size*100/128-droop,size,size);
     }
     ctx.restore();
   }
@@ -108,7 +111,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       -footX*scale,-footY*scale,spriteSize,spriteSize);
     ctx.restore();
   }
-  function draw(state,layout,frame,now,reduced,debug,{shake=true,brightEffects=true,textScale=1,sceneCue}={}) {
+  function draw(state,layout,frame,now,reduced,debug,{shake=true,brightEffects=true,textScale=1,sceneCue,storyBoss=state.bossStory}={}) {
     if(!width||!height)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,width,height);
@@ -130,7 +133,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       const emphatic=['power','storm','radiant'].includes(phase?.kind);
       const recoil=hurt&&!reduced?Math.sin(since/300*Math.PI)*Math.min(emphatic?22:12,spot.size*.22):0;
       const monster=approvedMonster(actor.definition,edition);
-      const react=!reduced&&(actor.definition==='angel'&&sceneCue==='captive-wibble' ||
+      const react=!reduced&&(actor.definition==='angel'&&(sceneCue==='captive-wibble'||phase?.kind==='captive-wibble'&&frame.action.actor===actor.id) ||
         actor.definition==='gaunt'&&sceneCue==='gaunt-stirs' || actor.id==='halo'&&sceneCue==='purify-charge');
       const hovering=!reduced&&(actor.definition==='gaunt'||monster?.id==='buzzbloom')&&actor.hp&&!acting.has(actor.id);
       const bob=react?Math.sin(now/95)*Math.min(4,spot.size*.06):
@@ -170,8 +173,13 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
         ctx.strokeStyle='#fff2c4';ctx.lineWidth=2;ctx.stroke();
       }
       if(actor.id==='lyra'||actor.id==='halo'||actor.definition==='angel'){
-        drawHero(actor,spot,view,hurt?'hurt':null,t,reduced?0:now,state.outcome==='victory'&&!frame&&spot.side==='party',
-          unpurified&&spot.side==='enemy'&&actor.definition==='angel');
+        const onCaptiveSide=spot.side==='enemy'&&actor.definition==='angel';
+        const storyCaptive=!!edition&&storyBoss&&onCaptiveSide;
+        const exhausted=storyCaptive&&(actor.mp<=actor.stats.mp*.25||state.outcome==='victory'||
+          state.radiantUnlocked||!unpurified||sceneCue==='gaunt-cleansed');
+        const oriented=storyCaptive?{...view,flip:true}:view;
+        drawHero(actor,spot,oriented,hurt?'hurt':null,t,reduced?0:now,
+          state.outcome==='victory'&&!frame&&spot.side==='party',storyCaptive||unpurified&&onCaptiveSide,exhausted);
       } else if(actor.definition==='gaunt'){
         const pose=gauntBattlePose(actor,frame?.action,{hurt,sceneCue});
         const image=gaunt[pose];

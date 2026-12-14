@@ -1,5 +1,5 @@
 import {encounterPhaseTrack} from '../data/music.js';
-import {finaleScenes} from '../data/chapter-finale.js';
+import {chapterOneBattleScenes,finaleScenes} from '../data/chapter-finale.js';
 import {createScriptedBattleDialogue} from './scripted-battle-dialogue.js';
 import {preloadDialoguePortraits} from './dialogue-portrait.js';
 import {announcementDuration,encounterSetting,enemyAbilityName} from './encounter-settings.js';
@@ -37,6 +37,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     for(const release of battleTracks.values())release();
     battleTracks.clear();
   }
+  root.toggleAttribute('data-chapter-one',!!edition);
   const field=get('battlefield'), resultsBox=node('section','panel battle-results');
   resultsBox.setAttribute('aria-label','Battle results');
   resultsBox.hidden=true;
@@ -483,7 +484,8 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
         if(shownScene!==session.dialogue){
           shownScene=session.dialogue;
           if(shownScene==='learned')preloadDialoguePortraits(finaleScenes.purification,{purified:true});
-          script.show(finaleScenes[shownScene],{lyra:'Lyra',halo:'Halo',gaunt:'Gaunt',angel:'Angel',notification:''});
+          const pages=(edition&&chapterOneBattleScenes[shownScene])||finaleScenes[shownScene];
+          script.show(pages,{lyra:'Lyra',halo:'Halo',gaunt:'Gaunt',angel:'Angel',notification:''});
         }
       } else if(!wait&&session.announcement){
         showAnnouncement(dt,speed);
@@ -510,7 +512,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       if(session){
         if(session.phase!=='result')playBattleMusic(encounterPhaseTrack(soundtrack,session.dialogue,session.frame));
         renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
-          {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue});
+          {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue,storyBoss:session.state.bossStory});
       }
       audio.update();
     },
