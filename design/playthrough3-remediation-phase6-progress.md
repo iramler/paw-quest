@@ -11,7 +11,7 @@ Baseline main commit `5c5c3ff03d30a0d57511847732f0bb1e10ac3606` includes merged 
 - [x] Angel’s battle posture and repeated Forced Healing reactions. Confirm the story dialogue placement.
 - [x] Post-battle approach, scripted Heal, recovery, celebration and optional Gaunt conversation.
 - [x] Three importable production test saves, regression suite, browser captures and report.
-- [ ] Open one unmerged PR targeting main.
+- [x] Open one unmerged PR targeting main. [PR #120](https://github.com/iramler/paw-quest/pull/120).
 
 ## Choreography and dialogue
 
