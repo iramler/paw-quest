@@ -1,0 +1,53 @@
+{
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "rows": [
+    "captive",
+    "forced_healing",
+    "exhausted",
+    "recovering",
+    "restored"
+  ],
+  "columns": 4,
+  "frameMs": 180,
+  "timingsMs": {
+    "captive": [
+      220,
+      220,
+      100,
+      220
+    ],
+    "forced_healing": [
+      180,
+      220,
+      240,
+      300
+    ],
+    "exhausted": [
+      250,
+      250,
+      300,
+      500
+    ],
+    "recovering": [
+      300,
+      350,
+      350,
+      350
+    ],
+    "restored": [
+      220,
+      220,
+      220,
+      220
+    ]
+  },
+  "holdLast": [
+    "exhausted",
+    "recovering"
+  ],
+  "loop": [
+    "captive",
+    "restored"
+  ]
+}
