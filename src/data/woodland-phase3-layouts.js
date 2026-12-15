@@ -159,7 +159,7 @@ export default {
       {"id":"N8","name":"Billy","kind":"npc","xy":[11,18],"approach":[11,19],"sprite":"goat"},
       {"id":"S1","name":"Lower trail sign","kind":"sign","xy":[8,20],"approach":[8,19],"directions":["West — Deep Woodland","Gaunt’s Cave — follow ascending trail"]},
       {"id":"S2","name":"Gaunt’s sign","kind":"sign","xy":[32,27],"approach":[32,28],"narration":"No unannounced visitors.\n\n— Gaunt"},
-      {"id":"M2","name":"Beetle Nest","kind":"guard","xy":[18,36],"approach":[18,35],"enemies":["iron_beetle","cave_beetle","cave_beetle","cave_beetle","cave_beetle"]},
+      {"id":"M2","name":"Beetle Nest","kind":"guard","xy":[18,36],"approach":[18,35],"enemies":["iron_beetle","cave_beetle","cave_beetle","iron_beetle","cave_beetle"]},
       {"id":"U2","name":"Mightstone","kind":"stone","xy":[18,39],"approach":[18,38],"recipient":"lyra","stat":"atk","amount":2},
       {"id":"V1","name":"Scenic overlook","kind":"inspection","xy":[34,30],"approach":[34,29]},
     ],

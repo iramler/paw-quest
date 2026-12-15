@@ -1,6 +1,6 @@
 import {caveSpring,caveSpringCheckpoint,redesignedCaveId} from '../data/gaunt-cave.js';
 import {redesignedSpringCheckpoint} from '../data/gaunt-cave-redesign.js';
-import {hollowId,hollowSpring,phaseOneMaps} from '../data/woodland-phase1.js';
+import {hollowId,hollowSpring,phaseOneMaps,woodlandEdition} from '../data/woodland-phase1.js';
 import {mapsForEdition} from '../data/game-editions.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
@@ -10,7 +10,8 @@ import {applyUpgrade, heal} from './calculations.js';
 export const springId='trail_spring';
 const home={mapId:'home',x:3,y:3};
 // Integer windows drawn at 0.84 produce a 15% measured direct-route reduction.
-const encounterPace={beforeGaunt:.84,afterGaunt:.5};
+const legacyEncounterPace={beforeGaunt:.84,afterGaunt:.5};
+const chapter1EncounterPace={beforeGaunt:.74,afterGaunt:.18};
 export const springCheckpoints={
   [springId]:{mapId:'upper',x:40,y:8},
   [caveSpring]:caveSpringCheckpoint,
@@ -56,7 +57,9 @@ export function recordTravel(previous,next,data) {
   if (!region||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
     return {state:next,encounter:null};
   const table=data.encounters[region];
-  let counter=next.encounter.threshold===null ? setThreshold(next.encounter,table,next.radiantUnlocked?encounterPace.afterGaunt:encounterPace.beforeGaunt) : next.encounter;
+  const pace=next.edition===woodlandEdition?chapter1EncounterPace:legacyEncounterPace;
+  let counter=next.encounter.threshold===null
+    ? setThreshold(next.encounter,table,next.radiantUnlocked?pace.afterGaunt:pace.beforeGaunt) : next.encounter;
   // Keep the saved whole-step unit, including existing checkpoints and
   // thresholds. Regions can lower main-trail credit; side paths add one.
   const main=map.mainTrail?.[next.y]?.[next.x];

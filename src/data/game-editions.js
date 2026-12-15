@@ -28,14 +28,18 @@ export function saveEditionMatches(actual,expected) {
   return actual===expected&&(actual===undefined||actual===woodlandEdition);
 }
 
+const chapter1EnemyAttack={amber_slime:27,autumn_bramble:25,cave_beetle:25,iron_beetle:28};
+
 export function dataForEdition(data,edition) {
   if(edition!==woodlandEdition)return data;
-  const names=Object.fromEntries(Object.entries(chapter1Monsters).map(([id,{name,description}])=>
-    [id,{...data.enemies[id],name,description}]));
+  const monsters=Object.fromEntries(Object.entries(chapter1Monsters).map(([id,{name,description}])=>{
+    const enemy=data.enemies[id];
+    return [id,{...enemy,name,description,stats:{...enemy.stats,atk:chapter1EnemyAttack[id]??enemy.stats.atk}}];
+  }));
   const nest=phaseOneMaps[rockyFoothillsId].npcs.find(point=>point.id===beetleGuard);
   return {...data,encounters:{...data.encounters,
     [boarGuard]:{...data.encounters[boarGuard],allowFlee:true},
     [beetleGuard]:{enemies:nest.enemies,scripted:true,allowFlee:true}},
     skills:{...data.skills,...laterSwordSkills},
-    enemies:{...data.enemies,...names,...Object.fromEntries(Object.values(buckSparring).map(tier=>[tier.enemy,tier.opponent]))}};
+    enemies:{...data.enemies,...monsters,...Object.fromEntries(Object.values(buckSparring).map(tier=>[tier.enemy,tier.opponent]))}};
 }

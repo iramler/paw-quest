@@ -8,13 +8,28 @@ Resume from the latest remote branch above. Read this tracker and run the reposi
 
 Issue #122 was an early handoff following #121 and the live celebration artwork. Playthrough 3 used an existing save after purification, including Beetle Nest. Playthrough 4 used a fresh save and later confirmed the same end-of-battle-track overlap before purification. The merged sequence includes #121 (Wibbles), #120 (cinematics), #119 (environment), #118 (exploration and battle presentation), #117 (menus, compass, and save management), and #115 (Buck tiers). Current playable reference: https://iramler.github.io/paw-quest/chapter1/.
 
-Baseline suite enumerated 353 tests. The first near-complete checkout returned 351 passing with only two asset-dependent tests blocked by files still downloading. The unmodified baseline is available separately for a clean rerun. The existing transition inventory passed with 43 external doors and 16 cave-area links. Both legacy and redesigned full-route script defaults failed on the baseline before Gaunt (legacy defeat on the route and redesigned Buck clearance), so those defaults are not release evidence.
+All 353 baseline tests passed from the unmodified starting tree with the complete assets. The existing transition inventory passed with 43 external doors and 16 cave-area links. Both legacy and redesigned full-route script defaults failed on the baseline before Gaunt (legacy defeat on the route and redesigned Buck clearance), so those defaults are not release evidence.
 
 ## Phase 1 checkpoint — implemented
 
 - The production forest and cave MP3s match the approved ZIP and decode to about 72.73 seconds, equivalent to 40 bars at 132 BPM. Their arrangement repeats at 16-bar intervals. The original whole-file wrap restarts on a different point in the arrangement. Reuse the existing decoded Web Audio playback and loop each master around the equivalent samples at 25.44–54.53 seconds. PCM correlation across the selected join was 0.998 and 0.999 for forest and cave, respectively. The native fallback uses the same range when Web Audio is unavailable. Retain the intentional scene crossfades, boss phase timing, and friendly Buck's village music. Audible sign-off remains open.
 - Trigger Rising Paws on actual permanent upgrade acquisition for all stones, including the classic guarded rewards. The notification no longer plays the subtle effect that previously accompanied Mightstone. Spiritstone and map autosaves and recruitment music remain on their established paths.
 - Extend the T11 portal across the walkable cave mouth while preserving old saves and the original approach and return coordinates. The ranger gate applies on all tiles. The transition inventory exercised the other entrances and did not identify another transition with the same single-tile cave-mouth mismatch. The targeted phase 3 and 4 map suites passed. Browser audio, reward, and map presentation checks remain open.
+
+## Phase 2 checkpoint — implemented
+
+The seeded simulation is `node tools/simulate-chapter1-remediation.mjs 100 42000`. Travel uses the Chapter 1 map, actual encounter rolls, and the existing XP formula. Arrival assumes the party won the fights it met. The direct case follows shortest available routes with no optional fights. Thorough includes Beaver Workshop, Brookside and Stumpcrusher, and Hidden Hollow. Preparation adds a deliberate Deep Woodland circuit and Beetle Nest.
+
+| Route | Baseline mean XP and arrival levels | Adjusted mean XP and arrival levels |
+| --- | --- | --- |
+| Direct | 781 XP, 100 at level 4 | 671 XP, 91 at level 4 and 9 at level 3 |
+| Thorough | 1,460 XP, 72 at level 5 and 28 at level 6 | 1,288 XP, all 100 at level 5 |
+| Preparation | 2,196 XP, 19 at level 6 and 81 at level 7 | 1,929 XP, 98 at level 6 and 2 at level 7 |
+
+- Reduced the Chapter 1 pre-purification travel multiplier from .84 to .74, yielding 30.69 regular fights on the thorough route. Existing thresholds, XP values, and level requirements remain usable by existing saves. The post-purification multiplier drops from .50 to .18. Scripted battles use their original triggers. Mean regular fights on the seeded purified return fell from 6.41 to 1.62, about 75%.
+- Raised only Amber Blob (13→27), Autumn Bramble (20→25), Cave Beetle (20→25), and Iron Beetle (25→28) Attack in Chapter 1. Under the reproduced Level 5 calculation, Amber’s low-variance critical against Lyra goes from 1 to 6, Thorn Whip against Halo at midpoint variance goes from 4 to 11, and Stumpcrusher against Lyra stays at 10. Stumpcrusher’s level 2 seeded combat results were identical at 3.80 rounds and 58% mean remaining HP with the simulated policy.
+- Beetle Nest keeps five enemies and now has two Iron Beetles. At level 5, a policy that uses Sweeping Slash and healing took 5.51 versus 4.18 mean rounds and ended at 80% versus 90% mean HP. All 100 simulated attempts won in both cases. At level 6, the adjusted fight averaged 3.96 rounds and 89% ending HP. Gaunt and Buck were untouched.
+- The complete suite passed all 353 tests. Browser and physical difficulty confirmation remain open, particularly for players who sprint past exploration content.
 
 ## Packages and acceptance criteria
 
@@ -31,4 +46,4 @@ Preserve fallen-tree appearance and readability, Halo's oak and fallen-tree flig
 
 ## Next action
 
-Rerun the unmodified baseline after the remaining audio assets arrive. Run the entrance and encounter playback browser checks. Start Phase 2 by measuring direct, thorough, and deliberate preparation routes using the live map, encounter, and XP rules.
+Implement Phase 3 battle announcements and the two-step save menu, while running the entrance and encounter playback browser checks.
