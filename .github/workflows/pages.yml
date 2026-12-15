@@ -34,10 +34,30 @@ jobs:
             legacy="$RUNNER_TEMP/paw-willowbrook"
             git worktree add --detach "$legacy" "$willowbrook"
           fi
-          node tools/build-pages.mjs "$RUNNER_TEMP/paw-pages" "$RUNNER_TEMP/paw-production" "$PWD" "$legacy"
+          mkdir "$RUNNER_TEMP/paw-site"
+          node tools/build-pages.mjs "$RUNNER_TEMP/paw-site/paw-quest" "$RUNNER_TEMP/paw-production" "$PWD" "$legacy"
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: ${{ runner.temp }}/paw-pages
+          path: ${{ runner.temp }}/paw-site/paw-quest
+      - name: Smoke-test the staged Pages artifact in Chromium
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/paw-browser"
+          python="$RUNNER_TEMP/paw-browser/bin/python"
+          "$python" -m pip install playwright
+          if command -v google-chrome >/dev/null; then
+            export CHROMIUM=$(command -v google-chrome)
+          else
+            "$python" -m playwright install --with-deps chromium
+          fi
+          "$python" -m http.server 8080 --bind 127.0.0.1 --directory "$RUNNER_TEMP/paw-site" > "$RUNNER_TEMP/paw-server.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          for attempt in {1..10}; do
+            if curl -fsS -o /dev/null http://127.0.0.1:8080/paw-quest/; then break; fi
+            sleep 1
+          done
+          "$python" -u tools/check-pages-deployment.py
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

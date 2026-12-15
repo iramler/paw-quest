@@ -30,7 +30,8 @@ def launch(page, path):
 
 def fixture(page, key, profile, location=None):
     return page.evaluate("""async ({key,profile,location})=>{
-      const source=path=>new URL('../src/'+path,window.location.href).href;
+      const entry=document.querySelector('script[type="module"][src$="/willowbrook.js"]').src;
+      const source=path=>new URL('../'+path,entry).href;
       const {dataForEdition}=await import(source('data/game-editions.js'));
       const {woodlandEdition}=await import(source('data/woodland-phase1.js'));
       const {serializeSave}=await import(source('engine/willowbrook.js'));
