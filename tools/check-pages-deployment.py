@@ -5,7 +5,7 @@ from pathlib import Path
 import runpy
 import traceback
 
-from playwright.sync_api import TimeoutError, expect, sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 BASE = os.environ.get("PAW_QUEST_URL", "http://127.0.0.1:8080/paw-quest").rstrip("/")
 SUPPORT = runpy.run_path(str(Path(__file__).with_name("check-woodland-phase1.py")))
@@ -144,17 +144,12 @@ def navigation_and_battle(browser):
 
     title(page)
     historical = json.loads((ROOT / "tests/fixtures/before-pr114-northern-crossroads.json").read_text())
+    historical["game"].update(x=14, y=9, facing="right")
     historical["game"]["encounter"].update(steps=0, threshold=1, seed=42000)
     set_records(page, {key: json.dumps(historical)})
     page.reload()
     button(page, "Continue").click()
-    for direction in ("Left", "Right", "Down", "Up"):
-        page.keyboard.press("Arrow" + direction)
-        try:
-            button(page, "Attack").wait_for(timeout=1600)
-            break
-        except TimeoutError:
-            continue
+    page.keyboard.press("ArrowRight")
     expect(button(page, "Attack")).to_be_focused()
     page.wait_for_function("""() => performance.getEntriesByType('resource')
       .some(entry=>entry.name.endsWith('/battle_forest_arranged.mp3'))""")
