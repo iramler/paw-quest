@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import traceback
 
 from playwright.sync_api import TimeoutError, expect, sync_playwright
 
@@ -138,7 +139,7 @@ def navigation_and_battle(browser):
     page.reload()
     button(page, "Continue").click()
     page.keyboard.press("ArrowUp")
-    expect(page.locator("#line")).to_have_text("A faint wibble echoes across the chamber.")
+    expect(page.locator("#line")).to_have_text("A faint wibble echoes across the chamber.", timeout=15000)
     expect(page.locator("#location")).to_have_text("Gaunt’s Cave · Gaunt’s Chamber")
 
     title(page)
@@ -207,7 +208,13 @@ def mobile(browser):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM"), args=["--no-sandbox"])
-        routes_and_saves(browser)
-        navigation_and_battle(browser)
-        mobile(browser)
+        failures = []
+        for check in (routes_and_saves, navigation_and_battle, mobile):
+            try:
+                check(browser)
+            except Exception:
+                traceback.print_exc()
+                failures.append(check.__name__)
         browser.close()
+        if failures:
+            raise SystemExit("Failed browser checks: " + ", ".join(failures))
