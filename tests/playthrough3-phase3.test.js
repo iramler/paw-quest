@@ -30,14 +30,16 @@ test('Bestiary entries omit unseen identities, thresholds and locked stats',()=>
     {id:'green_slime',seen:1,defeated:0},
     {id:'amber_slime',seen:0,defeated:0},
     {id:'iron_beetle',seen:22,defeated:20,observed:['reckless_charge']},
-    {id:'gaunt',seen:1,defeated:20},
+    {id:'gaunt',seen:1,defeated:1},
     {id:'angel',seen:1,defeated:0},
   ];
   const [blob,beetle,gaunt]=discoveredBestiary(records,data.enemies);
   assert.deepEqual([blob.id,beetle.id,gaunt.id],['green_slime','iron_beetle','gaunt']);
   assert.equal(blob.stats,null);
   assert.equal(blob.xp,undefined);
-  assert.equal(gaunt.stats,null);
+  assert.deepEqual(gaunt.stats,data.enemies.gaunt.stats);
+  assert.match(gaunt.description,/Once a peaceful inhabitant/);
+  assert.deepEqual(gaunt.observed,['heal','wing_buffet']);
   assert.ok(beetle.stats.hp>0);
   assert.deepEqual(beetle.observed,['reckless_charge']);
   assert.ok(!Object.hasOwn(blob,'remaining')&&!Object.hasOwn(beetle,'remaining'));

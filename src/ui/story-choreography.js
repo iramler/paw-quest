@@ -17,6 +17,9 @@ const beats = {
   'halo-celebrates': 980,
   'hollow-rest': 1020,
   'hollow-rise': 840,
+  'gaunt-uneasy': 780,
+  'gaunt-protect': 950,
+  'wibble-circle': 2600,
   'shrine-stop': 910,
   'shrine-retreat': 1220,
   'cave-cry-listen': 880,
@@ -37,6 +40,22 @@ export function stageEarlierStory(state,cast,effect,beat,elapsed) {
   if(!lines||!lyra||!halo)return;
   const seen=cue=>lines.slice(0,page+1).some(line=>line[2]===cue);
   const progress=cue=>effect===cue?ease(beat):Number(seen(cue));
+  const angel=cast.find(actor=>actor.id==='angel');
+  if(angel&&effect==='wibble-circle')stageWibbleCircle(halo,angel,beat);
+  if(angel&&lines[0][2]==='gaunt-uneasy'){
+    if(effect==='gaunt-uneasy'){
+      angel.x+=.09*Math.sin(beat*6*Math.PI)*Math.sin(beat*Math.PI);
+      angel.altitude=.13*Math.sin(beat*Math.PI);
+    }
+    if(seen('gaunt-protect')){
+      const gaunt=cast.find(actor=>actor.id==='gaunt');
+      const close=progress('gaunt-protect');
+      const side=gaunt&&gaunt.x<angel.x?-1:1;
+      halo.x=mix(halo.x,angel.x+.36*side,close);
+      halo.y=mix(halo.y,angel.y-.32,close);
+      halo.facing='up';
+    }
+  }
   if(lines[0][2]==='deep-turn'){
     const dx=halo.x-lyra.x,dy=halo.y-lyra.y;
     if(effect!=='deep-turn'||beat>.28)lyra.facing=toward(dx,dy);
@@ -62,6 +81,22 @@ export function stageEarlierStory(state,cast,effect,beat,elapsed) {
     halo.y+=(lyra.y-halo.y)*.28*resting;
     halo.facing=toward(lyra.x-halo.x,lyra.y-halo.y);
     lyra.crouching=resting>.62;
+  }
+}
+
+export function stageWibbleCircle(halo,angel,beat){
+  if(beat<=0||beat>=1)return;
+  const x=(halo.x+angel.x)/2,y=(halo.y+angel.y)/2;
+  const angle=Math.atan2(halo.y-angel.y,halo.x-angel.x);
+  const spin=between(beat,.13,.84)*4*Math.PI;
+  const blend=between(beat,0,.15)*(1-between(beat,.84,1));
+  for(const [actor,offset] of [[halo,0],[angel,Math.PI]]){
+    const phase=angle+offset+spin;
+    actor.x=mix(actor.x,x+Math.cos(phase)*.72,blend);
+    actor.y=mix(actor.y,y+Math.sin(phase)*.40,blend);
+    actor.altitude=(.22+.11*Math.cos(phase*2))*blend;
+    actor.facing=toward(-Math.sin(phase),Math.cos(phase));
+    actor.moving=true;
   }
 }
 

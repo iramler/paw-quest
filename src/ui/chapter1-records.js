@@ -19,10 +19,10 @@ export function appendBattleRecord(history,battle) {
   return [record,...history].slice(0,battleHistoryLimit);
 }
 
-export function discoveredBestiary(records,enemies) {
+export function discoveredBestiary(records,enemies,scriptedDefeats) {
   return records.filter(record=>record.seen>0&&record.id!=='angel'&&enemies[record.id]).map(record=>{
     const foe=enemies[record.id];
-    const {description,observed,stats}=bestiaryDisclosure(record,foe);
+    const {description,observed,stats}=bestiaryDisclosure(record,foe,{scriptedDefeats});
     return {id:record.id,name:foe.name,seen:record.seen,defeated:record.defeated,description,observed,stats,xp:stats?foe.xp:undefined};
   });
 }
@@ -57,7 +57,7 @@ function battleSummary(record) {
   return record.outcome+' · '+rounds+xp;
 }
 
-export function mountChapter1Records({panel,edition,bestiary,data,history,button,view}){
+export function mountChapter1Records({panel,edition,bestiary,data,history,scriptedDefeats,button,view}){
   const tabs=menuNode('div','overview-tabs');
   tabs.setAttribute('role','tablist');
   tabs.setAttribute('aria-label','Record views');
@@ -71,7 +71,7 @@ export function mountChapter1Records({panel,edition,bestiary,data,history,button
     control.setAttribute('role','tab');
     control.setAttribute('aria-controls','chapter-records-detail');
   }
-  const entries=discoveredBestiary(bestiary,data.enemies);
+  const entries=discoveredBestiary(bestiary,data.enemies,scriptedDefeats);
   let root;
   function open(tab){
     view.tab=tab;
@@ -100,12 +100,12 @@ export function mountChapter1Records({panel,edition,bestiary,data,history,button
         detail.replaceChildren(heading,menuNode('p','overview-muted',status(entry)));
         if(entry.description)detail.append(menuNode('p','',entry.description));
         if(entry.observed.length){
-          detail.append(menuNode('h4','','Observed abilities'),menuNode('p','',entry.observed.map(titleCase).join(', ')));
+          detail.append(menuNode('h4','','Abilities'),menuNode('p','',entry.observed.map(titleCase).join(', ')));
         }
         if(entry.stats){
           detail.append(menuNode('h4','','Combat statistics'),
             menuNode('p','',Object.entries(entry.stats).map(([stat,value])=>stat.toUpperCase()+' '+value).join(' · ')+' · '+entry.xp+' XP'));
-        }else if(entry.id!=='gaunt'){
+        }else{
           detail.append(menuNode('p','overview-muted','Complete statistics undiscovered.'));
         }
       }else{

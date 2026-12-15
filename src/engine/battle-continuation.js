@@ -1,7 +1,7 @@
 import {chapter1Monsters} from '../data/chapter1-monsters.js';
 import {caveMaps,isGauntBattleMap,redesignedCaveId} from '../data/gaunt-cave.js';
 import {caveAreaAt} from '../data/gaunt-cave-redesign.js';
-import {isPhase4RelocationTile,woodlandEdition} from '../data/woodland-phase1.js';
+import {beetleGuard,isPhase4RelocationTile,woodlandEdition} from '../data/woodland-phase1.js';
 import {mapsForEdition} from '../data/game-editions.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
@@ -45,6 +45,9 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
   const region=map.region??inheritedRegion;
   const group=battle.foes.map(actor=>actor.definition);
   const sameGroup=enemies=>group.length===enemies.length&&group.every((id,i)=>id===enemies[i]);
+  // Keep the original formation for a battle already underway when the nest changed.
+  const previousNest=guardId===beetleGuard&&edition===woodlandEdition&&
+    sameGroup(['iron_beetle','cave_beetle','cave_beetle','cave_beetle','cave_beetle']);
   if(game.dialogue||(!migrated&&!relocated&&(game.mapId!==parsed.mapId||game.x!==parsed.x||game.y!==parsed.y))||
       (legacyCaveRegion!==undefined&&(migrated||boss||guardId||parsed.mapId!==redesignedCaveId||
         !['cave_outer','cave_deep'].includes(legacyCaveRegion)))||
@@ -53,7 +56,7 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
       (boss&&(!isGauntBattleMap(parsed.mapId)||!parsed.gauntAttempted||parsed.radiantUnlocked||guardId||
         parsed.mapId===redesignedCaveId&&caveAreaAt(parsed.x,parsed.y)!=='B'))||
       (guardId&&(!guard||parsed.scriptedDefeats.includes(guardId)))||
-      (encounter?!sameGroup(encounter.enemies):!region||!data.encounters[region].groups.some(entry=>sameGroup(entry.enemies)))||
+      (encounter?!sameGroup(encounter.enemies)&&!previousNest:!region||!data.encounters[region].groups.some(entry=>sameGroup(entry.enemies)))||
       encounterId!==(encounter?.soundtrack??(boss?'gaunt':guardId))) {
     throw new Error('The suspended encounter does not match this adventure.');
   }

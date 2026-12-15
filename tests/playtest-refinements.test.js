@@ -130,7 +130,11 @@ test('preferences and a approved 20-defeat bestiary milestone preserve defaults 
   assert.equal(bestiaryDisclosure(entry,data.enemies.green_slime).remaining,20);
   assert.equal(bestiaryDisclosure({...entry,defeated:19},data.enemies.green_slime).stats,null);
   assert.deepEqual(bestiaryDisclosure({...entry,defeated:20},data.enemies.green_slime).stats,data.enemies.green_slime.stats);
-  assert.equal(bestiaryDisclosure({id:'gaunt',seen:20,defeated:20},data.enemies.gaunt).stats,null);
+  assert.equal(bestiaryDisclosure({id:'gaunt',seen:1,defeated:0},data.enemies.gaunt).stats,null);
+  assert.deepEqual(bestiaryDisclosure({id:'gaunt',seen:1,defeated:1},data.enemies.gaunt).stats,data.enemies.gaunt.stats);
+  const guard={id:'shadow_touched_boar',seen:1,defeated:1};
+  assert.equal(bestiaryDisclosure(guard,data.enemies[guard.id]).stats,null);
+  assert.deepEqual(bestiaryDisclosure(guard,data.enemies[guard.id],{scriptedDefeats:['guard_boar']}).stats,data.enemies[guard.id].stats);
 });
 
 test('the canoe hull blocks movement, can be inspected from multiple bankside positions, and migrates a legacy standing tile',()=>{

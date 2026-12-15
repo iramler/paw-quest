@@ -65,27 +65,43 @@ export const chamberConfrontation=[
   narrate('', 'gaunt-descent'),
   narrate('A faint wibble echoes across the chamber.','captive-wibble',{character:'angel',expression:'worried'}),
   ...finaleScenes.confrontation.slice(1,-1),
+  speak('gaunt','No! Stay back!','frantic'),
 ];
 export const chamberRetry=[narrate('', 'gaunt-descent'),...finaleScenes.retry];
 
 // Angel's name is still unknown during the encounter.
 export const chapterOneBattleScenes={
+  learned:[finaleScenes.learned[0]],
   forcedHealing:[
-    speak('gaunt','It hurts! Please… a little more light.','pained'),
+    speak('gaunt','Heal me. Please, it hurts!','pained'),
     narrate('The captive pulls back with a frightened wibble.','captive-wibble',{character:'angel',expression:'worried'}),
   ],
   forcedHealingWeary:[
+    speak('gaunt','Again. Give me more of your light.','pained'),
     narrate('The captive trembles. Their wings beat more slowly as the light gathers.','captive-wibble',
       {character:'angel',expression:'concerned'}),
   ],
   forcedHealingExhausted:[
+    speak('gaunt','Heal me again! Don’t stop!','frantic'),
     narrate('The captive droops. A faint wibble is all they can manage.','captive-wibble',
       {character:'angel',expression:'sleepy'}),
   ],
   forcedHealingFaint:[
+    speak('gaunt','Now! Give me all the light you have!','frantic'),
     narrate('The captive can barely lift their wings.','captive-wibble',{character:'angel',expression:'sleepy'}),
   ],
 };
+
+export function gauntReflection(aboutShrine) {
+  return [
+    speak('angel','Wibble…','worried','gaunt-uneasy'),
+    narrate('Halo moves closer to Angel.','gaunt-protect',{character:'halo',expression:'concerned'}),
+    ...gauntExplanation,
+    speak('lyra','I’m glad you’re yourself again, Gaunt. Angel was frightened, and what happened hurt them.','worried'),
+    speak('lyra','We’ll talk to Elder Whiskerpaw. He might know what happened and how we can help.','determined'),
+    ...aboutShrine,
+  ];
+}
 
 export const chamberPurification=[
   speak('gaunt',"What happened? Everything feels like a terrible dream.",'confused','gaunt-cleansed'),

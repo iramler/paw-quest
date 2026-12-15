@@ -211,8 +211,11 @@ test('Gaunt’s deliberate shrine dialogue requires both observations and remain
     const flags=[...(before?[caveFlags.shrineBefore]:[]),...(after?[caveFlags.shrineAfter]:[])];
     const state=reload({...base,finale:'complete',woodland:{...base.woodland,flags}});
     const dialogue=act(state);
-    assert.deepEqual(dialogue.dialogue.lines,before&&after?[...caveLines.gauntShrine,...finaleScenes.cleansed]:finaleScenes.cleansed);
-    assert.deepEqual(act(finish(dialogue)).dialogue.lines,dialogue.dialogue.lines);
+    assert.deepEqual(dialogue.dialogue.lines.slice(0,2).map(line=>line[2]),['gaunt-uneasy','gaunt-protect']);
+    assert.deepEqual(dialogue.dialogue.lines.slice(2,2+finaleScenes.cleansed.length),finaleScenes.cleansed);
+    assert.match(dialogue.dialogue.lines[3+finaleScenes.cleansed.length][1],/Whiskerpaw/);
+    const repeat=act(reload(finish(dialogue)));
+    assert.deepEqual(repeat.dialogue.lines,before&&after?[...caveLines.gauntShrine,...finaleScenes.cleansed]:finaleScenes.cleansed);
     assert.ok(findRoute(mapForState(state),state,[redesignedCaveArrival]));
     assert.equal(state.party.length,3);
     assert.equal(state.followers.length,2);

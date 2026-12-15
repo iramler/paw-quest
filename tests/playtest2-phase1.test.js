@@ -376,3 +376,12 @@ test('post-rescue berry recovery only names conscious members who recovered HP',
   assert.match(text(result),/Lyra and Halo each recover 5 HP/);
   assert.deepEqual(result.party.map(hero=>hero.hp),[7,7,0]);
 });
+
+test('the Gaunt reward presents the combo before any level details, including at the cap',()=>{
+  const stage={level:10,cap:10,from:1,to:1};
+  assert.deepEqual(battleResultScreens({stages:[stage],levelPages:[]},true,'radiant_blade'),
+    [{stage,summary:true},{combo:'radiant_blade'}]);
+  const gain={level:5,heroes:[{id:'lyra',learned:[]}]};
+  const screens=battleResultScreens({stages:[stage,stage],levelPages:[gain]},true,'radiant_blade');
+  assert.deepEqual(screens.slice(0,3),[{stage,summary:true},{combo:'radiant_blade'},{level:5}]);
+});

@@ -44,6 +44,16 @@ The seeded simulation is `node tools/simulate-chapter1-remediation.mjs 100 42000
 - Lyra climbs onto and down from the Sun-warmed Rock with the existing sprite. The camp residents start their staggered routines within 0.35–2.35 seconds of entering the map, with their original periods, movement distance, and collision anchors.
 - Henry offers his table map to Buck’s pupil if Lyra needs one, or acknowledges that she already has it. Either pickup uses the same map flag and standard award. Henry’s offer is recorded as part of his conversation. The suite passed all 353 tests. Browser presentation is pending.
 
+## Phase 5 checkpoint — implemented
+
+- Repeat shrine inspection uses Lyra’s worried portrait for hesitation. The purified glow is clipped to the existing crystal facets, with the existing corruption painter still gated to the unpurified room.
+- Gaunt refuses Lyra’s offer just before combat, and all four forced-heal reactions have escalating commands before Angel’s reaction and existing healing animation.
+- The in-battle Radiant Blade unlock and purification animation are unchanged. Chapter 1’s victory results show XP, a mandatory combo award card with Rising Paws, and any level-up panels in that order. The card appears at the level cap.
+- The first eligible conversation with purified Gaunt stages Angel’s unease and Halo’s protective approach before the original remorse. Lyra acknowledges the harm and suggests speaking with Whiskerpaw. A saved one-time flag preserves the original later shrine-dependent branches.
+- The Wibbles make two revolutions during the ending stage direction and return to their original marks. Reduced motion settles immediately and keeps the narrative.
+- Gaunt’s approved description and full statistics and abilities unlock after his first defeat. The one-time Stumpcrusher guard likewise unlocks that shared species entry on victory. Defeating an ordinary Stumpcrusher still follows the regular milestone. Angel remains absent from the enemy bestiary.
+- Original suspended five-enemy Beetle Nest saves resume their original formation. The new formation only applies to new attempts. All 354 tests passed, including the original continuation and the capped combo reward.
+
 ## Packages and acceptance criteria
 
 - **1 — Audio and entrances.** Inspect actual battle mix, loop boundaries, overlapping playback, transitions, and overworld restoration. Verify at least three complete audible loops where supported, regular fights before/after purification, scripted fights, Beetle Nest, boss fights, and overworld restoration. Maintain village music during friendly Buck spars. Heartstone and Mightstone must match Spiritstone's permanent-upgrade fanfare, exactly once per award. Keep recruitment and ordinary level-up audio working. Align the cave art, collision, and transition across reasonable approaches, and inspect nearby and other entrances for the same mismatch.
@@ -59,4 +69,4 @@ Preserve fallen-tree appearance and readability, Halo's oak and fallen-tree flig
 
 ## Next action
 
-Implement Phase 5 cinematics, reward order, and bestiary disclosure. Continue Chromium checks for the earlier checkpoints.
+Run release verification end to end. Complete targeted Chromium checks and document physical checks that remain, then update issue #122 and draft PR #124 with the final implementation report.

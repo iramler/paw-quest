@@ -247,6 +247,11 @@ test('the five-enemy nest is deliberate and restorable, defeat preserves it, and
   const restored=decodeBattleContinuation(raw,data,{edition});
   assert.deepEqual(restored.battle,live.battle);
   assert.equal(restored.rng(),live.rng());
+  const oldGroup=['iron_beetle',...Array(4).fill('cave_beetle')];
+  const oldBattle=beginEncounter(initial,{...data.encounters[beetleGuard],enemies:oldGroup},data);
+  const oldRaw=encodeBattleContinuation({game:oldBattle.state,guardId:beetleGuard,encounterId:beetleGuard,
+    battle:oldBattle.battle,selection,rngState:oldBattle.rng.snapshot()});
+  assert.deepEqual(decodeBattleContinuation(oldRaw,data,{edition}).battle.foes.map(foe=>foe.definition),oldGroup);
   const defeated=finishEncounter(live.state,{...live.battle,outcome:'defeat'},beetleGuard);
   assert.deepEqual(defeated.scriptedDefeats,[]);
   assert.equal(reload(defeated).elevation,undefined);

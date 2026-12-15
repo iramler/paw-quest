@@ -39,7 +39,7 @@ export const homecomingScenes={
     narrate("Angel gives a little wibble. Whiskerpaw smiles and turns toward the two Flying Wibbles."),
     speak("elder","But where are my manners? I haven't even asked our new friend's name!", "warm_proud"),
     speak("lyra","This is Angel!", "happy"),
-    narrate("Halo and Angel flutter happily around one another.", 'wibble-pair'),
+    narrate("Halo and Angel flutter happily around one another.", 'wibble-circle'),
     speak("elder","Well, Angel, welcome to Willowbrook. I suspect you're in very good company.", "warm_proud"),
     narrate("Angel nestles beside Halo.", undefined, {character:"angel",expression:"happy"}),
     speak("elder","You've all done wonderfully today. I'm very proud of you.", "warm_proud"),

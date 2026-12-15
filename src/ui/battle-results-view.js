@@ -4,9 +4,9 @@ import {titleCase,specialDescription} from './battle-session.js';
 import {victoryProgression} from './battle-progression.js';
 import {node} from './battle-interface-view.js';
 
-export function battleResultScreens(progress,chapter1){
+export function battleResultScreens(progress,chapter1,combo){
   if(!progress)return [{summary:true}];
-  return progress.stages.flatMap((stage,i)=>{
+  const pages=progress.stages.flatMap((stage,i)=>{
     const gain=progress.levelPages[i];
     if(!gain)return [{stage,summary:chapter1}];
     const details=gain.heroes.flatMap(hero=>[
@@ -15,12 +15,15 @@ export function battleResultScreens(progress,chapter1){
     ]);
     return [{stage},{level:gain.level},...details];
   });
+  if(combo)pages.splice(0,1,{...pages[0],summary:true},{combo});
+  return pages;
 }
 
 export function showBattleResults(box,{start,state,data,finish,audio,reduced,edition,practice=false,manualDetails=()=>false}) {
   const victory=state.outcome==='victory';
   const progress=victory&&!practice?victoryProgression(start,state,data):null;
-  const screens=battleResultScreens(progress,!!edition);
+  const combo=edition&&victory&&state.bossStory&&state.radiantUnlocked?'radiant_blade':null;
+  const screens=battleResultScreens(progress,!!edition,combo);
   let index=0, elapsed=0, bar, timer, focus;
 
   function advancingButton(label,activate) {
@@ -36,15 +39,15 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
     render(true);
   }
   function render(moveFocus) {
-    const {stage,level,hero,summary,ability}=screens[index];
+    const {stage,level,hero,summary,ability,combo:learnedCombo}=screens[index];
     elapsed=0;
     timer=Infinity;
     bar=null;
     box.replaceChildren();
     box.hidden=false;
     box.classList.toggle('level-celebration',!!level&&!hero&&!reduced());
-    box.classList.toggle('ability-learned',!!ability);
-    box.append(node('h2','',ability?'Ability Learned!':summary?(practice?'Practice complete':{victory:'Victory',defeat:'The party fell',fled:'Escaped'}[state.outcome]):
+    box.classList.toggle('ability-learned',!!(ability||learnedCombo));
+    box.append(node('h2','',learnedCombo?'Combo Learned!':ability?'Ability Learned!':summary?(practice?'Practice complete':{victory:'Victory',defeat:'The party fell',fled:'Escaped'}[state.outcome]):
       (stage?'Party experience':hero?hero.name+' · Level '+level:'Party reaches level '+level+'!')));
     if(stage) {
       box.append(node('p','',(progress.gained?'+'+progress.gained+' XP · ':'')+'Level '+stage.level));
@@ -53,9 +56,11 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
       bar.max=1;
       bar.value=reduced()?stage.to:stage.from;
       box.append(bar,node('p','',stage.level===stage.cap?'Chapter level cap reached':stage.xp+' / '+stage.required+' XP'));
-    } else if(ability) {
+    } else if(ability||learnedCombo) {
+      if(learnedCombo)audio.celebrateLevel();
       const details=node('div','learned-ability-details');
-      const image=celebratoryDialoguePortrait(hero.id)||characterPortrait(hero.id);
+      const actorId=hero?.id??'lyra';
+      const image=celebratoryDialoguePortrait(actorId)||characterPortrait(actorId);
       if(image){
         const portrait=node('img','level-portrait level-portrait-dialogue');
         portrait.src=image;
@@ -63,8 +68,10 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
         details.append(portrait);
       }
       const description=node('div','learned-ability-copy');
-      description.append(node('h3','',titleCase(ability)),
-        node('p','',specialDescription(ability,data.skills[ability])));
+      const id=learnedCombo??ability;
+      description.append(node('h3','',titleCase(id)),
+        node('p','',specialDescription(id,data.skills[id])));
+      if(learnedCombo)description.append(node('p','','Lyra and Halo can use it together in battle.'));
       details.append(description);
       box.append(details);
     } else if(hero) {
@@ -96,7 +103,7 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
     }
     const final=index===screens.length-1;
     focus=advancingButton(final?'Continue':'Next',next);
-    if(!final)advancingButton('Skip to summary',()=>{index=screens.length-1;render(true);});
+    if(!final&&(!combo||index>1))advancingButton('Skip to summary',()=>{index=screens.length-1;render(true);});
     if(moveFocus)focus.focus({preventScroll:true});
   }
   render(true);

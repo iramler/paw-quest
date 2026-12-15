@@ -603,7 +603,7 @@ function submenu(entry) {
         }
       }
       line(foe.name+' · Seen '+record.seen+' · Defeated '+record.defeated,listing);
-      const {description,observed,stats,remaining}=bestiaryDisclosure(record,foe);
+      const {description,observed,stats,remaining}=bestiaryDisclosure(record,foe,{scriptedDefeats:state.scriptedDefeats});
       if(description)line(description);
       if(observed.length)line('Observed abilities · '+observed.map(titleCase).join(', '));
       if(stats)line(Object.entries(stats).map(([stat,value])=>stat.toUpperCase()+' '+value).join(' · ')+' · '+foe.xp+' XP');
@@ -634,7 +634,7 @@ function showPartyOverview(){
 function showChapter1Records(){
   show('records-overview');
   heading(recordsLabel,backToMenu);
-  mountChapter1Records({panel,edition,bestiary:state.bestiary,data,history:battleHistory,button,
+  mountChapter1Records({panel,edition,bestiary:state.bestiary,data,history:battleHistory,scriptedDefeats:state.scriptedDefeats,button,
     view:recordView}).focus();
 }
 

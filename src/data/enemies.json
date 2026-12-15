@@ -162,7 +162,8 @@
       },
       "xp": 600,
       "ai": null,
-      "script": "gaunt"
+      "script": "gaunt",
+      "description": "Once a peaceful inhabitant of the woodland, Gaunt fell under the influence of a mysterious corruption. His powerful wings and devastating attacks make him a formidable opponent. Beneath his fearsome appearance, however, remains a gentle soul waiting to be freed."
     },
     "angel": {
       "name": "Angel",
