@@ -423,86 +423,109 @@ function backToMenu() {
   scene='play';
   menu();
 }
-function slots(writing,fromTitle=false,returnToEnding,focus) {
-  show(writing?'save':fromTitle?'title-load':'load');
+function slots(writing,fromTitle=false,returnToEnding,selected) {
+  const mode=writing?'save':fromTitle?'title-load':'load';
   const again=()=>slots(writing,fromTitle,returnToEnding);
   const back=returnToEnding??(fromTitle?title:backToMenu);
-  const write=slot=>{if(save(slot)&&returnToEnding)returnToEnding();else again();};
+  const describe=(snapshot,savedAt)=>{
+    if(!snapshot)return 'Empty';
+    const time=typeof savedAt==='string'?new Date(savedAt):null;
+    const when=time&&Number.isFinite(time.getTime())?' · '+time.toLocaleString():'';
+    const timing=snapshot.playtime;
+    const finished=timing.completedChapters[1];
+    return (snapshot.finale==='complete'?'Chapter 1 Complete':'Chapter 1')+' · '+maps[snapshot.mapId].name+
+      ' · Lv '+snapshot.party[0].level+' · '+snapshot.difficulty+when+' · Played '+formatPlaytime(timing.totalMs)+
+      (finished===undefined?'':' · Chapter 1 finished at '+formatPlaytime(finished));
+  };
+  const labelFor=slot=>slot==='active'?'Active game':slot==='auto'?'Autosave':'Slot '+slot;
+  function selectedSlot(slot){
+    const record=slot==='active'?null:saveRecord(slot);
+    let raw=record?.raw;
+    if(raw===undefined&&slot!=='active'){
+      try {raw=localStorage.getItem(saveKey(slot));}catch { /* Storage may be unavailable. */ }
+    }
+    return {record,raw,snapshot:slot==='active'?{...state,playtime:playtime.snapshot()}:record?.game};
+  }
+  function exportActive(){
+    const raw=timedSave(state);
+    downloadSave(devMode?JSON.stringify({...JSON.parse(raw),development:true}):raw,'active-game');
+  }
+  function focusSlot(slot){
+    panel.querySelector('[data-save-slot="'+slot+'"]')?.focus({preventScroll:true});
+  }
+  function returnToList(slot){again();focusSlot(slot);}
+  function actionPage(slot){
+    const label=labelFor(slot), {record,raw,snapshot}=selectedSlot(slot);
+    const description=!snapshot&&typeof raw==='string'?'Unreadable save':describe(snapshot,record?.savedAt);
+    const cancel=()=>returnToList(slot);
+    const reopen=()=>actionPage(slot);
+    show(mode);
+    heading(label,cancel);
+    line(description);
+    const actions=row();
+    if(writing&&isManualSlot(slot))button('Save',()=>{
+      const write=()=>{
+        try{
+          if(localStorage.getItem(saveKey(slot))!==raw){
+            inform(label+' changed. Review the slot before saving.');
+            reopen();
+            return;
+          }
+        }catch { /* Let save report storage errors. */ }
+        if(save(slot)&&returnToEnding)returnToEnding();
+        else cancel();
+      };
+      if(typeof raw==='string'){
+        show(mode);
+        heading('Replace '+label.toLowerCase()+'?',reopen);
+        line(description);
+        button('Replace Save',write);
+        panel.querySelector('[data-menu-back]').focus();
+      }else write();
+    },actions);
+    if(!writing&&snapshot&&slot!=='active')button('Load',()=>{
+      if(!edition)recentBattle=null;
+      loadGame(snapshot);
+    },actions);
+    if(slot==='active')button('Export',exportActive,actions);
+    if(record)button('Export',()=>downloadSave(record.raw,slot==='auto'?'autosave':'slot-'+slot),actions);
+    if(edition&&isManualSlot(slot)&&typeof raw==='string'){
+      button('Delete',()=>{
+        show('delete-save');
+        panel.setAttribute('aria-label','Delete manual save');
+        heading('Delete '+label+'?');
+        line(description);
+        line('This permanently removes the save in '+label+'.');
+        const confirm=row();
+        button('Cancel',reopen,confirm).dataset.menuBack='';
+        button('Delete Save',()=>{
+          try {
+            if(deleteManualSave(localStorage,saveKey,slot,raw))inform(label+' deleted.');
+            else inform(label+' changed. Review the slot before deleting.');
+          }catch {inform('This browser couldn’t delete '+label+'.');}
+          cancel();
+        },confirm).classList.add('manual-delete');
+        confirm.firstElementChild.focus();
+      },actions).classList.add('manual-delete');
+    }
+  }
+  if(selected!==undefined){actionPage(selected);return;}
+  show(mode);
   heading(writing?'Save':'Load',back);
   const list=document.createElement('div');
   list.className='save-list';
   panel.append(list);
-  function savedRow(label,snapshot,savedAt) {
-    const card=document.createElement('section'), summary=document.createElement('div');
-    card.className='save-entry';
-    summary.className='save-summary';
-    const title=document.createElement('strong'), detail=document.createElement('small');
-    title.textContent=label;
-    const time=typeof savedAt==='string'?new Date(savedAt):null;
-    const when=time&&Number.isFinite(time.getTime())?' · '+time.toLocaleString():'';
-    detail.textContent=snapshot?(snapshot.finale==='complete'?'Chapter 1 Complete':'Chapter 1')+' · '+maps[snapshot.mapId].name+' · Lv '+snapshot.party[0].level+' · '+snapshot.difficulty+when:'Empty';
-    if(snapshot) {
-      const timing=snapshot.playtime;
-      detail.textContent+=' · Played '+formatPlaytime(timing.totalMs);
-      if(timing.completedChapters[1]!==undefined)detail.textContent+=' · Chapter 1 finished at '+formatPlaytime(timing.completedChapters[1]);
-    }
-    summary.append(title,detail);
-    card.append(summary);
-    list.append(card);
-    return card;
-  }
-  if(state){
-    const current=savedRow('Active game',{...state,playtime:playtime.snapshot()});
-    button('Export active game',()=>{
-      const raw=timedSave(state);
-      downloadSave(devMode?JSON.stringify({...JSON.parse(raw),development:true}):raw,'active-game');
-    },current);
-  }
-  for (const slot of ['auto',1,2,3]) {
-    const record=saveRecord(slot), saved=record?.game;
-    const label=slot==='auto'?'Autosave':'Slot '+slot;
-    const card=savedRow(label,saved,record?.savedAt);
-    if(writing&&slot!=='auto')button('Save to '+label,()=>{
-      if(saved){
-        show('overwrite');
-        heading('Replace '+label.toLowerCase()+'?',returnToEnding??again);
-        button('Replace Save',()=>write(slot));
-      }else write(slot);
-    },card);
-    const load=!writing&&saved?button('Load '+label,()=>{if(!edition)recentBattle=null;loadGame(saved);},card):null;
-    if(record)button('Export '+label,()=>downloadSave(record.raw,slot==='auto'?'autosave':'slot-'+slot),card);
-    if(edition&&fromTitle&&isManualSlot(slot)){
-      let raw=record?.raw;
-      if(raw===undefined){
-        try {raw=localStorage.getItem(saveKey(slot));}catch { /* Leave storage unavailable. */ }
-      }
-      if(typeof raw==='string'){
-        const summary=card.querySelector('.save-summary small');
-        if(!record)summary.textContent='Unreadable save';
-        const remove=button('Delete '+label,()=>confirmDelete(slot,label,raw,summary.textContent),card);
-        remove.classList.add('manual-delete');
-        if(focus?.slot===slot&&focus.delete)remove.focus();
-      }
-      if(focus?.slot===slot&&!focus.delete)load?.focus();
-    }
-  }
-  function confirmDelete(slot,label,raw,description){
-    const cancel=()=>slots(false,true,undefined,{slot,delete:true});
-    show('delete-save');
-    panel.setAttribute('aria-label','Delete manual save');
-    heading('Delete '+label+'?');
-    line(description);
-    line('This permanently removes the save in '+label+'.');
-    const actions=row();
-    button('Cancel',cancel,actions).dataset.menuBack='';
-    button('Delete Save',()=>{
-      try{
-        if(deleteManualSave(localStorage,saveKey,slot,raw))inform(label+' deleted.');
-        else inform(label+' changed. Review the slot before deleting.');
-      }catch {inform('This browser couldn’t delete '+label+'.');}
-      slots(false,true,undefined,{slot});
-    },actions).classList.add('manual-delete');
-    actions.firstElementChild.focus();
+  for(const slot of [...(state?['active']:[]),'auto',1,2,3]){
+    const {record,raw,snapshot}=selectedSlot(slot);
+    const label=labelFor(slot);
+    const select=button(label,()=>slots(writing,fromTitle,returnToEnding,slot),list);
+    select.className='save-entry save-slot';
+    select.dataset.saveSlot=slot;
+    select.disabled=slot!=='active'&&!(writing&&isManualSlot(slot))&&!record&&
+      !(edition&&isManualSlot(slot)&&typeof raw==='string');
+    const detail=document.createElement('small');
+    detail.textContent=!snapshot&&typeof raw==='string'?'Unreadable save':describe(snapshot,record?.savedAt);
+    select.append(detail);
   }
   if (!writing) {
     const input=document.createElement('input');
@@ -1171,7 +1194,7 @@ function cancel() {
   if (scene==='battle') {productionBattle.back();return;}
   if (scene==='title') return;
   if(scene==='ending-replay'){title({focusEnding:true});return;}
-  if(scene==='delete-save'){panel.querySelector('[data-menu-back]').click();return;}
+  if(scene==='delete-save'||scene==='title-load'){panel.querySelector('[data-menu-back]').click();return;}
   if (!state) {title();return;}
   if (scene!=='play') {
     if(scene==='party-overview'&&partyOverview?.back())return;
@@ -1398,7 +1421,7 @@ function handleKey(event) {
   }
   if (event.target.matches('select,input') && !['Escape','Tab'].includes(k)) return;
   const mapConfirm=scene==='regional-map'&&k==='Enter';
-  if(edition&&(['chapter1-menu','party-detail','party-overview','records-overview','journal','regional-map','ending-replay','recent-battle','title-load','delete-save'].includes(scene)||endingSession)&&(controls[k]||k==='z'||mapConfirm)){
+  if(edition&&(['chapter1-menu','party-detail','party-overview','records-overview','journal','regional-map','ending-replay','recent-battle','title-load','save','load','delete-save'].includes(scene)||endingSession)&&(controls[k]||k==='z'||mapConfirm)){
     event.preventDefault();
     if(k!=='z'||!event.repeat)padMenu(controls[k]??'confirm');
     return;

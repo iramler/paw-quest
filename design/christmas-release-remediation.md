@@ -14,7 +14,7 @@ All 353 baseline tests passed from the unmodified starting tree with the complet
 
 - The production forest and cave MP3s match the approved ZIP and decode to about 72.73 seconds, equivalent to 40 bars at 132 BPM. Their arrangement repeats at 16-bar intervals. The original whole-file wrap restarts on a different point in the arrangement. Reuse the existing decoded Web Audio playback and loop each master around the equivalent samples at 25.44–54.53 seconds. PCM correlation across the selected join was 0.998 and 0.999 for forest and cave, respectively. The native fallback uses the same range when Web Audio is unavailable. Retain the intentional scene crossfades, boss phase timing, and friendly Buck's village music. Audible sign-off remains open.
 - Trigger Rising Paws on actual permanent upgrade acquisition for all stones, including the classic guarded rewards. The notification no longer plays the subtle effect that previously accompanied Mightstone. Spiritstone and map autosaves and recruitment music remain on their established paths.
-- Extend the T11 portal across the walkable cave mouth while preserving old saves and the original approach and return coordinates. The ranger gate applies on all tiles. The transition inventory exercised the other entrances and did not identify another transition with the same single-tile cave-mouth mismatch. The targeted phase 3 and 4 map suites passed. Browser audio, reward, and map presentation checks remain open.
+- Extend the T11 portal across the walkable cave mouth while preserving old saves and the original approach and return coordinates. The ranger gate applies on all tiles. The transition inventory exercised the other entrances and did not identify another transition with the same single-tile cave-mouth mismatch. The targeted phase 3 and 4 map suites passed. Chromium played three complete live Web Audio loop periods per track with one source per track and nonzero analyzer samples on either side of each join. Physical listening, encounter-path audio, rewards, and map presentation still need separate checks.
 
 ## Phase 2 checkpoint — implemented
 
@@ -31,6 +31,12 @@ The seeded simulation is `node tools/simulate-chapter1-remediation.mjs 100 42000
 - Beetle Nest keeps five enemies and now has two Iron Beetles. At level 5, a policy that uses Sweeping Slash and healing took 5.51 versus 4.18 mean rounds and ended at 80% versus 90% mean HP. All 100 simulated attempts won in both cases. At level 6, the adjusted fight averaged 3.96 rounds and 89% ending HP. Gaunt and Buck were untouched.
 - The complete suite passed all 353 tests. Browser and physical difficulty confirmation remain open, particularly for players who sprint past exploration content.
 
+## Phase 3 checkpoint — implemented
+
+- Break Free pauses at the successful release impact and uses the existing battle announcement timings and acknowledgement path. The setting is now Battle Ability Announcements with an Off option and the original saved preference key. Ordinary playback messages sit above the party portraits. Tangled Vines holds its contact result about 0.39 seconds longer at the base animation rate.
+- Save and Load select a slot first, then show permitted actions. Autosave and the active game remain exportable. Manual slots retain action confirmations, stored JSON, edition isolation, and import. The overwrite confirmation checks that the slot has not changed since selection. Chapter 1 manual deletion is available from the slot actions and still checks the confirmed payload.
+- All 353 tests passed before the final Escape and style refinements. Browser checks for both interfaces are pending.
+
 ## Packages and acceptance criteria
 
 - **1 — Audio and entrances.** Inspect actual battle mix, loop boundaries, overlapping playback, transitions, and overworld restoration. Verify at least three complete audible loops where supported, regular fights before/after purification, scripted fights, Beetle Nest, boss fights, and overworld restoration. Maintain village music during friendly Buck spars. Heartstone and Mightstone must match Spiritstone's permanent-upgrade fanfare, exactly once per award. Keep recruitment and ordinary level-up audio working. Align the cave art, collision, and transition across reasonable approaches, and inspect nearby and other entrances for the same mismatch.
@@ -46,4 +52,4 @@ Preserve fallen-tree appearance and readability, Halo's oak and fallen-tree flig
 
 ## Next action
 
-Implement Phase 3 battle announcements and the two-step save menu, while running the entrance and encounter playback browser checks.
+Implement Phase 4 guidance, crossing, Ranger timing, and the backup map. Verify Phase 3 in Chromium on desktop and landscape touch with the emulated controller.

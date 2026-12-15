@@ -1,4 +1,4 @@
-const announcementModes=[['manual','Manual'],['extended','Automatic — Extended'],['quick','Automatic — Quick']];
+const announcementModes=[['manual','Manual'],['extended','Automatic — Extended'],['quick','Automatic — Quick'],['off','Off']];
 const introductionModes=[['dynamic','Dynamic'],['classic','Classic']];
 
 export function encounterPreferences(saved={}) {
@@ -10,7 +10,7 @@ export function encounterPreferences(saved={}) {
 
 export function encounterSetting(key,settings,change) {
   const [name,choices]=key==='enemyAnnouncements'
-    ? ['Enemy Ability Announcements',announcementModes] : ['Encounter Introduction',introductionModes];
+    ? ['Battle Ability Announcements',announcementModes] : ['Encounter Introduction',introductionModes];
   const label=document.createElement('label'), select=document.createElement('select');
   label.textContent=name+' ';
   select.setAttribute("aria-label",name);

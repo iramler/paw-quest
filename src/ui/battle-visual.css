@@ -331,5 +331,12 @@ body.battle-sandbox { margin:0; }
 }
 
 .production-battle[data-entanglement] #narration{border:2px solid var(--accent);font-weight:750}
+.battle-ui.production-battle[data-chapter-one][data-phase=playback] #narration{
+  top:auto;bottom:3px;left:50%;transform:translateX(-50%);
+  max-width:min(94%,32rem);max-height:none;padding:.32em .68em;font-size:.93em;
+  pointer-events:none;
+}
+.production-battle[data-phase=playback] #narration:empty,
+.production-battle:has(.enemy-announcement:not([hidden])) #narration{visibility:hidden}
 [data-chapter-one-redesign] .production-battle .effect[aria-label=Entangled] {width:auto;padding-inline:.35em}
 [data-chapter-one-redesign] .production-battle .effect[aria-label=Entangled]::after {content:' Entangled'}

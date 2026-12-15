@@ -173,8 +173,8 @@ def announces(browser, data):
             elapsed=end["time"]-start["time"]
             assert elapsed>1650 if mode=="extended" else 100<elapsed<1200
         page.locator("#battle-settings").tap()
-        expect(page.get_by_label("Enemy Ability Announcements",exact=True)).to_have_value(mode)
-        page.get_by_label("Enemy Ability Announcements",exact=True).select_option("manual")
+        expect(page.get_by_label("Battle Ability Announcements",exact=True)).to_have_value(mode)
+        page.get_by_label("Battle Ability Announcements",exact=True).select_option("manual")
         assert page.evaluate("JSON.parse(localStorage.getItem('paw-quest.settings')).enemyAnnouncements")=="manual"
         page.close()
 
