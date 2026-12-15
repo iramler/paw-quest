@@ -181,7 +181,7 @@ export const rangerLines={
     ["lyra", "Thanks, Henry!"],
   ],
   henryMapReady:[
-    ["henry", "You’ve got a map already? Good. Buck always said you came prepared."],
+    ["henry", "You’ve got a map already? Good. Seems Buck taught you well."],
   ],
   mapTable:[
     [null, "A detailed map of the woodland lies on the table. Several patrol routes have been marked on it."],

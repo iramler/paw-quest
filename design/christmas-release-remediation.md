@@ -23,10 +23,10 @@ The seeded simulation is `node tools/simulate-chapter1-remediation.mjs 100 42000
 | Route | Baseline mean XP and arrival levels | Adjusted mean XP and arrival levels |
 | --- | --- | --- |
 | Direct | 781 XP, 100 at level 4 | 671 XP, 91 at level 4 and 9 at level 3 |
-| Thorough | 1,460 XP, 72 at level 5 and 28 at level 6 | 1,288 XP, all 100 at level 5 |
-| Preparation | 2,196 XP, 19 at level 6 and 81 at level 7 | 1,929 XP, 98 at level 6 and 2 at level 7 |
+| Thorough | 1,460 XP, 72 at level 5 and 28 at level 6 | 1,276 XP, all 100 at level 5 |
+| Preparation | 2,196 XP, 19 at level 6 and 81 at level 7 | 1,918 XP, 98 at level 6 and 2 at level 7 |
 
-- Reduced the Chapter 1 pre-purification travel multiplier from .84 to .74, yielding 30.69 regular fights on the thorough route. Existing thresholds, XP values, and level requirements remain usable by existing saves. The post-purification multiplier drops from .50 to .18. Scripted battles use their original triggers. Mean regular fights on the seeded purified return fell from 6.41 to 1.62, about 75%.
+- Reduced the Chapter 1 pre-purification travel multiplier from .84 to .74, yielding 30.49 regular fights on the thorough route. Existing thresholds, XP values, and level requirements remain usable by existing saves. The post-purification multiplier drops from .50 to .18. Scripted battles use their original triggers. Mean regular fights on the seeded purified return fell from 6.41 to 1.62, about 75%.
 - Raised only Amber Blob (13→27), Autumn Bramble (20→25), Cave Beetle (20→25), and Iron Beetle (25→28) Attack in Chapter 1. Under the reproduced Level 5 calculation, Amber’s low-variance critical against Lyra goes from 1 to 6, Thorn Whip against Halo at midpoint variance goes from 4 to 11, and Stumpcrusher against Lyra stays at 10. Stumpcrusher’s level 2 seeded combat results were identical at 3.80 rounds and 58% mean remaining HP with the simulated policy.
 - Beetle Nest keeps five enemies and now has two Iron Beetles. At level 5, a policy that uses Sweeping Slash and healing took 5.51 versus 4.18 mean rounds and ended at 80% versus 90% mean HP. All 100 simulated attempts won in both cases. At level 6, the adjusted fight averaged 3.96 rounds and 89% ending HP. Gaunt and Buck were untouched.
 - The complete suite passed all 353 tests. Browser and physical difficulty confirmation remain open, particularly for players who sprint past exploration content.
@@ -67,6 +67,12 @@ The seeded simulation is `node tools/simulate-chapter1-remediation.mjs 100 42000
 
 Preserve fallen-tree appearance and readability, Halo's oak and fallen-tree flight, Lyra's log movement, Hollow pacing, Beaver Workshop, corruption music transitions, level 2 Stump Crusher, alcove and recovery-spring choreography, captive Angel, recruitment/Spiritstone fanfares, the Flying Wibble redesign, celebration art, purified woodland dialogue/presentation, and the working optional Beetle Nest intro. Use existing approved art and effects. Defer the graphics redesign (including Robert's cloak), Leo, native tap-to-move, diagonal overhaul, advanced battle AI and a fourth Buck challenge, voice acting, booklet production, and Chapter 2.
 
+## Phase 6 — ready for creator review
+
+All 354 final tests passed. Chromium covered the audio routes, one-shot upgrade cues, fresh and older saves, desktop and landscape save actions, the cave mouth, Break Free, Henry’s map, the rock and stepping stones, Gaunt’s fight and reward sequence, the purified shrine and reflection, and the ending flight. The report contains the final seeded results, screenshot evidence, and Playthrough 5 checklist.
+
+[Implementation report and Playthrough 5 checklist](christmas-release-remediation-report.md)
+
 ## Next action
 
-Run release verification end to end. Complete targeted Chromium checks and document physical checks that remain, then update issue #122 and draft PR #124 with the final implementation report.
+On the review branch, run Playthrough 5 with the creator’s existing save and physical devices, including three audible loops of regular battle music. Review the results through draft PR #124 before creator approval to merge or release.
