@@ -47,6 +47,10 @@ Physical Playthrough 5 listening found unwanted overlap in both blended masters 
 
 FFmpeg decoded each MP3 to 1,745,454 stereo frames at 24 kHz (72.727250 s). The bar starts and repeating waveform establish 132 BPM and a 16-bar phrase cycle. The loop repeats two complete cycles (128 beats) and joins matching positions within the bar. The cut uses decoded frames 346,359 and 1,742,723, exclusive at the end. Correlation compares the stereo waveform in 100 ms windows centered on the two points. The splice changes the natural sample step by less than 0.00002 full scale in either recording. Each fight plays 99.84% of the master on the first pass and omits only the final 114 ms at the loop. Both recordings are used byte for byte. The same Web Audio path and existing media fallback handle the loop.
 
+Chromium’s OfflineAudioContext rendered the production Web Audio loop at 48 kHz. Each recording used one buffer source through three successive joins at 72.613458, 130.795292, and 188.977125 seconds. Both channels carried a signal on each side of every join. Each join’s sample step stayed within the range of the neighboring waveform.
+
+Live Chromium checks used a Chapter 1 Woodland encounter and a classic Willowbrook cave encounter, where ordinary cave battles are available. Each battle started one copy of its assigned arrangement at the existing gain and disposed it on exit. Exploration resumed at a retained cursor after the Woodland victory and cave escape. A live Chapter 1 Gaunt battle started the main recording and switched once to the frantic recording. All 354 automated tests passed locally and on GitHub Actions.
+
 Physical listening to the replacement arrangements in their entirety is pending. Both Gaunt tracks already passed physical listening and retain their existing recordings and phase transition.
 
 ## Reserved recordings and pending audio
