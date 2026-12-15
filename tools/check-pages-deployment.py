@@ -138,7 +138,7 @@ def navigation_and_battle(browser):
     page.reload()
     button(page, "Continue").click()
     page.keyboard.press("ArrowUp")
-    expect(page.locator("#line")).to_contain_text("Halo spots a Flying Wibble")
+    expect(page.locator("#line")).to_have_text("A faint wibble echoes across the chamber.")
     expect(page.locator("#location")).to_have_text("Gaunt’s Cave · Gaunt’s Chamber")
 
     title(page)
