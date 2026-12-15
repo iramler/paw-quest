@@ -20,8 +20,8 @@ Each village has a unique exploration theme. Locations of the same environment t
 | Other redesigned woodland regions and woodland after purification | Beneath the Canopy | [Original MP3](../assets/audio/forest_beneath_the_canopy.mp3) |
 | Ordinary cave exploration and purified Gaunt’s room | Secrets of the Deep | [`cave_secrets_of_the_deep.mp3`](../assets/audio/cave_secrets_of_the_deep.mp3) |
 | Gaunt’s room before purification | Secrets of the Deep — Medium Corruption | [`cave_secrets_of_the_deep_medium.mp3`](../assets/audio/cave_secrets_of_the_deep_medium.mp3) |
-| Woodland regular battles and the guarded clearing | Heroic Adventure — Beneath the Canopy | [`battle_forest_blended.mp3`](../assets/audio/battle/battle_forest_blended.mp3) |
-| Cave regular battles | Heroic Adventure — Secrets of the Deep | [`battle_cave_blended.mp3`](../assets/audio/battle/battle_cave_blended.mp3) |
+| Woodland regular battles and the guarded clearing | Heroic Adventure — Beneath the Canopy | [`battle_forest_arranged.mp3`](../assets/audio/battle/battle_forest_arranged.mp3) |
+| Cave regular battles | Heroic Adventure — Secrets of the Deep | [`battle_cave_arranged.mp3`](../assets/audio/battle/battle_cave_arranged.mp3) |
 | Gaunt’s main phase | Wings of Dread, 148 BPM | [`gaunt_wings_of_dread_main.mp3`](../assets/audio/battle/gaunt_wings_of_dread_main.mp3) |
 | Gaunt’s frantic phase | Wings of Dread — Frantic, 184 BPM | [`gaunt_wings_of_dread_frantic.mp3`](../assets/audio/battle/gaunt_wings_of_dread_frantic.mp3) |
 
@@ -36,6 +36,19 @@ The [battle audio specification](battle-audio.md) records the approved result re
 - The manager keeps at most two music voices and ordinarily crossfades over 1.5 seconds. The redesigned Canopy arrangements align by elapsed time and use a decoded Web Audio loop where supported. The original edition retains its native media path. The ordinary and corrupted cave themes remain aligned by elapsed time. A failed encounter recording falls back to the active environmental music or the prior boss arrangement. Hidden pages pause music and stop sound effects.
 - Persistent music and sound-effect settings use independent volume and mute. Their defaults remain 50% and 70%, both unmuted. Provisional playback gain multipliers for the new woodland and cave battles are 0.50 each. Gaunt’s main and frantic tracks use 0.38 and 0.44. The new battle masters measured approximately 11–18 LU louder than the applicable exploration recordings, depending on the pair. Playback gains leave the MP3 bytes and the other track gains intact. Final mix is subject to listening.
 
+## PT5-001 regular battle recordings
+
+Physical Playthrough 5 listening found unwanted overlap in both blended masters around 0:28–0:36 and 0:57–1:04. The game now uses the creator-uploaded unblended arrangements. The original [Woodland blend](../assets/audio/battle/battle_forest_blended.mp3) and [Cave blend](../assets/audio/battle/battle_cave_blended.mp3) remain archived.
+
+| Arrangement | Loop start | Loop end | Repeated duration | Stereo waveform correlation |
+| --- | ---: | ---: | ---: | ---: |
+| Woodland | 14.431625 s | 72.613458 s | 58.181833 s | 1.000000 |
+| Cave | 14.431625 s | 72.613458 s | 58.181833 s | 0.999985 |
+
+FFmpeg decoded each MP3 to 1,745,454 stereo frames at 24 kHz (72.727250 s). The bar starts and repeating waveform establish 132 BPM and a 16-bar phrase cycle. The loop repeats two complete cycles (128 beats) and joins matching positions within the bar. The cut uses decoded frames 346,359 and 1,742,723, exclusive at the end. Correlation compares the stereo waveform in 100 ms windows centered on the two points. The splice changes the natural sample step by less than 0.00002 full scale in either recording. Each fight plays 99.84% of the master on the first pass and omits only the final 114 ms at the loop. Both recordings are used byte for byte. The same Web Audio path and existing media fallback handle the loop.
+
+Physical listening to the replacement arrangements in their entirety is pending. Both Gaunt tracks already passed physical listening and retain their existing recordings and phase transition.
+
 ## Reserved recordings and pending audio
 
 The approved Beneath the Canopy — High Corruption recording is registered for future use and has no Chapter 1 assignment. The [woodland corruption manifest](../assets/audio/woodland-corruption-manifest.json) records the supplied masters.
@@ -46,7 +59,7 @@ Dedicated Chapter 1 introduction music, character motifs, additional exploration
 
 ## Verification and listening
 
-The five soundtrack tracks are copied byte-for-byte from the approved ZIP. [The audio regression tests](../tests/audio-manager.test.js) record their SHA-256 checksums and test title continuity, encounter routing, boss phase timing, retry, returns and asset failure fallback.
+The title and both Gaunt tracks match the approved ZIP. The two active regular arrangements match the creator’s replacement uploads. [The audio regression tests](../tests/audio-manager.test.js) record their SHA-256 checksums and test title continuity, encounter routing, boss phase timing, retry, returns and asset failure fallback.
 
 Listen to the title and ordinary battle loop joins, the encounter cue against each arrangement, the main-to-frantic change at different musical positions, and the results-to-exploration mix. Repeat on desktop and a physical phone or tablet with backgrounding and resumption. Browser stream startup, seek precision and native MP3 loop joins can vary by device. Any proposed loop-point or recording change requires listening and review.
 

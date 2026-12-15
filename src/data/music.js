@@ -53,10 +53,12 @@ export function explorationMusic(state,map) {
 // Battle recordings are loaded on demand. The gain values are provisional
 // playback trims for the louder new masters, independent of the music preference.
 const battleTrack = (filename,options) => track('battle/'+filename,options);
+// PT5-001: the arranged masters repeat at 132 BPM. These matching
+// PCM positions span 32 bars and end just before the master fades.
+const regularBattleLoop={gain:.50,gapless:true,loopStart:346359/24000,loopEnd:1742723/24000};
 export const encounterMusicTracks = {
-  // Repeat one 16-bar phrase at 132 BPM. The masters end mid-phrase.
-  battle_forest:battleTrack('battle_forest_blended',{gain:.50,gapless:true,loopStart:25.44378685,loopEnd:54.53467120}),
-  battle_cave:battleTrack('battle_cave_blended',{gain:.50,gapless:true,loopStart:25.44412698,loopEnd:54.53501134}),
+  battle_forest:battleTrack('battle_forest_arranged',regularBattleLoop),
+  battle_cave:battleTrack('battle_cave_arranged',regularBattleLoop),
   gaunt_main:battleTrack('gaunt_wings_of_dread_main',{syncGroup:'wings_of_dread',bpm:148,gain:.38}),
   gaunt_frantic:battleTrack('gaunt_wings_of_dread_frantic',{syncGroup:'wings_of_dread',bpm:184,gain:.44,fadeMs:350}),
 };
