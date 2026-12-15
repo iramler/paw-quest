@@ -152,7 +152,9 @@ test('only real outdoor connections extend trail paint past the edge',()=>{
   assert.equal(outdoor.length,8);
   for(const [id,map] of outdoor){
     const links=boundaryTrailSegments(map);
-    assert.equal(links.length,map.doors.filter(door=>!door.lane).length,id);
+    const edgeDoors=map.doors.filter(({x,y,lane})=>!lane&&
+      (x===0||y===0||y===map.tiles.length-1||x===map.tiles[y].length-1));
+    assert.equal(links.length,edgeDoors.length,id);
     for(const {x,y,dx,dy} of links){
       assert.equal(Math.abs(dx)+Math.abs(dy),1);
       assert.ok(walkable(map,x,y));

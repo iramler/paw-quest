@@ -16,6 +16,7 @@
 .save-entry .save-summary{min-width:10ch;flex:1 1 14em}
 .save-entry small{display:block}
 .save-entry button{flex:none}
+.save-entry.save-slot{width:100%;text-align:left;white-space:normal;padding:.3em .55em}
 [data-text-size] #panel,[data-text-size] #dialogue{
   font-size:calc(1em * var(--text-scale,1));line-height:1.38;
 }

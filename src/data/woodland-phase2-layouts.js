@@ -56,6 +56,7 @@ export default {
     objects:[
       {"id": "B08", "name": "Berry bush", "kind": "berry", "tiles": [[4, 22]], "approach": [5, 22]},
       {"id": "B09", "name": "Berry bush", "kind": "berry", "tiles": [[29, 9]], "approach": [30, 9]},
+      {"id": "hollow-approach-berries-north", "kind": "berry", "tiles": [[12, 31]], "approach": [11, 31]},
       {"id": "hollow-approach-berries-west", "kind": "berry", "tiles": [[10, 34]], "approach": [11, 34]},
       {"id": "hollow-approach-berries-east", "kind": "berry", "tiles": [[12, 35]], "approach": [11, 35]},
       {"id": "B10", "name": "Berry bush", "kind": "berry", "tiles": [[30, 30]], "approach": [29, 30]},

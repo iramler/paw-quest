@@ -15,6 +15,7 @@ export const redesignedSpringCheckpoint={mapId:redesignedCaveId,x:markers.spring
 export const caveFlags={
   arrival:'cave-arrival',cry:'cave-cry',spring:'cave-spring-discovered',
   shrineBefore:'cave-shrine-before',shrineAfter:'cave-shrine-after',
+  gauntReflection:'cave-gaunt-reflection',
   inspectionBefore:'cave-shrine-inspection-before',inspectionAfter:'cave-shrine-inspection-after',
 };
 export const sawCave=(state,flag)=>state.woodland?.flags.includes(flag)===true;

@@ -225,7 +225,7 @@ def narrow_landscape(browser,saves):
         page.locator("#battle-settings").tap()
         expect(page.get_by_role("dialog",name="Battle settings")).to_be_visible()
         page.get_by_role("dialog").get_by_label("Color and contrast").select_option("blue-amber")
-        page.get_by_role("dialog").get_by_label("Enemy Ability Announcements").select_option("quick")
+        page.get_by_role("dialog").get_by_label("Battle Ability Announcements").select_option("quick")
         button(page,"Done").tap()
         page.locator("#battle-fullscreen").tap()
         page.wait_for_function("document.fullscreenElement || document.querySelector('main').classList.contains('viewport-fill')")

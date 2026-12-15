@@ -176,6 +176,13 @@ export const rangerLines={
   campfire:[
     [null, "A small campfire provides warmth and a comfortable place for the gatherers to rest."],
   ],
+  henryMapOffer:[
+    ["henry", "One more thing. Take the map on the table if you like. Any pupil of Buck’s is welcome to it."],
+    ["lyra", "Thanks, Henry!"],
+  ],
+  henryMapReady:[
+    ["henry", "You’ve got a map already? Good. Seems Buck taught you well."],
+  ],
   mapTable:[
     [null, "A detailed map of the woodland lies on the table. Several patrol routes have been marked on it."],
   ],

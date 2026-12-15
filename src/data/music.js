@@ -54,8 +54,9 @@ export function explorationMusic(state,map) {
 // playback trims for the louder new masters, independent of the music preference.
 const battleTrack = (filename,options) => track('battle/'+filename,options);
 export const encounterMusicTracks = {
-  battle_forest:battleTrack('battle_forest_blended',{gain:.50}),
-  battle_cave:battleTrack('battle_cave_blended',{gain:.50}),
+  // Repeat one 16-bar phrase at 132 BPM. The masters end mid-phrase.
+  battle_forest:battleTrack('battle_forest_blended',{gain:.50,gapless:true,loopStart:25.44378685,loopEnd:54.53467120}),
+  battle_cave:battleTrack('battle_cave_blended',{gain:.50,gapless:true,loopStart:25.44412698,loopEnd:54.53501134}),
   gaunt_main:battleTrack('gaunt_wings_of_dread_main',{syncGroup:'wings_of_dread',bpm:148,gain:.38}),
   gaunt_frantic:battleTrack('gaunt_wings_of_dread_frantic',{syncGroup:'wings_of_dread',bpm:184,gain:.44,fadeMs:350}),
 };

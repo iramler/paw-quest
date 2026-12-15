@@ -98,12 +98,14 @@ const isInspection=point=>['clearing','inspection','damaged-trees','overlook'].i
 function makeMap(id,layout) {
   const safeTiles=new Set(layout.safe_tiles?.map(([x,y])=>xyKey(x,y)));
   const doors=[], boundaries=[];
-  for(const {id:link,xy,local,enabled=true} of layout.transitions){
+  for(const {id:link,xy,local,mouth,enabled=true} of layout.transitions){
     if(!enabled)continue;
     const [x,y]=xy??local;
     const [destination,toX,toY]=connections[id][link];
     if(toX===undefined)boundaries.push({id:link,x,y,name:destination});
-    else doors.push({id:link,x,y,map:destination,toX,toY});
+    else for(const [doorX,doorY] of [[x,y],...(mouth??[])]){
+      doors.push({id:link,x:doorX,y:doorY,map:destination,toX,toY});
+    }
   }
   const points=layout.objects.map(item=>{
     const [key,kind,sprite=item.sprite]=content[id][item.id]??[item.id,item.kind??'berry'];
@@ -169,7 +171,7 @@ export const {maps:phaseOneMaps,villageDepartures:woodlandVillageDepartures}=con
 export function isPhase4RelocationTile(mapId,x,y) {
   if(mapId===gatheringId&&removedGatheringBridgeTiles.some(tile=>tile[0]===x&&tile[1]===y))return true;
   return phaseOneMaps[mapId]?.npcs.some(point=>point.x===x&&point.y===y&&
-    (point.id==='gathering-north-sign'||point.id==='sun-rock'||point.id.startsWith('hollow-approach-berries-')))??false;
+    (point.id==='nest-approach-berries'||point.id==='gathering-north-sign'||point.id==='sun-rock'||point.id.startsWith('hollow-approach-berries-')))??false;
 }
 
 export const villageGrayson={id:'grayson',kind:'npc',name:'Grayson',sprite:'gray-rabbit',x:24,y:21,facing:'down'};

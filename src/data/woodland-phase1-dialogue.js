@@ -143,10 +143,12 @@ export const woodlandLines={
     [null, "The enormous oak towers over the surrounding trees."],
   ],
   rock:[
-    [null, "Lyra looks at the large, sun-warmed rock."],
+    [null, "", "rock-climb"],
+    [null, "Lyra clambers onto the large, sun-warmed rock."],
     ["lyra", "That looks like a wonderful place for a nap."],
     [null, "Halo tilts slightly to one side.", "rock-tilt"],
-    ["lyra", "Don't worry. We'll find your friend first!", "rock-return"],
+    ["lyra", "Don't worry. We'll find your friend first!"],
+    [null, "", "rock-return"],
     ["halo", "Wibble!"],
   ],
   rockRepeat:[

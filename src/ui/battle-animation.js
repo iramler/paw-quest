@@ -52,6 +52,7 @@ const enemyCharge=move('enemy-charge',1190,560,540,650,1150,[],{depart:215});
 const enemyBuffet={kind:'enemy-buffet',duration:1160,impact:530,poses:[]};
 const enemyWhip={kind:'enemy-whip',duration:1160,impact:570,poses:[]};
 const enemyVines={kind:'enemy-vines',duration:1030,impact:510,poses:[]};
+const chapter1EnemyVines={...enemyVines,duration:1420};
 export function animationFor(action,{chapter1=false}={}) {
   if(action.skill==='attack')return action.actor==='lyra'?(chapter1?chapter1LyraAttack:lyraAttack):['halo','angel'].includes(action.actor)?haloAttack:
     action.actor.startsWith('enemy_')?enemyStrike:ordinary;
@@ -59,7 +60,7 @@ export function animationFor(action,{chapter1=false}={}) {
   if(action.skill==='wing_buffet')return enemyBuffet;
   if(action.skill==='reckless_charge')return enemyCharge;
   if(action.skill==='thorn_whip')return enemyWhip;
-  if(action.skill==='tangled_vines')return enemyVines;
+  if(action.skill==='tangled_vines')return chapter1?chapter1EnemyVines:enemyVines;
   if(action.skill==='defend')return stance;
   if(action.skill==='wait')return chapter1?breakFree:wait;
   return animations[action.skill]??ordinary;
@@ -141,9 +142,18 @@ export function createChoreographedPlayback(before,events,options) {
   return {
     duration:Math.max(350,elapsed),
     dialogues,
-    announcements:actions.filter(entry=>enemyAbilityAnnouncement(entry.action)).map(entry=>({
-      at:entry.start,action:entry.action,frame:{state:entry.before,feedback:[],logLength:entry.priorLog},
-    })),
+    announcements:actions.flatMap(entry=>{
+      const {action,start,launch,result,plan}=entry;
+      if(enemyAbilityAnnouncement(action))return [{
+        at:start,action,frame:{state:entry.before,feedback:[],logLength:entry.priorLog},
+      }];
+      if(options?.chapter1&&action.skill==='wait'&&
+          launch.party.some(actor=>actor.id===action.actor&&actor.entangled)&&
+          result.party.some(actor=>actor.id===action.actor&&!actor.entangled)){
+        return [{at:start+plan.impact,action:{...action,breakFree:true}}];
+      }
+      return [];
+    }),
     audioCues:audioCues.sort((a,b)=>a.time-b.time || Number(b.kind==='action')-Number(a.kind==='action')),
     // Relative timestamps also give future audio code an ordered cue stream.
     cues:actions.flatMap(a=>a.cues.map(cue=>({...cue,time:a.start+cue.at,action:a.action}))),

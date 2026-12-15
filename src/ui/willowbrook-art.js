@@ -128,6 +128,25 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
     } else ctx.drawImage(image,0,0,w*tile,h*tile);
     ctx.restore();
   }
+  function purifiedShrineGlow(item,now,reduced){
+    const image=images['strange-shrine-purified'];
+    const fit=Math.min(item.w*tile/image.width,item.h*tile/image.height);
+    const width=image.width*fit,height=image.height*fit;
+    const x=item.x*tile+(item.w*tile-width)/2,y=(item.y+item.h)*tile-height;
+    // Clip the light to the facets of the approved crystal, away from the stone surround.
+    const facets=[[.503,.40],[.554,.49],[.55,.535],[.526,.592],[.5,.632],[.463,.592],[.448,.51]];
+    ctx.save();
+    ctx.beginPath();
+    for(const [index,[fx,fy]] of facets.entries()){
+      if(index===0)ctx.moveTo(x+fx*width,y+fy*height);
+      else ctx.lineTo(x+fx*width,y+fy*height);
+    }
+    ctx.closePath();
+    ctx.clip();
+    ctx.filter='brightness('+(reduced?1.5:1.62+.18*Math.sin(now/650))+')';
+    ctx.drawImage(image,x,y,width,height);
+    ctx.restore();
+  }
   function surface(name,x,y,w,h) {
     ctx.fillStyle=textures[name];
     ctx.fillRect(...bounds(x,y,w,h));
@@ -318,7 +337,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       const {frameWidth,frameHeight}=manifest;
       const scale=1.28*tile/80;
       ctx.drawImage(image,column*frameWidth,row*frameHeight,frameWidth,frameHeight,
-        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile-(crouching?86:92)*scale,frameWidth*scale,frameHeight*scale);
+        (x+.5)*tile-frameWidth*scale/2,(y+.89-altitude)*tile-(crouching?86:92)*scale,frameWidth*scale,frameHeight*scale);
       return;
     }
     if (id==='halo'||id==='angel') {
@@ -550,6 +569,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
         drawWoodlandProp(ctx,item.woodlandProp,item.x,item.y,state,tile,images,now,reduced);
       } else if(item.art==='cave-shrine'){
         stamp(cleared?'strange-shrine-purified':'strange-shrine',item.x,item.y,item.w,item.h);
+        if(cleared)purifiedShrineGlow(item,now,reduced);
       } else if(item.corruptionTint&&!cleared){
         ctx.save();
         ctx.filter='brightness(1.05) drop-shadow(0 0 3px #ad6bd589)';

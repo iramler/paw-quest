@@ -66,7 +66,7 @@ function flood(map,start,excluded=[]) {
 
 test('approved terrain, reachable areas, exact boundary anchors and all approach points',()=>{
   for(const [id,w,h,count,entrance] of [
-    [gatheringId,40,38,765,[13,0]],[hollowId,22,18,98,[11,0]],[workshopId,24,24,107,[0,13]],
+    [gatheringId,40,38,764,[13,0]],[hollowId,22,18,98,[11,0]],[workshopId,24,24,107,[0,13]],
   ]){
     const map=maps[id];
     assert.deepEqual(map.terrain,approved[id].rows);
@@ -86,7 +86,7 @@ test('approved terrain, reachable areas, exact boundary anchors and all approach
       assert.ok(findTarget(viewObject(placed(id,entrance),point.id)),point.id);
     }
   }
-  assert.equal(maps[gatheringId].npcs.filter(point=>point.kind==='berry').length,5);
+  assert.equal(maps[gatheringId].npcs.filter(point=>point.kind==='berry').length,6);
   assert.equal(maps[gatheringId].npcs.some(point=>!point.object),false);
   assert.equal(maps[hollowId].npcs.filter(point=>point.kind==='berry').length,1);
   assert.equal(maps[hollowId].npcs.filter(point=>point.kind==='spring').length,1);

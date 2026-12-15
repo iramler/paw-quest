@@ -40,10 +40,12 @@ test('nine distinct approved production sprites resolve by edition and match the
   assert.equal(enemySprite('iron_beetle'),enemySprite('cave_beetle'));
 });
 
-test('the redesigned bestiary names all nine while preserving baseline mechanical records and encounter roles',()=>{
+test('the redesigned bestiary names all nine and only adjusts the approved attack ratings',()=>{
   assert.equal(dataForEdition(original),original);
   for(const [id,definition] of Object.entries(original.enemies)){
-    assert.deepEqual(mechanics(data.enemies[id]),mechanics(definition));
+    const expectedAttack={amber_slime:27,autumn_bramble:25,cave_beetle:25,iron_beetle:28};
+    const expected={...definition,stats:{...definition.stats,atk:expectedAttack[id]??definition.stats.atk}};
+    assert.deepEqual(mechanics(data.enemies[id]),mechanics(expected));
     if(!Object.hasOwn(chapter1Monsters,id))assert.equal(data.enemies[id],definition);
   }
   const names=['Green Blob','Amber Blob','Sporeling','Buzzbloom','Stumpcrusher','Green Bramble','Autumn Bramble','Cave Beetle','Iron Beetle'];
@@ -56,7 +58,7 @@ test('the redesigned bestiary names all nine while preserving baseline mechanica
     if(id===boarGuard)assert.deepEqual(data.encounters[id],{...encounter,allowFlee:true});
     else assert.equal(data.encounters[id],encounter);
   }
-  assert.deepEqual(data.encounters[beetleGuard].enemies,['iron_beetle','cave_beetle','cave_beetle','cave_beetle','cave_beetle']);
+  assert.deepEqual(data.encounters[beetleGuard].enemies,['iron_beetle','cave_beetle','cave_beetle','iron_beetle','cave_beetle']);
 });
 
 test('legacy saves retain bestiary counts and disclosure, bonuses, checkpoints and playtime',()=>{

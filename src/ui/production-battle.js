@@ -90,6 +90,10 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     const actor=session.frame?.action;
     root.toggleAttribute('data-enemy-ability',session.phase==='playback'&&actor?.actor?.startsWith('enemy_')&&actor.skill!=='attack');
     root.toggleAttribute('data-entanglement',!!edition&&session.phase==='playback'&&['wait','tangled_vines'].includes(actor?.skill));
+    if(edition&&actor?.skill==='wait'&&session.frame.contact&&preferences().enemyAnnouncements!=='off'&&
+        actor.state.party.some(member=>member.id===actor.actor&&member.entangled)){
+      text='';
+    }
     if(narration.textContent!==text)narration.textContent=text;
   }
   function fighters() {
@@ -372,13 +376,18 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   };
   function showAnnouncement(dt,speed){
     const action=session.announcement, mode=preferences().enemyAnnouncements;
+    if(mode==='off'){dismissAnnouncement();return;}
     if(action!==announced||mode!==announcementMode){
       announced=action;announcementMode=mode;announcementElapsed=0;
-      announcementText.replaceChildren(
-        node('span','',actorName(action.actor)),
-        node('strong','',enemyAbilityName(action.skill)),
-        ...(!edition?[node('span','','Preparing special attack!')]:[]),
-      );
+      if(action.breakFree){
+        announcementText.replaceChildren(node('strong','',actorName(action.actor)+' breaks free of the entanglement!'));
+      }else{
+        announcementText.replaceChildren(
+          node('span','',actorName(action.actor)),
+          node('strong','',enemyAbilityName(action.skill)),
+          ...(!edition?[node('span','','Preparing special attack!')]:[]),
+        );
+      }
       announcement.hidden=false;
       acknowledge.hidden=mode!=='manual';
       if(mode==='manual')acknowledge.focus({preventScroll:true});

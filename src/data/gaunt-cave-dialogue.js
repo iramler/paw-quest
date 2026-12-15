@@ -34,7 +34,7 @@ export const caveLines={
     speak("lyra", "We'd better find Gaunt.", "worried"),
   ],
   shrineRepeat:[
-    speak("lyra", "There's something strange about this crystal. I don't think we should touch it.", "neutral"),
+    speak("lyra", "There's something strange about this crystal. I don't think we should touch it.", "worried"),
   ],
   shrineReturn:[
     narrate("Lyra examines the shrine."),
@@ -42,7 +42,7 @@ export const caveLines={
     narrate("Halo watches the crystal cautiously."),
     speak("lyra", "You still don't like it, do you?", "neutral"),
     speak("halo", "Wibble...", "worried"),
-    speak("lyra", "I guess we'd better leave it alone.", "neutral"),
+    speak("lyra", "I guess we'd better leave it alone.", "worried"),
   ],
   shrineInspectBefore:[
     speak("lyra", "Huh. I wonder how long this has been here.", "neutral"),

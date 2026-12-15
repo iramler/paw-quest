@@ -1,3 +1,4 @@
+import {gauntReflection} from '../data/chapter-finale.js';
 import {buckSparring,buckSparringHelp} from '../data/buck-sparring.js';
 import {mapsForEdition,saveEditionMatches} from '../data/game-editions.js';
 import {beetleGuard,brooksideId,deepWoodlandId,entranceId,gatheringId,hollowSpring,isPhase4RelocationTile,mightstone,onSteppingStone,rockyFoothillsId,steppingStoneFlag,phaseOneMapForState,villageGrayson,woodlandEdition,woodlandVillageDepartures} from '../data/woodland-phase1.js';
@@ -278,7 +279,7 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
     if(next==='buck-practice-start')return {...closed,startBuckPractice:state.dialogue.sparringTier};
     if (next === 'gaunt-intro') return {...closed,gauntAttempted:true,startGaunt:true};
     if(state.dialogue.woodlandFlags){
-      const remembered=finishWoodlandDialogue(closed,state.dialogue);
+      const remembered=finishWoodlandDialogue(closed,state.dialogue,data);
       return state.dialogue.stateOnComplete?{...remembered,...state.dialogue.stateOnComplete}:remembered;
     }
     if (next === 'purification') return commitPurification(closed,data,state.dialogue.captiveResources);
@@ -323,9 +324,11 @@ function interactRedesignedCave(state,id) {
     return {...state,dialogue:{lines,page:0,next:null,woodlandFlags:flag?[flag]:[]}};
   }
   if(id==='gaunt_confrontation'&&state.radiantUnlocked){
-    return sawCave(state,caveFlags.shrineBefore)&&sawCave(state,caveFlags.shrineAfter)
-      ? cue(state,[...caveLines.gauntShrine,...finaleScenes.cleansed])
-      : finaleDialogue(state,'cleansed');
+    const shrine=sawCave(state,caveFlags.shrineBefore)&&sawCave(state,caveFlags.shrineAfter)?caveLines.gauntShrine:[];
+    if(state.followers.some(actor=>actor.id==='angel')&&!sawCave(state,caveFlags.gauntReflection)){
+      return {...state,dialogue:{lines:gauntReflection(shrine),page:0,next:null,woodlandFlags:[caveFlags.gauntReflection]}};
+    }
+    return shrine.length?cue(state,[...shrine,...finaleScenes.cleansed]):finaleDialogue(state,'cleansed');
   }
   // The unpurified chamber is entered through its proximity event.
   if(id==='gaunt_confrontation'||id==='captive_angel')return state;
