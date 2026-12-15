@@ -52,8 +52,10 @@ To roll back the official game, restore the last known good `production` SHA in 
 
 ## Verification
 
-The pull request’s Tests workflow ran the full Node regression suite and seeded balance simulation. The deployment tests cover route generation, runtime separation when builds differ, asset URLs, legacy redirects, same-origin storage keys and isolated preview and Willowbrook keys. Pages builds and runs Chromium against the unpackaged site under the real `/paw-quest/` path prefix.
+The [Tests workflow](https://github.com/iramler/paw-quest/actions/runs/49639403570) passed all 357 Node tests and the 1,000-trial seeded balance simulation. The deployment tests cover route generation, runtime separation when builds differ, asset URLs, legacy redirects, same-origin storage keys and isolated preview and Willowbrook keys. Pages builds and runs Chromium against the unpackaged site under the real `/paw-quest/` path prefix.
 
-Browser checks cover title and new game, opening dialogue, older Chapter 1 saves, JSON export and import, autosave on region transition, keyboard movement, Gaunt's opening cinematic, regular battle, asset responses, audio activity, and IndexedDB suspension and resume across entry points. They also cover About and journal links, refresh, mobile landscape touch and simulated gamepad movement.
+The [staged Chromium smoke test](https://github.com/iramler/paw-quest/actions/runs/49639403574) passed. It covered title and new game, opening dialogue, older Chapter 1 saves, JSON export and import, autosave on region transition, keyboard movement, Gaunt's opening cinematic, regular battle, asset responses, audio activity, and IndexedDB suspension and resume across entry points. It also verified About and journal links, refresh, mobile landscape touch and simulated gamepad movement.
+
+Preview is publicly accessible. Its noindex directive asks search engines to exclude it from results.
 
 The live root continues to serve the project introduction while the release awaits approval. After activation, verify audio by listening, plus the layout and touch controls on physical iOS and Android devices and controls on a physical gamepad. A Pages-hosted check is required to verify HTTPS and caching behavior at the canonical URL.
