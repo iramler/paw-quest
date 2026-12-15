@@ -1,0 +1,215 @@
+"""Smoke-test a staged Pages artifact served under /paw-quest/ with Chromium."""
+import json
+import os
+from pathlib import Path
+import runpy
+import traceback
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = os.environ.get("PAW_QUEST_URL", "http://127.0.0.1:8080/paw-quest").rstrip("/")
+SUPPORT = runpy.run_path(str(Path(__file__).with_name("check-woodland-phase1.py")))
+button, drain, fixture, monitor, set_source, storage = (
+    SUPPORT[name] for name in ("btn", "drain", "fixture", "monitor", "set_source", "storage")
+)
+ROOT = Path(__file__).resolve().parents[1]
+OFFICIAL = "paw-quest.chapter1.save."
+PREVIEW = "paw-quest.chapter1.dev.save."
+ORIGINAL = "paw-quest.save."
+SETTINGS = "paw-quest.settings"
+
+
+def title(page, path="/"):
+    page.goto(BASE + path)
+    expect(button(page, "New Game")).to_be_visible(timeout=25000)
+
+
+def set_records(page, records):
+    page.evaluate("(records) => { for(const [key, raw] of Object.entries(records)) localStorage.setItem(key, raw); }",
+                  records)
+
+
+def read_records(page, keys):
+    return page.evaluate("keys => Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]))", list(keys))
+
+
+def save_to(page, slot):
+    page.locator("#menu").click()
+    button(page, "Save").click()
+    page.locator(f'[data-save-slot="{slot}"]').click()
+    button(page, "Save").click()
+
+
+def routes_and_saves(browser):
+    page = browser.new_page(viewport={"width": 1180, "height": 720})
+    errors = []
+    monitor(page, errors)
+    title(page)
+    assert page.url == BASE + "/"
+    expect(page.get_by_role("heading", name="Paw Quest")).to_be_visible()
+    expect(button(page, "Playtest tools")).to_have_count(0)
+    button(page, "New Game").click()
+    expect(page.locator("#dialogue")).to_be_visible()
+    assert len(drain(page)) > 1
+
+    historical = (ROOT / "tests/fixtures/before-pr114-northern-crossroads.json").read_text()
+    title(page)
+    original = fixture(page, ORIGINAL + "auto", "original")
+    records = {OFFICIAL + str(slot): historical for slot in ("auto", 1, 2, 3)}
+    records[ORIGINAL + "auto"] = original
+    set_records(page, records)
+    title(page, "/chapter1/index.html?campaign=book#title")
+    assert page.url == BASE + "/?campaign=book#title"
+    expect(button(page, "Continue")).to_be_visible()
+    page.reload()
+    assert read_records(page, records) == records
+    button(page, "Load").click()
+    page.locator('[data-save-slot="1"]').click()
+    with page.expect_download() as export:
+        button(page, "Export").click()
+    exported = export.value.path().read_text()
+    assert json.loads(exported) == json.loads(historical)
+    button(page, "Load").click()
+    expect(page.locator("#location")).to_contain_text("Gathering Grounds")
+    title(page)
+    button(page, "Load").click()
+    set_source(page, exported)
+    expect(page.locator("#notice")).to_contain_text("Save imported")
+    expect(page.locator("#location")).to_contain_text("Gathering Grounds")
+    assert read_records(page, records) == records
+
+    title(page, "/willowbrook/")
+    expect(button(page, "Continue")).to_be_visible()
+    assert read_records(page, records) == records
+    title(page, "/chapter1/?dev=1#tools")
+    assert page.url == BASE + "/preview/?dev=1#tools"
+    expect(button(page, "Continue")).to_have_count(0)
+    button(page, "Playtest tools").click()
+    button(page, "Go to Ranger Encampment").click()
+    expect(page.locator("#location")).to_have_text("Ranger Encampment")
+    save_to(page, 2)
+    preview = storage(page, PREVIEW + "2")
+    assert preview["development"] is True and preview["game"]["mapId"] == "ranger_encampment"
+    page.reload()
+    assert storage(page, PREVIEW + "2") == preview
+    title(page)
+    button(page, "Load").click()
+    set_source(page, json.dumps(preview))
+    expect(page.locator("#notice")).to_contain_text("belongs to Playtest tools")
+    assert read_records(page, records) == records
+
+    about = page.goto(BASE + "/about/")
+    assert about.ok
+    expect(page.get_by_role("heading", name="Behind the Game")).to_be_visible()
+    journal = page.get_by_role("link", name="development journal", exact=True)
+    assert journal.evaluate("link=>link.href") == BASE + "/development-journal.html"
+    journal.click()
+    assert page.url == BASE + "/development-journal.html"
+    for route in ("/behind-the-game.html", "/project.html", "/battle-visual/", "/sandbox/",
+                  "/exploration/", "/willowbrook-visual/"):
+        assert page.goto(BASE + route).ok, route
+    assert not errors, errors
+    page.close()
+    print("Routes, legacy refresh, three historic slots and autosave, JSON round trip, preview tools and save isolation")
+
+
+def navigation_and_battle(browser):
+    page = browser.new_page(viewport={"width": 1180, "height": 720})
+    errors = []
+    monitor(page, errors)
+    page.add_init_script("""window.effects = 0;
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function(...args) {
+        window.effects++;
+        return start.apply(this, args);
+      };
+      performance.setResourceTimingBufferSize(1000);""")
+    title(page)
+    key = OFFICIAL + "auto"
+    set_records(page, {SETTINGS: json.dumps({"encounterIntroduction": "classic", "enemyAnnouncements": "quick"})})
+    fixture(page, key, "entrance", ["woodland_entrance", 46, 13, "right"])
+    page.reload()
+    button(page, "Continue").click()
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("#location")).to_have_text("Ranger Encampment")
+    assert storage(page, key)["game"]["mapId"] == "ranger_encampment"
+
+    title(page)
+    fixture(page, key, "cave-gaunt", ["gaunts_cave", 18, 11, "up"])
+    page.reload()
+    button(page, "Continue").click()
+    page.keyboard.press("ArrowUp")
+    expect(page.locator("#line")).to_have_text("A faint wibble echoes across the chamber.", timeout=15000)
+    expect(page.locator("#location")).to_have_text("Gaunt’s Cave · Gaunt’s Chamber")
+
+    title(page)
+    historical = json.loads((ROOT / "tests/fixtures/before-pr114-northern-crossroads.json").read_text())
+    historical["game"].update(x=14, y=9, facing="right")
+    historical["game"]["encounter"].update(steps=0, threshold=1, seed=42000)
+    set_records(page, {key: json.dumps(historical)})
+    page.reload()
+    button(page, "Continue").click()
+    page.keyboard.press("ArrowRight")
+    expect(button(page, "Attack")).to_be_focused()
+    page.wait_for_function("""() => performance.getEntriesByType('resource')
+      .some(entry=>entry.name.endsWith('/battle_forest_arranged.mp3'))""")
+    page.wait_for_function("()=>window.effects>0")
+    page.keyboard.press("Enter")
+    expect(page.locator('#fighters [data-target="enemy_0"]').first).to_be_focused()
+    page.locator("#battle-settings").click()
+    button(page, "Suspend & Quit").click()
+    page.get_by_role("dialog", name="Suspend & Quit?").get_by_role("button", name="Suspend & Quit").click()
+    expect(button(page, "Resume Adventure")).to_be_visible()
+    title(page, "/preview/?dev=0")
+    expect(button(page, "Playtest tools")).to_be_visible()
+    expect(button(page, "Resume Adventure")).to_have_count(0)
+    title(page, "/willowbrook/")
+    expect(button(page, "Resume Adventure")).to_have_count(0)
+    title(page, "/chapter1/")
+    button(page, "Resume Adventure").click()
+    expect(page.locator('#fighters [data-target="enemy_0"]').first).to_be_focused()
+    assert not errors, errors
+    page.close()
+    print("Keyboard navigation, autosave, Gaunt cinematic trigger, combat music and cue, IndexedDB suspension across routes")
+
+
+def mobile(browser):
+    page = browser.new_page(viewport={"width": 667, "height": 375}, is_mobile=True, has_touch=True)
+    errors = []
+    monitor(page, errors)
+    page.add_init_script("""window.padButtons=[];
+      navigator.getGamepads=()=>[{index:0,connected:true,mapping:'standard',axes:[0,0],
+        buttons:Array.from({length:17},(_,i)=>({pressed:!!window.padButtons[i]}))}];""")
+    title(page)
+    fixture(page, OFFICIAL + "auto", "entrance", ["woodland_entrance", 46, 13, "right"])
+    page.reload()
+    button(page, "Continue").tap()
+    expect(page.locator(".touch-left")).to_be_visible()
+    assert page.evaluate("""() => {
+      const [left, world, right] = ['.touch-left', '#screen', '.touch-right']
+        .map(selector=>document.querySelector(selector).getBoundingClientRect());
+      return left.right<=world.left+.5 && world.right<=right.left+.5 && document.documentElement.scrollWidth===innerWidth;
+    }""")
+    page.locator('[data-dir="right"]').tap()
+    expect(page.locator("#location")).to_have_text("Ranger Encampment")
+    page.evaluate("padButtons[14]=true")
+    expect(page.locator("#location")).to_have_text("Woodland Entrance")
+    page.evaluate("padButtons[14]=false")
+    assert not errors, errors
+    page.close()
+    print("Emulated landscape touch layout and movement, simulated controller movement")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM"), args=["--no-sandbox"])
+        failures = []
+        for check in (routes_and_saves, navigation_and_battle, mobile):
+            try:
+                check(browser)
+            except Exception:
+                traceback.print_exc()
+                failures.append(check.__name__)
+        browser.close()
+        if failures:
+            raise SystemExit("Failed browser checks: " + ", ".join(failures))

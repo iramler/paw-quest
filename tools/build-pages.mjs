@@ -1,0 +1,125 @@
+import {cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {dirname, join, relative, resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const runtime = ['src', 'assets'];
+const monsterManifest = 'design/approved-assets/monsters/chapter1/manifest.json';
+const sideRoutes = ['willowbrook', 'willowbrook-visual', 'battle-visual', 'exploration', 'sandbox'];
+const canonicalUrl = 'https://iramler.github.io/paw-quest/';
+const read = (root, path) => readFileSync(join(root, path), 'utf8');
+
+function files(root) {
+  return readdirSync(root, {recursive: true, withFileTypes: true})
+    .filter(entry => entry.isFile())
+    .map(entry => relative(root, join(entry.parentPath, entry.name)))
+    .sort();
+}
+
+function sameRuntime(first, second) {
+  if (first === second) return true;
+  if (!readFileSync(join(first, monsterManifest)).equals(readFileSync(join(second, monsterManifest)))) return false;
+  return runtime.every(directory => {
+    const firstRoot = join(first, directory);
+    const secondRoot = join(second, directory);
+    const firstFiles = files(firstRoot);
+    const secondFiles = files(secondRoot);
+    return firstFiles.length === secondFiles.length && firstFiles.every((file, index) =>
+      file === secondFiles[index] &&
+      readFileSync(join(firstRoot, file)).equals(readFileSync(join(secondRoot, file))));
+  });
+}
+
+function runtimeLinks(html, prefix) {
+  return html.replace(/\b(href|src)="(?:\.\.\/)+(src|assets)\//g, `$1="${prefix}$2/`);
+}
+
+const previewMode = `<meta name="robots" content="noindex">
+  <script>
+    const previewUrl = new URL(location.href);
+    previewUrl.searchParams.set('dev', '1');
+    if (previewUrl.href !== location.href) history.replaceState(null, '', previewUrl);
+  </script>`;
+
+const legacyEntry = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Paw Quest</title>
+  <link rel="canonical" href="${canonicalUrl}">
+  <script>
+    const next = new URL(new URLSearchParams(location.search).get('dev') === '1' ? '../preview/' : '../', location.href);
+    next.search = location.search;
+    next.hash = location.hash;
+    location.replace(next);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=../"></noscript>
+</head>
+<body><a href="../">Play Paw Quest</a></body>
+</html>
+`;
+
+export function buildPages(output, production, preview, willowbrook) {
+  for (const source of [production, preview, willowbrook]) {
+    const fromSource = relative(source, output);
+    if (!fromSource || (!fromSource.startsWith('../') && fromSource !== '..')) {
+      throw new Error('The Pages output must be outside the source trees.');
+    }
+  }
+  if (existsSync(output)) throw new Error('The Pages output directory must be new.');
+  const write = (path, text) => {
+    const file = join(output, path);
+    mkdirSync(dirname(file), {recursive: true});
+    writeFileSync(file, text);
+  };
+  const copy = (source, from, to = from) =>
+    cpSync(join(source, from), join(output, to), {recursive: true});
+  const copyRuntime = (source, destination = '') =>
+    [...runtime, monsterManifest].forEach(path => copy(source, path, join(destination, path)));
+
+  copyRuntime(production);
+  const sharedPreview = sameRuntime(production, preview);
+  if (!sharedPreview) copyRuntime(preview, 'preview');
+  const sharedWillowbrook = sameRuntime(production, willowbrook);
+  const previewHasLegacy = !sharedPreview && !sharedWillowbrook && sameRuntime(preview, willowbrook);
+  if (!sharedWillowbrook && !previewHasLegacy) copyRuntime(willowbrook, 'legacy-runtime');
+
+  const official = runtimeLinks(read(production, 'chapter1/index.html'), './')
+    .replace('<title>Paw Quest · Chapter 1 Development</title>', '<title>Paw Quest</title>')
+    .replace('</head>', `  <link rel="canonical" href="${canonicalUrl}">
+  <script>
+    if (new URLSearchParams(location.search).get('dev') === '1') {
+      location.replace('./preview/' + location.search + location.hash);
+    }
+  </script>
+</head>`)
+    .replace('<a href="../">Paw Quest</a>', '<a href="./about/">About Paw Quest</a>');
+  write('index.html', official);
+  write('chapter1/index.html', legacyEntry);
+  write('preview/index.html', runtimeLinks(read(preview, 'chapter1/index.html'), sharedPreview ? '../' : './')
+    .replace('</head>', `  ${previewMode}\n</head>`));
+
+  const legacyRuntime = sharedWillowbrook ? '' : previewHasLegacy ? 'preview/' : 'legacy-runtime/';
+  for (const route of sideRoutes) {
+    copy(willowbrook, route);
+    if (!legacyRuntime) continue;
+    for (const file of files(join(willowbrook, route)).filter(path => path.endsWith('.html'))) {
+      const path = join(route, file);
+      const prefix = '../'.repeat(path.split('/').length - 1) + legacyRuntime;
+      write(path, runtimeLinks(read(willowbrook, path), prefix));
+    }
+  }
+
+  copy(preview, 'index.html', 'project.html');
+  copy(preview, 'behind-the-game.html');
+  copy(preview, 'development-journal.html');
+  write('about/index.html', read(preview, 'behind-the-game.html').replace('<head>', '<head><base href="../">'));
+  write('.nojekyll', '');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const args = process.argv.slice(2);
+  if (args.length !== 4) {
+    throw new Error('Usage: node tools/build-pages.mjs <new-output-dir> <production-dir> <preview-dir> <willowbrook-dir>');
+  }
+  buildPages(...args.map(path => resolve(path)));
+}

@@ -1,0 +1,84 @@
+name: Paw Quest Pages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: paw-quest-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Assemble the Pages site
+        shell: bash
+        run: |
+          production=$(node -p 'require("./.github/pages-releases.json").production')
+          willowbrook=$(node -p 'require("./.github/pages-releases.json").willowbrook')
+          [[ "$production" =~ ^[0-9a-f]{40}$ && "$willowbrook" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$production" "$willowbrook"
+          git worktree add --detach "$RUNNER_TEMP/paw-production" "$production"
+          legacy="$RUNNER_TEMP/paw-production"
+          if [[ "$willowbrook" != "$production" ]]; then
+            legacy="$RUNNER_TEMP/paw-willowbrook"
+            git worktree add --detach "$legacy" "$willowbrook"
+          fi
+          mkdir "$RUNNER_TEMP/paw-site"
+          node tools/build-pages.mjs "$RUNNER_TEMP/paw-site/paw-quest" "$RUNNER_TEMP/paw-production" "$PWD" "$legacy"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/paw-site/paw-quest
+      - name: Smoke-test the staged Pages artifact in Chromium
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/paw-browser"
+          python="$RUNNER_TEMP/paw-browser/bin/python"
+          "$python" -m pip install playwright
+          if command -v google-chrome >/dev/null; then
+            export CHROMIUM=$(command -v google-chrome)
+          else
+            "$python" -m playwright install --with-deps chromium
+          fi
+          "$python" -m http.server 8080 --bind 127.0.0.1 --directory "$RUNNER_TEMP/paw-site" > "$RUNNER_TEMP/paw-server.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          for attempt in {1..10}; do
+            if curl -fsS -o /dev/null http://127.0.0.1:8080/paw-quest/; then break; fi
+            sleep 1
+          done
+          "$python" -u tools/check-pages-deployment.py
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify this is still the latest main commit
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          echo "head=$latest" >> "$GITHUB_OUTPUT"
+      - name: Publish site
+        id: deployment
+        if: steps.current.outputs.head == github.sha
+        uses: actions/deploy-pages@v4
