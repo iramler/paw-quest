@@ -175,14 +175,14 @@ def continuous(browser, route, inspect_dialogue=None, battle_checkpoint=None):
             if not fought:
                 expect(commands(page).get_by_role("button", name="Attack", exact=True)).to_be_visible()
                 capture(page, "woodland-commands")
-                wait_for_music(page, "battle_forest_blended.mp3")
+                wait_for_music(page, "battle_forest_arranged.mp3")
             if step.get("guardId"):
-                wait_for_music(page, "battle_forest_blended.mp3")
+                wait_for_music(page, "battle_forest_arranged.mp3")
             if step["bossStory"]:
                 expect(commands(page).get_by_role("button", name=re.compile("^Flee"))).to_have_attribute("aria-disabled", "true")
                 capture(page, "gaunt-battle")
                 if not redesigned:
-                    wait_for_music(page, "battle_cave_blended.mp3")
+                    wait_for_music(page, "battle_cave_arranged.mp3")
                 wait_for_music(page, "gaunt_wings_of_dread_main.mp3")
                 assert not page.evaluate("window.audioRequests.some(url=>url.endsWith('/gaunt_wings_of_dread_frantic.mp3'))")
             if "angel" in step["companions"] and not captured_angel:

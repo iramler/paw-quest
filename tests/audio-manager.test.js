@@ -62,8 +62,8 @@ test('the base music and the new battle recordings match the approved originals'
     cave_light:'4fb7dc88d2a32d265205e5d53c9db21970c2b7c86c52177c2b8a1f788462e858',
     cave_medium:'97d06ceee0c541ff138badfd147045436ed0c19d867e96a126e4d0becbecc9e0',
     cave_high:'2719ec8310d22c05942ffe3ade3d1926b794375809bd3215bb2cc25da9af2fba',
-    battle_forest:'c2b1859cfda0f157a4dade954870e244d84148fc9f50998f468051e0daa126fd',
-    battle_cave:'19046b287bed71349b48c99bbf58ca5ac0246df65935cf0aefbfa8ab8791c048',
+    battle_forest:'134798d87fad54e60684469c68a6786ea7720f0693a4a0fcb863e8e6e6927389',
+    battle_cave:'909b1de09f03e0731a958800163a57b7740f2bb82d03afb53421c4e2450b0f68',
     gaunt_main:'6eca3df812932fbdb1261acdfd6e5741e664694ae81bf6228b1667714103314b',
     gaunt_frantic:'8788302cedf01898ddd5a8f1f5c4289941f1e5b98a75ca9b01bcd612a5b6774a',
   };
@@ -214,6 +214,14 @@ test('ordinary and scripted forest encounters share an arrangement, with a separ
   assert.equal(encounterSoundtrack('home','practice').track,'battle_forest');
   assert.equal(encounterSoundtrack('cave').track,'battle_cave');
   assert.equal(encounterSoundtrack('cave','gaunt').track,'gaunt_main');
+  for (const region of ['forest','cave']) {
+    const {url,gain,gapless,loopStart,loopEnd}=encounterMusicTracks['battle_'+region];
+    assert.ok(url.endsWith('/battle_'+region+'_arranged.mp3'));
+    assert.equal(gain,.50);
+    assert.equal(gapless,true);
+    assert.equal(Math.round(loopStart*24000),346359);
+    assert.equal(Math.round(loopEnd*24000),1742723);
+  }
 });
 
 test('Gaunt music follows the presented frantic dialogue and terminal captive response',()=>{
@@ -371,8 +379,8 @@ test('combat owns music through delayed starts, repeated loops, results and cons
   await finishFade();
   const battle=created[1];
   assert.notEqual(battle.track.loop,false);
-  // More than the 104.31 s exploration loop and the 72.79 s battle loop.
-  advance(120_000);
+  // Pass three configured battle joins while exploration is held.
+  advance(190_000);
   firstCanopy.track.onEnded();
   audio.unlock();
   assert.deepEqual(created.filter(voice=>voice.weight>0),[battle]);
