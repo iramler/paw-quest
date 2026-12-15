@@ -303,10 +303,17 @@ test('walking to and through camp preserves encounter and recovery state and the
 test('Robert’s actual consultation persists and updates the journal, Henry, Trail Keeper, Grayson and Mary',()=>{
   const fresh=ready(encampmentId);
   const henryBefore=advance(face(fresh,'henry'));
-  assert.deepEqual(henryBefore.dialogue.lines,rangerLines.henryFirstBefore);
+  assert.deepEqual(henryBefore.dialogue.lines,[...rangerLines.henryFirstBefore,...rangerLines.henryMapOffer]);
   const metHenry=roundTrip(finish(henryBefore));
-  assert.deepEqual(metHenry.woodland.flags,['henry-first']);
+  assert.deepEqual(metHenry.woodland.flags,['henry-first','henry-map-offer']);
   assert.match(woodlandObjective(metHenry),/Ask the rangers/);
+  const mapTable=face(metHenry,'camp-map-table');
+  const hasMap=roundTrip(finish(advance(mapTable)));
+  assert.equal(hasMap.regionalMapAcquired,true);
+  assert.deepEqual(advance(hasMap).dialogue.lines,rangerLines.mapTable);
+  assert.deepEqual(advance(face(hasMap,'henry')).dialogue.lines,
+    [...rangerLines.henryRepeatBefore,...rangerLines.henryMapReady]);
+
   assert.deepEqual(advance(metHenry).dialogue.lines,rangerLines.henryRepeatBefore);
   const consultation=advance(face(metHenry,'robert'));
   assert.deepEqual(consultation.dialogue.lines,rangerLines.robertFirst);
@@ -314,12 +321,12 @@ test('Robert’s actual consultation persists and updates the journal, Henry, Tr
   assert.equal(consultation.dialogue.dismissible,false);
   assert.match(woodlandObjective(consultation),/Ask the rangers/);
   const consulted=roundTrip(finish(consultation));
-  assert.deepEqual(consulted.woodland.flags,['henry-first','rangers','displaced-gatherers']);
+  assert.deepEqual(consulted.woodland.flags,['henry-first','henry-map-offer','rangers','displaced-gatherers']);
   assert.match(woodlandObjective(consulted),/Find Gaunt’s cave and ask him/);
   assert.deepEqual(advance(consulted).dialogue.lines,rangerLines.robertRepeat);
   assert.deepEqual(advance(face(consulted,'henry')).dialogue.lines,rangerLines.henryRepeatAfter);
   const metRobertFirst=finish(advance(face(fresh,'robert')));
-  assert.deepEqual(advance(face(metRobertFirst,'henry')).dialogue.lines,rangerLines.henryFirstAfter);
+  assert.deepEqual(advance(face(metRobertFirst,'henry')).dialogue.lines,[...rangerLines.henryFirstAfter,...rangerLines.henryMapOffer]);
   const outside=walkVillage(placeWoodlandPlaytest(consulted,encampmentId),'left');
   assert.equal(outside.mapId,entranceId);
   assert.deepEqual(advance(face(outside,'trail-keeper')).dialogue.lines,woodlandLines.trailRangers);
@@ -355,7 +362,7 @@ test('Robert learns about Gaunt in the optional report and Henry’s two reunion
   ]){
     const state=face(woodlandPlaytestFixture(data,fixture),'henry');
     const meeting=advance(state);
-    assert.deepEqual(meeting.dialogue.lines,lines);
+    assert.deepEqual(meeting.dialogue.lines,[...lines,...rangerLines.henryMapOffer]);
     const done=roundTrip(finish(meeting));
     assert.ok(done.woodland.flags.includes('henry-purified'));
     assert.equal(done.woodland.flags.includes('henry-first'),fixture==='camp-purified-met');
@@ -364,7 +371,8 @@ test('Robert learns about Gaunt in the optional report and Henry’s two reunion
   const completed=roundTrip(woodlandPlaytestFixture(data,'camp-complete'));
   assert.equal(completed.finale,'complete');
   assert.deepEqual(advance(face(completed,'robert')).dialogue.lines,rangerLines.robertPurifiedRepeat);
-  assert.deepEqual(advance(face(completed,'henry')).dialogue.lines,rangerLines.henryPurifiedRepeat);
+  assert.deepEqual(advance(face(completed,'henry')).dialogue.lines,
+    [...rangerLines.henryPurifiedRepeat,...(completed.regionalMapAcquired?rangerLines.henryMapReady:rangerLines.henryMapOffer)]);
   for(const id of ['robert','henry','george','martha'])assert.equal(resolveDialoguePortrait([id,'Hello']),undefined);
 });
 

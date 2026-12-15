@@ -171,7 +171,7 @@ export const {maps:phaseOneMaps,villageDepartures:woodlandVillageDepartures}=con
 export function isPhase4RelocationTile(mapId,x,y) {
   if(mapId===gatheringId&&removedGatheringBridgeTiles.some(tile=>tile[0]===x&&tile[1]===y))return true;
   return phaseOneMaps[mapId]?.npcs.some(point=>point.x===x&&point.y===y&&
-    (point.id==='gathering-north-sign'||point.id==='sun-rock'||point.id.startsWith('hollow-approach-berries-')))??false;
+    (point.id==='nest-approach-berries'||point.id==='gathering-north-sign'||point.id==='sun-rock'||point.id.startsWith('hollow-approach-berries-')))??false;
 }
 
 export const villageGrayson={id:'grayson',kind:'npc',name:'Grayson',sprite:'gray-rabbit',x:24,y:21,facing:'down'};

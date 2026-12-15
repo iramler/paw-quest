@@ -7,7 +7,8 @@ import {startExplorationEvent} from './proximity-events.js';
 import workshopLines from '../data/beaver-workshop-dialogue.js';
 import hollowLines from '../data/hidden-hollow-dialogue.js';
 import laterLines from '../data/woodland-phase3-dialogue.js';
-import {walkable} from './exploration.js';
+import {canStep,step,walkable} from './exploration.js';
+import {recordTravel} from './woodland.js';
 import {sameElevation} from './elevation.js';
 import gatheringLines from '../data/gathering-grounds-dialogue.js';
 import {rangerLines} from '../data/ranger-encampment-dialogue.js';
@@ -32,7 +33,7 @@ const eventFlags=Object.values(phaseOneMaps).flatMap(map=>
 const knownFlags=new Set([
   'trail-first','trail-rangers','trail-purified','grayson-woodland','grayson-berries','grayson-village',
   'mary-first','mary-purified','mary-reward','mary-spiritstone',steppingStoneFlag,
-  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','beaver-a-met','beaver-b-met','beaver-workshop-reunion','scenic-overlook-after','billy-first','billy-after','billy-bridge','beetle-nest-seen',...inspectionIds,...eventFlags,...Object.values(caveFlags),
+  'rangers','displaced-gatherers','robert-purified','henry-first','henry-purified','henry-map-offer','henry-map-ready','beaver-a-met','beaver-b-met','beaver-workshop-reunion','scenic-overlook-after','billy-first','billy-after','billy-bridge','beetle-nest-seen',...inspectionIds,...eventFlags,...Object.values(caveFlags),
 ]);
 const inspectionAliases=new Map([['oak','ancient-oak'],['rock','sun-rock']]);
 const berryIds=new Set(Object.values(phaseOneMaps).flatMap(map=>
@@ -65,8 +66,19 @@ export function harvestBerry(state,id) {
   };
 }
 
-export function finishWoodlandDialogue(state,dialogue) {
+export function finishWoodlandDialogue(state,dialogue,data) {
   const next=mark(state,...(dialogue.woodlandFlags??[]));
+  if(dialogue.woodlandScene?.id==='stepping-stones'){
+    const {targetX}=dialogue.woodlandScene;
+    const direction=targetX>state.x?'right':'left';
+    const hops=Math.abs(targetX-state.x);
+    const {stepStoneEntry,...bank}=next;
+    let crossed=bank;
+    for(let hop=0;hop<hops;hop++){
+      crossed=recordTravel(crossed,step(crossed,direction,phaseOneMaps),data,{deferEncounter:true}).state;
+    }
+    return crossed;
+  }
   if(dialogue.woodlandScene?.id!=='fallenTree')return next;
   const map=phaseOneMapForState(next,phaseOneMaps[brooksideId]);
   const {finish}=fallenTreePushPlan(dialogue.woodlandScene,state.y);
@@ -78,14 +90,18 @@ export function finishWoodlandDialogue(state,dialogue) {
 export function crossSteppingStones(before,next,map) {
   if(next.mapId!==brooksideId||next.steps===before.steps||next.dialogue||
       hasFlag(next,steppingStoneFlag)||!hasFollower(next,'halo'))return next;
-  const wasOnStone=onSteppingStone(map,before.x,before.y);
-  const isOnStone=onSteppingStone(map,next.x,next.y);
-  if(isOnStone&&!wasOnStone)return {...next,stepStoneEntry:before.x};
-  if(isOnStone||!wasOnStone)return next;
-  const {stepStoneEntry,...landing}=next;
-  if(stepStoneEntry===undefined||next.x===stepStoneEntry)return landing;
-  return show(landing,[['lyra',"You might have wings, Halo, but I’m pretty nimble myself. I am a cat, after all!",'stone-landing'],
-    ['halo','Wibble!']],{flags:[steppingStoneFlag]});
+  if(before.y!==next.y||onSteppingStone(map,before.x,before.y)||
+      !onSteppingStone(map,next.x,next.y))return next;
+  const dx=next.x-before.x;
+  let x=next.x;
+  while(onSteppingStone(map,x,next.y))x+=dx;
+  if(!canStep(map,{x:x-dx,y:next.y},x,next.y))return next;
+  const scene={id:'stepping-stones',targetX:x};
+  return show({...before,facing:next.facing},[
+    ['lyra',"You might have wings, Halo, but I’m pretty nimble myself. I am a cat, after all!"],
+    ['halo','Wibble!'],
+    [null,'','stone-hop'],
+  ],{scene,flags:[steppingStoneFlag]});
 }
 
 export function canCollectSpiritstone(state) {
@@ -222,14 +238,18 @@ function robert(state) {
 }
 
 function henry(state) {
-  const met=hasFlag(state,'henry-first');
-  if(state.radiantUnlocked){
-    if(hasFlag(state,'henry-purified'))return show(state,rangerLines.henryPurifiedRepeat,{dismissible:true});
-    return show(state,met?rangerLines.henryPurifiedKnown:rangerLines.henryPurifiedNew,{flags:['henry-purified']});
-  }
+  const met=hasFlag(state,'henry-first'), purified=state.radiantUnlocked;
+  const greeted=purified?hasFlag(state,'henry-purified'):met;
   const consulted=hasFlag(state,'rangers');
-  if(met)return show(state,consulted?rangerLines.henryRepeatAfter:rangerLines.henryRepeatBefore,{dismissible:true});
-  return show(state,consulted?rangerLines.henryFirstAfter:rangerLines.henryFirstBefore,{flags:['henry-first']});
+  const pages=purified
+    ? greeted?rangerLines.henryPurifiedRepeat:met?rangerLines.henryPurifiedKnown:rangerLines.henryPurifiedNew
+    : greeted?consulted?rangerLines.henryRepeatAfter:rangerLines.henryRepeatBefore
+      : consulted?rangerLines.henryFirstAfter:rangerLines.henryFirstBefore;
+  const flags=greeted?[]:[purified?'henry-purified':'henry-first'];
+  const mapFlag=state.regionalMapAcquired?'henry-map-ready':'henry-map-offer';
+  if(hasFlag(state,mapFlag))return show(state,pages,{flags,dismissible:greeted});
+  return show(state,[...pages,...rangerLines[state.regionalMapAcquired?'henryMapReady':'henryMapOffer']],
+    {flags:[...flags,mapFlag]});
 }
 
 // Phase 1 saves already heard the displacement explanation if they consulted Robert.
@@ -336,7 +356,12 @@ export function interactWoodland(state,target,map) {
   }
   if(target.id==='martha')return show(state,state.radiantUnlocked?rangerLines.marthaPurified:rangerLines.marthaFirst,{dismissible:true});
   if(target.id==='campfire')return show(state,rangerLines.campfire,{dismissible:true});
-  if(target.id==='camp-map-table')return show(state,rangerLines.mapTable,{dismissible:true});
+  if(target.id==='camp-map-table'){
+    if(!state.regionalMapAcquired&&hasFlag(state,'henry-map-offer')){
+      return show(state,lines.regionalMapAcquisition,{next:'regional-map'});
+    }
+    return show(state,rangerLines.mapTable,{dismissible:true});
+  }
   if(target.id==='camp-sign')return show(state,rangerLines.campSign,{dismissible:true});
   switch(target.kind){
     case 'damaged-trees': return damagedTrees(state,target);

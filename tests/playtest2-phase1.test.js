@@ -283,23 +283,22 @@ test('Robert stands beside the continuous trail and old saves on his new tile re
   assert.ok(walkable(map,restored.x,restored.y));
 });
 
-test('the stepping stones work in both directions and the landing exchange persists once',()=>{
+test('the first stepping-stone crossing starts on either bank and persists once',()=>{
   const base=woodlandPlaytestFixture(data,'guard-cleared');
   for(const [x,facing,destination] of [[19,'right',23],[23,'left',19]]){
-    let state=at(base,'brookside_trail',x,31,facing);
-    state=reload(walkVillage(state,facing));
-    assert.equal(state.stepStoneEntry,x);
-    for(let i=0;i<3;i++)state=walkVillage(state,facing);
-    assert.equal(state.x,destination);
+    const bank=at(base,'brookside_trail',x,31,facing);
+    let state=walkVillage(bank,facing);
+    assert.equal(state.x,x);
     assert.match(text(state),/pretty nimble/);
+    assert.equal(state.dialogue.lines.at(-1)[2],'stone-hop');
     state=reload(advance(state));
+    assert.equal(state.x,destination);
+    assert.equal(state.steps,bank.steps+4);
     assert.ok(state.woodland.flags.includes('stepping-stone-crossing'));
     const reverse=facing==='right'?'left':'right';
     for(let i=0;i<4;i++)state=walkVillage(state,reverse);
     assert.deepEqual([state.x,state.dialogue],[x,null]);
   }
-  const entering=walkVillage(at(base,'brookside_trail',19,31,'right'),'right');
-  assert.equal(walkVillage(entering,'left').dialogue,null);
 });
 
 test('legacy saves on the settled trunk footprint keep progress and load onto clear ground',()=>{
@@ -356,12 +355,13 @@ test('Chapter 1 slows only Lyra’s basic attack and damage and contact audio st
 
 test('an encounter due on the stepping-stone landing waits for the exchange and survives reload',()=>{
   const base=woodlandPlaytestFixture(data,'guard-cleared');
-  const onLastStone={...at(base,'brookside_trail',22,31,'right'),stepStoneEntry:19,
+  const bank={...at(base,'brookside_trail',19,31,'right'),
     encounter:{zone:'woodland',steps:1,threshold:2,trailQuarter:2,seed:400}};
-  const landing=recordTravel(onLastStone,walkVillage(onLastStone,'right'),data);
-  assert.equal(landing.encounter,null);
-  assert.equal(landing.state.encounter.deferred,'middle');
-  const afterDialogue=reload(advance(landing.state));
+  const intro=recordTravel(bank,walkVillage(bank,'right'),data);
+  assert.equal(intro.encounter,null);
+  assert.equal(intro.state.encounter.deferred,undefined);
+  const afterDialogue=reload(advance(intro.state));
+  assert.equal(afterDialogue.encounter.deferred,'middle');
   const result=releaseDeferredEncounter(afterDialogue,data);
   assert.ok(result.encounter?.enemies.length);
   assert.equal(result.state.encounter.deferred,undefined);

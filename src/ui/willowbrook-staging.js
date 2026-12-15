@@ -20,10 +20,10 @@ const strolls = {
 const workRoutines={
   'beaver-a':['up',11800,400,2200],
   'beaver-b':['right',13900,4400,2400],
-  robert:['right',13800,1700,2200],
-  henry:['up',15200,5600,2900],
-  george:['down',16600,9700,3200],
-  martha:['up',18200,11900,2200],
+  robert:['right',13800,-350,2200],
+  henry:['up',15200,-1050,2900],
+  george:['down',16600,-1700,3200],
+  martha:['up',18200,-2350,2200],
 };
 const stride = 500;
 const pause = 1450;
@@ -41,7 +41,7 @@ export function residentPose(npc, elapsed, active, reduced=false) {
   const stroll=routine||strolls[npc.id];
   if (!stroll) return npc;
   const [direction,period,offset,rest=pause]=stroll;
-  const phase=(elapsed+offset)%period;
+  const phase=(elapsed+offset+period)%period;
   const [dx,dy]=directions[direction];
   const returnAt=stride+rest;
   const distance=(routine ? .42 : .34)*Math.max(0,Math.min(phase/stride,1,(returnAt+stride-phase)/stride));

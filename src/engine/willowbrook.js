@@ -278,7 +278,7 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
     if(next==='buck-practice-start')return {...closed,startBuckPractice:state.dialogue.sparringTier};
     if (next === 'gaunt-intro') return {...closed,gauntAttempted:true,startGaunt:true};
     if(state.dialogue.woodlandFlags){
-      const remembered=finishWoodlandDialogue(closed,state.dialogue);
+      const remembered=finishWoodlandDialogue(closed,state.dialogue,data);
       return state.dialogue.stateOnComplete?{...remembered,...state.dialogue.stateOnComplete}:remembered;
     }
     if (next === 'purification') return commitPurification(closed,data,state.dialogue.captiveResources);

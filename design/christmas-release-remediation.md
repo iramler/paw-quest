@@ -37,6 +37,13 @@ The seeded simulation is `node tools/simulate-chapter1-remediation.mjs 100 42000
 - Save and Load select a slot first, then show permitted actions. Autosave and the active game remain exportable. Manual slots retain action confirmations, stored JSON, edition isolation, and import. The overwrite confirmation checks that the slot has not changed since selection. Chapter 1 manual deletion is available from the slot actions and still checks the confirmed payload.
 - All 353 tests passed before the final Escape and style refinements. Browser checks for both interfaces are pending.
 
+## Phase 4 checkpoint — implemented
+
+- Added the third Hidden Hollow berry bush farther up the approach and placed a bush before the Beetle Nest approach. Both reuse persistent harvesting and the existing 5 HP recovery. Older saves colliding with a newly occupied tile relocate via the existing map migration.
+- The stepping-stone exchange starts on either bank. After the exchange Lyra hops across, Halo follows, and the once-only flag commits on the opposite bank. Eligible encounter credit is recorded during the crossing. A pending encounter waits until the complete crossing and survives autosave. Reduced motion commits the same destination.
+- Lyra climbs onto and down from the Sun-warmed Rock with the existing sprite. The camp residents start their staggered routines within 0.35–2.35 seconds of entering the map, with their original periods, movement distance, and collision anchors.
+- Henry offers his table map to Buck’s pupil if Lyra needs one, or acknowledges that she already has it. Either pickup uses the same map flag and standard award. Henry’s offer is recorded as part of his conversation. The suite passed all 353 tests. Browser presentation is pending.
+
 ## Packages and acceptance criteria
 
 - **1 — Audio and entrances.** Inspect actual battle mix, loop boundaries, overlapping playback, transitions, and overworld restoration. Verify at least three complete audible loops where supported, regular fights before/after purification, scripted fights, Beetle Nest, boss fights, and overworld restoration. Maintain village music during friendly Buck spars. Heartstone and Mightstone must match Spiritstone's permanent-upgrade fanfare, exactly once per award. Keep recruitment and ordinary level-up audio working. Align the cave art, collision, and transition across reasonable approaches, and inspect nearby and other entrances for the same mismatch.
@@ -52,4 +59,4 @@ Preserve fallen-tree appearance and readability, Halo's oak and fallen-tree flig
 
 ## Next action
 
-Implement Phase 4 guidance, crossing, Ranger timing, and the backup map. Verify Phase 3 in Chromium on desktop and landscape touch with the emulated controller.
+Implement Phase 5 cinematics, reward order, and bestiary disclosure. Continue Chromium checks for the earlier checkpoints.

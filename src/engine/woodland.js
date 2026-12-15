@@ -45,7 +45,7 @@ function setThreshold(counter,table,pace) {
   return {...next,threshold:Math.round((minimum+offset)/pace)};
 }
 
-export function recordTravel(previous,next,data) {
+export function recordTravel(previous,next,data,{deferEncounter=false}={}) {
   const maps=mapsForEdition(next.edition);
   const before=maps[previous.mapId].zone??null;
   const zone=maps[next.mapId].zone??null;
@@ -54,7 +54,7 @@ export function recordTravel(previous,next,data) {
   }
   const map=maps[next.mapId];
   const region=map.region;
-  if (!region||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
+  if (!region||next.encounter.deferred||previous.mapId!==next.mapId||previous.steps===next.steps||map.safe?.(next.x,next.y))
     return {state:next,encounter:null};
   const table=data.encounters[region];
   const pace=next.edition===woodlandEdition?chapter1EncounterPace:legacyEncounterPace;
@@ -68,7 +68,7 @@ export function recordTravel(previous,next,data) {
   counter={...counter,steps:counter.steps+Math.floor(ticks/4),
     ...(trailQuarter||counter.trailQuarter!==undefined?{trailQuarter}:{})};
   if (counter.steps<counter.threshold) return {state:{...next,encounter:counter},encounter:null};
-  if(next.scriptedEvent||next.dialogue?.lines[0]?.[2]==='stone-landing')return {state:{...next,encounter:{...counter,deferred:region}},encounter:null};
+  if(deferEncounter||next.scriptedEvent)return {state:{...next,encounter:{...counter,deferred:region}},encounter:null};
   return rollTravelEncounter(next,counter,table);
 }
 

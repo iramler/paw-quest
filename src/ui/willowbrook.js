@@ -1,6 +1,6 @@
 import {buckSparring} from '../data/buck-sparring.js';
 import {elevationLift} from './elevation-art.js';
-import {beetleGuard,onSteppingStone} from '../data/woodland-phase1.js';
+import {beetleGuard,encampmentId,onSteppingStone} from '../data/woodland-phase1.js';
 import {beginBuckPractice} from '../engine/buck-practice.js';
 import {advanceExplorationEvent} from '../engine/proximity-events.js';
 import {dataForEdition,mapsForEdition,progressionKey} from '../data/game-editions.js';
@@ -160,12 +160,12 @@ function syncMusic() {
   const musicalState=state.dialogue?.next==='purification'?{...state,radiantUnlocked:true}:state;
   audio.setExploration(explorationMusic(musicalState,map)??'willowbrook');
 }
-let dialogueSince=0,dialogueHold=0,cinematic,landingReveal,releaseIntro,recentBattle,battlePadArmed=false;
+let dialogueSince=0,dialogueHold=0,cinematic,releaseIntro,recentBattle,battlePadArmed=false;
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion={get matches(){return settings.reducedMotion||systemMotion.matches;}};
 const dialogueGestures={hat:'thimble',glasses:'pebble',inspect:'elder','elder-gesture':'elder',
   'mother-gesture':'mother','father-gesture':'father'};
-let ambientElapsed=0, previousFrameTime;
+let ambientElapsed=0, previousFrameTime, ambientMap, campEnteredAt=0;
 let productionBattle;
 const battleRoot=document.createElement('section');
 battleRoot.className='battle-ui production-battle';
@@ -1450,7 +1450,7 @@ function handleKey(event) {
 }
 function frame(now) {
   pollGamepad(now);
-  if(compass)compass.hidden=!explorationCompassVisible(settings.showCompass,scene,state,!!(cinematic||landingReveal));
+  if(compass)compass.hidden=!explorationCompassVisible(settings.showCompass,scene,state,!!cinematic);
   audio.update();
   playtime.tick();
   if(playtimeDisplay?.isConnected) {
@@ -1484,10 +1484,6 @@ function frame(now) {
       cinematic=undefined;
       finishInteraction(state,interactVillage(state,data,activeMaps));
     }
-  }
-  if(scene==='play'&&landingReveal&&now>=landingReveal.time){
-    if(state.dialogue===landingReveal.page)renderDialogue();
-    landingReveal=undefined;
   }
   if(scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&state.encounter.deferred&&!document.hidden){
     const travel=releaseDeferredEncounter(state,data);
@@ -1528,12 +1524,7 @@ function frame(now) {
       if(state.scriptedEvent)delay=movementDelay('walk');
       if (state.dialogue||state.scriptedEvent) {
         clearMovement();
-        if(state.dialogue?.lines[0]?.[2]==='stone-landing'&&!reducedMotion.matches){
-          landingReveal={page:state.dialogue,time:now+delay+140};
-          byId('menu').hidden=true;
-          byId('movement').hidden=true;
-          byId('touch-movement').disabled=true;
-        }else renderDialogue();
+        renderDialogue();
       }
     }
   }
@@ -1570,6 +1561,11 @@ function frame(now) {
   const dialogueElapsed=cinematic?.elapsed??(edition&&dialogue.hidden?0:now-dialogueSince);
   const beat=reducedMotion.matches?1:Math.min(1,Math.max(0,dialogueElapsed/((edition&&storyBeatDuration(effect))||390)));
   if (dialogueHold&&dialogueElapsed>=dialogueHold&&byId('next').disabled) byId('next').disabled=false;
+  if(ambientMap!==current.mapId){
+    ambientMap=current.mapId;
+    if(ambientMap===encampmentId)campEnteredAt=ambientElapsed;
+  }
+  const residentElapsed=current.mapId===encampmentId?ambientElapsed-campEnteredAt:ambientElapsed;
   const ambientActive=scene==='play' && !state?.dialogue && !state?.chapterTitle;
   const pleading=effect==='poppy-plead'||openingPage?.[0]==='poppy'&&state?.dialogue?.choice==='dragons';
   const glassesOn=state?.conversations?.includes('pebble:ordinary') || state?.dialogue?.lines
@@ -1584,7 +1580,7 @@ function frame(now) {
     const gesture=dialogueGestures[effect]===n.id||leap ? Math.sin(beat*Math.PI)*(leap ? .3 : .11) : 0;
     const tilt=n.id==='poppy'&&!reducedMotion.matches
       ? pleading?(effect==='poppy-plead'?beat:1)*.21:effect==='poppy-straighten' ? .21*(1-beat):0 : 0;
-    const pose=current.npcPositions?.[current.mapId]?.[n.id]?n:residentPose(n,ambientElapsed,ambientActive,reducedMotion.matches);
+    const pose=current.npcPositions?.[current.mapId]?.[n.id]?n:residentPose(n,residentElapsed,ambientActive,reducedMotion.matches);
     const facing=n.id==='hazel'&&effect==='hazel-bush'?'right':faces?reverse[state.facing]:pose.facing;
     const relocated=current.npcPositions?.[current.mapId]?.[n.id];
     if(relocated&&previous?.mapId===current.mapId){

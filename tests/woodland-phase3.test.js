@@ -44,7 +44,7 @@ function reachable(map,start,exclude=[]){
 }
 
 test('the approved new topologies stay connected with exact objects and portals',()=>{
-  for(const [id,start,count] of [[deepWoodlandId,[4,0],780],[rockyFoothillsId,[0,19],614]]){
+  for(const [id,start,count] of [[deepWoodlandId,[4,0],780],[rockyFoothillsId,[0,19],613]]){
     const map=maps[id],source=approved[id];
     assert.deepEqual(map.terrain,source.rows);
     assert.equal(map.tiles.length,42);
@@ -65,7 +65,7 @@ test('the approved new topologies stay connected with exact objects and portals'
       assert.deepEqual(map.slopes,source.slopes);
       assert.equal(open.has('18,38'),false);
       const cleared=mapForState({...place(id,0,19),scriptedDefeats:[beetleGuard]});
-      assert.equal(reachable(cleared,start).size,630);
+      assert.equal(reachable(cleared,start).size,629);
       assert.ok(reachable(cleared,start).has('18,38'));
     }
   }
@@ -240,7 +240,7 @@ test('the five-enemy nest is deliberate and restorable, defeat preserves it, and
   assert.equal(act(seen,0).startGuard,beetleGuard);
   const live=beginEncounter({...initial,encounter:{...initial.encounter,seed:51}},data.encounters[beetleGuard],data);
   assert.equal(fleeChance(live.battle,data),data.balance.flee[initial.difficulty][0]);
-  assert.deepEqual(live.battle.foes.map(foe=>foe.definition),approved[rockyFoothillsId].objects[3].enemies);
+  assert.deepEqual(live.battle.foes.map(foe=>foe.definition),approved[rockyFoothillsId].objects.find(item=>item.id==='M2').enemies);
   const selection={phase:'command',active:'lyra',actions:[],observed:[]};
   const raw=encodeBattleContinuation({game:live.state,guardId:beetleGuard,encounterId:beetleGuard,
     battle:live.battle,selection,rngState:live.rng.snapshot()});

@@ -24,6 +24,7 @@ const stepMs=480;
 const cinematicTimes={
   'oak-rise':2700,'oak-return':2050,
   'tree-cross':3200,'tree-return':2450,'tree-slide':3400,
+  'rock-climb':1600,'rock-return':850,'stone-hop':1450,
 };
 export const woodlandCinematicDuration=effect=>cinematicTimes[effect]??0;
 export const woodlandSceneHold=(effect,reduced)=>reduced?0:woodlandCinematicDuration(effect)||(movement[effect]?stepMs:0);
@@ -116,6 +117,26 @@ export function stageWoodlandDialogue(map,state,cast,elapsed,reduced) {
       if(patch)to=resolvePose(map,state,dialogue.woodlandScene,actor,from,patch,formation);
     }
     const cue=dialogue.lines[dialogue.page][2];
+    const scene=dialogue.woodlandScene;
+    if(cue==='stone-hop'){
+      const t=reduced?1:fraction(elapsed,0,cinematicTimes[cue]);
+      const delta=scene.targetX-state.x;
+      const progress=actor==='lyra'?t:fraction(t,.14,1);
+      const phase=(Math.abs(delta)*progress)%1;
+      cast[index]={...formation,x:state.x+delta*progress,y:state.y,
+        facing:delta>0?'right':'left',altitude:reduced?0:
+          actor==='lyra'?.42*Math.sin(Math.PI*phase):.36*Math.sin(Math.PI*progress),
+        moving:!reduced&&progress<1,walkElapsed:!reduced&&progress<1?elapsed:null};
+      continue;
+    }
+    if(scene.id==='rock'&&actor==='lyra'){
+      const lift=cue==='rock-climb'?(reduced?1:ease(fraction(elapsed,120,770))):
+        cue==='rock-return'?(reduced?0:1-ease(fraction(elapsed,0,cinematicTimes[cue]))):
+        dialogue.lines.slice(0,dialogue.page).some(line=>line[2]==='rock-return')?0:1;
+      cast[index]={...formation,x:lerp(state.x,scene.x+.15,lift),y:lerp(state.y,scene.y+.10,lift),
+        altitude:.65*lift,crouching:lift>0,facing:lift>.7?'down':formation.facing};
+      continue;
+    }
     if(actor==='lyra'&&cue==='tree-slide'){
       cast[index]=pushTree(formation,dialogue.woodlandScene,elapsed,reduced);
       continue;

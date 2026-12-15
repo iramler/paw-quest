@@ -318,7 +318,7 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
       const {frameWidth,frameHeight}=manifest;
       const scale=1.28*tile/80;
       ctx.drawImage(image,column*frameWidth,row*frameHeight,frameWidth,frameHeight,
-        (x+.5)*tile-frameWidth*scale/2,(y+.89)*tile-(crouching?86:92)*scale,frameWidth*scale,frameHeight*scale);
+        (x+.5)*tile-frameWidth*scale/2,(y+.89-altitude)*tile-(crouching?86:92)*scale,frameWidth*scale,frameHeight*scale);
       return;
     }
     if (id==='halo'||id==='angel') {
