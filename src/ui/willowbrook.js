@@ -984,10 +984,6 @@ function renderDialogue() {
     if(edition)fieldCelebration.celebrateLevel();
     else openingAudio.play('recruit');
   }
-  if(upgrade?.phase==='award'&&!['heartstone','spiritstone'].includes(upgrade.id)) {
-    synth.stop('field');
-    for(const cue of miracleImpact)synth.play(cue,{channel:'field'});
-  }
   dialogueCopy.scrollTop=0;
   dialogue.scrollTop=0;
   const row=byId('dialogue-choices'), choices=dialogueChoices(lastDialogue);
@@ -1086,8 +1082,10 @@ function finishInteraction(before,next,selection) {
     fieldCelebration.celebrateLevel();
     save('auto',{...state,dialogue:null},{quiet:true});
   }
-  if(edition&&!before.treasures.includes('spiritstone')&&state.treasures.includes('spiritstone')){
+  if(before.treasures!==state.treasures||(!before.opening.heartstone&&state.opening.heartstone)){
     fieldCelebration.celebrateLevel();
+  }
+  if(edition&&!before.treasures.includes('spiritstone')&&state.treasures.includes('spiritstone')){
     save('auto',{...state,dialogue:null},{quiet:true});
   }
   if(before.dialogue?.next==='recovery-checkpoint'&&state.dialogue?.next==='recovery-finished'){

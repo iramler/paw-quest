@@ -95,7 +95,13 @@ export function createBrowserAudio() {
     create(url,startPosition,track={}) {
       if(context&&(track.loopStart!==undefined||track.gapless))return loopBuffer(url,startPosition,track);
       const element=new Audio();
-      element.loop=track.loop!==false&&track.loopStart===undefined;
+      const boundedFallback=track.gapless&&track.loopEnd!==undefined;
+      element.loop=track.loop!==false&&(track.loopStart===undefined||boundedFallback);
+      if(boundedFallback)element.addEventListener('timeupdate',()=>{
+        if(element.currentTime>=track.loopEnd){
+          element.currentTime=track.loopStart+(element.currentTime-track.loopEnd)%(track.loopEnd-track.loopStart);
+        }
+      });
       element.addEventListener('ended',()=>track.onEnded?.());
       element.preload='auto';
       let node,source,disposed=false,seeked=false;

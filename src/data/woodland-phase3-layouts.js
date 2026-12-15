@@ -153,7 +153,7 @@ export default {
     ],
     transitions:[
       {"id":"T10","local":[0,19],"destination":"Deep Woodland","elevation":0},
-      {"id":"T11","local":[37,28],"destination":"Gaunt's Cave","elevation":2},
+      {"id":"T11","local":[37,28],"mouth":[[36,28],[36,27]],"destination":"Gaunt's Cave","elevation":2},
     ],
     objects:[
       {"id":"N8","name":"Billy","kind":"npc","xy":[11,18],"approach":[11,19],"sprite":"goat"},

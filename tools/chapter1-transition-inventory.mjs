@@ -18,7 +18,8 @@ for(const [mapId,map] of Object.entries(maps)){
   if(mapId==='village')doors.push(...woodlandVillageDepartures);
   for(const door of new Map(doors.map(d=>[[d.x,d.y,d.map].join(),d])).values()){
     const {x,y,map:destination,toX,toY}=door;
-    const id=`${mapId}-${door.id??`${x}-${y}`}${door.lane?`-${x}-${y}`:''}`;
+    const sameOpening=doors.filter(candidate=>candidate.id&&candidate.id===door.id&&candidate.map===destination);
+    const id=`${mapId}-${door.id??`${x}-${y}`}${sameOpening.length>1?`-${x}-${y}`:''}`;
     const readyMap=mapForState(placeWoodlandPlaytest(ready,mapId,[x,y,'up']),maps);
     const approaches=Object.entries(directions).flatMap(([dir,[dx,dy]])=>{
       const from={x:x-dx,y:y-dy};
@@ -34,7 +35,8 @@ for(const [mapId,map] of Object.entries(maps)){
       }
       return [[from.x,from.y,dir]];
     });
-    assert.ok(approaches.length,id);
+    // A shared portal can contain a trailing tile reached only from its mouth.
+    assert.ok(approaches.length||sameOpening.some(other=>canStep(readyMap,other,x,y)),id);
     arrivals.push([destination,toX,toY]);
     external.push({id,link:door.id??(mapId==='gaunts_cave'?'T11':destination==='village'?mapId:destination),
       source:mapId,tile:[x,y],destination,arrival:[toX,toY],approaches,
@@ -44,7 +46,7 @@ for(const [mapId,map] of Object.entries(maps)){
 }
 for(const [mapId,x,y] of arrivals)assert.ok(walkable(mapForState(placeWoodlandPlaytest(ready,mapId,[x,y,'up']),maps),x,y),[mapId,x,y]);
 // Every mapped connection has a reverse link. The cave uses three exit lanes
-// that land at the same Foothills approach, with one reciprocal entry.
+// that land at the same Foothills approach, with a shared three-tile mouth.
 for(const exit of external){
   assert.ok(external.some(back=>back.source===exit.destination&&back.destination===exit.source&&back.link===exit.link),exit.id);
 }

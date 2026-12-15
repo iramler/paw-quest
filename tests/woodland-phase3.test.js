@@ -140,6 +140,11 @@ test('T9, T10 and T11 connect in both directions and Robert is required',()=>{
   assert.equal(step(rocky,'left').state.mapId,deepWoodlandId);
   const locked=ready('cave-locked');
   assert.match(walkVillage(locked,'right').dialogue.lines[0][1],/Ask the rangers/);
+  for(const [x,y,dir] of [[35,28,'right'],[35,27,'right'],[36,26,'down']]){
+    assert.equal(step(place(rockyFoothillsId,x,y,dir),dir).state.mapId,redesignedCaveId);
+    const lockedApproach=place(rockyFoothillsId,x,y,dir,'cave-locked');
+    assert.match(walkVillage(lockedApproach,dir).dialogue.lines[0][1],/Ask the rangers/);
+  }
   const t11=place(rockyFoothillsId,36,28,'right');
   const cave=step(t11,'right').state;
   assert.equal(cave.mapId,redesignedCaveId);

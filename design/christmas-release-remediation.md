@@ -8,7 +8,13 @@ Resume from the latest remote branch above. Read this tracker and run the reposi
 
 Issue #122 was an early handoff following #121 and the live celebration artwork. Playthrough 3 used an existing save after purification, including Beetle Nest. Playthrough 4 used a fresh save and later confirmed the same end-of-battle-track overlap before purification. The merged sequence includes #121 (Wibbles), #120 (cinematics), #119 (environment), #118 (exploration and battle presentation), #117 (menus, compass, and save management), and #115 (Buck tiers). Current playable reference: https://iramler.github.io/paw-quest/chapter1/.
 
-Baseline tests pending local checkout. Implementation has not started.
+Baseline suite enumerated 353 tests. The first near-complete checkout returned 351 passing with only two asset-dependent tests blocked by files still downloading. The unmodified baseline is available separately for a clean rerun. The existing transition inventory passed with 43 external doors and 16 cave-area links. Both legacy and redesigned full-route script defaults failed on the baseline before Gaunt (legacy defeat on the route and redesigned Buck clearance), so those defaults are not release evidence.
+
+## Phase 1 checkpoint — implemented
+
+- The production forest and cave MP3s match the approved ZIP and decode to about 72.73 seconds, equivalent to 40 bars at 132 BPM. Their arrangement repeats at 16-bar intervals. The original whole-file wrap restarts on a different point in the arrangement. Reuse the existing decoded Web Audio playback and loop each master around the equivalent samples at 25.44–54.53 seconds. PCM correlation across the selected join was 0.998 and 0.999 for forest and cave, respectively. The native fallback uses the same range when Web Audio is unavailable. Retain the intentional scene crossfades, boss phase timing, and friendly Buck's village music. Audible sign-off remains open.
+- Trigger Rising Paws on actual permanent upgrade acquisition for all stones, including the classic guarded rewards. The notification no longer plays the subtle effect that previously accompanied Mightstone. Spiritstone and map autosaves and recruitment music remain on their established paths.
+- Extend the T11 portal across the walkable cave mouth while preserving old saves and the original approach and return coordinates. The ranger gate applies on all tiles. The transition inventory exercised the other entrances and did not identify another transition with the same single-tile cave-mouth mismatch. The targeted phase 3 and 4 map suites passed. Browser audio, reward, and map presentation checks remain open.
 
 ## Packages and acceptance criteria
 
@@ -25,4 +31,4 @@ Preserve fallen-tree appearance and readability, Halo's oak and fallen-tree flig
 
 ## Next action
 
-Complete the checkout and baseline tests, reconcile the implementation reports with the acceptance criteria, then inspect music playback and compare the deployed battle asset with its approved source.
+Rerun the unmodified baseline after the remaining audio assets arrive. Run the entrance and encounter playback browser checks. Start Phase 2 by measuring direct, thorough, and deliberate preparation routes using the live map, encounter, and XP rules.
