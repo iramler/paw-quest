@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { test, expect, button, title, titleControls, drainDialogue, canvasDrawn, step, saveSlot, saved, saveKey } from './helpers.js';
 
 test('new game, dialogue, real keyboard movement into Willowbrook, save and reload', async ({ page, diagnostics }) => {
+  test.setTimeout(150_000);
   await title(page, diagnostics);
   await titleControls(page);
   await button(page, 'New Game').click();
@@ -13,6 +14,7 @@ test('new game, dialogue, real keyboard movement into Willowbrook, save and relo
   // From the starting bed (3,3), approach Dad at (4,4).
   await step(page, 'ArrowDown');
   await step(page, 'ArrowRight');
+  await expect(page.locator('#prompt')).toBeVisible();
   await expect(page.locator('#prompt')).toContainText('Dad');
   await page.keyboard.press('z');
   await expect(page.locator('#dialogue')).toBeVisible();

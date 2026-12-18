@@ -106,7 +106,14 @@ export async function canvasDrawn(page) {
 // use saved coordinates/map changes, never this pause as proof of movement.
 export async function step(page, key) {
   await page.keyboard.press(key);
-  await page.waitForTimeout(260);
+  // Start the cooldown after the first rendered frame, not the key event:
+  // a heavily loaded WebKit runner can delay consuming the queued input.
+  await page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(first => {
+      const settle = now => now - first >= 260 ? resolve() : requestAnimationFrame(settle);
+      requestAnimationFrame(settle);
+    });
+  }));
 }
 
 export async function saveSlot(page, slot = 1) {

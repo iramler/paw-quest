@@ -1,6 +1,7 @@
 import { test, expect, button, title, titleControls, canvasDrawn, seedEntrance, saved } from './helpers.js';
 
 test('landscape touch: title, canvas, movement, menu and no horizontal overflow', async ({ page, diagnostics }) => {
+  test.setTimeout(150_000);
   await title(page, diagnostics);
   await titleControls(page, true);
   await button(page, 'New Game').tap();
