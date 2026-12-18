@@ -56,7 +56,7 @@ The production workflow is manual only; it uses a fixed public URL with a dispos
 
 ## Verification and defects
 
-Results must be read from the PR checks and artifacts. Local dependency installation and both Playwright test-discovery commands succeeded. Local browser execution and full Node test results are pending environment availability; the system Chromium wrapper failed to launch because its actual binary was missing, and the Playwright Chromium headless-shell download returned HTTP 403/400 from browser download hosts. These are execution-environment blockers, not game defects. Do not infer compatibility from them.
+GitHub Actions Tests workflow run 50290299687 passed all 357 Node tests and the seeded balance simulation; run 50290423922 also passed. Local dependency installation and both Playwright test-discovery commands succeeded. The first supported-runner browser execution (50290423756) exposed a test-only selector ambiguity (Accessibility appears as both heading and legend); fixed by selecting the heading explicitly. Chromium and Firefox both passed combat/audio/IndexedDB and denied-storage checks in that run. Local production Firefox failed certificate verification (SEC_ERROR_UNKNOWN_ISSUER) in the proxied execution environment; no certificate bypass was added. Browser results should be read from the latest PR checks and artifacts; the system Chromium wrapper failed to launch because its actual binary was missing, and the Playwright Chromium headless-shell download returned HTTP 403/400 from browser download hosts. These are execution-environment blockers, not game defects. Do not infer compatibility from them.
 
 ## Deferred / next steps
 

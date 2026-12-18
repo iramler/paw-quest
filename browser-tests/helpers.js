@@ -63,7 +63,7 @@ export async function titleControls(page, tap = false) {
   await expect(page.locator('[data-save-slot="1"]')).toBeDisabled();
   await activate(page.locator('#panel [data-menu-back]'));
   await activate(button(page, 'Accessibility'));
-  await expect(page.locator('#panel').getByText('Accessibility', { exact: true })).toBeVisible();
+  await expect(page.locator('#panel').getByRole('heading', { name: 'Accessibility', exact: true })).toBeVisible();
   await activate(page.locator('#panel [data-menu-back]'));
   await expect(button(page, 'New Game')).toBeVisible();
 }
