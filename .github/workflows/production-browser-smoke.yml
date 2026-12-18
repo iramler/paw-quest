@@ -1,0 +1,46 @@
+name: Production browser smoke (read only)
+
+on:
+  # Validate the smoke harness itself before merging changes to it. Ordinary
+  # gameplay PRs do not send requests to the production site.
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-browser-smoke.yml'
+      - 'playwright.production.config.js'
+      - 'browser-tests/production.spec.js'
+      - 'browser-tests/helpers.js'
+      - 'browser-tests/projects.js'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Production / ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run test:browser:production -- --project=${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-${{ matrix.engine }}-diagnostics
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
