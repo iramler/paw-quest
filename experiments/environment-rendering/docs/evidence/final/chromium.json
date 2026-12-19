@@ -1,0 +1,87 @@
+{
+  "browserName": "chromium",
+  "version": "143.0.7499.4",
+  "viewport": {
+    "width": 1180,
+    "height": 720
+  },
+  "devicePixelRatio": 1,
+  "backingSize": [
+    1180,
+    720
+  ],
+  "platform": "linux",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "logicalCores": 4,
+  "ramBytes": 16760320000,
+  "seam": {
+    "mean": 0,
+    "max": 0
+  },
+  "results": [
+    {
+      "density": 0.5,
+      "regenerateMS": 3.8999999999941792,
+      "warmupPeakPaintMS": 46.40000000002328,
+      "warmupPeakShadowBuildMS": 41.39999999999418,
+      "warmupPeakChunkBuildMS": 0,
+      "trees": 86,
+      "frames": 134,
+      "meanFPS": 57.84588819339521,
+      "p95IntervalMS": 16.80000000000109,
+      "p95PaintMS": 5.100000000005821,
+      "peakChunkBuildMS": 0,
+      "peakCachedMiB": 20.674072265625,
+      "shadowMiB": 6.75,
+      "combinedMiB": 10.539306640625,
+      "peakShadowBuildMS": 0,
+      "asset": {
+        "loadMS": 162.79999999998836,
+        "decodedMiB": 44.90625
+      }
+    },
+    {
+      "density": 1,
+      "regenerateMS": 5.899999999994179,
+      "warmupPeakPaintMS": 51,
+      "warmupPeakShadowBuildMS": 47.20000000001164,
+      "warmupPeakChunkBuildMS": 0,
+      "trees": 164,
+      "frames": 130,
+      "meanFPS": 56.116722783389434,
+      "p95IntervalMS": 33.29999999999927,
+      "p95PaintMS": 3.1000000000058208,
+      "peakChunkBuildMS": 0,
+      "peakCachedMiB": 20.674072265625,
+      "shadowMiB": 6.75,
+      "combinedMiB": 10.539306640625,
+      "peakShadowBuildMS": 0,
+      "asset": {
+        "loadMS": 162.79999999998836,
+        "decodedMiB": 44.90625
+      }
+    },
+    {
+      "density": 2,
+      "regenerateMS": 13.800000000017462,
+      "warmupPeakPaintMS": 83.30000000001746,
+      "warmupPeakShadowBuildMS": 58.80000000001746,
+      "warmupPeakChunkBuildMS": 0,
+      "trees": 302,
+      "frames": 93,
+      "meanFPS": 36.95462131447193,
+      "p95IntervalMS": 33.400000000001455,
+      "p95PaintMS": 25.89999999999418,
+      "peakChunkBuildMS": 0,
+      "peakCachedMiB": 20.674072265625,
+      "shadowMiB": 6.75,
+      "combinedMiB": 10.539306640625,
+      "peakShadowBuildMS": 0,
+      "asset": {
+        "loadMS": 162.79999999998836,
+        "decodedMiB": 44.90625
+      }
+    }
+  ],
+  "errors": []
+}
