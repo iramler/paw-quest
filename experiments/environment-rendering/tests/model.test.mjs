@@ -68,3 +68,25 @@ test('device benchmark cadence summaries count long intervals and handle empty i
  assert.equal(m.delayedFrames,1);assert.equal(m.estimatedMissed60Hz,2);
  assert.equal(summarizeFrames([]).fps,null);
 });
+
+test('terrain prefetch prioritizes travel direction, protects visible chunks and bounds speculative targets',async()=>{
+ const {chunkKeys,prefetchPlan}=await import('../src/terrain.js');
+ const bounds={left:850,right:1712,top:1000,bottom:1303},cache=new Map();
+ const vis=chunkKeys(bounds);
+ const plan=prefetchPlan(bounds,{x:1100,y:1151.5},10,cache);
+ assert.deepEqual(plan.visible,vis);
+ assert.equal(plan.protect.size,vis.length);
+ assert.ok(plan.desired.length+vis.length<=10);
+ assert.ok(plan.desired.some(k=>k.startsWith('3,')));
+ assert.ok(plan.desired.every(k=>!plan.protect.has(k)));
+ assert.equal(prefetchPlan(bounds,{x:1100,y:1151.5},vis.length,cache).desired.length,0);
+});
+test('repeat traversal uses the same horizontal corridor and explicitly labels eviction phase',async()=>{
+ const {TRAVERSAL,traversalPosition,traversalPhase}=await import('../src/benchmark.js');
+ const leg=(TRAVERSAL.right-TRAVERSAL.left)/TRAVERSAL.speed;
+ assert.equal(traversalPosition(0).x,TRAVERSAL.left);
+ assert.ok(Math.abs(traversalPosition(leg).x-TRAVERSAL.right)<.001);
+ assert.ok(Math.abs(traversalPosition(leg*2).x-TRAVERSAL.left)<.001);
+ assert.equal(traversalPosition(1234).y,TRAVERSAL.y);
+ assert.equal(traversalPhase(1),'cold');assert.equal(traversalPhase(40000),'repeated');assert.equal(traversalPhase(80000),'after-forced-eviction');
+});

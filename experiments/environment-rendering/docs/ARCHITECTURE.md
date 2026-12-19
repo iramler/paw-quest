@@ -37,3 +37,7 @@ Initial renderer blitted all visible shadow images to a screen surface each fram
 ## Performance optimization follow-up
 
 See [PERFORMANCE.md](PERFORMANCE.md) for measured screening, quality policy, atlas registration, memory budget and confirmation. New renderer uses source-space rectangles projected onto one selected crop atlas per species; the precomputed normal composite eliminates full-resolution cached combined surfaces. Quality caps are independent of the scene model. Static depth order is cached, and visible terrain chunks override the nominal LRU budget to prevent thrashing. New packs, presets, test fixtures and gallery are experimental only.
+
+### Terrain streaming follow-up
+
+The terrain cache now retains the same preset capacities but prioritizes current and approaching cells, incrementally prepares a single near-future terrain chunk under a soft row budget, and composites at most one speculative layer per frame. Visible misses finish immediately (no pop-in) and teleports/invalidation can still incur initial work. Shared integer backing-pixel clips with original padded, world-registered source transforms avoid overpainting edge-clamped guard samples. See [terrain streaming investigation and limits](TERRAIN_STREAMING.md).
