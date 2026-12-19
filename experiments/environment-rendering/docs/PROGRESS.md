@@ -37,3 +37,7 @@ A–D complete for synthetic sandbox; E functional validation, performance and e
 3. Creator review of tree scale, shadows and collision radii; test all species front/rear, low-hanging willow, broad sycamore and stacked canopies. Compare Concept D original reference when found.
 4. Add approved understory, flowers, rocks, logs and shrubs as independent placement categories (separate ecological covariates and collision). Then build water/shore, structures, landmarks and a real opt-in game-map visual adapter under separate authorization.
 5. More ecological calibration: per-region editor, species-specific field range/strength, local sizes/age, arbitrary authored exclusions/landmark data schema, fitted intercept calibration vs target marginal composition.
+
+## Environmental performance follow-up (Dec 19)
+
+Original reference head `fa4b9877ed2a83db039d303625ab2a64f9b1fc7e`; instrumented screening `7572830c822ae365ae08c7a14f13ddf09a16c1f8`; optimized runtime `95cec051ce6130e4ebc52a69834dcb965b274053`. All changes restricted to experiment and sandbox-specific browser registrations. See [performance report](PERFORMANCE.md), [raw data and gallery](evidence/performance/README.md). Do not merge. The review gate is physical-device validation plus approval of the environmental artistic direction; continue remaining approved detail categories against the performance budget.

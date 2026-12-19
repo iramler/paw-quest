@@ -17,3 +17,7 @@ Source: actual Playwright screenshots of the locally served experiment on GitHub
 | Open space | The meadow and clearings are bare by design, making the absence of shrubs, rocks, grasses, flowers, fallen logs and structures apparent. | Missing approved categories; future passes, not extra placeholder generated art. |
 
 Final [capture series](evidence/final/README.md). Comparison of earlier vs later canopy behavior: see [initial evidence](evidence/initial) and [optimized-before-seam-fix evidence](evidence/optimized-before-seam-fix). Keep all original runtime files untouched.
+
+## Performance follow-up
+
+[Matched visual gallery](evidence/performance/confirmation/gallery/README.md) contains original, Performance, Balanced and High captures for meadow, woodland path, mixed woodland, dense woodland, paving, reveal, and close zoom. All scene composition and registration retained in inspected captures; subtle softness in compact trees/fractional backing, especially close zoom. No new obvious seams or reveal/canopy artifacts observed in these sampled views. No exact visual equivalence, creator approval or physical-display fidelity claimed. This does not change previous art-direction observations.
