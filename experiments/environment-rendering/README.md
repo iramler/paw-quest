@@ -38,6 +38,9 @@ Playwright uses the existing developer server and desktop projects via a new sta
 - [Asset validation and registration](docs/ASSET_INVENTORY.md) and [machine-readable asset manifest](assets/manifest.json)
 - [Spatial simulation](docs/SPATIAL_MODEL.md), [50-seed results](docs/spatial-experiment.json)
 - [Validation and limitations](docs/VALIDATION.md)
+- [Visual evaluation](docs/VISUAL_EVALUATION.md)
+- [Actual screenshots and browser measurements](docs/evidence/final/README.md)
+- [Region-conditioned experiment](docs/regional-experiment.json)
 
 ## Next work
 

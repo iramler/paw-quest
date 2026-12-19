@@ -15,3 +15,25 @@ Assets copied unmodified from supplied ZIPs; original archives retain masters. A
 A–C intermediate commits are incremental code snapshots, not individually playable versions; D is the first full runnable integration. Remote commits were transferred through GitHub Git object API with blob hash checks because git push authentication was not configured; the branch is recoverable directly via GitHub.
 
 Resume: checkout experimental branch, run local dev as README, run model suite, run desktop Playwright sandbox test, inspect and preserve screenshots and performance report. Browser performance, real mobile, original Concept D reference comparison and eventual production map adapters not validated. No gameplay changes authorized.
+
+## Validation refinement and resumption (Dec 19)
+- `ed7c6cda82f857e2698b2a454b53b1a9ca601d5b` initial technical docs.
+- `c97c924f5acb60c79c8167e9b5752c38847020a5` cached shadow and tree composites, local feathered canopy reveal (initial whole-canopy reveal looked like a stump).
+- `95526b6d262e8a5dc31682d1fe9caf48241accd8` first benchmark and canopy evidence.
+- `e7a26ade7d33c577029256612217fb2d5fb5c3b5` corrected WebKit DPR resize assertion.
+- `f1dcb7d00809f16f7f9eadb00a87bfbfcf5cb1a2` regional-conditioned analysis and reproducible asset validation.
+- `f64fce97a6e8811008520dfbb528ae87d0a3ad62` overlapping full guard pixels fixed a thin Firefox seam.
+- `ed5e522f25196e8e54d7c006318cdc5155d176a7` warmup measurements and zoom HUD updates.
+- `041a151ac63bb14e6bdd062c964c7caec9a35874` avoid redundant vegetation/shadow regeneration; blur shadow field once.
+- `ae2fd49089aa8b4edfe398fe77a8d9c43f841b00` tested runtime HEAD with prior evidence, final cross-browser run [50505714290](https://github.com/iramler/paw-quest/actions/runs/50505714290).
+- `3a19bb26de066f01142b1667b86781b8e5eef8b7` permanent final Chromium images, Firefox seam evidence, initial final browser JSON. Documentation-only final commit follows.
+
+### Working state
+A–D complete for synthetic sandbox; E functional validation, performance and evidence complete to extent detailed in VALIDATION. Local model suite, archive verification, Node CI, all three browser CI jobs and Pages staged smoke all passed. WebKit functional pass but ~12 FPS at standard density at DPR2 is not production ready. No deploy. Chapters, preview and gameplay untouched. Real mobile testing, absolute backing resolution cap and high density targets, all possible occlusion cases, source art direct concept comparison, production map integration and storage migration out of scope. 
+
+### Prioritized next session
+1. Add explicit absolute backing pixel ceiling (audit's production reference 1536×864), matched DPR and long traversal traces; target WebKit raster/compositing and frame cadence. Confirm actual Android/iPhone hardware before any release.
+2. Reduce decoded working set: crop transparent bounds with correct pivots, choose runtime mip/resolution and regional pack loading, release unused surfaces and evaluate memory plateau; compare with matched production renderer, not unequal CI runners.
+3. Creator review of tree scale, shadows and collision radii; test all species front/rear, low-hanging willow, broad sycamore and stacked canopies. Compare Concept D original reference when found.
+4. Add approved understory, flowers, rocks, logs and shrubs as independent placement categories (separate ecological covariates and collision). Then build water/shore, structures, landmarks and a real opt-in game-map visual adapter under separate authorization.
+5. More ecological calibration: per-region editor, species-specific field range/strength, local sizes/age, arbitrary authored exclusions/landmark data schema, fitted intercept calibration vs target marginal composition.

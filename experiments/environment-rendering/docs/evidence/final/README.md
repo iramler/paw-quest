@@ -19,4 +19,4 @@ Executed on exact branch code at `ae2fd49089aa8b4edfe398fe77a8d9c43f841b00`: [Gi
 
 [Firefox post-seam-fix reveal](firefox-canopy-reveal.jpg); compare [prior Firefox image](../optimized-before-seam-fix/07-canopy-reveal-firefox.jpg) where a thin vertical line appeared near the center. The line is absent in the new screenshot. This is representative visual evidence, not proof for every possible zoom/browser/camera combination.
 
-Performance data: [Chromium](chromium.json), [Firefox](firefox.json).
+Performance data: [Chromium](chromium.json), [Firefox](firefox.json), [WebKit](webkit.json). [WebKit actual high-DPR winding path](webkit-woodland-path.jpg). WebKit functional tests passed but performance missed target; its desktop profile ran at DPR2 (2360×1440 backing).
