@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "logical_tile": 48,
+  "trees": [
+    {
+      "id": "oak",
+      "name": "Mature oak",
+      "visible_heights_px": [
+        170,
+        235,
+        300
+      ],
+      "runtime_canvas": [
+        640,
+        736
+      ],
+      "visible_bbox": [
+        32,
+        35,
+        608,
+        699
+      ],
+      "provisional_bottom_center": [
+        320,
+        699
+      ],
+      "notes": "Existing package retained",
+      "anchor": [
+        340,
+        699
+      ],
+      "master_dimensions": [
+        1280,
+        1472
+      ],
+      "master_sha256": "f556500868e93f3d22fe6f32ba5e18454bb30362d02f17bc12519fecf75cdca4",
+      "layer_visible_pixel_differences": 0,
+      "alpha_overlap_pixels": 0,
+      "assets": {
+        "trunk": {
+          "path": "assets/trees/oak/trunk.png",
+          "bytes": 163089,
+          "sha256": "627f70d2306c9dabb67d506761c692ea99d47f2f73d300f402ee9266d6a97e16",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "canopy": {
+          "path": "assets/trees/oak/canopy.png",
+          "bytes": 469970,
+          "sha256": "fba1ce8020bf7b8d0ced1c86c0c128f78af2f05b91111171566c47bc83edf820",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "shadow": {
+          "path": "assets/trees/oak/shadow.png",
+          "bytes": 35738,
+          "sha256": "f4709402c889ccfa22d965292203566acb9341a3b3eb8b0ace3d93636d0d1f2c",
+          "dimensions": [
+            640,
+            736
+          ]
+        }
+      },
+      "collision_radius_at_standard": 18,
+      "shadow_direction": "provisional source; renderer adds southeast offset"
+    },
+    {
+      "id": "maple",
+      "name": "Sugar maple",
+      "visible_heights_px": [
+        190,
+        250,
+        330
+      ],
+      "runtime_canvas": [
+        640,
+        736
+      ],
+      "visible_bbox": [
+        49,
+        31,
+        591,
+        692
+      ],
+      "provisional_bottom_center": [
+        320,
+        692
+      ],
+      "notes": "Existing package retained",
+      "anchor": [
+        328,
+        692
+      ],
+      "master_dimensions": [
+        1280,
+        1472
+      ],
+      "master_sha256": "ea8c769925c9fb7c7921b74435d7d63d1df4439414557001aa6bd17211899414",
+      "layer_visible_pixel_differences": 0,
+      "alpha_overlap_pixels": 0,
+      "assets": {
+        "trunk": {
+          "path": "assets/trees/maple/trunk.png",
+          "bytes": 72543,
+          "sha256": "bd189def7f542690351a9655748adc2c89c1bede3dbc875be053570a368c1976",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "canopy": {
+          "path": "assets/trees/maple/canopy.png",
+          "bytes": 426073,
+          "sha256": "81989d9cab4cb03da33763dae263eef1db40d0ad48f01b4a7de833418555bd1a",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "shadow": {
+          "path": "assets/trees/maple/shadow.png",
+          "bytes": 34754,
+          "sha256": "694fae2171704caccb8d30defd775b1983fa98fc61d14dde485a146838293881",
+          "dimensions": [
+            640,
+            736
+          ]
+        }
+      },
+      "collision_radius_at_standard": 14,
+      "shadow_direction": "provisional source; renderer adds southeast offset"
+    },
+    {
+      "id": "birch",
+      "name": "Paper birch",
+      "visible_heights_px": [
+        180,
+        245,
+        320
+      ],
+      "runtime_canvas": [
+        640,
+        736
+      ],
+      "visible_bbox": [
+        84,
+        26,
+        560,
+        710
+      ],
+      "provisional_bottom_center": [
+        320,
+        710
+      ],
+      "notes": "Existing package retained",
+      "anchor": [
+        299,
+        710
+      ],
+      "master_dimensions": [
+        1280,
+        1472
+      ],
+      "master_sha256": "48ca47a3eb46a253d0b87b650d1b3f2ee219bd957d92eb533b96bbabb5fe3f75",
+      "layer_visible_pixel_differences": 0,
+      "alpha_overlap_pixels": 0,
+      "assets": {
+        "trunk": {
+          "path": "assets/trees/birch/trunk.png",
+          "bytes": 54901,
+          "sha256": "60e8614e40415af245635acdd23e0f2daf43e350ade799cad3c50a21890dd8f1",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "canopy": {
+          "path": "assets/trees/birch/canopy.png",
+          "bytes": 392186,
+          "sha256": "4933c03c625163eaa69abe13f00a0e9e7576ef4781e5de1cceec6f08582c06f8",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "shadow": {
+          "path": "assets/trees/birch/shadow.png",
+          "bytes": 29978,
+          "sha256": "438065d0a739d194f28941d6c0d9d2027f9ce6f9e300935cf85a0e547bf273c7",
+          "dimensions": [
+            640,
+            736
+          ]
+        }
+      },
+      "collision_radius_at_standard": 12,
+      "shadow_direction": "provisional source; renderer adds southeast offset"
+    },
+    {
+      "id": "pine",
+      "name": "Eastern white pine",
+      "visible_heights_px": [
+        240,
+        320,
+        400
+      ],
+      "runtime_canvas": [
+        640,
+        736
+      ],
+      "visible_bbox": [
+        99,
+        27,
+        544,
+        705
+      ],
+      "provisional_bottom_center": [
+        320,
+        705
+      ],
+      "notes": "Existing package retained",
+      "anchor": [
+        312,
+        705
+      ],
+      "master_dimensions": [
+        1280,
+        1472
+      ],
+      "master_sha256": "63fdd387f84a1b08251e316c865224353a44220d7bdec922d4b1dc0eefd8fc73",
+      "layer_visible_pixel_differences": 0,
+      "alpha_overlap_pixels": 0,
+      "assets": {
+        "trunk": {
+          "path": "assets/trees/pine/trunk.png",
+          "bytes": 30008,
+          "sha256": "2d4c5ae255e7bb618a9f410e06bb72690d68acc34f01c9ff242bd31273e20bcf",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "canopy": {
+          "path": "assets/trees/pine/canopy.png",
+          "bytes": 428377,
+          "sha256": "b8ca9d79c0fe3bc90b679f5878b117e3f89533d1c169eb9e91f463ffb5c28294",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "shadow": {
+          "path": "assets/trees/pine/shadow.png",
+          "bytes": 26161,
+          "sha256": "4bdb202ad0961027ee458b9d4774ee6b0afdaa495db8bacda283ef4942883c7a",
+          "dimensions": [
+            640,
+            736
+          ]
+        }
+      },
+      "collision_radius_at_standard": 19,
+      "shadow_direction": "provisional source; renderer adds southeast offset"
+    },
+    {
+      "id": "spruce",
+      "name": "Blue spruce",
+      "visible_heights_px": [
+        200,
+        280,
+        360
+      ],
+      "runtime_canvas": [
+        640,
+        736
+      ],
+      "visible_bbox": [
+        114,
+        25,
+        524,
+        705
+      ],
+      "provisional_bottom_center": [
+        320,
+        705
+      ],
+      "notes": "Existing package retained",
+      "anchor": [
+        322,
+        705
+      ],
+      "master_dimensions": [
+        1280,
+        1472
+      ],
+      "master_sha256": "f35a56a25958dd292088ab942e025bd44ab402a95daa61cd7470e6e9c212e6b5",
+      "layer_visible_pixel_differences": 0,
+      "alpha_overlap_pixels": 0,
+      "assets": {
+        "trunk": {
+          "path": "assets/trees/spruce/trunk.png",
+          "bytes": 21967,
+          "sha256": "8fa270ce754ffb40022b590ad2acbae347f1a593b6c5f8849e002d690989def2",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "canopy": {
+          "path": "assets/trees/spruce/canopy.png",
+          "bytes": 463698,
+          "sha256": "f5d1aa8da115af6b6d86c5c462f297813a8d5ede569dc47ee71c626fee2d9604",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "shadow": {
+          "path": "assets/trees/spruce/shadow.png",
+          "bytes": 26161,
+          "sha256": "4bdb202ad0961027ee458b9d4774ee6b0afdaa495db8bacda283ef4942883c7a",
+          "dimensions": [
+            640,
+            736
+          ]
+        }
+      },
+      "collision_radius_at_standard": 17,
+      "shadow_direction": "provisional source; renderer adds southeast offset"
+    },
+    {
+      "id": "willow",
+      "name": "Weeping willow",
+      "visible_heights_px": [
+        200,
+        280,
+        380
+      ],
+      "runtime_canvas": [
+        640,
+        736
+      ],
+      "visible_bbox": [
+        28,
+        58,
+        612,
+        702
+      ],
+      "provisional_bottom_center": [
+        320,
+        702
+      ],
+      "notes": "Existing package retained",
+      "anchor": [
+        264,
+        702
+      ],
+      "master_dimensions": [
+        1280,
+        1472
+      ],
+      "master_sha256": "f21a11c2d4dcc152576e967867084db7928cf00b7f2e194bf13f3dbd13506444",
+      "layer_visible_pixel_differences": 0,
+      "alpha_overlap_pixels": 0,
+      "assets": {
+        "trunk": {
+          "path": "assets/trees/willow/trunk.png",
+          "bytes": 191152,
+          "sha256": "d813298dbb89201502e7b5c8bd7719dc55df8e98b57a1627b24d9f67893e6a06",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "canopy": {
+          "path": "assets/trees/willow/canopy.png",
+          "bytes": 607453,
+          "sha256": "54738eb2684d77183b28ac0f041c0efdc5d67b2096df718f03c0e51761357cd3",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "shadow": {
+          "path": "assets/trees/willow/shadow.png",
+          "bytes": 24319,
+          "sha256": "6e4ddd0a7992cbb6ed786f3497effb46e9775ab6205be0619b24118eaa1668ee",
+          "dimensions": [
+            640,
+            736
+          ]
+        }
+      },
+      "collision_radius_at_standard": 18,
+      "shadow_direction": "provisional source; renderer adds southeast offset"
+    },
+    {
+      "id": "sycamore",
+      "name": "American sycamore",
+      "visible_heights_px": [
+        240,
+        320,
+        420
+      ],
+      "runtime_canvas": [
+        640,
+        736
+      ],
+      "visible_bbox": [
+        18,
+        87,
+        622,
+        702
+      ],
+      "provisional_bottom_center": [
+        320,
+        702
+      ],
+      "notes": "New candidate; exact reconstruction verified",
+      "anchor": [
+        272,
+        702
+      ],
+      "master_dimensions": [
+        1280,
+        1472
+      ],
+      "master_sha256": "15a726cb9b7bccafa80e16368caf18766ac8d07cdf88b41dd2097bf18f1ba73c",
+      "layer_visible_pixel_differences": 0,
+      "alpha_overlap_pixels": 0,
+      "assets": {
+        "trunk": {
+          "path": "assets/trees/sycamore/trunk.png",
+          "bytes": 134179,
+          "sha256": "4ed732418066e6c86d3f8abf478d36ed8ea8c35002bf89f96fc8a5431ff88a4c",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "canopy": {
+          "path": "assets/trees/sycamore/canopy.png",
+          "bytes": 517883,
+          "sha256": "bb917c6e29c8af785dfbd74756b3598d66051b3e721ba16d6fa5f741bcfc84c2",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "shadow": {
+          "path": "assets/trees/sycamore/shadow.png",
+          "bytes": 20892,
+          "sha256": "33665d8014461e341720474f16a5ab2d1e104e4476049dad407a94da949da9f6",
+          "dimensions": [
+            640,
+            736
+          ]
+        }
+      },
+      "collision_radius_at_standard": 20,
+      "shadow_direction": "provisional source; renderer adds southeast offset"
+    },
+    {
+      "id": "beech",
+      "name": "American beech",
+      "visible_heights_px": [
+        200,
+        280,
+        360
+      ],
+      "runtime_canvas": [
+        640,
+        736
+      ],
+      "visible_bbox": [
+        18,
+        93,
+        622,
+        703
+      ],
+      "provisional_bottom_center": [
+        320,
+        703
+      ],
+      "notes": "New candidate; exact reconstruction verified",
+      "anchor": [
+        299,
+        703
+      ],
+      "master_dimensions": [
+        1280,
+        1472
+      ],
+      "master_sha256": "e59d6ff4844ca67a8d116307a8df25d9cf7d5b1976f4b7cba948ffbbec1de468",
+      "layer_visible_pixel_differences": 0,
+      "alpha_overlap_pixels": 0,
+      "assets": {
+        "trunk": {
+          "path": "assets/trees/beech/trunk.png",
+          "bytes": 85330,
+          "sha256": "5dceba35961b62a4a27757a6c2c9249fa761f238798b5797fb022242ccb570e5",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "canopy": {
+          "path": "assets/trees/beech/canopy.png",
+          "bytes": 532343,
+          "sha256": "9e9e84af1dc1c6da877e683357b32261b22b49daffa0bb6d08f9d09dd0e9baa4",
+          "dimensions": [
+            640,
+            736
+          ]
+        },
+        "shadow": {
+          "path": "assets/trees/beech/shadow.png",
+          "bytes": 20892,
+          "sha256": "33665d8014461e341720474f16a5ab2d1e104e4476049dad407a94da949da9f6",
+          "dimensions": [
+            640,
+            736
+          ]
+        }
+      },
+      "collision_radius_at_standard": 15,
+      "shadow_direction": "provisional source; renderer adds southeast offset"
+    }
+  ],
+  "terrain": {
+    "meadow_grass": {
+      "path": "assets/terrain/meadow_grass.webp",
+      "bytes": 69122,
+      "sha256": "85d5328383f8ba097d8895c5300322d84528261b8bddeddacdb4fa8dec54ecdf",
+      "dimensions": [
+        288,
+        192
+      ],
+      "world_repeat": [
+        288,
+        192
+      ],
+      "seam_mean_abs_rgb": [
+        3.56,
+        4.27
+      ],
+      "adjacent_mean_abs_rgb": [
+        3.55,
+        4.14
+      ]
+    },
+    "woodland_grass": {
+      "path": "assets/terrain/woodland_grass.webp",
+      "bytes": 65266,
+      "sha256": "09b32fcae003510d2adc68fcae9d4271f105c73a8bc501aa5ec479c47bf0d514",
+      "dimensions": [
+        288,
+        192
+      ],
+      "world_repeat": [
+        288,
+        192
+      ],
+      "seam_mean_abs_rgb": [
+        0.0,
+        0.0
+      ],
+      "adjacent_mean_abs_rgb": [
+        3.58,
+        4.36
+      ]
+    },
+    "willowbrook_dirt": {
+      "path": "assets/terrain/willowbrook_dirt.webp",
+      "bytes": 58274,
+      "sha256": "0cb9d5bc6e1f7ce6e67281b014a691b8f1b9b75254f55984a1b943bca65d7fde",
+      "dimensions": [
+        288,
+        192
+      ],
+      "world_repeat": [
+        288,
+        192
+      ],
+      "seam_mean_abs_rgb": [
+        1.74,
+        3.04
+      ],
+      "adjacent_mean_abs_rgb": [
+        3.33,
+        5.19
+      ]
+    },
+    "woodland_dirt": {
+      "path": "assets/terrain/woodland_dirt.webp",
+      "bytes": 53770,
+      "sha256": "ad65694421abdfab230407d1de506a2883530a2e999388d20958327b6609f448",
+      "dimensions": [
+        288,
+        192
+      ],
+      "world_repeat": [
+        288,
+        192
+      ],
+      "seam_mean_abs_rgb": [
+        1.45,
+        2.55
+      ],
+      "adjacent_mean_abs_rgb": [
+        2.78,
+        4.33
+      ]
+    },
+    "paving": {
+      "path": "assets/terrain/paving.webp",
+      "bytes": 165436,
+      "sha256": "6bcbca86c8c9d4cdb597b2de00dfbbe6cd607e7e06e10b0b39b5239a4059bcc5",
+      "dimensions": [
+        384,
+        384
+      ],
+      "world_repeat": [
+        288,
+        288
+      ],
+      "seam_mean_abs_rgb": [
+        5.27,
+        7.0
+      ],
+      "adjacent_mean_abs_rgb": [
+        4.29,
+        6.85
+      ]
+    }
+  },
+  "source_archives": {
+    "paw_quest_approved_terrain_assets.zip": "fbe34f93dd4fb350dfc06e08930856efdca1b427295b18e613dbf721388cfd44",
+    "paw_quest_tree_library.zip": "3390bf0495f57751ccd8e4fb4a1479fd0b332a3664bd651e76e6bf2128d07f8a"
+  },
+  "transition_prototype": {
+    "path": "docs/reference-dirt-alpha.png",
+    "bytes": 19061,
+    "sha256": "fd7832ea2d91d379a054fee93e79bebb2e32713ec6d89d7f89200b333e9ea7b2",
+    "dimensions": [
+      768,
+      480
+    ]
+  }
+}
