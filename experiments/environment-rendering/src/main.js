@@ -1,3 +1,4 @@
+import {summarizeFrames} from './benchmark.js';
 import {loadAssets,changePack,releasePack} from './assets.js';
 import {QUALITY,validQuality} from './quality.js';
 import {Renderer,canOccupy} from './renderer.js';
@@ -11,12 +12,12 @@ async function setQuality(next){
  next=validQuality(next);
  if(qualityBusy)throw Error('Quality change in progress');
  if(next===quality)return;
- qualityBusy=true;buildControls();
+ qualityBusy=true;buildControls();syncBenchmarkUI();
  try{
   const previous=assets,updated=await changePack(previous,next);
   renderer.applyQuality(next,updated);assets=updated;quality=next;
   if(previous!==updated)releasePack(previous);
- }finally{qualityBusy=false;buildControls()}
+ }finally{qualityBusy=false;buildControls();syncBenchmarkUI()}
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const limits={
@@ -105,10 +106,41 @@ function clampCamera(){
  camera.x=hw*2>=WORLD.width?WORLD.width/2:clamp(camera.x,hw,WORLD.width-hw);
  camera.y=hh*2>=WORLD.height?WORLD.height/2:clamp(camera.y,hh,WORLD.height-hh);
 }
+const touchKeys=new Map(),pad=document.querySelector('#touch-pad');
+function clearTouch(){touchKeys.clear();for(const b of pad.querySelectorAll('button'))b.classList.remove('active')}
+function releaseTouch(e){const b=touchKeys.get(e.pointerId);if(!b)return;touchKeys.delete(e.pointerId);if(![...touchKeys.values()].includes(b))b.classList.remove('active')}
+for(const b of pad.querySelectorAll('button')){
+ b.addEventListener('pointerdown',e=>{if(deviceRun)return;e.preventDefault();b.setPointerCapture(e.pointerId);touchKeys.set(e.pointerId,b);b.classList.add('active');canvas.focus()});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,releaseTouch);
+}
+function isDown(k){return keys.has(k)||[...touchKeys.values()].some(b=>b.dataset.key===k)}
+const benchStart=document.querySelector('#bench-start'),benchCancel=document.querySelector('#bench-cancel'),benchExport=document.querySelector('#bench-export'),benchStatus=document.querySelector('#bench-status'),benchDensity=document.querySelector('#bench-density');
+let deviceRun=null,deviceResults=[];
+function syncBenchmarkUI(){benchStart.disabled=!ready||qualityBusy||!!deviceRun;benchCancel.disabled=!deviceRun;benchDensity.disabled=!!deviceRun;controls.inert=!!deviceRun;benchExport.disabled=!deviceResults.length}
+function startDeviceBenchmark(){
+ if(!ready||qualityBusy||deviceRun||document.hidden)return;
+ const saved={config:clone(config),player:{...player},camera:{...camera},paused};
+ const density=Number(benchDensity.value);
+ keys.clear();clearTouch();config=valid({...DEFAULTS,seed:426,density,diagnostics:false,anchors:false,collisions:false,grid:false,zoom:1});
+ regenerate();const {x,y}=SCENES.woodland;benchmarkPath={x,y,moving:true,start:null};renderer.reset();samples=[];
+ deviceRun={saved,quality,density,start:null,rows:[],viewport:{width:canvas.clientWidth,height:canvas.clientHeight,nativeDPR:devicePixelRatio,backingWidth:canvas.width,backingHeight:canvas.height},config:clone(config),generationMS:regenerateMS,assetInfo:{loadMS:assets.loadMS,decodedMiB:assets.decodedMiB,pack:assets.pack}};
+ benchStatus.textContent='Warming up (3 seconds)…';syncBenchmarkUI();
+}
+function finishDeviceBenchmark(reason=null){
+ const run=deviceRun;if(!run)return;deviceRun=null;benchmarkPath=null;
+ if(!reason){
+  const summary=summarizeFrames(run.rows);
+  const result={schemaVersion:1,protocol:'paw-device-v1',timestamp:new Date().toISOString(),userAgent:navigator.userAgent,quality:run.quality,density:run.density,viewport:run.viewport,config:run.config,warmupMS:3000,measurementMS:12000,path:{scene:'woodland',durationMS:4000,offsetX:-120,offsetY:240},generationMS:run.generationMS,assetInfo:run.assetInfo,summary,frames:run.rows};
+  deviceResults.push(result);benchStatus.textContent=summary.fps.toFixed(1)+' FPS · p95 '+summary.p95MS.toFixed(1)+' ms · '+summary.delayedFrames+' delayed frames · '+deviceResults.length+' saved run(s)';
+ }else benchStatus.textContent='Test canceled: '+reason+'. Prior results retained.';
+ config=run.saved.config;Object.assign(player,run.saved.player);Object.assign(camera,run.saved.camera);paused=run.saved.paused;regenerate();renderer.reset();buildControls();syncBenchmarkUI();
+}
+benchStart.addEventListener('click',startDeviceBenchmark);benchCancel.addEventListener('click',()=>finishDeviceBenchmark('canceled by tester'));benchExport.addEventListener('click',()=>download('paw-quest-device-benchmarks.json',{schemaVersion:1,runs:deviceResults}));
+addEventListener('resize',()=>{if(deviceRun)finishDeviceBenchmark('viewport resized')});
 const moveKeys=['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'];
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(moveKeys.includes(k)&&!['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName)){e.preventDefault();keys.add(k)}});
-addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
-document.addEventListener('visibilitychange',()=>keys.clear());canvas.addEventListener('pointerdown',()=>canvas.focus());
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();clearTouch();if(deviceRun)finishDeviceBenchmark('window lost focus')});
+document.addEventListener('visibilitychange',()=>{keys.clear();clearTouch();if(document.hidden&&deviceRun)finishDeviceBenchmark('page hidden')});canvas.addEventListener('pointerdown',()=>canvas.focus());
 function update(t){
  if(!ready)return;
  const dt=last?Math.min(75,t-last):16.67,interval=last?t-last:0;last=t;
@@ -117,8 +149,8 @@ function update(t){
   const {x,y,moving}=benchmarkPath,phase=moving?(1-Math.cos((t-benchmarkPath.start)/1000*Math.PI/2))/2:0;
   Object.assign(player,{x:x-120*phase,y:y+240*phase,moving,direction:"down"});Object.assign(camera,player);clampCamera();
  }else if(!paused){
-  let dx=Number(keys.has('arrowright')||keys.has('d'))-Number(keys.has('arrowleft')||keys.has('a')),
-      dy=Number(keys.has('arrowdown')||keys.has('s'))-Number(keys.has('arrowup')||keys.has('w'));
+  let dx=Number(isDown('arrowright')||isDown('d'))-Number(isDown('arrowleft')||isDown('a')),
+      dy=Number(isDown('arrowdown')||isDown('s'))-Number(isDown('arrowup')||isDown('w'));
   player.moving=!!(dx||dy);
   if(dx||dy){player.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');let step=dt*.18/Math.hypot(dx,dy),x=player.x+dx*step,y=player.y+dy*step;
    if(canOccupy(x,player.y,trees))player.x=x;if(canOccupy(player.x,y,trees))player.y=y;
@@ -126,15 +158,23 @@ function update(t){
   let mix=reduced.matches?1:1-Math.exp(-dt/110);camera.x+=(player.x-camera.x)*mix;camera.y+=(player.y-camera.y)*mix;clampCamera();
  }
  let m=renderer.draw(player,camera,trees,config,dt,t);if(interval>0){samples.push({interval,...m});if(samples.length>600)samples.shift()}
+ if(deviceRun){
+  const run=deviceRun;
+  if(run.start===null)run.start=t;
+  const elapsed=t-run.start;
+  if(devicePixelRatio!==run.viewport.nativeDPR||canvas.width!==run.viewport.backingWidth||canvas.height!==run.viewport.backingHeight){finishDeviceBenchmark('rendering resolution changed')}
+  else if(elapsed>=15000){if(run.rows.length)finishDeviceBenchmark();else finishDeviceBenchmark('no samples')}
+  else if(elapsed>=3000&&interval>0&&elapsed-interval>=3000){run.rows.push({interval,elapsedMS:elapsed-3000,...m});if(ticks%20===0)benchStatus.textContent='Measuring… '+Math.ceil((15000-elapsed)/1000)+' s remaining'}
+ }
  let hudKey=config.zoom+":"+m.total+":"+quality;
  if(++ticks%20===0||hudKey!==lastHudKey){lastHudKey=hudKey;let recent=samples.slice(-60),avg=recent.reduce((s,v)=>s+v.interval,0)/Math.max(1,recent.length);
-  status.textContent=Math.round(1000/avg)+' FPS · '+m.visible+'/'+trees.length+' trees · '+config.zoom.toFixed(2)+'× · '+quality;
+  const cadence=summarizeFrames(recent);status.textContent=Math.round(1000/avg)+' FPS · p95 '+(cadence.p95MS?.toFixed(1)??'–')+' ms · '+canvas.width+'×'+canvas.height+' · '+quality+' · '+m.estimatedMiB.toFixed(1)+' MiB est.';
   if(metricsBox)metricsBox.textContent='Paint '+m.drawMS.toFixed(2)+' ms · '+m.chunks+' chunks\n'+m.faded+' revealed canopies · Asset decode estimate '+assets.decodedMiB.toFixed(1)+' MiB\nCache '+m.cachedMiB.toFixed(1)+' MiB · Shadows '+m.shadowMiB.toFixed(1)+' MiB\nEstimated retained graphics '+m.estimatedMiB.toFixed(1)+' MiB';
  }
  requestAnimationFrame(update);
 }
 try{
- assets=await loadAssets(quality);renderer=new Renderer(canvas,assets,quality);renderer.resize();regenerate();buildControls();teleport(START.x,START.y);ready=true;canvas.focus();requestAnimationFrame(update);
+ assets=await loadAssets(quality);renderer=new Renderer(canvas,assets,quality);renderer.resize();regenerate();buildControls();teleport(START.x,START.y);ready=true;benchStatus.textContent='Choose quality and density, then run the test.';syncBenchmarkUI();canvas.focus();requestAnimationFrame(update);
  // Local-only test instrumentation; no storage/network except static assets.
  window.sandbox={setQuality,get quality(){return quality},get qualityBusy(){return qualityBusy},get backing(){return {width:canvas.width,height:canvas.height,nativeDPR:devicePixelRatio}},canOccupy:(x,y)=>canOccupy(x,y,trees),benchmarkPath(v){benchmarkPath=v?{...v,start:null}:null;renderer.reset();},get regenerateMS(){return regenerateMS},get ready(){return ready},get config(){return clone(config)},get trees(){return clone(trees)},get player(){return {...player}},get camera(){return {...camera}},get diagnostics(){return clone(stats)},get metrics(){return clone(samples)},get assetInfo(){return {loadMS:assets.loadMS,decodedMiB:assets.decodedMiB,pack:assets.pack}},setConfig,regenerate,teleport,clearMetrics:()=>{samples=[]},pause:v=>{paused=!!v},get render(){return {...renderer.last}},revealProbe(){let best=null,score=0;for(let tree of trees.filter(t=>t.manual)){let a=assets.trees[tree.species];for(let dy=25;dy<Math.min(tree.height*.85,180);dy+=12)for(let dx=-70;dx<=70;dx+=14){let p={x:tree.x+dx,y:tree.y-dy},s=renderer.overlapScore(tree,a,p);if(s>score&&canOccupy(p.x,p.y,trees)){score=s;best={...p,treeId:tree.id,score}}}}return best},terrainProbe(){let a=renderer.terrain.get(0,1,config),b=renderer.terrain.get(1,1,config);let u=a.getContext('2d').getImageData(576,3,6,576).data,v=b.getContext('2d').getImageData(0,3,6,576).data;let sum=0,max=0;for(let i=0;i<u.length;i++){let d=Math.abs(u[i]-v[i]);sum+=d;max=Math.max(max,d)}return {mean:sum/u.length,max}}};
 }catch(e){status.textContent='Initialization failed: '+e.message;console.error(e)}

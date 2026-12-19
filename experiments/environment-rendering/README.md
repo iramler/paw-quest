@@ -1,6 +1,6 @@
 # Paw Quest — Environmental Rendering Sandbox
 
-**Experimental only; do not merge or deploy.** Concept D / Illustrated Woodland Fantasy. No production maps, code, save storage, workflow, audio or artwork changed. This is a self-contained Canvas 2D lab, not a new Chapter 1 scene.
+**Experimental only; do not merge or deploy to production.** Concept D / Illustrated Woodland Fantasy. No production maps, code, save storage, workflow, audio or artwork changed. This is a self-contained Canvas 2D lab, not a new Chapter 1 scene.
 
 ## Launch locally
 
@@ -51,3 +51,13 @@ Review actual scenes before production integration. Improve canopy geometry/low 
 Use the **Graphics quality** selector (Performance, Balanced, High), or launch with `?quality=performance`, `?quality=balanced` (default), or `?quality=high`. These are presentation-only; the same seed, placements, collision and camera world coordinates are retained. Changing packs requires a short asynchronous load. Settings JSON optionally includes quality; old version-1 files remain readable. No persisted save state.
 
 `python tools/build_runtime_packs.py` from this directory regenerates the lossless derived packs with Pillow; the source files and manifest are read-only. [Optimization methodology and budget](docs/PERFORMANCE.md); [performance evidence](docs/evidence/performance/README.md). Existing browser CI also runs the isolated controlled confirmation, visual quality gallery and mobile viewport tests. For specific tests use `npm run test:browser -- --grep "isolated environmental laboratory"` from repository root.
+
+## Physical-device lab (isolated publication)
+
+The original GitHub Pages route is deliberately not published: the existing site's main-only deployment replaces the entire Pages artifact and cannot independently add a folder. The separate public Site is hosted at https://paw-quest-environment-lab.tealalto64.chatgpt.site (publication is separate from the repository). No production/preview or Pages workflow changes are necessary. The branch remains draft; the opening optimization checkpoint is `5f1e955a61762797c5f3994ac7ef5031c035bbe4`.
+
+- Open the lab on a phone/tablet in landscape or portrait. Use the directional touch pad (hold a button to move), keyboard on desktop, or scene jump; collapse Developer controls for exploration.
+- Select **Graphics quality** and benchmark density. Run the 15-second test: fixed seed 426, standard (1) or dense (2), zoom 1, 3-second warmup and 12-second measurement along the same 4-second oscillating woodland path. The synthetic path deliberately bypasses collision to compare render throughput, not movement/gameplay. Viewport and native DPR are recorded (not forcibly equal across devices); keep the same orientation/configuration for comparisons. The lab restores your previous exploration settings and position.
+- Test Performance, Balanced and High twice each, standard first then dense if time permits; allow the device to cool and note hardware model, browser, orientation and battery/power state. Benchmark cancels if page hidden, focus lost or resolution/viewport changes. No raw benchmark data is transmitted; **Export results** saves completed runs as JSON to share manually. Reloading discards in-memory results. Metrics are rAF cadence and synchronous draw timings, not actual display/GPU traces. MiB estimates are not measured process memory.
+- Live HUD shows rolling FPS, p95 frame interval, canvas backing dimensions, preset and estimated retained graphics.
+- Hosting copy contains only index/style/src and runtime asset files (no game, saves, test captures or source tree artwork). Maintain the separate Site by redeploying a reviewed branch snapshot; never point the game's Pages workflow at it. To roll back, republish a prior Site version, or switch access away from public to take the lab offline; repository rollback can revert the device-testing commit without touching main. The Sites copy is a snapshot, not an automatic branch deployment.

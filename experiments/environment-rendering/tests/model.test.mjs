@@ -60,3 +60,11 @@ test('atlas hashes, part source bounds and source-space registration across tier
  }
  for(const pack of Object.values(rt.packs))assert.ok(Object.values(pack).reduce((s,a)=>s+a.dimensions[0]*a.dimensions[1]*4,0)/2**20+1.9<32);
 });
+
+test('device benchmark cadence summaries count long intervals and handle empty input',async()=>{
+ const {summarizeFrames}=await import('../src/benchmark.js');
+ const m=summarizeFrames([16,16,16,52].map(interval=>({interval})));
+ assert.equal(m.fps,40);assert.equal(m.medianMS,16);assert.equal(m.p95MS,52);
+ assert.equal(m.delayedFrames,1);assert.equal(m.estimatedMissed60Hz,2);
+ assert.equal(summarizeFrames([]).fps,null);
+});

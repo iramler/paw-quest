@@ -15,3 +15,23 @@ test('isolated environmental laboratory: mobile emulation quality and resize',as
  expect(await page.evaluate(()=>sandbox.trees)).toEqual(placements);
  await page.screenshot({path:info.outputPath('mobile-balanced.jpg'),type:'jpeg',quality:85,scale:'css'});
 });
+
+test('isolated environmental laboratory: touch pad, device benchmark cancellation and export',async({page})=>{
+ test.setTimeout(90000);
+ await page.goto('/experiments/environment-rendering/?quality=performance');
+ await page.waitForFunction(()=>window.sandbox?.ready);
+ const before=await page.evaluate(()=>sandbox.player);
+ const pad=page.locator('#touch-pad [data-key=arrowright]');
+ const box=await pad.boundingBox();
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+ await page.mouse.down();await page.waitForTimeout(350);await page.mouse.up();
+ expect((await page.evaluate(()=>sandbox.player)).x).toBeGreaterThan(before.x);
+ await page.locator('#bench-start').click();
+ await expect(page.locator('#bench-status')).toContainText('Warming');
+ await page.locator('#bench-cancel').click();
+ await expect(page.locator('#bench-status')).toContainText('canceled');
+ await page.locator('#bench-start').click();
+ await expect(page.locator('#bench-export')).toBeEnabled({timeout:30000});
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#bench-export').click()]);
+ expect(download.suggestedFilename()).toBe('paw-quest-device-benchmarks.json');
+});
