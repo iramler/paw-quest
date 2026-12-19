@@ -1,0 +1,44 @@
+# Paw Quest — Environmental Rendering Sandbox
+
+**Experimental only; do not merge or deploy.** Concept D / Illustrated Woodland Fantasy. No production maps, code, save storage, workflow, audio or artwork changed. This is a self-contained Canvas 2D lab, not a new Chapter 1 scene.
+
+## Launch locally
+
+From the repository root after checking out the experimental branch:
+
+```sh
+git clone https://github.com/iramler/paw-quest.git
+cd paw-quest
+git switch implementation/environment-rendering-sandbox
+npm run dev
+```
+
+Open **http://127.0.0.1:8080/experiments/environment-rendering/**. Alternatively, from this directory alone, run `python -m http.server 8765 --bind 127.0.0.1` and visit http://127.0.0.1:8765/. No installation needed for the sandbox, only a static local server (do not open index.html as a file). No production game page is loaded.
+
+- Click the canvas to focus; move with WASD or arrows. Movement here is continuous with trunk collision, intentionally not the production step/encounter controller.
+- Developer panel: select a scene and click Go, change seed/vegetation mix/strength/range/density and scale; adjust transitions, shadows, reveal and zoom. Collapse the panel for unobstructed evaluation.
+- Enable diagnostics, ground anchors, collision footprints and grid; scroll panel for species map and statistics.
+- Export settings or generated placements as JSON. Import settings (version 1); no persistent storage is used. Regenerate produces the same layout for the same settings.
+- Village scale button is a nominal reference: 0.72 CSS pixels per 48px sandbox unit, equivalent to the original 768 backing-pixel camera; actual field of view varies with browser dimensions.
+
+## Tests and evidence
+
+```sh
+node --test experiments/environment-rendering/tests/model.test.mjs
+node experiments/environment-rendering/tests/simulate.mjs
+npm ci
+npx playwright install chromium firefox webkit
+npm run test:browser -- --grep "isolated environmental laboratory"
+```
+
+Playwright uses the existing developer server and desktop projects via a new standalone wrapper; it writes actual screenshots and performance JSON in test-results (and the normal existing Actions diagnostic artifact). No workflow edits. Do not use production browser smoke as a test of the sandbox.
+
+- [Implementation status](docs/PROGRESS.md)
+- [Rendering architecture](docs/ARCHITECTURE.md)
+- [Asset validation and registration](docs/ASSET_INVENTORY.md) and [machine-readable asset manifest](assets/manifest.json)
+- [Spatial simulation](docs/SPATIAL_MODEL.md), [50-seed results](docs/spatial-experiment.json)
+- [Validation and limitations](docs/VALIDATION.md)
+
+## Next work
+
+Review actual scenes before production integration. Improve canopy geometry/low foliage handling, evaluate texture and tree scaling against Concept D references and actual phones, add approved understory, stones and flora through the same object contract, then test a separate opt-in visual adapter over production maps. Preserve legacy renderer and production gameplay semantics.
