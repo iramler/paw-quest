@@ -26,3 +26,15 @@ Run `node tests/simulate.mjs`. Fixed seed set 1–50 at identical anchors for ea
 | 4 | 700 | .533 | .166 | .367 | 1.895 |
 
 At 380px, stronger fields produce ~24.4 percentage-point rise in near joins relative to strength zero. At 120px, short-scale structure yields less increase; at 700px, broader fields produce large blocks and lower average diversity. Random-label expected rate rises .126→.141 and H falls, so marginal species proportions are NOT invariant. The full [JSON](spatial-experiment.json) includes absolute proportions, join-rate SD across seeds, near/mid/far rates, Shannon and ranges. Compare marginal changes before selecting a preferred preset, potentially calibrate intercepts to target proportions over many seeds. No ecological accuracy claim.
+
+## Region-conditioned sensitivity check
+A separate reproducible calculation in `tests/regional-diagnostics.mjs` compares each pair to the expected join probability under random labeling **within its respective regional categories**, using finite-population adjustment for pairs in the same region. It preserves regional counts, not finer continuous covariates. It also computes per-species indicator semivariograms over the three annuli and pooled regional proportions. This clarifies the contribution of regional labels versus the correlated field.
+
+| Strength | Mean per-seed near excess over conditional regional null | Pooled near actual | Pooled regional null |
+|---:|---:|---:|---:|
+| 0 | .014 | .219 | .206 |
+| 1 | .053 | .262 | .208 |
+| 2.3 | .167 | .365 | .197 |
+| 4 | .276 | .462 | .187 |
+
+Range fixed at 380px, 50 seeds. Region and habitat covariates already contribute near joins at strength 0, while the field intensifies residual proximity well beyond regional structure. Pooled and mean-per-seed results need not be identical because pair counts vary. This is descriptive sensitivity evidence, not a fitted spatial ecological model; finer covariate stratification would be needed for conditional inference. [Regional experiment JSON](regional-experiment.json).
