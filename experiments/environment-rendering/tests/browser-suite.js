@@ -42,7 +42,7 @@ test('isolated environmental laboratory: initialization, camera, controls, scree
  const settingsPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export settings'}).click();let download=await settingsPromise;expect(download.suggestedFilename()).toBe('sandbox-settings.json');
  const csvPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export placements'}).click();expect((await csvPromise).suggestedFilename()).toBe('vegetation-placements.json');
  await page.locator('#import-settings').setInputFiles({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:1,config:{seed:426,zoom:.9}}))});await expect.poll(()=>page.evaluate(()=>sandbox.config.seed)).toBe(426);
- await page.setViewportSize({width:844,height:390});await waitFrames(page);expect(await page.locator('#scene').evaluate(e=>[e.width,e.height])).toEqual([844,390]);await page.setViewportSize({width:1180,height:720});
+ await page.setViewportSize({width:844,height:390});await waitFrames(page);await expect.poll(()=>page.locator('#scene').evaluate(e=>{let d=Math.min(devicePixelRatio||1,2);return e.width===Math.round(844*d)&&e.height===Math.round(390*d)})).toBe(true);await page.setViewportSize({width:1180,height:720});
  await panel.evaluate(e=>e.open=false);
  const results=[];
  for(let density of [.5,1,2]){
@@ -54,7 +54,7 @@ test('isolated environmental laboratory: initialization, camera, controls, scree
   results.push({density,trees:samples.at(-1).total,frames:samples.length,meanFPS:1000/mean,p95IntervalMS:quant(samples.map(s=>s.interval),.95),p95PaintMS:quant(samples.map(s=>s.drawMS),.95),peakChunkBuildMS:Math.max(...samples.map(s=>s.chunkBuildMS)),peakCachedMiB:Math.max(...samples.map(s=>s.cachedMiB)),shadowMiB:samples.at(-1).shadowMiB,combinedMiB:samples.at(-1).combinedMiB,peakShadowBuildMS:Math.max(...samples.map(s=>s.shadowBuildMS)),asset});
  }
  expect(await page.evaluate(()=>({local:Object.entries(localStorage),session:Object.entries(sessionStorage)}))).toEqual({local:[['paw-quest-test-sentinel','untouched']],session:[['paw-quest-test-sentinel','untouched']]});
- const report={browserName,version:browser.version(),viewport:page.viewportSize(),platform:os.platform(),cpu:os.cpus()[0]?.model,logicalCores:os.cpus().length,ramBytes:os.totalmem(),seam,results,errors};
+ const report={browserName,version:browser.version(),viewport:page.viewportSize(),devicePixelRatio:await page.evaluate(()=>devicePixelRatio),backingSize:await page.locator('#scene').evaluate(e=>[e.width,e.height]),platform:os.platform(),cpu:os.cpus()[0]?.model,logicalCores:os.cpus().length,ramBytes:os.totalmem(),seam,results,errors};
  await writeFile(info.outputPath('sandbox-browser-results.json'),JSON.stringify(report,null,2));
  expect(errors).toEqual([]);
 });
