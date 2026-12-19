@@ -1,3 +1,4 @@
+import {RENDERER_VERSION,openHistory,readHistory,persistRun,clearHistory,benchmarkType,exportPayload,exportJSON,downloadJSON,shareJSON,copyJSON} from './benchmark-export.js';
 import {summarizeFrames,summarizeTraversal,TRAVERSAL,traversalPosition,traversalPhase} from './benchmark.js';
 import {loadAssets,changePack,releasePack} from './assets.js';
 import {QUALITY,validQuality} from './quality.js';
@@ -115,10 +116,44 @@ for(const b of pad.querySelectorAll('button')){
 }
 function isDown(k){return keys.has(k)||[...touchKeys.values()].some(b=>b.dataset.key===k)}
 const benchTraversal=document.querySelector('#bench-traversal'),benchStart=document.querySelector('#bench-start'),benchCancel=document.querySelector('#bench-cancel'),benchExport=document.querySelector('#bench-export'),benchStatus=document.querySelector('#bench-status'),benchDensity=document.querySelector('#bench-density');
-let deviceRun=null,deviceResults=[];
-function syncBenchmarkUI(){benchStart.disabled=!ready||qualityBusy||!!deviceRun;benchTraversal.disabled=benchStart.disabled;benchCancel.disabled=!deviceRun;benchDensity.disabled=!!deviceRun;controls.inert=!!deviceRun;benchExport.disabled=!deviceResults.length}
+const benchShare=document.querySelector('#bench-share'),benchCopy=document.querySelector('#bench-copy'),benchDiagnostic=document.querySelector('#bench-diagnostic'),benchClear=document.querySelector('#bench-clear'),benchStorage=document.querySelector('#bench-storage'),benchSummary=document.querySelector('#bench-summary'),benchFeedback=document.querySelector('#bench-feedback'),benchManual=document.querySelector('#bench-manual');
+let deviceRun=null,deviceResults=[],historyDB=null,historyBusy=true,diagnostic=false,exportBusy=false;
+const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
+function refreshHistory(){
+ const latest=deviceResults.at(-1);
+ benchSummary.textContent=diagnostic?'Diagnostic export selected (no performance data). Choose Download, Share or Copy JSON.':latest?deviceResults.length+' saved run(s) · Latest: '+benchmarkType(latest)+' / '+latest.quality+'\n'+fmt(latest.summary.fps)+' FPS · p95 '+fmt(latest.summary.p95MS)+' ms · p99 '+fmt(latest.summary.p99MS)+' ms\n'+(latest.summary.delayedFrames??0)+' delayed frames · '+new Date(latest.timestamp).toLocaleString():'No completed benchmarks yet.';
+ syncBenchmarkUI();
+}
+function syncBenchmarkUI(){
+ const busy=historyBusy||!!deviceRun||exportBusy;
+ benchStart.disabled=!ready||qualityBusy||busy;benchTraversal.disabled=benchStart.disabled;benchCancel.disabled=!deviceRun;benchDensity.disabled=!!deviceRun;controls.inert=!!deviceRun;
+ benchExport.disabled=benchShare.disabled=benchCopy.disabled=busy||(!diagnostic&&!deviceResults.length);
+ benchDiagnostic.disabled=busy;benchClear.disabled=busy||!deviceResults.length;
+}
+async function restoreHistory(){
+ try{historyDB=await openHistory();deviceResults=await readHistory(historyDB);benchStorage.textContent=deviceResults.length?'Restored '+deviceResults.length+' locally stored run(s).':'Completed runs are stored on this device.'}
+ catch(e){historyDB?.close();historyDB=null;benchStorage.textContent='Local storage unavailable: export before closing or refreshing. '+e.message}
+ finally{historyBusy=false;refreshHistory()}
+}
+async function saveResult(result){
+ if(!historyDB){benchStorage.textContent='Not persisted — export before closing or refreshing.';return}
+ historyBusy=true;benchStorage.textContent='Saving result on this device…';syncBenchmarkUI();
+ try{await persistRun(historyDB,result);benchStorage.textContent='Saved locally. Results survive a normal reload or browser close.'}
+ catch(e){benchStorage.textContent='Local save failed; result remains in memory. Export now. '+e.message}
+ finally{historyBusy=false;refreshHistory()}
+}
+function feedback(message){benchFeedback.textContent=message}
+function currentPayload(){return exportPayload(deviceResults,diagnostic)}
+function resetExport(){diagnostic=false;benchManual.hidden=true;benchManual.value='';feedback('');refreshHistory()}
+benchDiagnostic.onclick=()=>{diagnostic=!diagnostic;benchDiagnostic.textContent=diagnostic?'Back to saved results':'Test export';benchManual.hidden=true;benchManual.value='';feedback(diagnostic?'Small diagnostic selected. Try any export button without running a benchmark.':'Benchmark exports selected.');refreshHistory()};
+benchExport.onclick=()=>{try{const name=downloadJSON(currentPayload());feedback('Download requested: '+name+'. Check Downloads; if missing, use Share or Copy JSON.')}catch(e){feedback('Download failed: '+e.message+'. Try Share or Copy JSON.')}};
+benchShare.onclick=async()=>{exportBusy=true;syncBenchmarkUI();try{await shareJSON(currentPayload());feedback('Share completed by browser. Check your selected destination.')}catch(e){feedback(e.name==='AbortError'?'Sharing canceled.':e.message||'Sharing failed. Try Download or Copy JSON.')}finally{exportBusy=false;syncBenchmarkUI()}};
+benchCopy.onclick=async()=>{const payload=currentPayload();exportBusy=true;syncBenchmarkUI();try{await copyJSON(payload);feedback('JSON copied to clipboard.');benchManual.hidden=true;benchManual.value=''}catch(e){benchManual.hidden=false;benchManual.value=exportJSON(payload);benchManual.focus();benchManual.select();feedback('Automatic clipboard copy unavailable. Select all and copy the JSON below, or use Download/Share.')}finally{exportBusy=false;syncBenchmarkUI()}};
+benchClear.onclick=async()=>{if(!confirm('Clear all completed benchmark results stored by this lab on this device? Export a copy first if needed.'))return;historyBusy=true;syncBenchmarkUI();try{if(historyDB)await clearHistory(historyDB);deviceResults=[];resetExport();benchDiagnostic.textContent='Test export';benchStorage.textContent=historyDB?'All stored runs cleared.':'In-memory runs cleared; local storage unavailable.';feedback('Results cleared.')}catch(e){feedback('Could not clear stored results: '+e.message)}finally{historyBusy=false;refreshHistory()}};
+
 function startDeviceBenchmark(kind="short"){
- if(!ready||qualityBusy||deviceRun||document.hidden)return;
+ if(!ready||qualityBusy||deviceRun||historyBusy||exportBusy||document.hidden)return;
+ resetExport();benchDiagnostic.textContent='Test export';
  const saved={config:clone(config),player:{...player},camera:{...camera},paused};
  const density=Number(benchDensity.value);
  keys.clear();clearTouch();config=valid({...DEFAULTS,seed:426,density,diagnostics:false,anchors:false,collisions:false,grid:false,zoom:1});
@@ -130,12 +165,12 @@ function finishDeviceBenchmark(reason=null){
  const run=deviceRun;if(!run)return;deviceRun=null;benchmarkPath=null;
  if(!reason){
   const traversal=run.kind==="traversal",summary=traversal?summarizeTraversal(run.rows):summarizeFrames(run.rows);
-  const result={schemaVersion:1,protocol:traversal?'paw-traversal-v1':'paw-device-v1',timestamp:new Date().toISOString(),userAgent:navigator.userAgent,quality:run.quality,density:run.density,viewport:run.viewport,config:run.config,warmupMS:traversal?0:3000,measurementMS:traversal?TRAVERSAL.durationMS:12000,path:traversal?TRAVERSAL:{scene:'woodland',durationMS:4000,offsetX:-120,offsetY:240},phases:traversal?Object.fromEntries(['cold','repeated','after-forced-eviction'].map(k=>[k,summarizeTraversal(run.rows.filter(r=>r.phase===k))])):undefined,generationMS:run.generationMS,assetInfo:run.assetInfo,summary,frames:run.rows};
-  deviceResults.push(result);benchStatus.textContent=summary.fps.toFixed(1)+' FPS · p95 '+summary.p95MS.toFixed(1)+' ms · '+summary.delayedFrames+' delayed frames · '+deviceResults.length+' saved run(s)';
+  const result={schemaVersion:1,rendererVersion:RENDERER_VERSION,runId:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),protocol:traversal?'paw-traversal-v1':'paw-device-v1',timestamp:new Date().toISOString(),userAgent:navigator.userAgent,quality:run.quality,density:run.density,viewport:run.viewport,config:run.config,warmupMS:traversal?0:3000,measurementMS:traversal?TRAVERSAL.durationMS:12000,path:traversal?TRAVERSAL:{scene:'woodland',durationMS:4000,offsetX:-120,offsetY:240},phases:traversal?Object.fromEntries(['cold','repeated','after-forced-eviction'].map(k=>[k,summarizeTraversal(run.rows.filter(r=>r.phase===k))])):undefined,generationMS:run.generationMS,assetInfo:run.assetInfo,summary,frames:run.rows};
+  deviceResults.push(result);refreshHistory();void saveResult(result);benchStatus.textContent=summary.fps.toFixed(1)+' FPS · p95 '+summary.p95MS.toFixed(1)+' ms · '+summary.delayedFrames+' delayed frames · '+deviceResults.length+' saved run(s)';
  }else benchStatus.textContent='Test canceled: '+reason+'. Prior results retained.';
  config=run.saved.config;Object.assign(player,run.saved.player);Object.assign(camera,run.saved.camera);paused=run.saved.paused;regenerate();renderer.reset();buildControls();syncBenchmarkUI();
 }
-benchStart.addEventListener('click',()=>startDeviceBenchmark('short'));benchTraversal.addEventListener('click',()=>startDeviceBenchmark('traversal'));benchCancel.addEventListener('click',()=>finishDeviceBenchmark('canceled by tester'));benchExport.addEventListener('click',()=>download('paw-quest-device-benchmarks.json',{schemaVersion:1,runs:deviceResults}));
+benchStart.addEventListener('click',()=>startDeviceBenchmark('short'));benchTraversal.addEventListener('click',()=>startDeviceBenchmark('traversal'));benchCancel.addEventListener('click',()=>finishDeviceBenchmark('canceled by tester'));
 addEventListener('resize',()=>{if(deviceRun)finishDeviceBenchmark('viewport resized')});
 const moveKeys=['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'];
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(moveKeys.includes(k)&&!['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName)){e.preventDefault();keys.add(k)}});
@@ -180,7 +215,7 @@ function update(t){
  requestAnimationFrame(update);
 }
 try{
- assets=await loadAssets(quality);renderer=new Renderer(canvas,assets,quality);renderer.resize();regenerate();buildControls();teleport(START.x,START.y);ready=true;benchStatus.textContent='Choose quality and density, then run the test.';syncBenchmarkUI();canvas.focus();requestAnimationFrame(update);
- // Local-only test instrumentation; no storage/network except static assets.
+ assets=await loadAssets(quality);renderer=new Renderer(canvas,assets,quality);renderer.resize();regenerate();buildControls();teleport(START.x,START.y);ready=true;benchStatus.textContent='Choose quality and density, then run the test.';syncBenchmarkUI();void restoreHistory();canvas.focus();requestAnimationFrame(update);
+ // Local-only test instrumentation; benchmark history is local IndexedDB, no network except static assets.
  window.sandbox={async seamComparison(scaleX,scaleY,offsetX,offsetY){const {compareTerrainSeams}=await import('./seam-probe.js');return compareTerrainSeams(assets.terrain,config,scaleX,scaleY,offsetX,offsetY)},get deviceBenchmarkResults(){return clone(deviceResults)},setQuality,get quality(){return quality},get qualityBusy(){return qualityBusy},get backing(){return {width:canvas.width,height:canvas.height,nativeDPR:devicePixelRatio}},canOccupy:(x,y)=>canOccupy(x,y,trees),benchmarkPath(v){benchmarkPath=v?{...v,start:null}:null;renderer.reset();},get regenerateMS(){return regenerateMS},get ready(){return ready},get config(){return clone(config)},get trees(){return clone(trees)},get player(){return {...player}},get camera(){return {...camera}},get diagnostics(){return clone(stats)},get metrics(){return clone(samples)},get assetInfo(){return {loadMS:assets.loadMS,decodedMiB:assets.decodedMiB,pack:assets.pack}},setConfig,regenerate,teleport,clearMetrics:()=>{samples=[]},pause:v=>{paused=!!v},get render(){return {...renderer.last}},revealProbe(){let best=null,score=0;for(let tree of trees.filter(t=>t.manual)){let a=assets.trees[tree.species];for(let dy=25;dy<Math.min(tree.height*.85,180);dy+=12)for(let dx=-70;dx<=70;dx+=14){let p={x:tree.x+dx,y:tree.y-dy},s=renderer.overlapScore(tree,a,p);if(s>score&&canOccupy(p.x,p.y,trees)){score=s;best={...p,treeId:tree.id,score}}}}return best},terrainProbe(){let a=renderer.terrain.get(0,1,config),u=a.getContext('2d').getImageData(576,3,6,576).data,b=renderer.terrain.get(1,1,config),v=b.getContext('2d').getImageData(0,3,6,576).data;let sum=0,max=0;for(let i=0;i<u.length;i++){let d=Math.abs(u[i]-v[i]);sum+=d;max=Math.max(max,d)}return {mean:sum/u.length,max}}};
 }catch(e){status.textContent='Initialization failed: '+e.message;console.error(e)}

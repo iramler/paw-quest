@@ -3,3 +3,6 @@
 import '../experiments/environment-rendering/tests/browser-suite.js';
 import '../experiments/environment-rendering/tests/performance-suite.js';
 import '../experiments/environment-rendering/tests/traversal-suite.js';
+
+import {registerExportTests} from '../experiments/environment-rendering/tests/export-suite.js';
+registerExportTests();

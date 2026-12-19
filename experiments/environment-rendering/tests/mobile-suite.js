@@ -33,5 +33,5 @@ test('isolated environmental laboratory: touch pad, device benchmark cancellatio
  await page.locator('#bench-start').click();
  await expect(page.locator('#bench-export')).toBeEnabled({timeout:30000});
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#bench-export').click()]);
- expect(download.suggestedFilename()).toBe('paw-quest-device-benchmarks.json');
+ expect(download.suggestedFilename()).toMatch(/^paw-quest-15s-test-terrain-streaming-v2-.*\.json$/);
 });
