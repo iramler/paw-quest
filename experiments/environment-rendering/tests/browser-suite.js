@@ -46,12 +46,12 @@ test('isolated environmental laboratory: initialization, camera, controls, scree
  await panel.evaluate(e=>e.open=false);
  const results=[];
  for(let density of [.5,1,2]){
-  await page.evaluate(density=>{sandbox.setConfig({density,strength:2.3,zoom:.9});sandbox.teleport(2460,420)},density);
-  await page.waitForTimeout(700);await page.evaluate(()=>sandbox.clearMetrics());
+  const regenerateMS=await page.evaluate(density=>{sandbox.clearMetrics();const start=performance.now();sandbox.setConfig({density,strength:2.3,zoom:.9});sandbox.teleport(2460,420);return performance.now()-start},density);
+  await page.waitForTimeout(700);const startup=await page.evaluate(()=>sandbox.metrics);await page.evaluate(()=>sandbox.clearMetrics());
   await page.locator('#scene').focus();await page.keyboard.down('ArrowDown');await page.waitForTimeout(2000);await page.keyboard.up('ArrowDown');
   let samples=await page.evaluate(()=>sandbox.metrics),asset=await page.evaluate(()=>sandbox.assetInfo);
   expect(samples.length).toBeGreaterThan(0);const mean=samples.reduce((s,x)=>s+x.interval,0)/samples.length;
-  results.push({density,trees:samples.at(-1).total,frames:samples.length,meanFPS:1000/mean,p95IntervalMS:quant(samples.map(s=>s.interval),.95),p95PaintMS:quant(samples.map(s=>s.drawMS),.95),peakChunkBuildMS:Math.max(...samples.map(s=>s.chunkBuildMS)),peakCachedMiB:Math.max(...samples.map(s=>s.cachedMiB)),shadowMiB:samples.at(-1).shadowMiB,combinedMiB:samples.at(-1).combinedMiB,peakShadowBuildMS:Math.max(...samples.map(s=>s.shadowBuildMS)),asset});
+  results.push({density,regenerateMS,warmupPeakPaintMS:Math.max(0,...startup.map(s=>s.drawMS)),warmupPeakShadowBuildMS:Math.max(0,...startup.map(s=>s.shadowBuildMS)),warmupPeakChunkBuildMS:Math.max(0,...startup.map(s=>s.chunkBuildMS)),trees:samples.at(-1).total,frames:samples.length,meanFPS:1000/mean,p95IntervalMS:quant(samples.map(s=>s.interval),.95),p95PaintMS:quant(samples.map(s=>s.drawMS),.95),peakChunkBuildMS:Math.max(...samples.map(s=>s.chunkBuildMS)),peakCachedMiB:Math.max(...samples.map(s=>s.cachedMiB)),shadowMiB:samples.at(-1).shadowMiB,combinedMiB:samples.at(-1).combinedMiB,peakShadowBuildMS:Math.max(...samples.map(s=>s.shadowBuildMS)),asset});
  }
  expect(await page.evaluate(()=>({local:Object.entries(localStorage),session:Object.entries(sessionStorage)}))).toEqual({local:[['paw-quest-test-sentinel','untouched']],session:[['paw-quest-test-sentinel','untouched']]});
  const report={browserName,version:browser.version(),viewport:page.viewportSize(),devicePixelRatio:await page.evaluate(()=>devicePixelRatio),backingSize:await page.locator('#scene').evaluate(e=>[e.width,e.height]),platform:os.platform(),cpu:os.cpus()[0]?.model,logicalCores:os.cpus().length,ramBytes:os.totalmem(),seam,results,errors};

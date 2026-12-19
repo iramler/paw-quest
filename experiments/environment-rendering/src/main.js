@@ -4,7 +4,7 @@ import {DEFAULTS,PRESETS,generate,diagnostics} from './vegetation.js';
 import {WORLD,SCENES,START,SPECIES,COLORS,clamp} from './world.js';
 const canvas=document.querySelector('#scene'),status=document.querySelector('#status'),controls=document.querySelector('#controls');
 const clone=o=>JSON.parse(JSON.stringify(o));
-let config=clone(DEFAULTS),assets,renderer,trees=[],stats,player={...START,direction:'up',moving:false},camera={...START},keys=new Set(),samples=[],last=0,ticks=0,paused=false,ready=false;
+let config=clone(DEFAULTS),assets,renderer,trees=[],stats,player={...START,direction:'up',moving:false},camera={...START},keys=new Set(),samples=[],last=0,ticks=0,lastHudKey="",paused=false,ready=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const limits={
  seed:[0,2147483647,1],density:[.25,2.2,.05],strength:[0,5,.1],range:[70,850,10],sizeVariation:[0,1,.05],
@@ -105,7 +105,8 @@ function update(t){
   let mix=reduced.matches?1:1-Math.exp(-dt/110);camera.x+=(player.x-camera.x)*mix;camera.y+=(player.y-camera.y)*mix;clampCamera();
  }
  let m=renderer.draw(player,camera,trees,config,dt,t);if(interval>0){samples.push({interval,...m});if(samples.length>600)samples.shift()}
- if(++ticks%20===0){let recent=samples.slice(-60),avg=recent.reduce((s,v)=>s+v.interval,0)/Math.max(1,recent.length);
+ let hudKey=config.zoom+":"+m.total;
+ if(++ticks%20===0||hudKey!==lastHudKey){lastHudKey=hudKey;let recent=samples.slice(-60),avg=recent.reduce((s,v)=>s+v.interval,0)/Math.max(1,recent.length);
   status.textContent=Math.round(1000/avg)+' FPS · '+m.visible+'/'+trees.length+' trees · '+config.zoom.toFixed(2)+'×';
   if(metricsBox)metricsBox.textContent='Paint '+m.drawMS.toFixed(2)+' ms · '+m.chunks+' chunks\n'+m.faded+' revealed canopies · Asset decode estimate '+assets.decodedMiB.toFixed(1)+' MiB\nCache '+m.cachedMiB.toFixed(1)+' MiB · Shadows '+m.shadowMiB.toFixed(1)+' MiB';
  }
