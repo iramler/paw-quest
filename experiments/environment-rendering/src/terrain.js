@@ -36,10 +36,11 @@ export class TerrainRenderer{
   this.configure(config);this.buildMS=0;let count=0;
   let c0=Math.max(0,Math.floor(bounds.left/CHUNK)),c1=Math.min(Math.ceil(WORLD.width/CHUNK)-1,Math.floor(bounds.right/CHUNK));
   let r0=Math.max(0,Math.floor(bounds.top/CHUNK)),r1=Math.min(Math.ceil(WORLD.height/CHUNK)-1,Math.floor(bounds.bottom/CHUNK));
-  // Render clipped logical extent with guard pixels overlapping outside chunk.
+  // Draw the full opaque padded chunk. Overlap the identical world-lattice guard
+  // pixels to prevent subpixel gaps at fractional camera zoom (not just matching edges).
   ctx.save();ctx.beginPath();ctx.rect(0,0,WORLD.width,WORLD.height);ctx.clip();
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
-   ctx.drawImage(this.get(c,r,config),GUARD,GUARD,CHUNK,CHUNK,c*CHUNK,r*CHUNK,CHUNK,CHUNK);count++;
+   ctx.drawImage(this.get(c,r,config),c*CHUNK-GUARD,r*CHUNK-GUARD);count++;
   }
   ctx.restore();return count;
  }
