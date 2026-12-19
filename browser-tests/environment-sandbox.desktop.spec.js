@@ -2,3 +2,4 @@
 // Existing Playwright projects run it in each desktop browser; no workflow changes.
 import '../experiments/environment-rendering/tests/browser-suite.js';
 import '../experiments/environment-rendering/tests/performance-suite.js';
+import '../experiments/environment-rendering/tests/traversal-suite.js';

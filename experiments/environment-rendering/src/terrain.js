@@ -1,18 +1,22 @@
 import {terrainAt,WORLD} from './world.js';
 const CHUNK=576, GUARD=3, MASKSTEP=3, LIMIT=24;
+export const emptyTerrainStats=()=>({terrainHits:0,terrainMisses:0,terrainBuilds:0,terrainRepeatBuilds:0,terrainEvictions:0,terrainForcedEvictions:0,terrainPrefetchBuilds:0,terrainForegroundBuilds:0});
 const surface=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 export class TerrainRenderer{
- constructor(assets){this.assets=assets;this.cache=new Map();this.key='';this.buildMS=0;this.limit=LIMIT;this.activeLimit=LIMIT}
+ constructor(assets){this.assets=assets;this.cache=new Map();this.key='';this.buildMS=0;this.limit=LIMIT;this.activeLimit=LIMIT;this.frame=emptyTerrainStats();this.seen=new Set();this.pendingForced=0}
  setLimit(limit){this.limit=limit}
- trim(){while(this.cache.size>this.activeLimit){const key=this.cache.keys().next().value,c=this.cache.get(key);c.width=c.height=0;this.cache.delete(key)}}
- configure(config){let key=[config.transitionWidth,config.irregularity].join(':');if(key!==this.key){for(const c of this.cache.values())c.width=c.height=0;this.cache.clear();this.key=key}}
+ drop(key){const c=this.cache.get(key);if(c){c.width=c.height=0;this.cache.delete(key);this.frame.terrainEvictions++}}
+ clear({resetHistory=false}={}){this.pendingForced+=this.cache.size;for(const c of this.cache.values())c.width=c.height=0;this.cache.clear();if(resetHistory){this.seen.clear();this.pendingForced=0}}
+ trim(){while(this.cache.size>this.activeLimit){const key=this.cache.keys().next().value;this.drop(key)}}
+ configure(config){let key=[config.transitionWidth,config.irregularity].join(':');if(key!==this.key){this.clear({resetHistory:true});this.key=key}}
  pattern(ctx,name,x,y){
   const {image,world_repeat:[w,h]}=this.assets[name],p=ctx.createPattern(image,'repeat');
   p.setTransform(new DOMMatrix().translate(-x,-y).scale(w/image.width,h/image.height));return p;
  }
  get(col,row,config){
   let key=col+','+row;
-  if(this.cache.has(key)){const c=this.cache.get(key);this.cache.delete(key);this.cache.set(key,c);return c}
+  if(this.cache.has(key)){this.frame.terrainHits++;const c=this.cache.get(key);this.cache.delete(key);this.cache.set(key,c);return c}
+  this.frame.terrainMisses++;this.frame.terrainBuilds++;this.frame.terrainForegroundBuilds++;if(this.seen.has(key))this.frame.terrainRepeatBuilds++;this.seen.add(key);
   let start=performance.now(),x=col*CHUNK-GUARD,y=row*CHUNK-GUARD,side=CHUNK+2*GUARD;
   const canvas=surface(side,side),ctx=canvas.getContext('2d');
   ctx.fillStyle=this.pattern(ctx,'meadow_grass',x,y);ctx.fillRect(0,0,side,side);
@@ -35,7 +39,7 @@ export class TerrainRenderer{
   this.buildMS+=performance.now()-start;return canvas;
  }
  draw(ctx,bounds,config){
-  this.configure(config);this.buildMS=0;let count=0;
+  this.configure(config);this.frame=emptyTerrainStats();this.frame.terrainForcedEvictions=this.pendingForced;this.pendingForced=0;this.buildMS=0;let count=0;
   let c0=Math.max(0,Math.floor(bounds.left/CHUNK)),c1=Math.min(Math.ceil(WORLD.width/CHUNK)-1,Math.floor(bounds.right/CHUNK));
   let r0=Math.max(0,Math.floor(bounds.top/CHUNK)),r1=Math.min(Math.ceil(WORLD.height/CHUNK)-1,Math.floor(bounds.bottom/CHUNK));
   this.activeLimit=Math.max(this.limit,(c1-c0+1)*(r1-r0+1));
