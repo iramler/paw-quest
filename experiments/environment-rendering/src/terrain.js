@@ -2,8 +2,10 @@ import {terrainAt,WORLD} from './world.js';
 const CHUNK=576, GUARD=3, MASKSTEP=3, LIMIT=24;
 const surface=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 export class TerrainRenderer{
- constructor(assets){this.assets=assets;this.cache=new Map();this.key='';this.buildMS=0}
- configure(config){let key=[config.transitionWidth,config.irregularity].join(':');if(key!==this.key){this.cache.clear();this.key=key}}
+ constructor(assets){this.assets=assets;this.cache=new Map();this.key='';this.buildMS=0;this.limit=LIMIT;this.activeLimit=LIMIT}
+ setLimit(limit){this.limit=limit}
+ trim(){while(this.cache.size>this.activeLimit){const key=this.cache.keys().next().value,c=this.cache.get(key);c.width=c.height=0;this.cache.delete(key)}}
+ configure(config){let key=[config.transitionWidth,config.irregularity].join(':');if(key!==this.key){for(const c of this.cache.values())c.width=c.height=0;this.cache.clear();this.key=key}}
  pattern(ctx,name,x,y){
   const {image,world_repeat:[w,h]}=this.assets[name],p=ctx.createPattern(image,'repeat');
   p.setTransform(new DOMMatrix().translate(-x,-y).scale(w/image.width,h/image.height));return p;
@@ -29,13 +31,17 @@ export class TerrainRenderer{
    oc.globalCompositeOperation='destination-in';oc.drawImage(small,0,0,side,side);
    ctx.drawImage(overlay,0,0);
   }
-  this.cache.set(key,canvas);while(this.cache.size>LIMIT)this.cache.delete(this.cache.keys().next().value);
+  this.cache.set(key,canvas);this.trim();overlay.width=overlay.height=small.width=small.height=0;
   this.buildMS+=performance.now()-start;return canvas;
  }
  draw(ctx,bounds,config){
   this.configure(config);this.buildMS=0;let count=0;
   let c0=Math.max(0,Math.floor(bounds.left/CHUNK)),c1=Math.min(Math.ceil(WORLD.width/CHUNK)-1,Math.floor(bounds.right/CHUNK));
   let r0=Math.max(0,Math.floor(bounds.top/CHUNK)),r1=Math.min(Math.ceil(WORLD.height/CHUNK)-1,Math.floor(bounds.bottom/CHUNK));
+  this.activeLimit=Math.max(this.limit,(c1-c0+1)*(r1-r0+1));
+  // Protect currently visible chunks from eviction, even when the camera sees more than the preset budget.
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const key=c+','+r,v=this.cache.get(key);if(v){this.cache.delete(key);this.cache.set(key,v)}}
+  this.trim();
   // Draw the full opaque padded chunk. Overlap the identical world-lattice guard
   // pixels to prevent subpixel gaps at fractional camera zoom (not just matching edges).
   ctx.save();ctx.beginPath();ctx.rect(0,0,WORLD.width,WORLD.height);ctx.clip();

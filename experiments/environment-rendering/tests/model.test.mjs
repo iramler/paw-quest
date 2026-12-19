@@ -36,3 +36,27 @@ test('same-species join rate increases across seeds under strong spatial fields'
  const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
  assert.ok(avg(high)>avg(base),JSON.stringify({low:avg(base),high:avg(high)}))
 });
+
+import {createHash} from 'node:crypto';
+import {QUALITY,backingSize,partRect} from '../src/quality.js';
+test('quality caps backing dimensions, pixels and native DPR without changing CSS world geometry',()=>{
+ for(const q of Object.keys(QUALITY))for(const [w,h] of [[1180,720],[844,390],[390,844],[2560,1440],[5120,2880],[1,1]])for(const d of [1,1.5,2,3,4]){
+  const b=backingSize(w,h,d,q),p=QUALITY[q];assert.ok(b.width*b.height<=p.maxPixels);assert.ok(b.width<=p.maxSide&&b.height<=p.maxSide);assert.ok(b.width<=w*Math.min(d,p.maxDPR)&&b.height<=h*Math.min(d,p.maxDPR));
+  const point=worldToScreen(360,710,{x:400,y:800},w,h,.72);assert.ok(Math.abs(screenToWorld(point.x,point.y,{x:400,y:800},w,h,.72).x-360)<1e-9);
+ }
+});
+test('atlas hashes, part source bounds and source-space registration across tiers',()=>{
+ const rt=JSON.parse(readFileSync(new URL('../assets/runtime/manifest.json',import.meta.url)));
+ assert.equal(createHash('sha256').update(readFileSync(new URL('../assets/manifest.json',import.meta.url))).digest('hex'),rt.source_manifest_sha256);
+ for(const name of Object.keys(rt.packs.high)){
+  const h=rt.packs.high[name],l=rt.packs.compact[name];assert.equal(Buffer.from(rt.occupancy[name],'base64').length,920);
+  for(const pack of [h,l]){
+   const buf=readFileSync(new URL('../'+pack.path,import.meta.url));assert.equal(buf.length,pack.bytes);assert.equal(createHash('sha256').update(buf).digest('hex'),pack.sha256);
+   for(const [key,p] of Object.entries(pack.parts)){
+    const [x,y,w,h]=p.source;assert.ok(x>=2&&y>=2&&x+w<=pack.dimensions[0]-2&&y+h<=pack.dimensions[1]-2);
+    assert.deepEqual(p.rect,l.parts[key].rect);assert.deepEqual(partRect(p,{x:100,y:200},.4),partRect(l.parts[key],{x:100,y:200},.4));
+   }
+  }
+ }
+ for(const pack of Object.values(rt.packs))assert.ok(Object.values(pack).reduce((s,a)=>s+a.dimensions[0]*a.dimensions[1]*4,0)/2**20+1.9<32);
+});

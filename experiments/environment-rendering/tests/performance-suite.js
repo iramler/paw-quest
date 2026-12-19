@@ -23,8 +23,8 @@ const cases=[
  {id:'dpr1-close',dpr:1,config:{zoom:1.5}},
  {id:'dpr1-static',dpr:1,static:true},
 ];
-const variants=['baseline']; // Optimized phase adds matched confirmation cases.
-async function setup(browser,info,variant,dpr,view=viewport){
+
+async function setup(browser,info,variant,dpr,view=viewport,quality='balanced'){
  const context=await browser.newContext({baseURL:info.project.use.baseURL,viewport:view,deviceScaleFactor:dpr,reducedMotion:'reduce'});
  const page=await context.newPage();let errors=[];
  page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
@@ -32,7 +32,7 @@ async function setup(browser,info,variant,dpr,view=viewport){
   const body=await readFile(new URL('./reference/'+file+'.js.txt',import.meta.url),'utf8');
   await page.route('**/experiments/environment-rendering/src/'+file+'.js',r=>r.fulfill({contentType:'application/javascript',body}));
  }
- await page.goto(base);await page.waitForFunction(()=>window.sandbox?.ready);
+ await page.goto(base+'?quality='+quality);await page.waitForFunction(()=>window.sandbox?.ready);
  await page.locator('#panel > details').evaluate(e=>e.open=false);
  return {context,page,errors};
 }
@@ -43,20 +43,81 @@ async function measure(page,c){
  const raw=await page.evaluate(()=>sandbox.metrics);expect(raw.length).toBeGreaterThan(3);
  return {...startup,warm,raw,summary:summary(raw)};
 }
-test('isolated environmental laboratory: controlled performance screening',async({browser,browserName},info)=>{
- test.setTimeout(240000);
+test('isolated environmental laboratory: matched performance confirmation',async({browser,browserName},info)=>{
+ test.setTimeout(300000);
  const results=[],errors=[];
- // Fixed pseudo-random order across runs, repeat in reverse order to balance drift.
- const order=[2,4,7,0,5,9,3,1,6,8];
+ // Same runner/block, alternate baseline/optimized order across replicates.
+ // Native DPR 2 baseline versus each preset; DPR1/dense checks equal resolution.
+ const conditions=[
+  {id:'dpr1-standard',dpr:1,quality:'balanced'},
+  {id:'dpr1-dense',dpr:1,config:{density:2},quality:'balanced'},
+  {id:'dpr2-performance',dpr:2,quality:'performance'},
+  {id:'dpr2-balanced',dpr:2,quality:'balanced'},
+  {id:'dpr2-high',dpr:2,quality:'high'},
+  {id:'dpr2-dense-performance',dpr:2,config:{density:2},quality:'performance'},
+  {id:'mobile-high-dpr',dpr:3,view:{width:844,height:390},quality:'balanced'},
+ ];
+ const order=[4,1,5,0,6,3,2];
  for(let rep=0;rep<2;rep++)for(const i of rep?[...order].reverse():order){
-  const c=cases[i];
-  for(const variant of variants){
-   const {context,page,errors:err}=await setup(browser,info,variant,c.dpr);
-   try{const result={variant,rep,condition:c,...await measure(page,c)};results.push(result);console.log('PAWPERF '+JSON.stringify({variant,rep,id:c.id,...result.summary,asset:result.asset,backing:result.backing}));errors.push(...err);}
-   finally{await context.close()}
+  const c=conditions[i];
+  for(const variant of rep?['optimized','baseline']:['baseline','optimized']){
+   const {context,page,errors:err}=await setup(browser,info,variant,c.dpr,c.view??viewport,c.quality);
+   try{
+    const result={variant,rep,condition:c,...await measure(page,c)};results.push(result);
+    console.log('PAWPERF '+JSON.stringify({variant,rep,id:c.id,...result.summary,asset:result.asset,backing:result.backing}));
+    errors.push(...err);
+   }finally{await context.close()}
   }
  }
  const report={browserName,version:browser.version(),platform:os.platform(),cpu:os.cpus()[0]?.model,logicalCores:os.cpus().length,ramBytes:os.totalmem(),viewport,results,errors};
  await writeFile(info.outputPath('controlled-performance.json'),JSON.stringify(report));
+ expect(errors).toEqual([]);
+});
+
+test('isolated environmental laboratory: quality invariants and matched gallery',async({browser,browserName},info)=>{
+ test.setTimeout(180000);
+ const baseline=await setup(browser,info,'baseline',2);
+ const original=await baseline.page.evaluate(()=>sandbox.trees),probe=await baseline.page.evaluate(()=>sandbox.revealProbe());
+ expect(probe).not.toBeNull();
+ const points=[
+  {name:'meadow',x:380,y:360},
+  {name:'path',x:1520,y:1100},
+  {name:'woodland',x:2480,y:390},
+  {name:'dense',x:2480,y:390,density:2},
+  {name:'paving',x:655,y:1300},
+  {name:'reveal',x:probe.x,y:probe.y,reveal:true},
+  {name:'close',x:2480,y:390,zoom:1.5}
+ ];
+ const errors=[];
+ async function gallery(page,variant){
+  // Hide UI only for matched scene screenshots, ensure stable fixed view.
+  await page.locator('#hud,#panel').evaluateAll(es=>es.forEach(e=>e.style.visibility='hidden'));
+  for(const p of points){
+   await page.evaluate(p=>{sandbox.setConfig({density:p.density??1,zoom:p.zoom??.9,canopyTransparency:p.reveal ? .15 : 1});sandbox.pause(false);sandbox.teleport(p.x,p.y)},p);
+   await page.waitForTimeout(500);await page.evaluate(()=>sandbox.pause(true));
+   if(browserName==='chromium'||p.name==='reveal'||p.name==='dense'){
+    await page.screenshot({path:info.outputPath(variant+'-'+p.name+'.jpg'),type:'jpeg',quality:88,scale:'css'});
+   }
+   if(p.reveal)expect(await page.evaluate(()=>sandbox.render.faded)).toBeGreaterThan(0);
+  }
+ }
+ try{await gallery(baseline.page,'baseline');errors.push(...baseline.errors)}finally{await baseline.context.close()}
+ const optimized=await setup(browser,info,'optimized',2,viewport,'balanced');
+ try{
+  const p=optimized.page;
+  for(const quality of ['performance','balanced','high']){
+   await p.evaluate(async q=>{sandbox.setConfig({density:1,zoom:.9,canopyTransparency:.19});sandbox.teleport(420,1100);const before=sandbox.player;await sandbox.setQuality(q);if(JSON.stringify(before)!==JSON.stringify(sandbox.player))throw Error('Quality changed player');},quality);
+   expect(await p.evaluate(()=>sandbox.trees)).toEqual(original);
+   const geometry=await p.evaluate(()=>({quality:sandbox.quality,asset:sandbox.assetInfo,backing:sandbox.backing,collision:!sandbox.canOccupy(sandbox.trees[0].x,sandbox.trees[0].y),seam:sandbox.terrainProbe()}));
+   expect(geometry.quality).toBe(quality);expect(geometry.asset.decodedMiB).toBeLessThan(32);expect(geometry.collision).toBe(true);expect(geometry.seam.mean).toBeLessThan(3);
+   await gallery(p,quality);
+   await p.setViewportSize({width:390,height:844});await p.waitForTimeout(500);
+   const portrait=await p.evaluate(()=>sandbox.backing);expect(portrait.width).toBeGreaterThan(0);expect(portrait.height).toBeGreaterThan(portrait.width);
+   await p.setViewportSize(viewport);await p.waitForTimeout(500);
+   const render=await p.evaluate(()=>sandbox.render);expect(render.cacheEntries).toBeLessThanOrEqual(render.cacheLimit);
+   console.log('PAWQUALITY '+JSON.stringify({quality,geometry,portrait,render}));
+  }
+  errors.push(...optimized.errors);
+ }finally{await optimized.context.close()}
  expect(errors).toEqual([]);
 });

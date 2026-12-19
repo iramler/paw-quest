@@ -42,7 +42,7 @@ test('isolated environmental laboratory: initialization, camera, controls, scree
  const settingsPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export settings'}).click();let download=await settingsPromise;expect(download.suggestedFilename()).toBe('sandbox-settings.json');
  const csvPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export placements'}).click();expect((await csvPromise).suggestedFilename()).toBe('vegetation-placements.json');
  await page.locator('#import-settings').setInputFiles({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:1,config:{seed:426,zoom:.9}}))});await expect.poll(()=>page.evaluate(()=>sandbox.config.seed)).toBe(426);
- await page.setViewportSize({width:844,height:390});await waitFrames(page);await expect.poll(()=>page.locator('#scene').evaluate(e=>{let d=Math.min(devicePixelRatio||1,2);return e.width===Math.round(844*d)&&e.height===Math.round(390*d)})).toBe(true);await page.setViewportSize({width:1180,height:720});
+ await page.setViewportSize({width:844,height:390});await waitFrames(page);await expect.poll(()=>page.locator('#scene').evaluate(e=>{let d=Math.min(devicePixelRatio||1,1.15,Math.sqrt(1100000/(844*390)),1920/844,1920/390);return e.width===Math.floor(844*d)&&e.height===Math.floor(390*d)})).toBe(true);await page.setViewportSize({width:1180,height:720});
  await panel.evaluate(e=>e.open=false);
  const results=[];
  for(let density of [.5,1,2]){

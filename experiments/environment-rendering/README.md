@@ -45,3 +45,9 @@ Playwright uses the existing developer server and desktop projects via a new sta
 ## Next work
 
 Review actual scenes before production integration. Improve canopy geometry/low foliage handling, evaluate texture and tree scaling against Concept D references and actual phones, add approved understory, stones and flora through the same object contract, then test a separate opt-in visual adapter over production maps. Preserve legacy renderer and production gameplay semantics.
+
+## Experimental rendering quality
+
+Use the **Graphics quality** selector (Performance, Balanced, High), or launch with `?quality=performance`, `?quality=balanced` (default), or `?quality=high`. These are presentation-only; the same seed, placements, collision and camera world coordinates are retained. Changing packs requires a short asynchronous load. Settings JSON optionally includes quality; old version-1 files remain readable. No persisted save state.
+
+`python tools/build_runtime_packs.py` from this directory regenerates the lossless derived packs with Pillow; the source files and manifest are read-only. [Optimization methodology and budget](docs/PERFORMANCE.md); [performance evidence](docs/evidence/performance/README.md). Existing browser CI also runs the isolated controlled confirmation, visual quality gallery and mobile viewport tests. For specific tests use `npm run test:browser -- --grep "isolated environmental laboratory"` from repository root.

@@ -1,10 +1,23 @@
-import {loadAssets} from './assets.js';
+import {loadAssets,changePack,releasePack} from './assets.js';
+import {QUALITY,validQuality} from './quality.js';
 import {Renderer,canOccupy} from './renderer.js';
 import {DEFAULTS,PRESETS,generate,diagnostics} from './vegetation.js';
 import {WORLD,SCENES,START,SPECIES,COLORS,clamp} from './world.js';
 const canvas=document.querySelector('#scene'),status=document.querySelector('#status'),controls=document.querySelector('#controls');
 const clone=o=>JSON.parse(JSON.stringify(o));
 let config=clone(DEFAULTS),assets,renderer,trees=[],stats,player={...START,direction:'up',moving:false},camera={...START},keys=new Set(),samples=[],last=0,ticks=0,lastHudKey="",paused=false,ready=false;
+let quality=validQuality(new URLSearchParams(location.search).get('quality')),qualityBusy=false;
+async function setQuality(next){
+ next=validQuality(next);
+ if(qualityBusy)throw Error('Quality change in progress');
+ if(next===quality)return;
+ qualityBusy=true;buildControls();
+ try{
+  const previous=assets,updated=await changePack(previous,next);
+  renderer.applyQuality(next,updated);assets=updated;quality=next;
+  if(previous!==updated)releasePack(previous);
+ }finally{qualityBusy=false;buildControls()}
+}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const limits={
  seed:[0,2147483647,1],density:[.25,2.2,.05],strength:[0,5,.1],range:[70,850,10],sizeVariation:[0,1,.05],
@@ -70,6 +83,9 @@ function buildControls(){
  button(actions,'Regenerate',()=>{regenerate();canvas.focus()});button(actions,'Defaults',()=>{config=clone(DEFAULTS);regenerate();teleport(START.x,START.y);buildControls()});
  let jump=el('select',{id:'scene-select'});jump.setAttribute('aria-label','Jump to scene');for(let k of Object.keys(SCENES))jump.append(el('option',{value:k},k));jump.onchange=()=>{let s=SCENES[jump.value];teleport(s.x,s.y);canvas.focus()};actions.append(jump);
  button(actions,'Go',()=>{let s=SCENES[jump.value];teleport(s.x,s.y);canvas.focus()});
+ const qualityLabel=el('label',{},'Graphics quality'),qualitySelect=el('select',{id:'quality',disabled:qualityBusy});qualitySelect.setAttribute('aria-label','Graphics quality');
+ for(const name of Object.keys(QUALITY))qualitySelect.append(el('option',{value:name},name[0].toUpperCase()+name.slice(1)));qualitySelect.value=quality;
+ qualitySelect.onchange=()=>setQuality(qualitySelect.value).catch(e=>{status.textContent=e.message});qualityLabel.append(qualitySelect);controls.append(qualityLabel);
  range('seed','Seed',controls,true);range('density','Tree density',controls,true);
  let presetLabel=el('label',{},'Composition'),preset=el('select',{id:'preset'});for(let k of Object.keys(PRESETS))preset.append(el('option',{value:k},k));preset.value=config.preset;preset.onchange=()=>setConfig({preset:preset.value,weights:[...PRESETS[preset.value]]});presetLabel.append(preset);controls.append(presetLabel);
  range('strength','Spatial strength',controls,true);range('range','Spatial range (px)',controls,true);range('sizeVariation','Size variation',controls,true);
@@ -81,8 +97,8 @@ function buildControls(){
  mini=el('canvas',{id:'mini',width:280,height:210});mini.setAttribute('aria-label','Species distribution map');diagnosticsSection.append(mini);
  const legend=el('div',{className:'stats'});SPECIES.forEach((s,i)=>{let span=el('span',{},'● '+s+' ');span.style.color=COLORS[i];legend.append(span)});diagnosticsSection.append(legend);
  statBox=el('div',{className:'stats'});metricsBox=el('div',{className:'stats'});diagnosticsSection.append(statBox,metricsBox);diagnosticsSection.hidden=!config.diagnostics;controls.append(diagnosticsSection);
- let exports=el('div',{className:'actions'});button(exports,'Export settings',()=>download('sandbox-settings.json',{version:1,config}));button(exports,'Export placements',()=>download('vegetation-placements.json',{version:1,world:WORLD,config,placements:trees,diagnostics:stats}));
- let file=el('input',{type:'file',accept:'.json,application/json',id:'import-settings'});file.hidden=true;file.onchange=async()=>{try{let val=JSON.parse(await file.files[0].text());if(val.version!==1)throw Error('Unknown settings version');config=valid(val.config);regenerate();buildControls();status.textContent='Settings imported'}catch(e){status.textContent=e.message}};button(exports,'Import settings',()=>file.click());exports.append(file);controls.append(exports);drawMini();refreshStats();
+ let exports=el('div',{className:'actions'});button(exports,'Export settings',()=>download('sandbox-settings.json',{version:1,config,quality}));button(exports,'Export placements',()=>download('vegetation-placements.json',{version:1,world:WORLD,config,placements:trees,diagnostics:stats}));
+ let file=el('input',{type:'file',accept:'.json,application/json',id:'import-settings'});file.hidden=true;file.onchange=async()=>{try{let val=JSON.parse(await file.files[0].text());if(val.version!==1)throw Error('Unknown settings version');if(val.quality!==undefined)await setQuality(val.quality);config=valid(val.config);regenerate();buildControls();status.textContent='Settings imported'}catch(e){status.textContent=e.message}};button(exports,'Import settings',()=>file.click());exports.append(file);controls.append(exports);drawMini();refreshStats();
 }
 function clampCamera(){
  const hw=renderer.w/(2*config.zoom),hh=renderer.h/(2*config.zoom);
@@ -110,15 +126,15 @@ function update(t){
   let mix=reduced.matches?1:1-Math.exp(-dt/110);camera.x+=(player.x-camera.x)*mix;camera.y+=(player.y-camera.y)*mix;clampCamera();
  }
  let m=renderer.draw(player,camera,trees,config,dt,t);if(interval>0){samples.push({interval,...m});if(samples.length>600)samples.shift()}
- let hudKey=config.zoom+":"+m.total;
+ let hudKey=config.zoom+":"+m.total+":"+quality;
  if(++ticks%20===0||hudKey!==lastHudKey){lastHudKey=hudKey;let recent=samples.slice(-60),avg=recent.reduce((s,v)=>s+v.interval,0)/Math.max(1,recent.length);
-  status.textContent=Math.round(1000/avg)+' FPS · '+m.visible+'/'+trees.length+' trees · '+config.zoom.toFixed(2)+'×';
-  if(metricsBox)metricsBox.textContent='Paint '+m.drawMS.toFixed(2)+' ms · '+m.chunks+' chunks\n'+m.faded+' revealed canopies · Asset decode estimate '+assets.decodedMiB.toFixed(1)+' MiB\nCache '+m.cachedMiB.toFixed(1)+' MiB · Shadows '+m.shadowMiB.toFixed(1)+' MiB';
+  status.textContent=Math.round(1000/avg)+' FPS · '+m.visible+'/'+trees.length+' trees · '+config.zoom.toFixed(2)+'× · '+quality;
+  if(metricsBox)metricsBox.textContent='Paint '+m.drawMS.toFixed(2)+' ms · '+m.chunks+' chunks\n'+m.faded+' revealed canopies · Asset decode estimate '+assets.decodedMiB.toFixed(1)+' MiB\nCache '+m.cachedMiB.toFixed(1)+' MiB · Shadows '+m.shadowMiB.toFixed(1)+' MiB\nEstimated retained graphics '+m.estimatedMiB.toFixed(1)+' MiB';
  }
  requestAnimationFrame(update);
 }
 try{
- assets=await loadAssets();renderer=new Renderer(canvas,assets);renderer.resize();regenerate();buildControls();teleport(START.x,START.y);ready=true;canvas.focus();requestAnimationFrame(update);
+ assets=await loadAssets(quality);renderer=new Renderer(canvas,assets,quality);renderer.resize();regenerate();buildControls();teleport(START.x,START.y);ready=true;canvas.focus();requestAnimationFrame(update);
  // Local-only test instrumentation; no storage/network except static assets.
- window.sandbox={benchmarkPath(v){benchmarkPath=v?{...v,start:null}:null;renderer.reset();},get regenerateMS(){return regenerateMS},get ready(){return ready},get config(){return clone(config)},get trees(){return clone(trees)},get player(){return {...player}},get camera(){return {...camera}},get diagnostics(){return clone(stats)},get metrics(){return clone(samples)},get assetInfo(){return {loadMS:assets.loadMS,decodedMiB:assets.decodedMiB}},setConfig,regenerate,teleport,clearMetrics:()=>{samples=[]},pause:v=>{paused=!!v},get render(){return {...renderer.last}},revealProbe(){let best=null,score=0;for(let tree of trees.filter(t=>t.manual)){let a=assets.trees[tree.species];for(let dy=25;dy<Math.min(tree.height*.85,180);dy+=12)for(let dx=-70;dx<=70;dx+=14){let p={x:tree.x+dx,y:tree.y-dy},s=renderer.overlapScore(tree,a,p);if(s>score&&canOccupy(p.x,p.y,trees)){score=s;best={...p,treeId:tree.id,score}}}}return best},terrainProbe(){let a=renderer.terrain.get(0,1,config),b=renderer.terrain.get(1,1,config);let u=a.getContext('2d').getImageData(576,3,6,576).data,v=b.getContext('2d').getImageData(0,3,6,576).data;let sum=0,max=0;for(let i=0;i<u.length;i++){let d=Math.abs(u[i]-v[i]);sum+=d;max=Math.max(max,d)}return {mean:sum/u.length,max}}};
+ window.sandbox={setQuality,get quality(){return quality},get qualityBusy(){return qualityBusy},get backing(){return {width:canvas.width,height:canvas.height,nativeDPR:devicePixelRatio}},canOccupy:(x,y)=>canOccupy(x,y,trees),benchmarkPath(v){benchmarkPath=v?{...v,start:null}:null;renderer.reset();},get regenerateMS(){return regenerateMS},get ready(){return ready},get config(){return clone(config)},get trees(){return clone(trees)},get player(){return {...player}},get camera(){return {...camera}},get diagnostics(){return clone(stats)},get metrics(){return clone(samples)},get assetInfo(){return {loadMS:assets.loadMS,decodedMiB:assets.decodedMiB,pack:assets.pack}},setConfig,regenerate,teleport,clearMetrics:()=>{samples=[]},pause:v=>{paused=!!v},get render(){return {...renderer.last}},revealProbe(){let best=null,score=0;for(let tree of trees.filter(t=>t.manual)){let a=assets.trees[tree.species];for(let dy=25;dy<Math.min(tree.height*.85,180);dy+=12)for(let dx=-70;dx<=70;dx+=14){let p={x:tree.x+dx,y:tree.y-dy},s=renderer.overlapScore(tree,a,p);if(s>score&&canOccupy(p.x,p.y,trees)){score=s;best={...p,treeId:tree.id,score}}}}return best},terrainProbe(){let a=renderer.terrain.get(0,1,config),b=renderer.terrain.get(1,1,config);let u=a.getContext('2d').getImageData(576,3,6,576).data,v=b.getContext('2d').getImageData(0,3,6,576).data;let sum=0,max=0;for(let i=0;i<u.length;i++){let d=Math.abs(u[i]-v[i]);sum+=d;max=Math.max(max,d)}return {mean:sum/u.length,max}}};
 }catch(e){status.textContent='Initialization failed: '+e.message;console.error(e)}
