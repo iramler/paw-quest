@@ -17,7 +17,7 @@ test('isolated environmental laboratory: initialization, camera, controls, scree
  const shot=async name=>{await waitFrames(page);await page.screenshot({path:info.outputPath(name+'.jpg'),type:'jpeg',quality:86});};
  const scene=async(x,y)=>{await page.evaluate(([x,y])=>sandbox.teleport(x,y),[x,y]);await waitFrames(page)};
  const original=await page.evaluate(()=>sandbox.trees);expect(new Set(original.map(t=>t.species)).size).toBe(8);
- await page.evaluate(()=>sandbox.setConfig({}));expect(await page.evaluate(()=>sandbox.trees)).toEqual(original);
+ await page.evaluate(()=>sandbox.regenerate());expect(await page.evaluate(()=>sandbox.trees)).toEqual(original);
  await page.locator('#scene').focus();
  const p0=await page.evaluate(()=>sandbox.player);await page.keyboard.down('ArrowRight');await page.waitForTimeout(450);await page.keyboard.up('ArrowRight');await expect.poll(()=>page.evaluate(()=>sandbox.player.x)).toBeGreaterThan(p0.x+10);
  const p1=await page.evaluate(()=>sandbox.player);await expect.poll(()=>page.evaluate(()=>sandbox.camera.x)).toBeGreaterThan(p0.x+10);

@@ -41,9 +41,11 @@ export class Renderer{
  buildShadows(trees,c){
   const key=[c.shadowScale,c.shadowOffset,c.shadowSoftness].join(':');this.shadowBuildMS=0;if(this.shadowKey===key)return;this.shadowKey=key;
   let start=performance.now(),sh=this.sh;sh.setTransform(1,0,0,1,0,0);sh.clearRect(0,0,this.shadow.width,this.shadow.height);sh.setTransform(.5,0,0,.5,0,0);
-  if('filter' in sh)sh.filter=c.shadowSoftness?'blur('+(c.shadowSoftness*.5)+'px)':'none';
   for(let t of trees){let a=this.assets.trees[t.species],s=t.scale*c.shadowScale,o=c.shadowOffset*t.height/a.visible_heights_px[1];sh.drawImage(a.images.shadow,t.x-a.anchor[0]*s+o,t.y-a.anchor[1]*s+o*.55,640*s,736*s)}
-  if('filter' in sh)sh.filter='none';this.shadowBuildMS=performance.now()-start;
+  // Supplied masks already have soft edges. Optional extra softness uses one
+  // temporary full-surface blur, never one expensive filter per tree.
+  if(c.shadowSoftness>0&&'filter' in sh){let tmp=screenCanvas();tmp.width=this.shadow.width;tmp.height=this.shadow.height;let tg=tmp.getContext('2d');tg.filter='blur('+(c.shadowSoftness*.5)+'px)';tg.drawImage(this.shadow,0,0);sh.setTransform(1,0,0,1,0,0);sh.clearRect(0,0,this.shadow.width,this.shadow.height);sh.drawImage(tmp,0,0);tmp.width=tmp.height=0;}
+  this.shadowBuildMS=performance.now()-start;
  }
  draw(player,camera,trees,c,dt,clock){
   const begin=performance.now(),g=this.ctx;
