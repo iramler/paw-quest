@@ -18,7 +18,7 @@ export function generateAnchors(c){
  const out=MANUAL.map(p=>({...p}));
  const gap=86,seed=c.seed|0;
  for(let j=1;j<Math.ceil(WORLD.height/gap);j++)for(let i=1;i<Math.ceil(WORLD.width/gap);i++){
-  let x=(i+.8*(hash(seed,i,j,1)-.5))*gap,y=(j+.8*(hash(seed,i,j,2)-.5))*gap;
+  let x=Math.round((i+.8*(hash(seed,i,j,1)-.5))*gap),y=Math.round((j+.8*(hash(seed,i,j,2)-.5))*gap);
   let h=habitat(x,y);
   const p=clamp((.032+.39*h.woodland)*c.density,0,.98);
   if(hash(seed,i,j,3)>p||excluded(x,y,13)||out.some(o=>Math.hypot(x-o.x,y-o.y)<58))continue;

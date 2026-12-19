@@ -43,13 +43,11 @@ export class Renderer{
   // Shadow pass: overlapping masks accumulate in a separate surface; one capped opacity at composite time.
   const sh=this.sh;sh.setTransform(1,0,0,1,0,0);sh.clearRect(0,0,this.shadow.width,this.shadow.height);
   this.transform(sh,camera,c.zoom);
-  if('filter' in sh)sh.filter=c.shadowSoftness?'blur('+c.shadowSoftness+'px)':'none';
   for(let t of inView){
    let a=this.assets.trees[t.species],s=t.scale*c.shadowScale,offset=c.shadowOffset*t.height/a.visible_heights_px[1];
    sh.drawImage(a.images.shadow,t.x-a.anchor[0]*s+offset,t.y-a.anchor[1]*s+offset*.55,640*s,736*s);
   }
-  if('filter' in sh)sh.filter='none';
-  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=c.shadowOpacity;g.drawImage(this.shadow,0,0);g.restore();
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=c.shadowOpacity;if('filter' in g)g.filter=c.shadowSoftness?'blur('+(c.shadowSoftness*this.dpr*c.zoom)+'px)':'none';g.drawImage(this.shadow,0,0);g.restore();
   // Ground-contact sort, stable ID tie. Each tree's trunk and canopy are consecutive at its depth.
   // Separate canopy role allows reveal; global overhead pass would overpaint nearer trees incorrectly.
   const ordered=[...inView.map(t=>({id:t.id,y:t.y,t})),{id:'@lyra',y:player.y}].sort((a,b)=>a.y-b.y||a.id.localeCompare(b.id));

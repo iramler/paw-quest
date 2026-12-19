@@ -1,5 +1,5 @@
 import {terrainAt,WORLD} from './world.js';
-const CHUNK=576, GUARD=3, MASKSTEP=3, LIMIT=16;
+const CHUNK=576, GUARD=3, MASKSTEP=3, LIMIT=24;
 const surface=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 export class TerrainRenderer{
  constructor(assets){this.assets=assets;this.cache=new Map();this.key='';this.buildMS=0}

@@ -4,7 +4,7 @@ import {DEFAULTS,PRESETS,generate,diagnostics} from './vegetation.js';
 import {WORLD,SCENES,START,SPECIES,COLORS,clamp} from './world.js';
 const canvas=document.querySelector('#scene'),status=document.querySelector('#status'),controls=document.querySelector('#controls');
 const clone=o=>JSON.parse(JSON.stringify(o));
-let config=clone(DEFAULTS),assets,renderer,trees=[],stats,player={...START,direction:'up',moving:false},camera={...START},keys=new Set(),samples=[],last=0,paused=false,ready=false;
+let config=clone(DEFAULTS),assets,renderer,trees=[],stats,player={...START,direction:'up',moving:false},camera={...START},keys=new Set(),samples=[],last=0,ticks=0,paused=false,ready=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const limits={
  seed:[0,2147483647,1],density:[.25,2.2,.05],strength:[0,5,.1],range:[70,850,10],sizeVariation:[0,1,.05],
@@ -105,7 +105,7 @@ function update(t){
   let mix=reduced.matches?1:1-Math.exp(-dt/110);camera.x+=(player.x-camera.x)*mix;camera.y+=(player.y-camera.y)*mix;clampCamera();
  }
  let m=renderer.draw(player,camera,trees,config,dt,t);if(interval>0){samples.push({interval,...m});if(samples.length>600)samples.shift()}
- if(samples.length%20===0){let recent=samples.slice(-60),avg=recent.reduce((s,v)=>s+v.interval,0)/Math.max(1,recent.length);
+ if(++ticks%20===0){let recent=samples.slice(-60),avg=recent.reduce((s,v)=>s+v.interval,0)/Math.max(1,recent.length);
   status.textContent=Math.round(1000/avg)+' FPS · '+m.visible+'/'+trees.length+' trees · '+config.zoom.toFixed(2)+'×';
   if(metricsBox)metricsBox.textContent='Paint '+m.drawMS.toFixed(2)+' ms · '+m.chunks+' chunks\n'+m.faded+' revealed canopies · Asset decode estimate '+assets.decodedMiB.toFixed(1)+' MiB\nCache '+m.cachedMiB.toFixed(1)+' MiB · Shadows '+m.shadowMiB.toFixed(1)+' MiB';
  }
@@ -114,5 +114,5 @@ function update(t){
 try{
  assets=await loadAssets();renderer=new Renderer(canvas,assets);renderer.resize();regenerate();buildControls();teleport(START.x,START.y);ready=true;canvas.focus();requestAnimationFrame(update);
  // Local-only test instrumentation; no storage/network except static assets.
- window.sandbox={get ready(){return ready},get config(){return clone(config)},get trees(){return clone(trees)},get player(){return {...player}},get camera(){return {...camera}},get diagnostics(){return clone(stats)},get metrics(){return clone(samples)},get assetInfo(){return {loadMS:assets.loadMS,decodedMiB:assets.decodedMiB}},setConfig,teleport,clearMetrics:()=>{samples=[]},pause:v=>{paused=!!v},get render(){return {...renderer.last}}};
+ window.sandbox={get ready(){return ready},get config(){return clone(config)},get trees(){return clone(trees)},get player(){return {...player}},get camera(){return {...camera}},get diagnostics(){return clone(stats)},get metrics(){return clone(samples)},get assetInfo(){return {loadMS:assets.loadMS,decodedMiB:assets.decodedMiB}},setConfig,teleport,clearMetrics:()=>{samples=[]},pause:v=>{paused=!!v},get render(){return {...renderer.last}},revealProbe(){for(let tree of trees.filter(t=>t.manual)){let a=assets.trees[tree.species];for(let dy=25;dy<Math.min(tree.height*.85,180);dy+=12)for(let dx=-70;dx<=70;dx+=14){let p={x:tree.x+dx,y:tree.y-dy};if(canOccupy(p.x,p.y,trees)&&renderer.actorOverlaps(tree,a,p))return {...p,treeId:tree.id}}}return null},terrainProbe(){let a=renderer.terrain.get(0,1,config),b=renderer.terrain.get(1,1,config);let u=a.getContext('2d').getImageData(576,3,6,576).data,v=b.getContext('2d').getImageData(0,3,6,576).data;let sum=0,max=0;for(let i=0;i<u.length;i++){let d=Math.abs(u[i]-v[i]);sum+=d;max=Math.max(max,d)}return {mean:sum/u.length,max}}};
 }catch(e){status.textContent='Initialization failed: '+e.message;console.error(e)}
