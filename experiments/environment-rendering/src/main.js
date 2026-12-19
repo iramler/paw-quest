@@ -33,7 +33,7 @@ function teleport(x,y){
 function regenerate(){
  trees=generate(config,assets.trees);stats=diagnostics(trees);
  if(!canOccupy(player.x,player.y,trees))teleport(player.x,player.y);
- renderer.reset();drawMini();refreshStats();
+ renderer.invalidateVegetation();drawMini();refreshStats();
 }
 function download(name,value){
  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'}));
@@ -114,5 +114,5 @@ function update(t){
 try{
  assets=await loadAssets();renderer=new Renderer(canvas,assets);renderer.resize();regenerate();buildControls();teleport(START.x,START.y);ready=true;canvas.focus();requestAnimationFrame(update);
  // Local-only test instrumentation; no storage/network except static assets.
- window.sandbox={get ready(){return ready},get config(){return clone(config)},get trees(){return clone(trees)},get player(){return {...player}},get camera(){return {...camera}},get diagnostics(){return clone(stats)},get metrics(){return clone(samples)},get assetInfo(){return {loadMS:assets.loadMS,decodedMiB:assets.decodedMiB}},setConfig,teleport,clearMetrics:()=>{samples=[]},pause:v=>{paused=!!v},get render(){return {...renderer.last}},revealProbe(){for(let tree of trees.filter(t=>t.manual)){let a=assets.trees[tree.species];for(let dy=25;dy<Math.min(tree.height*.85,180);dy+=12)for(let dx=-70;dx<=70;dx+=14){let p={x:tree.x+dx,y:tree.y-dy};if(canOccupy(p.x,p.y,trees)&&renderer.actorOverlaps(tree,a,p))return {...p,treeId:tree.id}}}return null},terrainProbe(){let a=renderer.terrain.get(0,1,config),b=renderer.terrain.get(1,1,config);let u=a.getContext('2d').getImageData(576,3,6,576).data,v=b.getContext('2d').getImageData(0,3,6,576).data;let sum=0,max=0;for(let i=0;i<u.length;i++){let d=Math.abs(u[i]-v[i]);sum+=d;max=Math.max(max,d)}return {mean:sum/u.length,max}}};
+ window.sandbox={get ready(){return ready},get config(){return clone(config)},get trees(){return clone(trees)},get player(){return {...player}},get camera(){return {...camera}},get diagnostics(){return clone(stats)},get metrics(){return clone(samples)},get assetInfo(){return {loadMS:assets.loadMS,decodedMiB:assets.decodedMiB}},setConfig,teleport,clearMetrics:()=>{samples=[]},pause:v=>{paused=!!v},get render(){return {...renderer.last}},revealProbe(){let best=null,score=0;for(let tree of trees.filter(t=>t.manual)){let a=assets.trees[tree.species];for(let dy=25;dy<Math.min(tree.height*.85,180);dy+=12)for(let dx=-70;dx<=70;dx+=14){let p={x:tree.x+dx,y:tree.y-dy},s=renderer.overlapScore(tree,a,p);if(s>score&&canOccupy(p.x,p.y,trees)){score=s;best={...p,treeId:tree.id,score}}}}return best},terrainProbe(){let a=renderer.terrain.get(0,1,config),b=renderer.terrain.get(1,1,config);let u=a.getContext('2d').getImageData(576,3,6,576).data,v=b.getContext('2d').getImageData(0,3,6,576).data;let sum=0,max=0;for(let i=0;i<u.length;i++){let d=Math.abs(u[i]-v[i]);sum+=d;max=Math.max(max,d)}return {mean:sum/u.length,max}}};
 }catch(e){status.textContent='Initialization failed: '+e.message;console.error(e)}

@@ -12,42 +12,52 @@ export function canOccupy(x,y,trees,radius=9){
 export class Renderer{
  constructor(canvas,assets){
   this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false});this.assets=assets;
-  this.terrain=new TerrainRenderer(assets.terrain);this.shadow=screenCanvas();this.sh=this.shadow.getContext('2d');
+  this.terrain=new TerrainRenderer(assets.terrain);this.shadow=screenCanvas();this.shadow.width=WORLD.width/2;this.shadow.height=WORLD.height/2;this.sh=this.shadow.getContext('2d');this.shadowKey='';this.shadowBuildMS=0;this.scratch=screenCanvas();this.scratch.width=640;this.scratch.height=736;this.scratchCtx=this.scratch.getContext('2d');
   this.maps=Object.fromEntries(Object.entries(assets.trees).map(([k,a])=>[k,alphaMap(a.images.canopy)]));
-  this.alpha=new Map();this.last={};this.decorations=[];this.atmosphere=null;
+  this.alpha=new Map();this.last={};this.decorations=[];this.atmosphere=null;this.combined={};
+  for(const [k,a] of Object.entries(assets.trees)){const [x,y,x1,y1]=a.visible_bbox;let canvas=screenCanvas();canvas.width=x1-x;canvas.height=y1-y;let g=canvas.getContext('2d');g.drawImage(a.images.trunk,-x,-y);g.drawImage(a.images.canopy,-x,-y);this.combined[k]=canvas;}
+  this.combinedMiB=Object.values(this.combined).reduce((sum,c)=>sum+c.width*c.height*4,0)/1048576;
+  this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(canvas);
  }
  resize(){
   const r=this.canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
   this.w=r.width;this.h=r.height;this.dpr=dpr;
   let w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
-  if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;this.shadow.width=w;this.shadow.height=h}
+  if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h}
  }
  reset(){this.alpha.clear()}
+ invalidateVegetation(){this.alpha.clear();this.shadowKey=''}
  transform(g,camera,zoom){g.setTransform(this.dpr*zoom,0,0,this.dpr*zoom,this.dpr*(this.w/2-camera.x*zoom),this.dpr*(this.h/2-camera.y*zoom))}
- actorOverlaps(t,a,player){
-  if(t.y<=player.y)return false;
+ overlapScore(t,a,player){
+  if(t.y<=player.y)return 0;
   let r=treeRect(t,a),map=this.maps[t.species];
-  for(let dy of [-12,-32,-48,-62])for(let dx of [-12,0,12]){
+  let score=0;for(let dy of [-12,-32,-48,-62])for(let dx of [-12,0,12]){
    let i=Math.floor((player.x+dx-r.x)/r.w*80),j=Math.floor((player.y+dy-r.y)/r.h*92);
-   if(i>=0&&i<80&&j>=0&&j<92&&map[(j*80+i)*4+3]>50)return true;
+   if(i>=0&&i<80&&j>=0&&j<92&&map[(j*80+i)*4+3]>50)score++;
   }
-  return false;
+  return score;
+ }
+ actorOverlaps(t,a,p){return this.overlapScore(t,a,p)>0}
+ buildShadows(trees,c){
+  const key=[c.shadowScale,c.shadowOffset,c.shadowSoftness].join(':');this.shadowBuildMS=0;if(this.shadowKey===key)return;this.shadowKey=key;
+  let start=performance.now(),sh=this.sh;sh.setTransform(1,0,0,1,0,0);sh.clearRect(0,0,this.shadow.width,this.shadow.height);sh.setTransform(.5,0,0,.5,0,0);
+  if('filter' in sh)sh.filter=c.shadowSoftness?'blur('+(c.shadowSoftness*.5)+'px)':'none';
+  for(let t of trees){let a=this.assets.trees[t.species],s=t.scale*c.shadowScale,o=c.shadowOffset*t.height/a.visible_heights_px[1];sh.drawImage(a.images.shadow,t.x-a.anchor[0]*s+o,t.y-a.anchor[1]*s+o*.55,640*s,736*s)}
+  if('filter' in sh)sh.filter='none';this.shadowBuildMS=performance.now()-start;
  }
  draw(player,camera,trees,c,dt,clock){
   const begin=performance.now(),g=this.ctx;
-  this.resize();g.setTransform(1,0,0,1,0,0);g.fillStyle='#26392b';g.fillRect(0,0,this.canvas.width,this.canvas.height);
+  if(this.dpr!==Math.min(devicePixelRatio||1,2))this.resize();g.setTransform(1,0,0,1,0,0);g.fillStyle='#26392b';g.fillRect(0,0,this.canvas.width,this.canvas.height);
   const b=cameraBounds(camera,this.w,this.h,c.zoom);this.transform(g,camera,c.zoom);
   const chunks=this.terrain.draw(g,b,c);
   for(let deco of this.decorations)deco.draw(g,b,c);
   const inView=trees.filter(t=>visible(t,this.assets.trees[t.species],b));
-  // Shadow pass: overlapping masks accumulate in a separate surface; one capped opacity at composite time.
-  const sh=this.sh;sh.setTransform(1,0,0,1,0,0);sh.clearRect(0,0,this.shadow.width,this.shadow.height);
-  this.transform(sh,camera,c.zoom);
-  for(let t of inView){
-   let a=this.assets.trees[t.species],s=t.scale*c.shadowScale,offset=c.shadowOffset*t.height/a.visible_heights_px[1];
-   sh.drawImage(a.images.shadow,t.x-a.anchor[0]*s+offset,t.y-a.anchor[1]*s+offset*.55,640*s,736*s);
-  }
-  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=c.shadowOpacity;if('filter' in g)g.filter=c.shadowSoftness?'blur('+(c.shadowSoftness*this.dpr*c.zoom)+'px)':'none';g.drawImage(this.shadow,0,0);g.restore();
+  // Static half-resolution world shadow surface. Rebuild only when generation or
+  // shadow geometry changes, not when camera/actor moves. One capped composite.
+  this.buildShadows(trees,c);
+  const sx=Math.max(0,Math.floor(b.left/2)),sy=Math.max(0,Math.floor(b.top/2));
+  const sw=Math.min(this.shadow.width,Math.ceil(b.right/2))-sx,sh=Math.min(this.shadow.height,Math.ceil(b.bottom/2))-sy;
+  if(sw>0&&sh>0){g.globalAlpha=c.shadowOpacity;g.drawImage(this.shadow,sx,sy,sw,sh,sx*2,sy*2,sw*2,sh*2);g.globalAlpha=1;}
   // Ground-contact sort, stable ID tie. Each tree's trunk and canopy are consecutive at its depth.
   // Separate canopy role allows reveal; global overhead pass would overpaint nearer trees incorrectly.
   const ordered=[...inView.map(t=>({id:t.id,y:t.y,t})),{id:'@lyra',y:player.y}].sort((a,b)=>a.y-b.y||a.id.localeCompare(b.id));
@@ -59,11 +69,24 @@ export class Renderer{
    let opacity=matchMedia('(prefers-reduced-motion: reduce)').matches?target:prior+(target-prior)*(1-Math.exp(-dt/65));
    if(Math.abs(target-opacity)<.008)opacity=target;
    this.alpha.set(t.id,opacity);if(opacity<.99)faded++;
-   g.drawImage(a.images.trunk,r.x,r.y,r.w,r.h);g.globalAlpha=opacity;g.drawImage(a.images.canopy,r.x,r.y,r.w,r.h);g.globalAlpha=1;
+   if(opacity===1){
+    // Exact visible composite cached once at source resolution; no change to approved files.
+    let [x,y]=a.visible_bbox,im=this.combined[t.species];g.drawImage(im,r.x+x*t.scale,r.y+y*t.scale,im.width*t.scale,im.height*t.scale);
+   }else{
+    g.drawImage(a.images.trunk,r.x,r.y,r.w,r.h);
+    // Local feathered cutaway in canopy-only scratch surface. Retain silhouette and upper branches.
+    const sc=this.scratchCtx,px=(player.x-r.x)/t.scale,py=(player.y-33-r.y)/t.scale;
+    sc.globalCompositeOperation='source-over';sc.clearRect(0,0,640,736);sc.drawImage(a.images.canopy,0,0);
+    sc.globalCompositeOperation='destination-out';
+    let inner=22/t.scale,outer=59/t.scale,grad=sc.createRadialGradient(px,py,inner,px,py,outer);
+    grad.addColorStop(0,'rgba(0,0,0,'+(1-opacity)+')');grad.addColorStop(1,'rgba(0,0,0,0)');
+    sc.fillStyle=grad;sc.fillRect(px-outer,py-outer,2*outer,2*outer);sc.globalCompositeOperation='source-over';
+    g.drawImage(this.scratch,r.x,r.y,r.w,r.h);
+   }
   }
   if(this.atmosphere)this.atmosphere(g,b,c);
   this.overlay(g,inView,b,c,player);
-  this.last={drawMS:performance.now()-begin,visible:inView.length,total:trees.length,faded,chunks,chunkBuildMS:this.terrain.buildMS,cachedMiB:this.terrain.memoryMiB,shadowMiB:this.shadow.width*this.shadow.height*4/1048576};
+  this.last={drawMS:performance.now()-begin,visible:inView.length,total:trees.length,faded,chunks,chunkBuildMS:this.terrain.buildMS,cachedMiB:this.terrain.memoryMiB,shadowMiB:this.shadow.width*this.shadow.height*4/1048576,shadowBuildMS:this.shadowBuildMS,combinedMiB:this.combinedMiB};
   return this.last;
  }
  drawActor(g,p,clock){

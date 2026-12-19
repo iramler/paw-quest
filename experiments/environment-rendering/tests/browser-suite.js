@@ -32,9 +32,9 @@ test('isolated environmental laboratory: initialization, camera, controls, scree
  const probe=await page.evaluate(()=>sandbox.revealProbe());expect(probe).not.toBeNull();
  await page.evaluate(()=>sandbox.setConfig({canopyTransparency:1}));await scene(probe.x,probe.y);await shot('06-canopy-normal');
  await page.evaluate(()=>sandbox.setConfig({canopyTransparency:.15}));await expect.poll(()=>page.evaluate(()=>sandbox.render.faded)).toBeGreaterThan(0);await shot('07-canopy-reveal');
- await page.evaluate(()=>sandbox.setConfig({diagnostics:true,anchors:true,collisions:true,grid:true}));await panel.evaluate(e=>e.open=true);await shot('08-diagnostics');
- await page.evaluate(()=>sandbox.setConfig({strength:0,diagnostics:true,anchors:false,collisions:false,grid:false}));await scene(2480,390);await shot('09a-weak-spatial');
- await page.evaluate(()=>sandbox.setConfig({strength:4}));await shot('09b-strong-spatial');
+ await page.evaluate(()=>sandbox.setConfig({diagnostics:true,anchors:true,collisions:true,grid:true}));await panel.evaluate(e=>e.open=true);await page.locator('#mini').scrollIntoViewIfNeeded();await shot('08-diagnostics');
+ await page.evaluate(()=>sandbox.setConfig({strength:0,diagnostics:true,anchors:false,collisions:false,grid:false}));await scene(2480,390);await page.locator('#mini').scrollIntoViewIfNeeded();await shot('09a-weak-spatial');
+ await page.evaluate(()=>sandbox.setConfig({strength:4}));await page.locator('#mini').scrollIntoViewIfNeeded();await shot('09b-strong-spatial');
  await page.evaluate(()=>sandbox.setConfig({zoom:.72,diagnostics:false}));await panel.evaluate(e=>e.open=false);await shot('10a-village-zoom');
  await page.evaluate(()=>sandbox.setConfig({zoom:1.15}));await shot('10b-close-zoom');
  // Developer inputs and download/import use actual DOM controls.
@@ -51,7 +51,7 @@ test('isolated environmental laboratory: initialization, camera, controls, scree
   await page.locator('#scene').focus();await page.keyboard.down('ArrowDown');await page.waitForTimeout(2000);await page.keyboard.up('ArrowDown');
   let samples=await page.evaluate(()=>sandbox.metrics),asset=await page.evaluate(()=>sandbox.assetInfo);
   expect(samples.length).toBeGreaterThan(0);const mean=samples.reduce((s,x)=>s+x.interval,0)/samples.length;
-  results.push({density,trees:samples.at(-1).total,frames:samples.length,meanFPS:1000/mean,p95IntervalMS:quant(samples.map(s=>s.interval),.95),p95PaintMS:quant(samples.map(s=>s.drawMS),.95),peakChunkBuildMS:Math.max(...samples.map(s=>s.chunkBuildMS)),peakCachedMiB:Math.max(...samples.map(s=>s.cachedMiB)),shadowMiB:samples.at(-1).shadowMiB,asset});
+  results.push({density,trees:samples.at(-1).total,frames:samples.length,meanFPS:1000/mean,p95IntervalMS:quant(samples.map(s=>s.interval),.95),p95PaintMS:quant(samples.map(s=>s.drawMS),.95),peakChunkBuildMS:Math.max(...samples.map(s=>s.chunkBuildMS)),peakCachedMiB:Math.max(...samples.map(s=>s.cachedMiB)),shadowMiB:samples.at(-1).shadowMiB,combinedMiB:samples.at(-1).combinedMiB,peakShadowBuildMS:Math.max(...samples.map(s=>s.shadowBuildMS)),asset});
  }
  expect(await page.evaluate(()=>({local:Object.entries(localStorage),session:Object.entries(sessionStorage)}))).toEqual({local:[['paw-quest-test-sentinel','untouched']],session:[['paw-quest-test-sentinel','untouched']]});
  const report={browserName,version:browser.version(),viewport:page.viewportSize(),platform:os.platform(),cpu:os.cpus()[0]?.model,logicalCores:os.cpus().length,ramBytes:os.totalmem(),seam,results,errors};
