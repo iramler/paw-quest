@@ -1,0 +1,9 @@
+# Rendering performance investigation
+
+Rollback reference: remote draft PR #129 head `fa4b9877ed2a83db039d303625ab2a64f9b1fc7e`. Main remains `1e473230be8bdca1e02f2957c2b8ffcf23ad6a76`; unchanged release pin `2e8966f4c450bbe10dd3bb64185a185615a1c056`. Existing Pages workflow only deploys on main, never PRs, and its assembler excludes this experiment. Only read-only CI checks will run.
+
+## Screening design
+
+Prior measurements in VALIDATION.md are historical, not a controlled browser comparison. This round compares native/backing DPR 1, 1.5, 2 at fixed CSS viewport 1180×720 within each browser job, adds one-factor contrasts for density, zoom, shadows, stationary camera and reveal. Two runs per condition in fixed shuffled/reverse order; same seed and world-space camera path driven by elapsed time rather than the variable number of frames. The reveal pair uses a fixed manual-canopy probe (static). The path is a renderer test fixture, bypassing movement/collision, not a gameplay replay. Fresh browser context per run, one-second warmup, 2.5-second measurement window; record all warmup and measured rAF samples, stage stopwatch timings, asset load and generation times, canvas dimensions, CPU/OS and memory estimates. Browser job is the hardware block; browser differences across jobs are confounded with hardware. rAF timing is a presentation-cadence proxy, not a GPU trace or proof of physically displayed frames. Delayed intervals >25 ms and estimated missed 60Hz opportunities are proxies.
+
+Frozen JS reference fixtures come from rollback source with only test path and stopwatch instrumentation and explicit shadow/reveal-off short circuits; normal settings preserve the previous algorithm. They let the later confirmation compare both versions on one runner without downloading old commits or changing workflows. Original artwork and all geometry are unchanged. 

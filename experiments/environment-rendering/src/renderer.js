@@ -51,22 +51,23 @@ export class Renderer{
   const begin=performance.now(),g=this.ctx;
   if(this.dpr!==Math.min(devicePixelRatio||1,2))this.resize();g.setTransform(1,0,0,1,0,0);g.fillStyle='#26392b';g.fillRect(0,0,this.canvas.width,this.canvas.height);
   const b=cameraBounds(camera,this.w,this.h,c.zoom);this.transform(g,camera,c.zoom);
-  const chunks=this.terrain.draw(g,b,c);
+  const chunks=this.terrain.draw(g,b,c),groundEnd=performance.now();
   for(let deco of this.decorations)deco.draw(g,b,c);
   const inView=trees.filter(t=>visible(t,this.assets.trees[t.species],b));
   // Static half-resolution world shadow surface. Rebuild only when generation or
   // shadow geometry changes, not when camera/actor moves. One capped composite.
-  this.buildShadows(trees,c);
+  if(c.shadowOpacity>0)this.buildShadows(trees,c);
   const sx=Math.max(0,Math.floor(b.left/2)),sy=Math.max(0,Math.floor(b.top/2));
   const sw=Math.min(this.shadow.width,Math.ceil(b.right/2))-sx,sh=Math.min(this.shadow.height,Math.ceil(b.bottom/2))-sy;
-  if(sw>0&&sh>0){g.globalAlpha=c.shadowOpacity;g.drawImage(this.shadow,sx,sy,sw,sh,sx*2,sy*2,sw*2,sh*2);g.globalAlpha=1;}
+  if(c.shadowOpacity>0&&sw>0&&sh>0){g.globalAlpha=c.shadowOpacity;g.drawImage(this.shadow,sx,sy,sw,sh,sx*2,sy*2,sw*2,sh*2);g.globalAlpha=1;}
   // Ground-contact sort, stable ID tie. Each tree's trunk and canopy are consecutive at its depth.
   // Separate canopy role allows reveal; global overhead pass would overpaint nearer trees incorrectly.
+  const shadowEnd=performance.now();
   const ordered=[...inView.map(t=>({id:t.id,y:t.y,t})),{id:'@lyra',y:player.y}].sort((a,b)=>a.y-b.y||a.id.localeCompare(b.id));
   let faded=0;
   for(let o of ordered){
    if(!o.t){this.drawActor(g,player,clock);continue}
-   let t=o.t,a=this.assets.trees[t.species],r=treeRect(t,a),intersects=this.actorOverlaps(t,a,player);
+   let t=o.t,a=this.assets.trees[t.species],r=treeRect(t,a),intersects=c.canopyTransparency<1&&this.actorOverlaps(t,a,player);
    let prior=this.alpha.get(t.id)??1,target=intersects?c.canopyTransparency:1;
    let opacity=matchMedia('(prefers-reduced-motion: reduce)').matches?target:prior+(target-prior)*(1-Math.exp(-dt/65));
    if(Math.abs(target-opacity)<.008)opacity=target;
@@ -88,7 +89,7 @@ export class Renderer{
   }
   if(this.atmosphere)this.atmosphere(g,b,c);
   this.overlay(g,inView,b,c,player);
-  this.last={drawMS:performance.now()-begin,visible:inView.length,total:trees.length,faded,chunks,chunkBuildMS:this.terrain.buildMS,cachedMiB:this.terrain.memoryMiB,shadowMiB:this.shadow.width*this.shadow.height*4/1048576,shadowBuildMS:this.shadowBuildMS,combinedMiB:this.combinedMiB};
+  this.last={groundMS:groundEnd-begin,shadowMS:shadowEnd-groundEnd,objectsMS:performance.now()-shadowEnd,drawMS:performance.now()-begin,visible:inView.length,total:trees.length,faded,chunks,chunkBuildMS:this.terrain.buildMS,cachedMiB:this.terrain.memoryMiB,shadowMiB:this.shadow.width*this.shadow.height*4/1048576,shadowBuildMS:c.shadowOpacity>0?this.shadowBuildMS:0,combinedMiB:this.combinedMiB};
   return this.last;
  }
  drawActor(g,p,clock){
