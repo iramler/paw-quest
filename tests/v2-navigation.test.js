@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {data as legacy} from '../tools/simulate-trail.mjs';
+import {dataForEdition,mapsForEdition} from '../src/data/game-editions.js';
+import {woodlandEdition as edition} from '../src/data/woodland-phase1.js';
+import {mapForState,findTarget,interactVillage,walkVillage} from '../src/engine/willowbrook.js';
+import {advanceExplorationEvent} from '../src/engine/proximity-events.js';
+import {woodlandPlaytestFixture,placeWoodlandPlaytest} from '../src/ui/woodland-playtest.js';
+import {planRoute} from '../v2/route.js';
+import {tileAt,framing} from '../v2/viewport.js';
+import {findRoute,routeSearch} from '../src/engine/pathfinding.js';
+
+const data=dataForEdition(legacy,edition),maps=mapsForEdition(edition);
+const fixture=key=>woodlandPlaytestFixture(data,key);
+const plan=(state,x,y)=>planRoute(state,maps,{x,y},Infinity).next().value;
+
+for(const [key,x,y,id] of [
+  ['opening',24,22,'hazel'],['entrance',25,16,'woodland-sign'],['entrance',16,7,'B01'],
+  ['guard',17,22,'fallen-tree'],['guard',13,30,'guard_boar'],['guard-cleared',11,33,'spiritstone'],
+  ['hollow-spring-normal',10,13,'hollow_spring'],['cave-spring',5,16,'cave_spring']
+])test('V2 approaches '+id+' through Chapter 1 movement',()=>{
+  let state=fixture(key);
+  const route=plan(state,x,y);
+  assert.equal(route.interaction.id,id);
+  for(const direction of route.steps){
+    const next=walkVillage(state,direction,maps);
+    assert.equal(next.steps,state.steps+1);
+    assert.equal(next.mapId,state.mapId);
+    state=next;
+    if(state.scriptedEvent)break;
+  }
+  if(id==='cave_spring'){
+    assert.equal(state.scriptedEvent.id,'cave-spring');
+    for(let i=0;state.scriptedEvent&&i<60;i++)state=advanceExplorationEvent(state,mapForState(state,maps));
+    assert.ok(state.dialogue);
+    return;
+  }
+  state={...state,facing:route.interaction.facing};
+  const target=findTarget(state,maps);
+  assert.equal(target.id,id);
+  if(id==='guard_boar')assert.ok(target.guard);
+  else assert.ok(interactVillage(state,data,maps).dialogue);
+});
+
+test('V2 sliced and ordinary A* produce the same deterministic path',()=>{
+  const state=fixture('entrance'),map=mapForState(state),goals=[[46,13]];
+  const search=routeSearch(map,state,goals,{},0);
+  let part=search.next();
+  assert.equal(part.done,false);
+  while(!part.done)part=search.next();
+  assert.deepEqual(part.value,findRoute(map,state,goals));
+});
+
+test('V2 fallback avoids blocked terrain, rejects off-map taps and enters an explicit door',()=>{
+  let state=placeWoodlandPlaytest(fixture('opening'),'home');
+  assert.equal(plan(state,-1,2),null);
+  assert.ok(plan(state,6,2).nearby);
+  const route=plan(state,7,8);
+  for(const direction of route.steps)state=walkVillage(state,direction,maps);
+  assert.equal(state.mapId,'village');
+  assert.deepEqual([state.x,state.y],[20,8]);
+});
+
+test('CSS pixels map through a fractional camera independently of backing density',()=>{
+  for(const [width,height] of [[390,750],[844,340],[1320,750]]){
+    const view={...framing({width:width*2,height:height*2}),x:2.25,y:3.75};
+    assert.ok(Math.abs(view.width/view.height-width/height)<1e-6);
+    assert.deepEqual(tileAt({width,height,top:45,left:5},view,5+width/2,45+height/2),
+      {x:Math.floor(2.25+view.width/2),y:Math.floor(3.75+view.height/2)});
+  }
+});

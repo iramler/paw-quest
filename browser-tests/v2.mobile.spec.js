@@ -49,7 +49,8 @@ test('V2 seeded encounter keeps party, commands and target across rotation',asyn
   },fixture);
   await page.reload();
   await button(page,'Continue').tap();
-  await page.locator('[data-dir=right]').tap();
+  await rotate(page,portrait);
+  await page.touchscreen.tap(...await point(page,15,9));
   const battle=page.locator('.production-battle');
   const attack=battle.getByRole('button',{name:'Attack',exact:true});
   await expect(attack).toBeInViewport({timeout:30000});
@@ -63,4 +64,29 @@ test('V2 seeded encounter keeps party, commands and target across rotation',asyn
   await capture(page,info,'battle-landscape');
   await rotate(page,portrait);
   await battle.locator('#fighters [data-target="enemy_0"]').first().tap();
+});
+
+import {point} from './v2-input.js';
+
+test('V2 touch approaches Dad once, then runs through the home door',async({page,diagnostics})=>{
+  await page.setViewportSize(portrait);
+  await title(page,diagnostics,'/v2/');
+  await button(page,'New Game').tap();
+  await drainDialogue(page,true);
+  const world=page.locator('#world');
+  await rotate(page,portrait);
+  await page.touchscreen.tap(...await point(page,4,4));
+  await expect(page.locator('#dialogue')).toBeVisible();
+  expect((await drainDialogue(page,true)).join(' ')).toMatch(/Dad|dinner/i);
+  await rotate(page,portrait);
+  const door=await point(page,7,8);
+  await page.touchscreen.tap(...door);
+  await page.touchscreen.tap(...door);
+  await expect(world).toHaveAttribute('data-navigation','run');
+  await rotate(page,landscape);
+  await expect(page.locator('#chapter-title')).toBeVisible();
+  await expect(world).not.toHaveAttribute('data-navigation',/.+/);
+  await page.locator('#skip-chapter').tap();
+  await expect(page.locator('#location')).toHaveText('Willowbrook Village');
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('paw-quest.v2.save.auto')).game.mapId)).toBe('village');
 });

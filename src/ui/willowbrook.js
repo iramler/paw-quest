@@ -86,10 +86,11 @@ const entries=edition?['Party','Journal',recordsLabel,'Regional Map','Save','Loa
   ['Party','Abilities','Journal','Bestiary','Save','Load','Settings','Title Screen'];
 const compass=byId('compass');
 const held=new Map();
-let queuedStep, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
+let navigation,queuedStep, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
 const battleEntryKeys=new Set();
-function clearMovement() { virtualPad?.reset(); held.clear(); queuedStep=undefined; }
+function clearMovement() { navigation?.cancel(); virtualPad?.reset(); held.clear(); queuedStep=undefined; }
 function pressDirection(input, direction) {
+  navigation?.cancel();
   if (held.get(input)!==direction) {
     queuedStep={input,direction};
     held.delete(input);
@@ -1079,6 +1080,7 @@ function persistChapterEnding(clockSnapshot) {
 }
 
 function act(selection) {
+  navigation?.cancel();
   if (scene!=='play'||state.scriptedEvent||state.dialogue&&dialogue.hidden) return;
   if (state.chapterTitle) {finishTitle();return;}
   if (performance.now()-started<delay ||
@@ -1493,16 +1495,19 @@ function frame(now) {
     beginRegularEncounter(travel.encounter);
   }
   if (scene==='play' && !state.dialogue&&!state.chapterTitle&&!state.scriptedEvent) {
-    if ((queuedStep || held.size) && now-started>=delay) {
+    const ready=now-started>=delay;
+    const auto=ready&&navigation?.active&&!queuedStep&&!held.size?navigation.advance(state):null;
+    if ((queuedStep || held.size || auto) && ready) {
       previous=state;
-      const direction=queuedStep?.direction ?? [...held.values()].at(-1);
+      const direction=auto?.direction ?? queuedStep?.direction ?? [...held.values()].at(-1);
       queuedStep=undefined;
       const travel=recordTravel(previous,walkVillage(state,direction,activeMaps),data);
       state=travel.state;
       if (travel.encounter) beginRegularEncounter(travel.encounter);
       started=now;
-      delay=movementDelay(held.has('gamepad')?(previousPad?.run?'run':'walk'):settings.movement);
+      delay=movementDelay(auto?(auto.run?'run':'walk'):held.has('gamepad')?(previousPad?.run?'run':'walk'):settings.movement);
       if (state.mapId!==previous.mapId) {
+        navigation?.cancel();
         walkStarted=null;
         previous=state;
         syncMusic();
@@ -1521,6 +1526,7 @@ function frame(now) {
           syncMusic();
         }
       } else {
+        navigation?.cancel();
         walkStarted=null;
       }
       if(state.scriptedEvent)delay=movementDelay('walk');
@@ -1644,6 +1650,7 @@ function frame(now) {
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
     enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches,devMode,false,dialogueElapsed);
+  navigation?.paint(map);
   if(storyTransition) {
     const progress=Math.min(1,Math.max(0,(now-storyTransition.start)/400));
     const cue=storyTransition.before.dialogue.next==='chapter-finish'?'ending-fade':'recovery-fade';
@@ -1827,6 +1834,16 @@ try {
       lastFrame=requestAnimationFrame(frame);
     }
   });
+  if(v2){
+    const {bindNavigation}=await import('../../v2/navigation.js');
+    navigation=bindNavigation(canvas,activeMaps,()=>(
+      scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&!cinematic&&
+      !restoringBattle&&!gameSuspended&&!document.hidden&&!held.size&&!queuedStep?state:null
+    ),facing=>{
+      state={...state,facing};
+      act();
+    },inform);
+  }
   virtualPad=bindVirtualGamepad(document.querySelectorAll('.touch'),{
     context:touchContext,press:touchDirection,perform:touchAction,
     release(input,canceled){

@@ -18,3 +18,40 @@ test('V2 starts Chapter 1, writes independent saves and reloads',async({page,dia
   await button(page,'Load').click();
   await expect(page.locator('#location')).toHaveText('Lyra’s home');
 });
+
+import {point} from './v2-input.js';
+
+test('V2 click, replacement, double-click, keyboard and controller cancellation',async({page,diagnostics})=>{
+  await page.addInitScript(()=>{
+    const pad={index:0,connected:true,mapping:'standard',axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))};
+    window.testPad=pad;
+    Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});
+  });
+  await title(page,diagnostics,'/v2/');
+  await button(page,'New Game').click();
+  await drainDialogue(page);
+  const world=page.locator('#world');
+  const click=async(x,y)=>page.mouse.click(...await point(page,x,y));
+  await click(12,4);
+  await expect(world).toHaveAttribute('data-navigation','walk');
+  await click(4,4);
+  await expect(page.locator('#dialogue')).toBeVisible();
+  await drainDialogue(page);
+  await page.mouse.dblclick(...await point(page,12,4));
+  await expect(world).toHaveAttribute('data-navigation','run');
+  await page.keyboard.press('ArrowDown');
+  await expect(world).not.toHaveAttribute('data-navigation',/.+/);
+  await page.waitForTimeout(350);
+  await click(12,4);
+  await expect(world).toHaveAttribute('data-navigation','walk');
+  await page.evaluate(()=>{window.testPad.buttons[14].pressed=true;});
+  await expect(world).not.toHaveAttribute('data-navigation',/.+/);
+  await page.evaluate(()=>{window.testPad.buttons[14].pressed=false;});
+  await page.waitForTimeout(350);
+  const pos=await point(page,7,4);
+  await page.mouse.move(...pos);
+  await page.mouse.down();
+  await page.mouse.move(pos[0]+40,pos[1]);
+  await page.mouse.up();
+  await expect(world).not.toHaveAttribute('data-navigation',/.+/);
+});

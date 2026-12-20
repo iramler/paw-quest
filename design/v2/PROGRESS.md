@@ -17,3 +17,9 @@ Draft PR #130. The first browser check reached the save operation, then the exis
 Verified opening, dialogue and autosave reload in staging. Foundation checks passed in Chromium and Firefox. Shell now fills safe available space. Portrait reserves lower control space only in exploration. Panels and dialogue reclaim controls space, and battle uses a separate command area below party information. The painter exposes the same interpolated view for input. Resize observers only change layout and backing pixels. Mobile browser tests capture dialogue, both home views, party and combat into browser workflow artifacts. Review dense enemy formations, large text and finale on hardware.
 
 Chromium mobile passed both rotation tests at 845e695. Screenshot review exposed two things the original checks missed. The inherited narrow-screen rule placed combat text under the toolbar and the landscape grid put controls above and below the world. Added geometric regression assertions and corrected those selectors. The encounter approach uses the responsive field of view. See TESTING.md for hardware checks. Stage from a clean checkout with tools/stage-v2.mjs.
+
+## Navigation checkpoint
+
+At 85510df Chromium passed all seven desktop and mobile tests including the layout measurements. Firefox passed its desktop suite. The six Chromium screenshots under screens/ were taken at this checkpoint. They show the existing manual-control layout and battle before activating route input.
+
+Route search now yields in bounded work batches. V2 converts a tap into a sequence of requests to the normal movement loop. Tests cover resident dialogue, signs, a berry bush, fallen tree, Stumpcrusher targeting, Spiritstone, both spring types, scripted movement, A* consistency and the home exit. All 368 Node tests passed locally. Continue with the navigation browser matrix, review mobile captures, then verify the isolated deployment and run TESTING.md on physical devices.
