@@ -73,7 +73,7 @@ function safePosition(x,y){
  return {...START};
 }
 function teleport(x,y){
- cancelNav('teleport');Object.assign(player,safePosition(x,y));Object.assign(camera,player);player.moving=false;renderer.reset();
+ cancelNav('teleport');Object.assign(player,safePosition(x,y));Object.assign(camera,player);clampCamera();player.moving=false;renderer.reset();
 }
 function regenerate(){
  const start=performance.now();trees=navLab?labTrees(assets.trees):generate(config,assets.trees);stats=diagnostics(trees);
@@ -192,7 +192,7 @@ function startDeviceBenchmark(kind="short"){
  resetExport();benchDiagnostic.textContent='Test export';
  const saved={config:clone(config),player:{...player},camera:{...camera},paused,navLab,navDebug};
  const density=kind==='navigation'?1:Number(benchDensity.value);
- keys.clear();clearTouch();cancelNav('benchmark');navLab=kind==='navigation';navDebug=false;config=valid({...DEFAULTS,seed:426,density,diagnostics:false,anchors:false,collisions:false,grid:false,zoom:1});
+ keys.clear();clearTouch();resetGesture();cancelNav('benchmark');navLab=kind==='navigation';navDebug=false;config=valid({...DEFAULTS,seed:426,density,diagnostics:false,anchors:false,collisions:false,grid:false,zoom:1});
  regenerate();const {x,y}=SCENES.woodland;benchmarkPath=kind==='navigation'?null:{x,y,moving:true,start:null,kind};if(kind==='navigation'){teleport(LAB_START.x,LAB_START.y);paused=false}renderer.reset();samples=[];if(kind!=="short")renderer.terrain.clear({resetHistory:true});
  deviceRun={saved,quality,density,kind,evicted:false,start:null,rows:[],viewport:{width:canvas.clientWidth,height:canvas.clientHeight,nativeDPR:devicePixelRatio,backingWidth:canvas.width,backingHeight:canvas.height},config:clone(config),events:[],nextEvent:0,activeEvent:null,generationMS:regenerateMS,assetInfo:{loadMS:assets.loadMS,decodedMiB:assets.decodedMiB,pack:assets.pack}};
  benchStatus.textContent=kind==='navigation'?'Starting navigation benchmark…':kind==='traversal'?'Starting cold-cache traversal…':'Warming up (3 seconds)…';syncBenchmarkUI();
@@ -214,10 +214,10 @@ benchNav.addEventListener('click',()=>startDeviceBenchmark('navigation'));
 benchStart.addEventListener('click',()=>startDeviceBenchmark('short'));benchTraversal.addEventListener('click',()=>startDeviceBenchmark('traversal'));benchCancel.addEventListener('click',()=>finishDeviceBenchmark('canceled by tester'));
 addEventListener('resize',()=>{resetGesture();if(deviceRun)finishDeviceBenchmark('viewport resized')});
 const moveKeys=['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'];
-addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(moveKeys.includes(k)&&!['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName)){e.preventDefault();if(!deviceRun){cancelNav('manual input');keys.add(k)}}});
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(moveKeys.includes(k)&&!document.activeElement.closest('input,select,button,textarea,summary,[contenteditable]')){e.preventDefault();if(!deviceRun){cancelNav('manual input');keys.add(k)}}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();clearTouch();resetGesture();cancelNav('focus lost');if(deviceRun)finishDeviceBenchmark('window lost focus')});
 document.addEventListener('visibilitychange',()=>{keys.clear();clearTouch();resetGesture();if(document.hidden)cancelNav('page hidden');if(document.hidden&&deviceRun)finishDeviceBenchmark('page hidden')});
-const pointers=new Set();let gesture=null;
+const pointers=new Set();let gesture=null,lastTappedWorld=null;
 function resetGesture(){gesture=null;pointers.clear();tapSequence.reset()}
 addEventListener('pointerdown',e=>{pointers.add(e.pointerId);if(pointers.size>1){gesture=null;tapSequence.reset()}},true);
 canvas.addEventListener('pointerdown',e=>{
@@ -232,7 +232,7 @@ addEventListener('pointerup',e=>{
  if(p.x<r.left||p.x>r.right||p.y<r.top||p.y>r.bottom||document.elementFromPoint(p.x,p.y)!==canvas)return;
  const dest=clientToWorld(p,r,{...camera},{width:renderer.w,height:renderer.h},config.zoom);
  if(!navigation.world.inBounds(dest)){tapSequence.reset();return}
- const run=tapSequence.accept(p,performance.now(),current.method);requestDestination(dest,run,current.method)
+ const run=tapSequence.accept(p,performance.now(),current.method),first=lastTappedWorld;lastTappedWorld=run?null:dest;requestDestination(run&&first?first:dest,run,current.method)
 },true);
 addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);gesture=null;tapSequence.reset()},true);
 canvas.addEventListener('lostpointercapture',()=>{gesture=null});

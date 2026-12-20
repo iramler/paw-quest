@@ -8,7 +8,7 @@ const point=async(page,x,y)=>page.evaluate(([x,y])=>{
  return {x:r.left+r.width/2+(x-c.x)*z,y:r.top+r.height/2+(y-c.y)*z}
 },[x,y]);
 const tap=async(page,info,x,y)=>{const p=await point(page,x,y);if(info.project.name.includes('mobile'))await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);return p};
-const ready=async(page)=>{await page.goto(route);await page.waitForFunction(()=>sandbox?.ready);await expect(page.locator('#bench-start')).toBeEnabled();};
+const ready=async(page)=>{await page.goto(route);await page.waitForFunction(()=>window.sandbox?.ready);await expect(page.locator('#bench-start')).toBeEnabled();};
 const course=async(page)=>{await page.locator('#nav-course').click();await expect.poll(()=>read(page)).toMatchObject({lab:true});await page.locator('#panel > details').evaluate(e=>e.open=false);await page.evaluate(()=>sandbox.teleport(420,1100));};
 test('navigation laboratory: taps, running, redirection, manual and UI isolation',async({page},info)=>{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));await ready(page);await course(page);
@@ -55,6 +55,9 @@ test('navigation laboratory: collision detour, nearby target, interaction comple
  const p=await point(page,540,1100);await page.mouse.move(p.x,p.y);await page.mouse.down();
  await page.evaluate(()=>document.querySelector('#scene').dispatchEvent(new PointerEvent('pointercancel',{pointerId:window.testPointer,bubbles:true})));
  await page.mouse.up();expect((await read(page)).target).toBeNull();
+ await page.mouse.down();await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerdown',{pointerId:999,pointerType:'touch',bubbles:true})));
+ await page.mouse.up();await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointercancel',{pointerId:999,pointerType:'touch',bubbles:true})));
+ expect((await read(page)).target).toBeNull();
 });
 test('navigation laboratory: deterministic 30s benchmark, persistence and export',async({page},info)=>{
  test.setTimeout(90000);await ready(page);
