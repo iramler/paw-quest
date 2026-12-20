@@ -9,3 +9,5 @@ Run npm ci and npm run dev, open /v2/. This separate shell opts into Chapter 1 v
 Audit found a 768×432 logical canvas, 16×9 tile framing, portrait CSS hiding the stage, landscape touch rails, normalized battle formations with overlaid DOM commands, and scroll containers inside panel modes. V2 observes the actual canvas rectangle and caps backing resolution. Next change framing and CSS together. Preserve the game loop's dialogue, cutscene, queued-step and encounter gates. Reuse findRoute, walkVillage and recordTravel. Reference PR #129 NAVIGATION.md and planning/graphical-overhaul-architecture, including the Willowbrook plan. No environmental changes.
 
 357 Node tests passed. Local Playwright lacks its browser executable. Verify new game, dialogue, save isolation and reload via draft PR browser matrix before extending the layout.
+
+Draft PR #130. The first browser check reached the save operation, then the existing saveSlot helper tried to parse our deliberately unmodified Christmas sentinel. Changed the sentinel to a JSON string. Staging must include design/approved-assets/monsters/chapter1/manifest.json (static import) as in tools/build-pages.mjs.
