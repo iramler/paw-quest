@@ -49,26 +49,57 @@ test('V2 pointer accepts off-tile cottage and woodland entrances',async({page,di
   await expect(world(page)).not.toHaveAttribute('data-navigation',/.+/);
 });
 
-test('V2 dialogue advance stays anchored through narration and portrait; panel advances once',async({page,diagnostics})=>{
+test('V2 dialogue advances across the viewport, preserves anchor and isolates choices',async({page,diagnostics})=>{
+  await page.addInitScript(()=>{
+    const pad={index:0,connected:true,mapping:'standard',axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))};
+    window.testPad=pad;
+    Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});
+  });
   await title(page,diagnostics,'/v2/');
   await button(page,'New Game').click();
   await expect(next(page)).toBeEnabled();
   await expect(next(page)).toBeVisible();
   await expect(line(page)).toContainText('wakes');
   const anchor=await next(page).boundingBox();
-  await line(page).click();
+  const field=await world(page).boundingBox();
+  const x=field.x+field.width/2,y=field.y+field.height*.2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+30,y);
+  await page.mouse.move(x,y);
+  await page.mouse.up();
+  await expect(line(page)).toContainText('wakes');
+  await page.mouse.click(x,y);
   await expect(line(page)).toContainText('what adventures');
   await expect(page.locator('#portrait')).toBeVisible();
   let box=await next(page).boundingBox();
   expect(Math.abs(box.x-anchor.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(box.y-anchor.y)).toBeLessThanOrEqual(1);
-  await next(page).click();
+  await line(page).click();
   await expect(line(page)).toContainText('glances');
   box=await next(page).boundingBox();
   expect(Math.abs(box.x-anchor.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(box.y-anchor.y)).toBeLessThanOrEqual(1);
-  await drainDialogue(page);
+  await next(page).click();
+  await expect(line(page)).toContainText('how challenging');
+  await expect(next(page)).toBeVisible();
+  await page.keyboard.press('z');
+  await expect(line(page)).toContainText('sparkles');
+  await expect(next(page)).toBeVisible();
+  await page.evaluate(()=>{window.testPad.buttons[0].pressed=true;});
+  await expect(page.locator('#menu')).toBeVisible();
+  await page.evaluate(()=>{window.testPad.buttons[0].pressed=false;});
   await expect(world(page)).not.toHaveAttribute('data-navigation',/.+/);
+  await page.waitForFunction(()=>document.querySelector('#world').fieldMap==='home');
+  await page.mouse.click(...await point(page,3,1));
+  const choices=page.locator('#dialogue-choices');
+  await expect(choices).toBeVisible();
+  const choiceLine=await line(page).innerText();
+  await page.mouse.click(x,y);
+  await expect(choices).toBeVisible();
+  await expect(line(page)).toHaveText(choiceLine);
+  await choices.getByRole('button',{name:/Normal/}).click();
+  await expect(choices).toBeHidden();
 });
 
 test('V2 mouse hold walks, redirects, releases and double-press hold runs',async({page,diagnostics})=>{

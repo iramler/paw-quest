@@ -1871,29 +1871,17 @@ try {
   if(v2)byId('prompt').onclick=()=>{
     if(!byId('prompt').hidden&&scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&findTarget(state,activeMaps))act();
   };
-  byId('next').onclick=()=>act();
   if(v2){
-    // A field gesture or a choice/button click must never advance an
-    // ordinary dialogue through bubbling. Require a fresh press on this
-    // very page, and ignore selection, scrolling and canceled gestures.
-    let panelPress;
-    const control=event=>event.target.closest('button,a,input,select,textarea,[role=button],#dialogue-choices');
-    dialogue.addEventListener('pointerdown',event=>{
-      panelPress=null;
-      if(!event.isPrimary||event.button!==0||control(event)||dialogue.hidden||
-        byId('next').hidden||byId('next').disabled)return;
-      panelPress={page:state.dialogue,x:event.clientX,y:event.clientY,id:event.pointerId};
-    });
-    dialogue.addEventListener('pointercancel',()=>{panelPress=null;});
-    dialogue.addEventListener('click',event=>{
-      const press=panelPress;panelPress=null;
-      if(!press||press.page!==state.dialogue||dialogue.hidden||control(event)||
-        byId('next').hidden||byId('next').disabled||
-        Math.hypot(event.clientX-press.x,event.clientY-press.y)>10||
-        window.getSelection()?.toString())return;
-      act();
-    });
-  }
+    const {bindDialogueInput}=await import('../../v2/dialogue-input.js');
+    const next=byId('next');
+    bindDialogueInput(byId('screen'),next,()=>(
+      scene==='play'&&state?.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&
+      !cinematic&&!dialogue.hidden&&!next.hidden&&!next.disabled&&
+      !gameSuspended&&!document.hidden&&!restoringBattle&&
+      lastDialogue===state.dialogue&&performance.now()-dialogueSince>=dialogueHold
+      ?state.dialogue:null
+    ),()=>act());
+  }else byId('next').onclick=()=>act();
   byId('dialogue-dismiss').onclick=cancel;
   byId('movement').onclick=toggleMovement;
   if(v2){

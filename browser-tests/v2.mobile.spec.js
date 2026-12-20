@@ -99,7 +99,7 @@ test('V2 touch approaches Dad once, then runs through the home door',async({page
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('paw-quest.v2.save.auto')).game.mapId)).toBe('village');
 });
 
-test('V2 portrait dialogue panel tapping advances without moving the button',async({page,diagnostics})=>{
+test('V2 touch dialogue advances from the field and panel without moving the button',async({page,diagnostics})=>{
   await page.setViewportSize(portrait);
   await title(page,diagnostics,'/v2/');
   await button(page,'New Game').tap();
@@ -107,12 +107,27 @@ test('V2 portrait dialogue panel tapping advances without moving the button',asy
   await expect(line).toContainText('wakes');
   await expect(next).toBeVisible();
   const initial=await next.boundingBox();
-  await line.tap();
+  const tapField=async()=>{
+    const field=await page.locator('#world').boundingBox();
+    await page.touchscreen.tap(field.x+field.width/2,field.y+field.height*.2);
+  };
+  await tapField();
   await expect(line).toContainText('what adventures');
   await expect(page.locator('#portrait')).toBeVisible();
   const changed=await next.boundingBox();
   expect(Math.abs(changed.x-initial.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(changed.y-initial.y)).toBeLessThanOrEqual(1);
-  await next.tap();
+  await line.tap();
   await expect(line).toContainText('glances');
+  await rotate(page,landscape);
+  await expect(next).toBeVisible();
+  await next.tap();
+  await expect(line).toContainText('how challenging');
+  await expect(next).toBeVisible();
+  await tapField();
+  await expect(line).toContainText('sparkles');
+  await expect(next).toBeVisible();
+  await tapField();
+  await expect(page.locator('#menu')).toBeVisible();
+  await expect(page.locator('#world')).not.toHaveAttribute('data-navigation',/.+/);
 });
