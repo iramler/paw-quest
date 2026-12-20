@@ -249,6 +249,10 @@ def mobile(browser):
           const r=c.getBoundingClientRect(),v=c.fieldView;
           return [r.left+(47.5-v.x)/v.width*r.width,r.top+(13.5-v.y)/v.height*r.height];
         }""")
+        geometry=page.locator("#world").evaluate("""c=>({left:c.getBoundingClientRect().left,
+          right:c.getBoundingClientRect().right,width:innerWidth,screen:document.documentElement.clientWidth,
+          scrollWidth:document.documentElement.scrollWidth})""")
+        assert geometry["left"]>=-1 and geometry["right"]<=geometry["width"]+1, geometry
         hit=page.evaluate("([x,y])=>document.elementFromPoint(x,y)?.id", [x,y])
         assert hit=="world", (hit,x,y)
         page.touchscreen.tap(x,y)

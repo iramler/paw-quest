@@ -3,15 +3,17 @@ html,body {overflow:hidden;overscroll-behavior:none}
 body main[data-v2] {
   --side:4px;
   display:grid; grid-template-rows:44px minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);
   width:100%;height:100dvh;max-width:1550px;
   padding:var(--gutter-top) var(--gutter-right) var(--gutter-bottom) var(--gutter-left);
 }
-main[data-v2]>header {margin:0;gap:8px}
+main[data-v2]>header {margin:0;gap:8px;min-width:0}
+main[data-v2]>header #location {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main[data-v2] #location,main[data-v2] #notice:not(:empty),main[data-v2] #menu:not([hidden]) {display:block}
 main[data-v2] .keys {display:none}
 main[data-v2] .game-stage {
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
-  min-height:0;position:relative
+  min-height:0;min-width:0;position:relative
 }
 body main[data-v2] .game-stage #screen {
   width:100%;height:100%;max-width:none;min-height:0;min-width:0;aspect-ratio:auto
