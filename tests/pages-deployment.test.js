@@ -15,7 +15,7 @@ const chapter = `<head><title>Paw Quest · Chapter 1 Development</title>
 const about = '<head><title>Behind the Game</title></head><a href="./development-journal.html">Journal</a>';
 const site = 'https://iramler.github.io/paw-quest/';
 
-function snapshots(t, distinct) {
+function snapshots(t, distinct, promoted=false) {
   const root = mkdtempSync(join(tmpdir(), 'paw-pages-'));
   t.after(() => rmSync(root, {recursive: true, force: true}));
   const create = (name, runtime) => {
@@ -23,6 +23,8 @@ function snapshots(t, distinct) {
     for (const [file, text] of Object.entries({
       'index.html': 'Project introduction',
       'chapter1/index.html': chapter,
+      'v2/index.html': chapter.replace('data-chapter-one-redesign','data-v2 data-chapter-one-redesign').replace('Chapter 1 Development','V2 Development').replace('</head>','<link rel="stylesheet" href="./layout.css"></head>'),
+      'v2/layout.css':'/* responsive */',
       'behind-the-game.html': about,
       'development-journal.html': 'Journal content',
       'willowbrook/index.html': '<script type="module" src="../src/ui/willowbrook.js"></script>',
@@ -45,7 +47,7 @@ function snapshots(t, distinct) {
   const preview = create('preview', distinct ? 'development' : 'stable');
   const willowbrook = create('original', distinct ? 'original' : 'stable');
   const output = join(root, 'output');
-  buildPages(output, production, preview, willowbrook);
+  buildPages(output, production, preview, willowbrook, promoted?willowbrook:undefined, promoted?"v2":"classic");
   return {read: file => readFileSync(join(output, file), 'utf8'), output};
 }
 
@@ -110,4 +112,19 @@ test('legacy and preview URLs keep query and fragment data and land in the corre
     assert.equal(key(slot, runInline(preview, site + 'preview/'), woodlandEdition), 'paw-quest.chapter1.dev.save.' + slot);
     assert.equal(key(slot, site + 'willowbrook/', undefined), 'paw-quest.save.' + slot);
   }
+});
+
+
+test('promoted V2 root includes public marker and modules; Classic retains frozen runtime and routes',t=>{
+  const {read}=snapshots(t,true,true);
+  assert.match(read('index.html'),/data-v2 data-public-release data-chapter-one-redesign/);
+  assert.match(read('index.html'),/href="\.\/v2\/layout.css"/);
+  assert.match(read('index.html'),/<title>Paw Quest<\/title>/);
+  assert.equal(read('v2/layout.css'),'/* responsive */');
+  assert.doesNotMatch(read('classic/index.html'),/data-v2|data-public-release/);
+  assert.match(read('classic/index.html'),/src="\.\/src\/ui\/willowbrook.js"/);
+  assert.equal(read('classic/src/ui/willowbrook.js'),'original');
+  assert.equal(read('preview/src/ui/willowbrook.js'),'development');
+  assert.match(read('willowbrook/index.html'),/src="\.\.\/classic\/src\/ui\/willowbrook.js"/);
+  assert.equal(runInline(read('classic/index.html'),site+'classic/?dev=1#title'),site+'preview/?dev=1#title');
 });

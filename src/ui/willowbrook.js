@@ -102,7 +102,9 @@ const comparisonPage=document.querySelector('[data-visual-comparison]');
 const devMode=!comparisonPage&&new URLSearchParams(location.search).get('dev')==='1';
 let previewTerrain='lower', pendingApproach;
 const approachImages={};
-const prefix=v2?.namespace(devMode);
+const publicV2=!!v2&&game.hasAttribute('data-public-release')&&!devMode;
+const publicSaves=publicV2?await import('../../v2/public-saves.js'):null;
+const prefix=publicSaves?.publicPrefix??v2?.namespace(devMode);
 const settingsKey=v2?prefix+'settings':devMode?(edition?'paw-quest.chapter1.dev.settings':'paw-quest.dev.settings'):
   comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
@@ -372,7 +374,7 @@ function title({focusEnding=false}={}) {
   const h=document.createElement('h1');
   h.textContent='Paw Quest';
   panel.append(h);
-  line(v2?'Chapter 1 · V2 Development':comparison?'Willowbrook visual sandbox':edition?'Chapter 1':'Chapter 1 · Willowbrook');
+  line(publicV2?'Chapter 1':v2?'Chapter 1 · V2 Development':comparison?'Willowbrook visual sandbox':edition?'Chapter 1':'Chapter 1 · Willowbrook');
   if(v2)line('Tap to walk · Double-tap to run · Select a friend to talk');
   const actions=row();
   if (stored('auto')) button('Continue',latestAutosave,actions);
@@ -1773,6 +1775,12 @@ try {
   }
   data=dataForEdition(Object.fromEntries(
     ['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records])),edition);
+  if(publicSaves)try{
+    publicSaves.migrateClassicSaves(localStorage,raw=>parseSave(raw,data,saveOptions));
+    await publicSaves.migrateClassicBattle(localStorage,
+      createBattleContinuationStore(()=>window.indexedDB,'paw-quest.chapter1.save.battle-continuation'),
+      battleStore,raw=>decodeBattleContinuation(raw,data,saveOptions));
+  }catch{/* Storage denial must not block startup. */}
   try {
     const saved={...(v2?{}:readSettings(localStorage)),...readSettings(localStorage,settingsKey)};
     settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};

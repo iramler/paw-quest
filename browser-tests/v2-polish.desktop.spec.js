@@ -29,12 +29,13 @@ async function seedVillage(page,x,y,targetX,targetY){
     return c.fieldMap==='village'&&v&&targetX+.5>=v.x&&targetX+.5<v.x+v.width&&
       targetY+.5>=v.y&&targetY+.5<v.y+v.height;
   },{targetX,targetY});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 }
 
 test('V2 pointer accepts off-tile cottage and woodland entrances',async({page,diagnostics})=>{
   await title(page,diagnostics,'/v2/');
   await seedVillage(page,37,9,36,6);
-  await page.mouse.move(...await point(page,36,6));
+  await page.mouse.move(...await point(page,36,6),{steps:3});
   await expect(world(page)).toHaveCSS('cursor','pointer');
   await expect(world(page)).not.toHaveAttribute('data-navigation',/.+/);
   await page.mouse.move(...await point(page,37,8));
@@ -42,7 +43,7 @@ test('V2 pointer accepts off-tile cottage and woodland entrances',async({page,di
   await page.mouse.click(...await point(page,36,6));
   await expect(page.locator('#location')).toHaveText('Whiskerpaw’s cottage');
   await seedVillage(page,44,14,47,14);
-  await page.mouse.move(...await point(page,47,14));
+  await page.mouse.move(...await point(page,47,14),{steps:3});
   await expect(world(page)).toHaveCSS('cursor','pointer');
   await page.mouse.click(...await point(page,47,14));
   await expect(world(page)).toHaveJSProperty('fieldMap','woodland_entrance');

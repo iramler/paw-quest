@@ -34,8 +34,25 @@ jobs:
             legacy="$RUNNER_TEMP/paw-willowbrook"
             git worktree add --detach "$legacy" "$willowbrook"
           fi
+          classic=$(node -p 'require("./.github/pages-releases.json").classic || ""')
+          interface=$(node -p 'require("./.github/pages-releases.json").productionInterface || "classic"')
           mkdir "$RUNNER_TEMP/paw-site"
-          node tools/build-pages.mjs "$RUNNER_TEMP/paw-site/paw-quest" "$RUNNER_TEMP/paw-production" "$PWD" "$legacy"
+          args=("$RUNNER_TEMP/paw-site/paw-quest" "$RUNNER_TEMP/paw-production" "$PWD" "$legacy")
+          if [[ -n "$classic" ]]; then
+            [[ "$classic" =~ ^[0-9a-f]{40}$ && "$interface" =~ ^(classic|v2)$ ]]
+            archive="$legacy"
+            if [[ "$classic" == "$production" ]]; then
+              archive="$RUNNER_TEMP/paw-production"
+            elif [[ "$classic" != "$willowbrook" ]]; then
+              git fetch --no-tags --depth=1 origin "$classic"
+              archive="$RUNNER_TEMP/paw-classic"
+              git worktree add --detach "$archive" "$classic"
+            fi
+            args+=("$archive" "$interface")
+          else
+            [[ "$interface" == classic ]]
+          fi
+          node tools/build-pages.mjs "${args[@]}"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/paw-site/paw-quest

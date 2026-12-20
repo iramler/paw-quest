@@ -58,8 +58,8 @@ const legacyEntry = `<!doctype html>
 </html>
 `;
 
-export function buildPages(output, production, preview, willowbrook) {
-  for (const source of [production, preview, willowbrook]) {
+export function buildPages(output, production, preview, willowbrook, classic, productionInterface = "classic") {
+  for (const source of [production, preview, willowbrook, classic].filter(Boolean)) {
     const fromSource = relative(source, output);
     if (!fromSource || (!fromSource.startsWith('../') && fromSource !== '..')) {
       throw new Error('The Pages output must be outside the source trees.');
@@ -76,14 +76,36 @@ export function buildPages(output, production, preview, willowbrook) {
   const copyRuntime = (source, destination = '') =>
     [...runtime, monsterManifest].forEach(path => copy(source, path, join(destination, path)));
 
+  if (!['classic','v2'].includes(productionInterface)) throw Error('Unknown production interface');
+  if (productionInterface === 'v2' && !classic) throw Error('V2 release requires an archived Classic runtime');
   copyRuntime(production);
+  if (productionInterface === 'v2') copy(production, 'v2');
+  if (classic) {
+    copyRuntime(classic, 'classic');
+    write('classic/index.html', runtimeLinks(read(classic, 'chapter1/index.html'), './')
+      .replace('<title>Paw Quest · Chapter 1 Development</title>', '<title>Paw Quest · Classic</title>')
+      .replace('</head>', `  <script>
+    if (new URLSearchParams(location.search).get('dev') === '1') {
+      location.replace('../preview/' + location.search + location.hash);
+    }
+  </script>
+</head>`));
+  }
   const sharedPreview = sameRuntime(production, preview);
   if (!sharedPreview) copyRuntime(preview, 'preview');
   const sharedWillowbrook = sameRuntime(production, willowbrook);
   const previewHasLegacy = !sharedPreview && !sharedWillowbrook && sameRuntime(preview, willowbrook);
-  if (!sharedWillowbrook && !previewHasLegacy) copyRuntime(willowbrook, 'legacy-runtime');
+  const classicHasLegacy = classic && sameRuntime(classic, willowbrook);
+  if (!sharedWillowbrook && !previewHasLegacy && !classicHasLegacy) copyRuntime(willowbrook, 'legacy-runtime');
 
-  const official = runtimeLinks(read(production, 'chapter1/index.html'), './')
+  const sourceEntry = productionInterface === 'v2'
+    ? read(production, 'v2/index.html')
+      .replace('<title>Paw Quest · V2 Development</title>', '<title>Paw Quest</title>')
+      .replace('<main data-v2 ', '<main data-v2 data-public-release ')
+      .replace('<strong>V2 · DEV</strong>', '<strong>Paw Quest</strong>')
+      .replace('href="./layout.css"', 'href="./v2/layout.css"')
+    : read(production, 'chapter1/index.html');
+  const official = runtimeLinks(sourceEntry, './')
     .replace('<title>Paw Quest · Chapter 1 Development</title>', '<title>Paw Quest</title>')
     .replace('</head>', `  <link rel="canonical" href="${canonicalUrl}">
   <script>
@@ -98,7 +120,7 @@ export function buildPages(output, production, preview, willowbrook) {
   write('preview/index.html', runtimeLinks(read(preview, 'chapter1/index.html'), sharedPreview ? '../' : './')
     .replace('</head>', `  ${previewMode}\n</head>`));
 
-  const legacyRuntime = sharedWillowbrook ? '' : previewHasLegacy ? 'preview/' : 'legacy-runtime/';
+  const legacyRuntime = sharedWillowbrook ? '' : classicHasLegacy ? 'classic/' : previewHasLegacy ? 'preview/' : 'legacy-runtime/';
   for (const route of sideRoutes) {
     copy(willowbrook, route);
     if (!legacyRuntime) continue;
@@ -118,8 +140,9 @@ export function buildPages(output, production, preview, willowbrook) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
-  if (args.length !== 4) {
-    throw new Error('Usage: node tools/build-pages.mjs <new-output-dir> <production-dir> <preview-dir> <willowbrook-dir>');
+  if (args.length !== 4 && args.length !== 6) {
+    throw new Error('Usage: node tools/build-pages.mjs <new-output-dir> <production-dir> <preview-dir> <willowbrook-dir> [<classic-dir> <classic|v2>]');
   }
-  buildPages(...args.map(path => resolve(path)));
+  const [output,production,preview,willowbrook,classic] = args.slice(0,5).map(path=>resolve(path));
+  buildPages(output,production,preview,willowbrook,classic,args[5]);
 }

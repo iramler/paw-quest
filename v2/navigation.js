@@ -131,7 +131,9 @@ export function bindNavigation(canvas,maps,read,interact,inform){
   const far=e=>Math.hypot(e.clientX-pointer.originX,e.clientY-pointer.originY)>DRAG_PX;
   const second=(e,now)=>last&&last.type===e.pointerType&&now-last.time<=DOUBLE_MS&&
     Math.hypot(e.clientX-last.x,e.clientY-last.y)<=DOUBLE_PX;
+  let lastTouchAt=-Infinity;
   addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch')lastTouchAt=performance.now();
     clearHover();
     if(e.target===canvas&&e.pointerType==='mouse'&&e.button!==0)e.preventDefault();
     active.add(e.pointerId);
@@ -150,6 +152,14 @@ export function bindNavigation(canvas,maps,read,interact,inform){
     if(!pointer.continuous&&far(e)){interruptPointer();return;}
     pointer.x=e.clientX;pointer.y=e.clientY;
     if(pointer.continuous&&document.elementFromPoint(pointer.x,pointer.y)!==canvas)cancel();
+  },true);
+  // Some browser/automation mouse entry events arrive as pointerover or
+  // mousemove before pointermove. Both remain passive and use the same
+  // hit-test. Ignore compatibility mouse events following touch.
+  addEventListener('pointerover',e=>{if(!pointer)trackHover(e);},true);
+  addEventListener('mousemove',e=>{
+    if(!pointer&&performance.now()-lastTouchAt>700&&!e.sourceCapabilities?.firesTouchEvents)
+      trackHover({pointerType:'mouse',buttons:e.buttons,target:e.target,clientX:e.clientX,clientY:e.clientY});
   },true);
   addEventListener('pointerout',e=>{if(e.target===canvas)clearHover();},true);
   addEventListener('pointercancel',e=>{active.delete(e.pointerId);interruptPointer();},true);

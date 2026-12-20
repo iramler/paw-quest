@@ -13,11 +13,12 @@ const saveGame=async(page,slot=1)=>{
   await expect(page.locator('#panel')).toBeHidden();
   return record.game;
 };
-async function home(page,diagnostics){
+async function home(page,diagnostics,touch=false){
   await title(page,diagnostics,'/v2/');
-  await button(page,'New Game').click();
-  await drainDialogue(page);
+  if(touch)await button(page,'New Game').tap();else await button(page,'New Game').click();
+  await drainDialogue(page,touch);
   await page.waitForFunction(()=>document.querySelector('#world').fieldMap==='home');
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 }
 
 test.describe('High-density mouse',()=>{
@@ -72,10 +73,10 @@ test.describe('High-density mouse',()=>{
 
 test('Mouse-only dialogue, contextual interaction and Chapter 1 doorway',async({page,diagnostics})=>{
   await home(page,diagnostics);
-  await page.mouse.move(...await point(page,4,4));
+  await page.mouse.move(...await point(page,4,4),{steps:3});
   await expect(world(page)).toHaveCSS('cursor','pointer');
   await stopped(page);
-  await page.mouse.move(...await point(page,2,2));
+  await page.mouse.move(...await point(page,2,2),{steps:3});
   await expect(world(page)).toHaveCSS('cursor','pointer');
   await page.mouse.move(...await point(page,7,7));
   await expect(world(page)).toHaveCSS('cursor','default');
@@ -150,7 +151,7 @@ test.describe('Hybrid pointer input',()=>{
         },true);
       }
     });
-    await home(page,diagnostics);
+    await home(page,diagnostics,true);
     await page.evaluate(()=>window.pointerEvidence=[]);
     await page.touchscreen.tap(...await point(page,12,4));
     await expect(world(page)).toHaveAttribute('data-navigation','walk');
@@ -183,7 +184,7 @@ test.describe('Hybrid pointer input',()=>{
 
   test('Firefox touch emulation navigates and interacts independently',async({page,diagnostics,browserName})=>{
     test.skip(browserName!=='firefox','The mobile projects already test touch in Chromium and WebKit.');
-    await home(page,diagnostics);
+    await home(page,diagnostics,true);
     await page.touchscreen.tap(...await point(page,12,4));
     await expect(world(page)).toHaveAttribute('data-navigation','walk');
     await page.touchscreen.tap(...await point(page,4,4));
