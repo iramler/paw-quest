@@ -21,9 +21,9 @@ import {springAppearance} from '../engine/woodland.js';
 
 const tile = 24;
 const view = {width:16,height:9};
-export function explorationView(map,mapId,x,y) {
+export function explorationView(map,mapId,x,y,frame=view) {
   const zoom=mapId==='village' ? .72 : map.zone?.length ? .84 : 1;
-  const width=view.width/zoom,height=view.height/zoom;
+  const width=frame.width/zoom,height=frame.height/zoom;
   return {...camera(map,x,y,width,height),width,height,zoom};
 }
 const props = 'lyra-house elder-house rose-house blue-house oak amber-tree shrub flowers fountain bank-rocks sign grass path water reeds bed hearth counter table books desk portrait mirror garden-flower rug sofa crates plant floor wall threshold blue-rug';
@@ -48,7 +48,7 @@ const trailProps='fallen-log chest chest-open crag spring spring-used spring-dry
 export const spriteUrl = name => trailProps.includes(name)
   ? new URL('../../assets/trail/' + name + '.webp',import.meta.url).href : new URL('../../assets/willowbrook-pixel/' + name + '.webp',import.meta.url).href;
 
-export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybook=false,modeD=false,outdoors=false,load=decodeImage}={}) {
+export async function createPainter(canvas,{viewport,asset=spriteUrl,smooth=false,storybook=false,modeD=false,outdoors=false,load=decodeImage}={}) {
   const ctx = canvas.getContext('2d');
   const oldNames=[...(props+' '+actors).split(' '),...trailProps];
   const modeDTerrain=['grass','path','water','floor','wall','rock-floor'];
@@ -499,14 +499,15 @@ export async function createPainter(canvas,{asset=spriteUrl,smooth=false,storybo
   }
   return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false,diagnostics=false,overview=false,sceneTime=0) {
     const c=overview?{x:0,y:0,width:map.tiles[0].length,height:map.tiles.length,zoom:view.width/map.tiles[0].length}:
-      explorationView(map,state.mapId,x,y);
+      explorationView(map,state.mapId,x,y,viewport?.framing(canvas));
+    if(viewport)canvas.fieldView=c;
     const {zoom,width:w,height:h}=c;
     ctx.setTransform(1,0,0,1,0,0);
     ctx.imageSmoothingEnabled=smooth;
     if (smooth) ctx.imageSmoothingQuality='high';
     ctx.fillStyle='#25241d';
     ctx.fillRect(0,0,canvas.width,canvas.height);
-    const scale=2*zoom*canvas.width/logicalWidth;
+    const scale=viewport?canvas.width/(w*tile):2*zoom*canvas.width/logicalWidth;
     ctx.scale(scale,scale);
     ctx.translate(smooth?-c.x*tile:Math.round(-c.x*tile*zoom)/zoom,
       smooth?-c.y*tile:Math.round(-c.y*tile*zoom)/zoom);

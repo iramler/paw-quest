@@ -75,7 +75,7 @@ const edition=game.hasAttribute('data-chapter-one-redesign')?woodlandEdition:und
 const showPortrait=createDialoguePortrait(byId('portrait'),{decodeBudget:edition?800:0});
 const maps=mapsForEdition(edition);
 const saveOptions={edition};
-const touchMedia=matchMedia('(any-pointer:coarse) and (orientation:landscape)');
+const touchMedia=matchMedia(v2?'(any-pointer:coarse)':'(any-pointer:coarse) and (orientation:landscape)');
 let virtualPad, touchHidden=false;
 const controls={
   ArrowUp:'up', w:'up', ArrowDown:'down', s:'down',
@@ -1746,7 +1746,7 @@ try {
     if(v2)v2.observeViewport(canvas);else observeCanvasResolution(canvas);
   }
   const [art,...records]=await Promise.all([
-    createPainter(canvas,{modeD,smooth:modeD,outdoors:edition===woodlandEdition}),
+    createPainter(canvas,{viewport:v2,modeD,smooth:modeD,outdoors:edition===woodlandEdition}),
     ...['characters','balance','skills','enemies','encounters','combos'].map(name=>fetch(new URL('../data/'+name+'.json',import.meta.url))
       .then(response=>{if(!response.ok)throw new Error('Couldn’t load '+name);return response.json();})),
   ]);

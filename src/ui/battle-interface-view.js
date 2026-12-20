@@ -310,7 +310,7 @@ export function battleLayout(renderer, state, get, {textScale=1}={}) {
   return renderer.layout(state,{width,height,textScale,
     sideInset:Math.max(toolbar.offsetLeft,field.clientWidth-toolbar.offsetLeft-toolbar.offsetWidth),
     header:toolbar.offsetTop+toolbar.offsetHeight,
-    menuWidth:Math.max(minimum,Math.min(width*(textScale>1?.34:.29),textScale>1?355:340)),
+    menuWidth:getComputedStyle(field).getPropertyValue('--stack-commands').trim()==='1'?0:Math.max(minimum,Math.min(width*(textScale>1?.34:.29),textScale>1?355:340)),
   });
 }
 

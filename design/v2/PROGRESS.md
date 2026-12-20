@@ -11,3 +11,7 @@ Audit found a 768×432 logical canvas, 16×9 tile framing, portrait CSS hiding t
 357 Node tests passed. Local Playwright lacks its browser executable. Verify new game, dialogue, save isolation and reload via draft PR browser matrix before extending the layout.
 
 Draft PR #130. The first browser check reached the save operation, then the existing saveSlot helper tried to parse our deliberately unmodified Christmas sentinel. Changed the sentinel to a JSON string. Staging must include design/approved-assets/monsters/chapter1/manifest.json (static import) as in tools/build-pages.mjs.
+
+## Responsive gameplay
+
+Verified opening, dialogue and autosave reload in staging. Foundation checks passed in Chromium and Firefox. Shell now fills safe available space. Portrait reserves lower control space only in exploration. Panels and dialogue reclaim controls space, and battle uses a separate command area below party information. The painter exposes the same interpolated view for input. Resize observers only change layout and backing pixels. Mobile browser tests capture dialogue, both home views, party and combat into browser workflow artifacts. Review dense enemy formations, large text and finale on hardware.

@@ -24,3 +24,18 @@ export function observeViewport(canvas) {
   coarse.addEventListener('change',refresh);
   refresh();
 }
+
+// Preserve the original field of view at 16:9. At narrower ratios, gain
+// vertical tiles while keeping characters legible on a phone.
+export function framing(canvas) {
+  const aspect=canvas.width/canvas.height;
+  const width=Math.max(9,Math.min(22,12*Math.sqrt(aspect)));
+  return {width,height:width/aspect};
+}
+
+export function tileAt(rect,view,clientX,clientY) {
+  if(!view||!rect.width||!rect.height)return;
+  const u=(clientX-rect.left)/rect.width,v=(clientY-rect.top)/rect.height;
+  if(u<0||v<0||u>=1||v>=1)return;
+  return {x:Math.floor(view.x+u*view.width),y:Math.floor(view.y+v*view.height)};
+}

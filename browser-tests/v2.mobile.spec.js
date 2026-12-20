@@ -1,0 +1,64 @@
+import {readFile} from 'node:fs/promises';
+import {test,expect,title,button,drainDialogue,canvasDrawn} from './helpers.js';
+
+const portrait={width:390,height:844},landscape={width:844,height:390};
+async function capture(page,info,name) {
+  await page.screenshot({path:info.outputPath(name+'.jpg'),type:'jpeg',quality:85,scale:'css'});
+}
+async function rotate(page,viewport) {
+  await page.setViewportSize(viewport);
+  await expect.poll(()=>page.locator('#world').evaluate(c=>Math.abs(c.width/c.height-c.clientWidth/c.clientHeight))).toBeLessThan(.015);
+}
+
+test('V2 dialogue, exploration and party survive multiple rotations',async({page,diagnostics},info)=>{
+  await page.setViewportSize(portrait);
+  await title(page,diagnostics,'/v2/');
+  await button(page,'New Game').tap();
+  await expect(page.locator('#dialogue')).toBeVisible();
+  const text=await page.locator('#line').innerText();
+  await capture(page,info,'dialogue');
+  await rotate(page,landscape);
+  await expect(page.locator('#line')).toHaveText(text);
+  await rotate(page,portrait);
+  await drainDialogue(page,true);
+  for(const size of [portrait,landscape]){
+    await rotate(page,size);
+    await canvasDrawn(page);
+    await expect(page.locator('[data-dir=up]')).toBeInViewport();
+    await capture(page,info,'home-'+size.width);
+  }
+  await page.locator('[data-action=menu]').tap();
+  await button(page,'Party').tap();
+  await rotate(page,portrait);
+  await expect(page.locator('#panel')).toContainText('Lyra');
+  await capture(page,info,'party');
+  await rotate(page,landscape);
+  await expect(page.locator('#panel')).toContainText('Lyra');
+});
+
+test('V2 seeded encounter keeps party, commands and target across rotation',async({page,diagnostics},info)=>{
+  await page.setViewportSize(portrait);
+  await title(page,diagnostics,'/v2/');
+  const fixture=JSON.parse(await readFile(new URL('../tests/fixtures/before-pr114-northern-crossroads.json',import.meta.url),'utf8'));
+  Object.assign(fixture.game,{x:14,y:9,facing:'right'});
+  Object.assign(fixture.game.encounter,{steps:0,threshold:1,seed:42000});
+  await page.evaluate(f=>{
+    localStorage.setItem('paw-quest.v2.save.auto',JSON.stringify(f));
+    localStorage.setItem('paw-quest.v2.settings',JSON.stringify({encounterIntroduction:'classic'}));
+  },fixture);
+  await page.reload();
+  await button(page,'Continue').tap();
+  await page.locator('[data-dir=right]').tap();
+  const battle=page.locator('.production-battle');
+  const attack=battle.getByRole('button',{name:'Attack',exact:true});
+  await expect(attack).toBeInViewport({timeout:30000});
+  await expect(battle.locator('#party')).toBeInViewport();
+  await capture(page,info,'battle-portrait');
+  await attack.tap();
+  await expect(battle).toHaveAttribute('data-phase','target');
+  await rotate(page,landscape);
+  await expect(battle).toHaveAttribute('data-phase','target');
+  await capture(page,info,'battle-landscape');
+  await rotate(page,portrait);
+  await battle.locator('#fighters [data-target="enemy_0"]').first().tap();
+});

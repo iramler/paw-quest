@@ -1,1 +1,69 @@
 header strong {color:#f9d788;white-space:nowrap;font-size:14px}
+html,body {overflow:hidden;overscroll-behavior:none}
+body main[data-v2] {
+  --side:4px;
+  --touch-key:clamp(40px,5vw,48px);
+  display:grid; grid-template-rows:44px minmax(0,1fr);
+  width:100%;height:100dvh;max-width:1550px;
+  padding:var(--gutter-top) var(--gutter-right) var(--gutter-bottom) var(--gutter-left);
+}
+main[data-v2]>header {margin:0;gap:8px}
+main[data-v2] #location,main[data-v2] #notice:not(:empty),main[data-v2] #menu:not([hidden]) {display:block}
+main[data-v2] .keys {display:none}
+main[data-v2] .game-stage {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  min-height:0;position:relative
+}
+body main[data-v2] .game-stage #screen {
+  width:100%;height:100%;max-width:none;min-height:0;min-width:0;aspect-ratio:auto
+}
+main[data-v2] #dialogue {overflow:auto;max-height:85%;overscroll-behavior:contain}
+main[data-v2] #panel header {flex-wrap:wrap}
+main[data-v2] #panel button {overflow-wrap:anywhere}
+main[data-v2] #prompt {width:max-content;max-width:92%;text-align:center}
+main[data-v2][data-touch-controls=visible]>header :is(#movement,#menu) {display:none}
+main[data-v2][data-touch-controls=visible] .game-stage:has(:is(#panel,#dialogue,.production-battle,#chapter-title):not([hidden])){
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)
+}
+main[data-v2] .game-stage:has(:is(#panel,#dialogue,.production-battle,#chapter-title):not([hidden])) .touch {display:none}
+@media (orientation:portrait) {
+  main[data-v2][data-touch-controls=visible] .game-stage {
+    grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:6px
+  }
+  main[data-v2] #screen {grid-column:1/-1;grid-row:1}
+  main[data-v2][data-touch-controls=visible] .touch {display:flex}
+  main[data-v2] .touch-left {flex-direction:row}
+  main[data-v2] .touch-left>[data-action] {min-width:45px}
+  main[data-v2] #dialogue {inset:auto 2% 2%;min-height:0;padding:10px;gap:8px}
+  main[data-v2] #panel[data-mode=title] {background:linear-gradient(0deg,#182017fa 12%,#232d20df 58%,#12181222);justify-content:flex-end;padding:7% 7% 10%}
+  main[data-v2] #panel[data-mode=title] h1 {font-size:clamp(2.2rem,10vw,4rem);margin:0}
+  main[data-v2] #panel[data-mode=title] .row {display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  main[data-v2] #panel[data-mode=title] .row button:first-child {grid-column:1/-1;background:#52603a}
+  main[data-v2] #panel button {min-height:44px}
+  main[data-v2] #panel .menu-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menu-overview {grid-template-columns:1fr;grid-template-rows:minmax(0,35fr) minmax(0,65fr)}
+  .overview-list>* {flex:none}
+  .chapter-ending-copy {width:90%}
+  .chapter-ending-actions {width:min(80%,20rem)}
+  main[data-v2] .production-battle {
+    --party-h:clamp(108px,16dvh,145px);
+    --controls-h:clamp(156px,27dvh,260px);
+    grid-template-rows:minmax(0,1fr) var(--party-h);
+    padding-bottom:var(--controls-h);background:var(--panel)
+  }
+  main[data-v2] .production-battle #battlefield {--stack-commands:1}
+  main[data-v2] .production-battle #toolbar {justify-content:center}
+  main[data-v2] .production-battle #toolbar button {min-height:40px;min-width:42px}
+  main[data-v2] .production-battle #narration {top:54px;max-width:96%;max-height:26%;overflow:auto;font-size:1em}
+  main[data-v2] .production-battle #party {padding:5px;overflow:auto;gap:4px}
+  main[data-v2] .production-battle #party .hero-panel {display:block;padding:4px;overflow:auto}
+  main[data-v2] .production-battle #party img {display:none}
+  main[data-v2] .production-battle #commands:not(:empty) {
+    inset:calc(100% + var(--party-h)) 0 auto;
+    transform:none;width:100%;max-width:100%;height:var(--controls-h);max-height:none;
+    padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start
+  }
+  main[data-v2] .production-battle #commands :is(h2,p,.choices) {grid-column:1/-1;margin:0;height:auto}
+  main[data-v2] .production-battle #commands button {min-height:44px;width:100%;margin:0}
+  main[data-v2] .production-battle #commands .choices {max-height:calc(var(--controls-h) - 96px)}
+}
