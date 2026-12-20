@@ -500,7 +500,7 @@ export async function createPainter(canvas,{viewport,asset=spriteUrl,smooth=fals
   return function paint(map,state,x,y,cast,now,enhancement,storyBeat=0,reduced=false,diagnostics=false,overview=false,sceneTime=0) {
     const c=overview?{x:0,y:0,width:map.tiles[0].length,height:map.tiles.length,zoom:view.width/map.tiles[0].length}:
       explorationView(map,state.mapId,x,y,viewport?.framing(canvas));
-    if(viewport)canvas.fieldView=c;
+    if(viewport){canvas.fieldView=c;canvas.fieldMap=state.mapId;}
     const {zoom,width:w,height:h}=c;
     ctx.setTransform(1,0,0,1,0,0);
     ctx.imageSmoothingEnabled=smooth;

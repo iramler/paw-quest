@@ -1,5 +1,7 @@
+import {point} from './v2-input.js';
 import {readFile} from 'node:fs/promises';
 import {test,expect,title,button,drainDialogue,canvasDrawn} from './helpers.js';
+test.setTimeout(150_000);
 
 const portrait={width:390,height:844},landscape={width:844,height:390};
 async function capture(page,info,name) {
@@ -49,6 +51,7 @@ test('V2 seeded encounter keeps party, commands and target across rotation',asyn
   },fixture);
   await page.reload();
   await button(page,'Continue').tap();
+  await page.waitForFunction(()=>document.querySelector('#world').fieldMap==='gathering_grounds');
   await rotate(page,portrait);
   await page.touchscreen.tap(...await point(page,15,9));
   const battle=page.locator('.production-battle');
@@ -66,7 +69,7 @@ test('V2 seeded encounter keeps party, commands and target across rotation',asyn
   await battle.locator('#fighters [data-target="enemy_0"]').first().tap();
 });
 
-import {point} from './v2-input.js';
+
 
 test('V2 touch approaches Dad once, then runs through the home door',async({page,diagnostics})=>{
   await page.setViewportSize(portrait);

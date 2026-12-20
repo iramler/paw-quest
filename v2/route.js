@@ -9,7 +9,7 @@ const neighbors=Object.entries(directions);
 const at=(point,x,y)=>point.x===x&&point.y===y;
 const key=(x,y)=>x+','+y;
 
-function approaches(state,maps,map,tile){
+function adjacent(state,maps,map,tile){
   const choices=[];
   for(const [facing,[dx,dy]] of neighbors){
     const x=tile.x-dx,y=tile.y-dy;
@@ -20,6 +20,16 @@ function approaches(state,maps,map,tile){
     choices.push({x,y,facing,id:target.id});
   }
   return choices;
+}
+
+function approaches(state,maps,map,tile){
+  // A tap inside a multi-tile object may have no walkable neighbor.
+  // Ask the engine about all exposed edges of that same object.
+  const object=map.npcs.find(n=>n.footprint?.some(([x,y])=>at(tile,x,y)))
+    ??map.inspections?.find(n=>n.footprint?.some(([x,y])=>at(tile,x,y)));
+  if(!object)return adjacent(state,maps,map,tile);
+  return object.footprint.flatMap(([x,y])=>adjacent(state,maps,map,{x,y}))
+    .filter(choice=>choice.id===object.id);
 }
 
 // A route is only a sequence of requests. Never assign a position or

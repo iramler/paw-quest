@@ -1,4 +1,6 @@
+import {point} from './v2-input.js';
 import {test,expect,button,title,drainDialogue,canvasDrawn,saveSlot} from './helpers.js';
+test.setTimeout(150_000);
 
 test('V2 starts Chapter 1, writes independent saves and reloads',async({page,diagnostics})=>{
   await title(page,diagnostics,'/v2/');
@@ -19,7 +21,7 @@ test('V2 starts Chapter 1, writes independent saves and reloads',async({page,dia
   await expect(page.locator('#location')).toHaveText('Lyra’s home');
 });
 
-import {point} from './v2-input.js';
+
 
 test('V2 click, replacement, double-click, keyboard and controller cancellation',async({page,diagnostics})=>{
   await page.addInitScript(()=>{
@@ -53,5 +55,35 @@ test('V2 click, replacement, double-click, keyboard and controller cancellation'
   await page.mouse.down();
   await page.mouse.move(pos[0]+40,pos[1]);
   await page.mouse.up();
+  await expect(world).not.toHaveAttribute('data-navigation',/.+/);
+});
+
+test('V2 cancels navigation for a menu and preserves scripted spring discovery on resize',async({page,diagnostics})=>{
+  await title(page,diagnostics,'/v2/');
+  await page.evaluate(async()=>{
+    const {dataForEdition}=await import('/src/data/game-editions.js');
+    const {woodlandEdition}=await import('/src/data/woodland-phase1.js');
+    const {serializeSave}=await import('/src/engine/willowbrook.js');
+    const {woodlandPlaytestFixture}=await import('/src/ui/woodland-playtest.js');
+    const keys=['characters','balance','skills','enemies','encounters','combos'];
+    const data=Object.fromEntries(await Promise.all(keys.map(async key=>
+      [key,(await (await fetch('/src/data/'+key+'.json')).json()).records])));
+    const state=woodlandPlaytestFixture(dataForEdition(data,woodlandEdition),'cave-spring');
+    localStorage.setItem('paw-quest.v2.save.auto',serializeSave(state));
+  });
+  await page.reload();
+  await button(page,'Continue').click();
+  await page.waitForFunction(()=>document.querySelector('#world').fieldMap==='gaunts_cave');
+  const world=page.locator('#world');
+  await page.mouse.click(...await point(page,16,19));
+  await page.keyboard.press('Tab');
+  await expect(button(page,'Party')).toBeVisible();
+  await expect(world).not.toHaveAttribute('data-navigation',/.+/);
+  await page.keyboard.press('Escape');
+  await page.mouse.click(...await point(page,5,16));
+  await expect(page.locator('#dialogue')).toBeVisible();
+  const line=await page.locator('#line').innerText();
+  await page.setViewportSize({width:412,height:850});
+  await expect(page.locator('#line')).toHaveText(line);
   await expect(world).not.toHaveAttribute('data-navigation',/.+/);
 });

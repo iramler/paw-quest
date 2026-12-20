@@ -85,6 +85,9 @@ export function bindNavigation(canvas,maps,read,interact,inform){
   },true);
   addEventListener('resize',resetGesture);
   new ResizeObserver(resetGesture).observe(canvas);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){active.clear();cancel();}
+  });
   addEventListener('blur',()=>{active.clear();cancel();});
   addEventListener('pagehide',()=>{active.clear();cancel();});
   function paint(map){

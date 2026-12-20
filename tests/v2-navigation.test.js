@@ -69,3 +69,8 @@ test('CSS pixels map through a fractional camera independently of backing densit
       {x:Math.floor(2.25+view.width/2),y:Math.floor(3.75+view.height/2)});
   }
 });
+
+test('a tap inside the spring footprint resolves to its exposed edge',()=>{
+  const state=fixture('cave-spring');
+  assert.equal(plan(state,4,15).interaction.id,'cave_spring');
+});

@@ -373,6 +373,7 @@ function title({focusEnding=false}={}) {
   h.textContent='Paw Quest';
   panel.append(h);
   line(v2?'Chapter 1 · V2 Development':comparison?'Willowbrook visual sandbox':edition?'Chapter 1':'Chapter 1 · Willowbrook');
+  if(v2)line('Tap to walk · Double-tap to run · Select a friend to talk');
   const actions=row();
   if (stored('auto')) button('Continue',latestAutosave,actions);
   button('New Game',requestNewGame,actions);
@@ -1837,7 +1838,7 @@ try {
   if(v2){
     const {bindNavigation}=await import('../../v2/navigation.js');
     navigation=bindNavigation(canvas,activeMaps,()=>(
-      scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&!cinematic&&
+      scene==='play'&&canvas.fieldMap===state.mapId&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&!cinematic&&
       !restoringBattle&&!gameSuspended&&!document.hidden&&!held.size&&!queuedStep?state:null
     ),facing=>{
       state={...state,facing};
@@ -1863,7 +1864,7 @@ try {
   byId('movement').onclick=toggleMovement;
   byId('skip-chapter').onclick=finishTitle;
   byId('menu').onclick=menu;
-  setupFullscreen(game,byId('fullscreen'),inform);
+  setupFullscreen(game,byId('fullscreen'),inform,{lockLandscape:!v2});
   title();
   // Warm the first portraits while the title is open. Later scenes load on entry.
   preloadDialoguePortraits([...scripts.wake,...scripts.mom,...scripts.dad]);
