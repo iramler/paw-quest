@@ -28,7 +28,7 @@ export function persistRun(db,run){
  return transaction(db,'readwrite',store=>store.add({id:run.runId,run}));
 }
 export function clearHistory(db){return transaction(db,'readwrite',store=>store.clear())}
-export function benchmarkType(run){return run.protocol==='paw-traversal-v1'?'120s-traversal':run.protocol==='paw-device-v1'?'15s-test':'unknown'}
+export function benchmarkType(run){return run.protocol==='paw-traversal-v1'?'120s-traversal':run.protocol==='paw-device-v1'?'15s-test':run.protocol==='paw-navigation-v1'?'30s-navigation':'unknown'}
 export function exportPayload(runs,diagnostic=false,now=new Date()){
  return {schemaVersion:1,rendererVersion:RENDERER_VERSION,exportedAt:now.toISOString(),...(diagnostic?{diagnostic:{kind:'export-check',note:'Synthetic diagnostic only; no performance data.'},runs:[]}:{runs})};
 }
