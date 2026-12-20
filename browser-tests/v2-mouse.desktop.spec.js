@@ -20,50 +20,54 @@ async function home(page,diagnostics){
   await page.waitForFunction(()=>document.querySelector('#world').fieldMap==='home');
 }
 
-test('Mouse navigates around furniture, rejects auxiliary and captured UI clicks, and targets after resize',async({page,diagnostics})=>{
-  await home(page,diagnostics);
-  const pos=await point(page,7,4);
-  for(const button of ['right','middle']){
-    await page.mouse.click(...pos,{button});
+test.describe('High-density mouse',()=>{
+  test.use({deviceScaleFactor:2});
+  test('Mouse navigates around furniture, rejects auxiliary and captured UI clicks, and targets after resize',async({page,diagnostics})=>{
+    await home(page,diagnostics);
+    expect(await page.evaluate(()=>devicePixelRatio)).toBe(2);
+    const pos=await point(page,7,4);
+    for(const button of ['right','middle']){
+      await page.mouse.click(...pos,{button});
+      await stopped(page);
+    }
+    await page.mouse.move(...pos);
+    await page.mouse.down();
+    await page.evaluate(([x,y])=>{
+      const el=document.createElement('button');
+      el.id='release-overlay';
+      el.style.cssText='position:fixed;z-index:9999;left:'+ (x-8)+'px;top:'+ (y-8)+'px;width:16px;height:16px;padding:0';
+      document.body.append(el);
+    },pos);
+    await page.mouse.up();
+    await page.locator('#release-overlay').evaluate(el=>el.remove());
     await stopped(page);
-  }
-  await page.mouse.move(...pos);
-  await page.mouse.down();
-  await page.evaluate(([x,y])=>{
-    const el=document.createElement('button');
-    el.id='release-overlay';
-    el.style.cssText='position:fixed;z-index:9999;left:'+ (x-8)+'px;top:'+ (y-8)+'px;width:16px;height:16px;padding:0';
-    document.body.append(el);
-  },pos);
-  await page.mouse.up();
-  await page.locator('#release-overlay').evaluate(el=>el.remove());
-  await stopped(page);
 
-  // The direct diagonal crosses Dad's tile and furniture. Only legal
-  // cardinal steps should lead to the opposite corner.
-  await click(page,12,7);
-  await expect(world(page)).toHaveAttribute('data-navigation','walk');
-  await stopped(page);
-  const first=await saveGame(page);
-  expect(first).toMatchObject({mapId:'home',x:12,y:7});
-  expect(first.steps).toBeGreaterThanOrEqual(13);
-  await page.setViewportSize({width:700,height:960});
-  await page.evaluate(()=>{document.documentElement.style.zoom='1.15';});
-  await expect.poll(()=>world(page).evaluate(c=>Math.abs(c.width/c.height-c.clientWidth/c.clientHeight))).toBeLessThan(.015);
-  await click(page,9,7);
-  await expect(world(page)).toHaveAttribute("data-navigation","walk");
-  await stopped(page);
-  const second=await saveGame(page,2);
-  expect(second).toMatchObject({mapId:'home',x:9,y:7});
-  expect(second.steps-first.steps).toBe(3);
+    // The direct diagonal crosses Dad's tile and furniture. Only legal
+    // cardinal steps should lead to the opposite corner.
+    await click(page,12,7);
+    await expect(world(page)).toHaveAttribute('data-navigation','walk');
+    await stopped(page);
+    const first=await saveGame(page);
+    expect(first).toMatchObject({mapId:'home',x:12,y:7});
+    expect(first.steps).toBeGreaterThanOrEqual(13);
+    await page.setViewportSize({width:700,height:960});
+    await page.evaluate(()=>{document.documentElement.style.zoom='1.15';});
+    await expect.poll(()=>world(page).evaluate(c=>Math.abs(c.width/c.height-c.clientWidth/c.clientHeight))).toBeLessThan(.015);
+    await click(page,9,7);
+    await expect(world(page)).toHaveAttribute("data-navigation","walk");
+    await stopped(page);
+    const second=await saveGame(page,2);
+    expect(second).toMatchObject({mapId:'home',x:9,y:7});
+    expect(second.steps-first.steps).toBe(3);
 
-  // A menu click suspends an active route. The menu's contents, including
-  // Party, must not dispatch an additional destination.
-  await click(page,9,3);
-  await page.locator('#menu').click();
-  await button(page,'Party').click();
-  await expect(page.locator('#panel')).toContainText('Lyra');
-  await stopped(page);
+    // A menu click suspends an active route. The menu's contents, including
+    // Party, must not dispatch an additional destination.
+    await click(page,9,3);
+    await page.locator('#menu').click();
+    await button(page,'Party').click();
+    await expect(page.locator('#panel')).toContainText('Lyra');
+    await stopped(page);
+  });
 });
 
 test('Mouse-only dialogue, contextual interaction and Chapter 1 doorway',async({page,diagnostics})=>{
@@ -112,7 +116,7 @@ test('Mouse-triggered encounter clears route and battle controls do not click th
 
 test.describe('Hybrid pointer input',()=>{
   test.use({hasTouch:true,deviceScaleFactor:2});
-  test('Touch and mouse share route replacement on a high-density viewport',async({page,diagnostics})=>{
+  test('Touch and mouse share route replacement on a high-density viewport',async({page,diagnostics,browserName})=>{
     await page.addInitScript(()=>{
       window.pointerEvidence=[];
       for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture','resize']){
@@ -131,7 +135,19 @@ test.describe('Hybrid pointer input',()=>{
     await page.evaluate(()=>window.pointerEvidence=[]);
     await page.touchscreen.tap(...await point(page,12,4));
     await expect(world(page)).toHaveAttribute('data-navigation','walk');
+    // Firefox's forced touch emulation may suppress Playwright mouse input
+    // at the browser boundary after dispatchTapEvent. Try a settled handoff
+    // and only skip if the page receives no mouse pointer gesture at all.
+    if(browserName==='firefox') {
+      await page.waitForTimeout(450);
+      await page.mouse.move(...await point(page,4,4),{steps:2});
+    }
     await click(page,4,4);
+    const events=await page.evaluate(()=>window.pointerEvidence);
+    if(browserName==='firefox'&&!events.some(e=>e.pointer==='mouse'&&e.type==='pointerdown')){
+      console.log('Firefox emulated input boundary:',JSON.stringify(events));
+      test.skip(true,'Firefox forced touch emulation did not deliver a mouse pointerdown; standalone mouse and touch are verified separately.');
+    }
     try {await expect(page.locator('#dialogue')).toBeVisible();}
     catch(error){
       console.log('Hybrid pointer evidence:',JSON.stringify(await page.evaluate(()=>window.pointerEvidence)));
@@ -144,5 +160,16 @@ test.describe('Hybrid pointer input',()=>{
     await expect(world(page)).toHaveAttribute('data-navigation','walk');
     await page.keyboard.press('ArrowUp');
     await stopped(page);
+  });
+
+  test('Firefox touch emulation navigates and interacts independently',async({page,diagnostics,browserName})=>{
+    test.skip(browserName!=='firefox','The mobile projects already test touch in Chromium and WebKit.');
+    await home(page,diagnostics);
+    await page.touchscreen.tap(...await point(page,12,4));
+    await expect(world(page)).toHaveAttribute('data-navigation','walk');
+    await page.touchscreen.tap(...await point(page,4,4));
+    await expect(page.locator('#dialogue')).toBeVisible();
+    await stopped(page);
+    await drainDialogue(page,true);
   });
 });
