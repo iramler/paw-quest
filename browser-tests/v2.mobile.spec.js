@@ -26,11 +26,14 @@ test('V2 dialogue, exploration and party survive multiple rotations',async({page
   for(const size of [portrait,landscape]){
     await rotate(page,size);
     await canvasDrawn(page);
-    await expect(page.locator('[data-dir=up]')).toBeInViewport();
-    expect((await page.locator('#world').boundingBox()).height).toBeGreaterThan(size.height*.7);
+    await expect(page.locator('.touch,#restore-touch,[data-dir]')).toHaveCount(0);
+    await expect(page.locator('#menu')).toBeInViewport();
+    const bounds=await page.locator('#world').boundingBox();
+    expect(bounds.height).toBeGreaterThan(size.height*.8);
+    expect(bounds.width).toBeGreaterThan(size.width*.94);
     await capture(page,info,'home-'+size.width);
   }
-  await page.locator('[data-action=menu]').tap();
+  await page.locator('#menu').tap();
   await button(page,'Party').tap();
   await rotate(page,portrait);
   await expect(page.locator('#panel')).toContainText('Lyra');
@@ -89,7 +92,9 @@ test('V2 touch approaches Dad once, then runs through the home door',async({page
   await rotate(page,landscape);
   await expect(page.locator('#chapter-title')).toBeVisible();
   await expect(world).not.toHaveAttribute('data-navigation',/.+/);
-  await page.locator('#skip-chapter').tap();
+  await expect(page.locator('#skip-chapter')).toBeVisible();
+  await page.locator('#chapter-title').tap({position:{x:20,y:20}});
+  await expect(world).not.toHaveAttribute('data-navigation',/.+/);
   await expect(page.locator('#location')).toHaveText('Willowbrook Village');
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('paw-quest.v2.save.auto')).game.mapId)).toBe('village');
 });

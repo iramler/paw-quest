@@ -96,7 +96,16 @@ test('Mouse-only dialogue, contextual interaction and Chapter 1 doorway',async({
   await expect(world(page)).toHaveAttribute('data-navigation','run');
   await expect(page.locator('#chapter-title')).toBeVisible();
   await stopped(page);
-  await page.locator('#skip-chapter').click();
+  await expect(page.locator('#skip-chapter')).toBeVisible();
+  const intro=await page.locator('#chapter-title').boundingBox();
+  await page.mouse.move(intro.x+20,intro.y+20);
+  await page.mouse.down();
+  await page.mouse.move(intro.x+100,intro.y+20);
+  await page.mouse.move(intro.x+20,intro.y+20);
+  await page.mouse.up();
+  await expect(page.locator('#chapter-title')).toBeVisible();
+  await page.locator('#chapter-title').click({position:{x:20,y:20}});
+  await stopped(page);
   await expect(page.locator('#location')).toHaveText('Willowbrook Village');
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('paw-quest.v2.save.auto')).game.mapId)).toBe('village');
 });

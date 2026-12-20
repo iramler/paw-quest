@@ -2,7 +2,6 @@ header strong {color:#f9d788;white-space:nowrap;font-size:14px}
 html,body {overflow:hidden;overscroll-behavior:none}
 body main[data-v2] {
   --side:4px;
-  --touch-key:clamp(40px,5vw,48px);
   display:grid; grid-template-rows:44px minmax(0,1fr);
   width:100%;height:100dvh;max-width:1550px;
   padding:var(--gutter-top) var(--gutter-right) var(--gutter-bottom) var(--gutter-left);
@@ -24,19 +23,13 @@ main[data-v2] #prompt {
   left:2%;bottom:2%;transform:none;width:max-content;max-width:92%;
   min-height:40px;text-align:center;pointer-events:auto
 }
-main[data-v2][data-touch-controls=visible]>header :is(#movement,#menu) {display:none}
-main[data-v2][data-touch-controls=visible] .game-stage:has(:is(#panel,#dialogue,.production-battle,#chapter-title):not([hidden])){
-  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)
+/* Keep legacy coarse-device battle styling without allocating virtual-pad rails. */
+main[data-v2][data-touch-controls] .game-stage {
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
 }
-main[data-v2] .game-stage:has(:is(#panel,#dialogue,.production-battle,#chapter-title):not([hidden])) .touch {display:none}
+main[data-v2][data-touch-controls]>header :is(#movement,#menu):not([hidden]) {display:block;flex:none}
+main[data-v2][data-touch-controls]>header #location {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (orientation:portrait) {
-  main[data-v2][data-touch-controls=visible] .game-stage {
-    grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:6px
-  }
-  main[data-v2] #screen {grid-column:1/-1;grid-row:1}
-  main[data-v2][data-touch-controls=visible] .touch {display:flex}
-  main[data-v2] .touch-left {flex-direction:row}
-  main[data-v2] .touch-left>[data-action] {min-width:45px}
   main[data-v2] #dialogue {inset:auto 2% 2%;min-height:0;padding:10px;gap:8px}
   main[data-v2] #panel[data-mode=title] {background:linear-gradient(0deg,#182017fa 12%,#232d20df 58%,#12181222);justify-content:flex-end;padding:7% 7% 10%}
   main[data-v2] #panel[data-mode=title] h1 {font-size:clamp(2.2rem,10vw,4rem);margin:0}
@@ -69,15 +62,6 @@ main[data-v2] .game-stage:has(:is(#panel,#dialogue,.production-battle,#chapter-t
   main[data-v2] .production-battle #commands :is(h2,p,.choices) {grid-column:1/-1;margin:0;height:auto}
   main[data-v2] .production-battle #commands button {min-height:44px;width:100%;margin:0}
   main[data-v2] .production-battle #commands .choices {max-height:calc(var(--controls-h) - 96px)}
-}
-@media (orientation:landscape) {
-  main[data-v2][data-touch-controls=visible] .game-stage {
-    grid-template-columns:var(--touch-rail) minmax(0,1fr) var(--touch-rail)
-  }
-}
-@media (orientation:portrait) and (max-width:370px) {
-  main[data-v2][data-touch-controls=visible] .game-stage {grid-template-columns:auto 1fr}
-  main[data-v2] .touch-left {gap:3px}
 }
 /* Override the Chapter 1 narrow landscape container rules even at large text sizes. */
 @media (orientation:portrait) {
@@ -124,3 +108,22 @@ main[data-v2] #dialogue .dialogue-portrait img {
 
 main[data-v2] #world {cursor:default}
 main[data-v2] #world[data-interactive-hover] {cursor:pointer}
+
+/* Phone portrait has room for larger dialogue without changing other layouts.
+   Both axes are bounded; image containment from v4 remains authoritative. */
+@media (orientation:portrait) and (max-width:600px) and (any-pointer:coarse) {
+  main[data-v2] #screen {--dialogue-portrait-height:clamp(78px,21cqw,193px)}
+  main[data-v2] #dialogue:has(#next:not([hidden])) {min-height:clamp(100px,15dvh,150px)}
+  main[data-v2] #dialogue .dialogue-portrait {flex-basis:min(26%,158px)}
+  main[data-v2] #dialogue:has(#dialogue-choices:not([hidden])):has(.dialogue-portrait:not([hidden])) {
+    grid-template-columns:min(26%,158px) minmax(0,1fr) auto;
+  }
+  main[data-v2] #dialogue:has(#dialogue-choices:not([hidden])):has(#dialogue-dismiss[hidden]):has(.dialogue-portrait:not([hidden])) {
+    grid-template-columns:min(26%,158px) minmax(0,1fr);
+    grid-template-areas:"portrait copy" "choices choices";
+  }
+  main[data-v2] #dialogue:has(#dialogue-choices:not([hidden])) .dialogue-portrait {
+    height:clamp(48px,15.5cqw,84px);
+  }
+}
+main[data-v2] #chapter-title {touch-action:manipulation;user-select:none;cursor:pointer}

@@ -131,7 +131,7 @@ function updateAccessibility() {
   const running=settings.movement==='run';
   control.textContent=running?'Run':'Walk';
   control.setAttribute('aria-label',running?'Running. Switch to walking':'Walking. Switch to running');
-  byId('touch-movement').setAttribute('aria-pressed',String(running));
+  byId('touch-movement')?.setAttribute('aria-pressed',String(running));
 }
 function toggleMovement(){
   const movement=settings.movement==='run'?'walk':'run';
@@ -230,7 +230,7 @@ function show(mode) {
   if (mode==='battle') comparison?.setOpen(false);
   panel.dataset.mode=mode;
   byId('movement').hidden=true;
-  byId('touch-movement').disabled=true;
+  if(!v2)byId('touch-movement').disabled=true;
   if(mode!=='battle')panel.setAttribute('aria-label','Game menu');
   panel.hidden=false;
   panel.replaceChildren();
@@ -972,7 +972,7 @@ function preferencesPanel(fromTitle=false) {
 function renderDialogue() {
   byId('menu').hidden=!!(state.dialogue||state.chapterTitle||state.scriptedEvent);
   byId('movement').hidden=!!(state.dialogue||state.chapterTitle||state.scriptedEvent);
-  byId('touch-movement').disabled=byId('movement').hidden;
+  if(!v2)byId('touch-movement').disabled=byId('movement').hidden;
   if(lastDialogue===state.dialogue&&(!dialogue.hidden||cinematic?.page===lastDialogue))return;
   const previousDialogue=lastDialogue;
   const previousLines=previousDialogue?.lines;
@@ -1276,9 +1276,12 @@ function padMenu(direction) {
 
 function syncTouchControls() {
   const supported=touchMedia.matches;
-  const visible=supported&&!touchHidden;
+  // V2 keeps the coarse-device marker for inherited mobile battle CSS,
+  // but has no virtual pad or restoration control.
+  const visible=supported&&(v2||!touchHidden);
   if(supported)game.dataset.touchControls=visible?'visible':'hidden';
   else delete game.dataset.touchControls;
+  if(v2)return;
   byId('restore-touch').hidden=!supported||!touchHidden;
   if(!visible)virtualPad?.reset();
 }
@@ -1329,7 +1332,7 @@ function pollGamepad(now) {
   const same=previous?.index===pad.index;
   const freshDirection=pad.direction&&(!same||pad.direction!==previous.direction);
   const freshButton=['confirm','cancel','menu','log','inspect','run','leftShoulder'].some(key=>pad[key]&&(!same||!previous[key]));
-  if(!touchHidden&&touchMedia.matches&&(freshDirection||freshButton)){
+  if(!v2&&!touchHidden&&touchMedia.matches&&(freshDirection||freshButton)){
     touchHidden=true;
     syncTouchControls();
   }
@@ -1849,18 +1852,20 @@ try {
       act();
     },inform);
   }
-  virtualPad=bindVirtualGamepad(document.querySelectorAll('.touch'),{
-    context:touchContext,press:touchDirection,perform:touchAction,
-    release(input,canceled){
-      held.delete(input);
-      if(canceled&&queuedStep?.input===input)queuedStep=undefined;
-    },
-  });
+  if(!v2){
+    virtualPad=bindVirtualGamepad(document.querySelectorAll('.touch'),{
+      context:touchContext,press:touchDirection,perform:touchAction,
+      release(input,canceled){
+        held.delete(input);
+        if(canceled&&queuedStep?.input===input)queuedStep=undefined;
+      },
+    });
+    byId('restore-touch').onclick=()=>{
+      touchHidden=false;
+      syncTouchControls();
+    };
+  }
   touchMedia.addEventListener('change',syncTouchControls);
-  byId('restore-touch').onclick=()=>{
-    touchHidden=false;
-    syncTouchControls();
-  };
   byId('world').addEventListener('contextmenu',event=>event.preventDefault());
   syncTouchControls();
   if(v2)byId('prompt').onclick=()=>{
@@ -1891,7 +1896,10 @@ try {
   }
   byId('dialogue-dismiss').onclick=cancel;
   byId('movement').onclick=toggleMovement;
-  byId('skip-chapter').onclick=finishTitle;
+  if(v2){
+    const {bindChapterIntro}=await import('../../v2/chapter-intro.js');
+    bindChapterIntro(byId('chapter-title'),byId('skip-chapter'),()=>!!state?.chapterTitle,finishTitle);
+  }else byId('skip-chapter').onclick=finishTitle;
   byId('menu').onclick=menu;
   setupFullscreen(game,byId('fullscreen'),inform,{lockLandscape:!v2});
   title();
