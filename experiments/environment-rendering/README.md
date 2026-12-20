@@ -15,10 +15,10 @@ npm run dev
 
 Open **http://127.0.0.1:8080/experiments/environment-rendering/**. Alternatively, from this directory alone, run `python -m http.server 8765 --bind 127.0.0.1` and visit http://127.0.0.1:8765/. No installation needed for the sandbox, only a static local server (do not open index.html as a file). No production game page is loaded.
 
-- Click the canvas to focus; move with WASD or arrows. Movement here is continuous with trunk collision, intentionally not the production step/encounter controller.
+- Tap or click ground to walk; double-tap a location to run. WASD, arrows and the touchscreen directional pad immediately override navigation. Movement remains continuous with trunk collision, intentionally not the production step/encounter controller.
 - Developer panel: select a scene and click Go, change seed/vegetation mix/strength/range/density and scale; adjust transitions, shadows, reveal and zoom. Collapse the panel for unobstructed evaluation.
 - Enable diagnostics, ground anchors, collision footprints and grid; scroll panel for species map and statistics.
-- Export settings or generated placements as JSON. Import settings (version 1); no persistent storage is used. Regenerate produces the same layout for the same settings.
+- Export settings or generated placements as JSON. Import settings (version 1); settings are not automatically persisted (benchmark history is local IndexedDB). Regenerate produces the same layout for the same settings.
 - Village scale button is a nominal reference: 0.72 CSS pixels per 48px sandbox unit, equivalent to the original 768 backing-pixel camera; actual field of view varies with browser dimensions.
 
 ## Tests and evidence
@@ -56,7 +56,7 @@ Use the **Graphics quality** selector (Performance, Balanced, High), or launch w
 
 The original GitHub Pages route is deliberately not published: the existing site's main-only deployment replaces the entire Pages artifact and cannot independently add a folder. The separate public Site is hosted at https://paw-quest-environment-lab.tealalto64.chatgpt.site (publication is separate from the repository). No production/preview or Pages workflow changes are necessary. The branch remains draft; the opening optimization checkpoint is `5f1e955a61762797c5f3994ac7ef5031c035bbe4`.
 
-- Open the lab on a phone/tablet in landscape or portrait. Use the directional touch pad (hold a button to move), keyboard on desktop, or scene jump; collapse Developer controls for exploration.
+- Open the lab on a phone/tablet in landscape or portrait. Tap to walk or double-tap to run, use the directional touch pad (hold a button to move), keyboard on desktop, or scene jump; collapse Developer controls for exploration.
 - Select **Graphics quality** and benchmark density. Run the 15-second test: fixed seed 426, standard (1) or dense (2), zoom 1, 3-second warmup and 12-second measurement along the same 4-second oscillating woodland path. The synthetic path deliberately bypasses collision to compare render throughput, not movement/gameplay. Viewport and native DPR are recorded (not forcibly equal across devices); keep the same orientation/configuration for comparisons. The lab restores your previous exploration settings and position.
 - Test Performance, Balanced and High twice each, standard first then dense if time permits; allow the device to cool and note hardware model, browser, orientation and battery/power state. Benchmark cancels if page hidden, focus lost or resolution/viewport changes. No raw benchmark data is transmitted; **Export results** saves completed runs as JSON to share manually. Completed benchmark results are saved automatically in this browser’s local IndexedDB storage; private mode, blocked storage, or site-data clearing may prevent restoration. Export before closing when local storage warns of a failure. Metrics are rAF cadence and synchronous draw timings, not actual display/GPU traces. MiB estimates are not measured process memory.
 - Live HUD shows rolling FPS, p95 frame interval, canvas backing dimensions, preset and estimated retained graphics.
@@ -74,3 +74,18 @@ Complete a 15-second test or 120-second traversal and wait for the **Saved local
 **Test export** selects a small, explicitly labeled diagnostic JSON with no measured runs. Use Download JSON, Share JSON (if native file sharing is supported), or Copy JSON (manual select/copy fallback when clipboard permission is unavailable). The button changes to Back to saved results; starting a test also returns to real benchmark export mode. Real exports include every retained run, renderer version and timestamp, and filenames identify the protocol(s) and renderer version(s). Download feedback confirms only the download request, not a file written to the Android filesystem. Check Downloads or choose a native share destination. **Clear results** asks for confirmation before deleting this lab’s benchmark history, not game saves.
 
 The targeted export regression tests exercise a real short run, refresh restoration, a clearly labeled multi-megabyte traversal-sized fixture, download bytes/names, simulated native-share and clipboard success/failure (not physical OS handoff), and confirmation/cancel. Run from the repository root with `npm run test:browser -- --grep "benchmark export reliability"`. No need to repeat the long benchmark to test the export feature.
+
+
+## Navigation development lab (navigation-v1)
+
+The existing seeded woodland is the default. **Navigation test course** opens a fixed layout of isolated trunks, narrow passage, dense plantings, sealed clearing, canopy overlap and a gold interaction marker. Tap the marker to approach and invoke the sandbox-only callback. The destination ring fades; the optional **Navigation diagnostics** overlay shows both paths, footprint, collision geometry, elapsed path computation time, nodes and input state. Return to seeded woodland using the same button. The course is independent of density/seed and rendering quality.
+
+The **Run 30-second navigation** benchmark is separate from the original 15s/120s tests and uses a deterministic course and ten scheduled requests. The same automatic storage, summary, Download, Share, Copy and Test export controls work for it. The navigation run measures route computation CPU time, success/nearby/failure, cadence, terrain cache and estimated navigation bytes. See [navigation implementation and production adapter roadmap](docs/NAVIGATION.md) and [CPU replay](docs/navigation-cpu-results.json).
+
+```sh
+node --test experiments/environment-rendering/tests/navigation.test.mjs
+node experiments/environment-rendering/tests/navigation-cpu-probe.mjs
+npm run test:browser -- --grep 'navigation laboratory|benchmark export reliability|touch pad, device benchmark'
+```
+
+The existing experimental export-only CI workflow also runs navigation tests on Chromium, Firefox and WebKit (desktop and supported mobile emulation). No production deployment workflow changed.
