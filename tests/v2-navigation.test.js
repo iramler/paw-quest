@@ -6,7 +6,7 @@ import {woodlandEdition as edition} from '../src/data/woodland-phase1.js';
 import {mapForState,findTarget,interactVillage,walkVillage} from '../src/engine/willowbrook.js';
 import {advanceExplorationEvent} from '../src/engine/proximity-events.js';
 import {woodlandPlaytestFixture,placeWoodlandPlaytest} from '../src/ui/woodland-playtest.js';
-import {planRoute} from '../v2/route.js';
+import {interactiveTargetAt,planRoute} from '../v2/route.js';
 import {tileAt,framing} from '../v2/viewport.js';
 import {findRoute,routeSearch} from '../src/engine/pathfinding.js';
 
@@ -99,4 +99,19 @@ test('V2 region edge clicks resolve only to the same aperture; nearby legal trai
   const home=placeWoodlandPlaytest(fixture('opening'),'home');
   assert.equal(plan(home,6,8).entrance,true);
   assert.equal(plan(home,7,7).entrance,false);
+});
+
+test('V2 hover shares pointer aperture and object geometry but suppresses known unavailable targets',()=>{
+  const home=placeWoodlandPlaytest(fixture('opening'),'home');
+  const ready={...fixture('entrance'),mapId:'village',x:37,y:9,followers:[]};
+  const hover=(state,x,y)=>interactiveTargetAt(state,maps,{x,y});
+  for(const [x,y] of [[4,4],[10,3],[2,2],[7,8]])assert.ok(hover(home,x,y));
+  for(const [x,y] of [[6,2],[7,7],[8,0]])assert.equal(hover(home,x,y),false);
+  for(const [x,y] of [[36,6],[38,7],[20,6],[47,14]])assert.ok(hover(ready,x,y));
+  for(const [x,y] of [[37,8],[45,14]])assert.equal(hover(ready,x,y),false);
+  assert.equal(hover(fixture('opening'),47,14),false);
+  assert.equal(hover(fixture('cave-locked'),37,27),false);
+  assert.ok(hover(fixture('foothills-upper'),37,27));
+  assert.ok(hover(fixture('entrance'),16,7));
+  assert.ok(hover(fixture('cave-spring'),4,15));
 });

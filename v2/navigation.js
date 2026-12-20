@@ -1,5 +1,5 @@
 import {tileAt} from './viewport.js';
-import {planRoute} from './route.js';
+import {interactiveTargetAt,planRoute} from './route.js';
 import {directions,canStep} from '../src/engine/exploration.js';
 import {mapForState,findTarget} from '../src/engine/willowbrook.js';
 import {elevationLift} from '../src/ui/elevation-art.js';
@@ -9,6 +9,7 @@ const sameTile=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y;
 
 export function bindNavigation(canvas,maps,read,interact,inform){
   let pointer,last,request,search,plan,index=0;
+  let hover,hoverTile,hoverState,hoverChecked=0;
   const active=new Set();
   function resetGesture(){pointer=last=null;}
   function stopRoute(){
@@ -16,10 +17,11 @@ export function bindNavigation(canvas,maps,read,interact,inform){
     delete canvas.dataset.navigation;
   }
   function cancel(keepTap=false){
-    if(!keepTap)resetGesture();
+    if(!keepTap){resetGesture();clearHover();}
     stopRoute();
   }
   function interruptPointer(){
+    clearHover();
     if(pointer?.continuous)cancel();
     else resetGesture();
   }
@@ -39,6 +41,33 @@ export function bindNavigation(canvas,maps,read,interact,inform){
     if(v+elevationLift(map,tile.x,below)>=below||
       (!groundOnly&&v>=below-.55&&map.npcs.some(n=>!n.object&&n.x===tile.x&&n.y===below)))tile.y=below;
     return tile;
+  }
+  function clearHover(){
+    hover=hoverTile=hoverState=null;
+    delete canvas.dataset.interactiveHover;
+  }
+  function refreshHover(now=performance.now(),immediate=false){
+    if(!hover)return;
+    const state=read();
+    if(!state||state.mapId!==hover.mapId){clearHover();return;}
+    // Recheck a stationary pointer when the camera or resident positions
+    // change. No frame-by-frame path search, and no work without a mouse.
+    if(!immediate&&now-hoverChecked<100)return;
+    hoverChecked=now;
+    if(document.elementFromPoint(hover.x,hover.y)!==canvas){clearHover();return;}
+    const tile=targetAt(state,hover.x,hover.y);
+    if(!tile){clearHover();return;}
+    if(state===hoverState&&sameTile(tile,hoverTile))return;
+    hoverState=state;hoverTile=tile;
+    if(interactiveTargetAt(state,maps,tile))canvas.dataset.interactiveHover='';
+    else delete canvas.dataset.interactiveHover;
+  }
+  function trackHover(e){
+    if(e.pointerType!=='mouse'||!e.isPrimary||e.buttons!==0||e.target!==canvas){clearHover();return;}
+    const state=read();
+    if(!state){clearHover();return;}
+    hover={x:e.clientX,y:e.clientY,mapId:state.mapId};
+    refreshHover(performance.now(),true);
   }
   function beginHold(now){
     if(!pointer||pointer.continuous||now-pointer.time<HOLD_MS)return;
@@ -101,6 +130,7 @@ export function bindNavigation(canvas,maps,read,interact,inform){
   const second=(e,now)=>last&&last.type===e.pointerType&&now-last.time<=DOUBLE_MS&&
     Math.hypot(e.clientX-last.x,e.clientY-last.y)<=DOUBLE_PX;
   addEventListener('pointerdown',e=>{
+    clearHover();
     if(e.target===canvas&&e.pointerType==='mouse'&&e.button!==0)e.preventDefault();
     active.add(e.pointerId);
     const state=read();
@@ -112,13 +142,14 @@ export function bindNavigation(canvas,maps,read,interact,inform){
     try {canvas.setPointerCapture(e.pointerId);} catch {interruptPointer();}
   },true);
   addEventListener('pointermove',e=>{
-    if(pointer?.id!==e.pointerId)return;
+    if(pointer?.id!==e.pointerId){trackHover(e);return;}
     if(e.pointerType==='mouse'&&e.buttons!==1){interruptPointer();return;}
     beginHold(e.timeStamp);
     if(!pointer.continuous&&far(e)){interruptPointer();return;}
     pointer.x=e.clientX;pointer.y=e.clientY;
     if(pointer.continuous&&document.elementFromPoint(pointer.x,pointer.y)!==canvas)cancel();
   },true);
+  addEventListener('pointerout',e=>{if(e.target===canvas)clearHover();},true);
   addEventListener('pointercancel',e=>{active.delete(e.pointerId);interruptPointer();},true);
   addEventListener('lostpointercapture',e=>{
     if(pointer?.id===e.pointerId){active.delete(e.pointerId);interruptPointer();}
@@ -138,6 +169,7 @@ export function bindNavigation(canvas,maps,read,interact,inform){
     if(!tile)return;
     last=run?null:{tile,x:e.clientX,y:e.clientY,time:e.timeStamp,type:e.pointerType};
     start(state,tile,!!run);
+    trackHover(e);
   },true);
   // A resize invalidates a hold/pending press, but an already committed
   // ordinary route remains valid because its destination is in world space.
@@ -149,6 +181,7 @@ export function bindNavigation(canvas,maps,read,interact,inform){
   addEventListener('blur',()=>{active.clear();cancel();});
   addEventListener('pagehide',()=>{active.clear();cancel();});
   function paint(map){
+    refreshHover();
     if(!plan)return;
     const c=canvas.fieldView,ctx=canvas.getContext('2d'),scale=canvas.width/c.width;
     ctx.save();

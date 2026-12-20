@@ -121,3 +121,6 @@ main[data-v2] #dialogue .dialogue-portrait img {
   min-width:0;min-height:0;max-width:100%;max-height:100%;
   aspect-ratio:auto;object-fit:contain;object-position:center;
 }
+
+main[data-v2] #world {cursor:default}
+main[data-v2] #world[data-interactive-hover] {cursor:pointer}

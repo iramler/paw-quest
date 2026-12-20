@@ -72,8 +72,18 @@ test.describe('High-density mouse',()=>{
 
 test('Mouse-only dialogue, contextual interaction and Chapter 1 doorway',async({page,diagnostics})=>{
   await home(page,diagnostics);
+  await page.mouse.move(...await point(page,4,4));
+  await expect(world(page)).toHaveCSS('cursor','pointer');
+  await stopped(page);
+  await page.mouse.move(...await point(page,2,2));
+  await expect(world(page)).toHaveCSS('cursor','pointer');
+  await page.mouse.move(...await point(page,7,7));
+  await expect(world(page)).toHaveCSS('cursor','default');
+  await page.mouse.move(...await point(page,6,2));
+  await expect(world(page)).toHaveCSS('cursor','default');
   await click(page,4,4);
   await expect(page.locator('#dialogue')).toBeVisible();
+  await expect(world(page)).toHaveCSS('cursor','default');
   expect((await drainDialogue(page)).join(' ')).toMatch(/Dad|dinner/i);
   const prompt=page.locator('#prompt');
   await expect(prompt).toHaveText('Interact: Dad');

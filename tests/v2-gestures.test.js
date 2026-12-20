@@ -32,9 +32,10 @@ function setup(t) {
     getBoundingClientRect:()=>({top:0,left:0,width:600,height:360})};
   hit=canvas;
   const maps={...mapsForEdition(edition)};
+  let enabled=true;
   let state=placeWoodlandPlaytest(woodlandPlaytestFixture(dataForEdition(legacy,edition),'opening'),'home');
   const calls=[];
-  const nav=bindNavigation(canvas,maps,()=>state,dir=>calls.push(dir),()=>{});
+  const nav=bindNavigation(canvas,maps,()=>enabled?state:null,dir=>calls.push(dir),()=>{});
   let clock=100;
   function send(type,x=7,y=4,fields={}){
     clock=fields.timeStamp??clock;
@@ -48,7 +49,7 @@ function setup(t) {
     if(move)state=walkVillage(state,move.direction,maps);
     return move;
   }
-  return {maps,nav,canvas,calls,send,tap,tick,set hit(value){hit=value;},get state(){return state;}};
+  return {maps,nav,canvas,calls,send,tap,tick,set hit(value){hit=value;},set enabled(value){enabled=value;},get state(){return state;}};
 }
 
 test('V2 rejects drags, multitouch, overlays and interrupted gestures',t=>{
@@ -240,4 +241,32 @@ test('V2 hold release before the next movement opportunity does not become an or
   h.send('pointerup',8,3,{pointerType:'mouse',timeStamp:350});
   assert.equal(h.nav.active,false);
   assert.equal(h.tick(400),undefined);
+});
+
+test('V2 mouse hover is passive, follows camera and resets on departures/interruption/touch',t=>{
+  const h=setup(t),initial=serializeSave(h.state);
+  const mouse={pointerType:'mouse',buttons:0};
+  const hand=()=>Object.hasOwn(h.canvas.dataset,'interactiveHover');
+  h.send('pointermove',4,4,mouse);
+  assert.ok(hand());assert.equal(h.nav.active,false);
+  h.send('pointermove',7,7,mouse);
+  assert.equal(hand(),false);
+  h.send('pointermove',4,4,mouse);
+  h.canvas.fieldView.x=3;
+  // paint uses the current translated viewport and recomputes a stationary
+  // cursor after its 100 ms update window.
+  const now=performance.now;
+  Object.defineProperty(performance,'now',{value:()=>now.call(performance)+200,configurable:true});
+  try {h.nav.paint(h.maps.home);}finally{delete performance.now;}
+  assert.equal(hand(),false);
+  h.canvas.fieldView.x=0;
+  h.send('pointermove',4,4,mouse);assert.ok(hand());
+  h.send('pointerout',4,4,mouse);assert.equal(hand(),false);
+  h.send('pointermove',4,4,mouse);assert.ok(hand());
+  h.enabled=false;h.nav.paint(h.maps.home);assert.equal(hand(),false);
+  h.enabled=true;h.send('pointermove',4,4,mouse);assert.ok(hand());
+  h.send('pointermove',4,4,{pointerType:'touch',buttons:0});assert.equal(hand(),false);
+  h.send('pointermove',4,4,mouse);assert.ok(hand());h.nav.cancel();assert.equal(hand(),false);
+  assert.equal(serializeSave(h.state),initial);
+  assert.equal(h.nav.active,false);assert.deepEqual(h.calls,[]);
 });

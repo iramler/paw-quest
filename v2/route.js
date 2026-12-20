@@ -3,6 +3,7 @@ import {routeSearch} from '../src/engine/pathfinding.js';
 import {findTarget,mapForState} from '../src/engine/willowbrook.js';
 import {entranceTarget,exitsFor} from './targets.js';
 import {eligibleEventVariant} from '../src/engine/proximity-events.js';
+import {canCollectSpiritstone,openRockyCave} from '../src/engine/woodland-phase1.js';
 
 const neighbors=Object.entries(directions);
 const at=(point,x,y)=>point.x===x&&point.y===y;
@@ -31,15 +32,38 @@ function approaches(state,maps,map,tile){
     .filter(choice=>choice.id===object.id);
 }
 
-// A route is only a sequence of requests. Never assign a position or
-// dispatch an event here. walkVillage remains responsible for each step.
-export function* planRoute(state,maps,tile,sliceMs=2,{groundOnly=false}={}){
+// The click planner and hover classifier share exactly the same target
+// geometry (including multi-cell objects and authored entrance apertures).
+function resolvePointerTarget(state,maps,tile,{groundOnly=false}={}){
   const map=mapForState(state,maps);
   const exits=exitsFor(state,map);
   const doors=entranceTarget(state,map,tile,exits);
+  const choices=doors.length||groundOnly||!map.tiles[tile.y]?.[tile.x]?[]:approaches(state,maps,map,tile);
+  return {map,exits,doors,choices};
+}
+
+// No route searches and no interaction dispatch on hover. A legal local
+// approach is sufficient; barriers elsewhere on the map can still block it.
+// Clicks can retain the engine's existing locked-target feedback.
+export function interactiveTargetAt(state,maps,tile){
+  const {map,doors,choices}=resolvePointerTarget(state,maps,tile);
+  if(doors.length)return doors.some(d=>d.id!=='T11'||openRockyCave(state));
+  return choices.some(({id})=>{
+    if(id==='bush')return state.quest==='tipped';
+    if(id==='spiritstone')return canCollectSpiritstone(state);
+    if(id==='cave_entrance')return openRockyCave(state);
+    if(state.woodland?.harvested?.includes(id))return false;
+    if(map.boundaries?.some(b=>b.id===id))return false;
+    return true;
+  });
+}
+
+// A route is only a sequence of requests. Never assign a position or
+// dispatch an event here. walkVillage remains responsible for each step.
+export function* planRoute(state,maps,tile,sliceMs=2,{groundOnly=false}={}){
+  const {map,exits,doors,choices}=resolvePointerTarget(state,maps,tile,{groundOnly});
   const door=doors.length>0;
   if(!door&&!map.tiles[tile.y]?.[tile.x])return null;
-  const choices=door||groundOnly?[]:approaches(state,maps,map,tile);
   const avoid=new Set(exits.map(d=>key(d.x,d.y)));
   for(const event of map.events??[]){
     if(event.activation!=='on-enter'||!eligibleEventVariant(state,event))continue;
