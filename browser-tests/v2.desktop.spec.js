@@ -14,7 +14,11 @@ test('V2 starts Chapter 1, writes independent saves and reloads',async({page,dia
   expect(JSON.parse(keys['paw-quest.v2.save.1']).game.opening.wakeSeen).toBeTruthy();
   expect(keys['paw-quest.v2.save.auto']).toBeTruthy();
   expect(Object.keys(keys).filter(key=>!key.startsWith('paw-quest.v2.'))).toEqual(['paw-quest.chapter1.save.1']);
-  await page.reload();
+  // Like title(), await the document and then the actual game controls.
+  // WebKit may keep the load event pending on unrelated media resources.
+  const reloaded=await page.reload({waitUntil:'domcontentloaded'});
+  expect(reloaded?.ok()).toBe(true);
+  await expect(button(page,'New Game')).toBeEnabled({timeout:45_000});
   await button(page,'Load').click();
   await page.locator('[data-save-slot="1"]').click();
   await button(page,'Load').click();
