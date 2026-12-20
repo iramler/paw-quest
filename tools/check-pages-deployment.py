@@ -50,6 +50,23 @@ def routes_and_saves(browser):
     assert page.url == BASE + "/"
     expect(page.get_by_role("heading", name="Paw Quest")).to_be_visible()
     expect(button(page, "Playtest tools")).to_have_count(0)
+    manifest_url = page.locator('link[rel="manifest"]').evaluate("link => link.href")
+    assert manifest_url == BASE + "/manifest.webmanifest"
+    manifest_response = page.request.get(manifest_url)
+    assert manifest_response.ok
+    manifest = manifest_response.json()
+    assert manifest["name"] == manifest["short_name"] == "Paw Quest"
+    assert manifest["display"] == "browser"
+    icon_urls = page.locator('link[rel="apple-touch-icon"], link[rel="icon"]').evaluate_all(
+        "links => links.map(link => link.href)")
+    for icon in manifest["icons"]:
+        icon_urls.append(BASE + "/" + icon["src"])
+    assert len(icon_urls) == 6
+    for url in icon_urls:
+        assert url.startswith(BASE + "/icons/"), url
+        response = page.request.get(url)
+        assert response.ok and response.body(), url
+        assert response.body().startswith(b"\x89PNG\r\n\x1a\n" if url.endswith(".png") else b"\x00\x00\x01\x00"), url
     button(page, "New Game").click()
     expect(page.locator("#dialogue")).to_be_visible()
     assert len(drain(page)) > 1
