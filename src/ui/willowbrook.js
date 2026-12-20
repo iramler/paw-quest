@@ -1607,7 +1607,11 @@ function frame(now) {
     const target=findTarget(state,activeMaps);
     const prompt=byId('prompt');
     prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!!state.scriptedEvent||!target||target.id==='bush'&&state.quest!=='tipped';
-    if (!prompt.hidden && prompt.textContent!==target.name) prompt.textContent=target.name;
+    if (!prompt.hidden) {
+      const label=v2?'Interact: '+target.name:target.name;
+      if(prompt.textContent!==label)prompt.textContent=label;
+      if(v2)prompt.disabled=!!navigation?.active||now-started<delay;
+    }
     for (const follower of state.followers) {
       const old=previous.followers.find(p=>p.id===follower.id)??follower;
       const dx=follower.x-old.x,dy=follower.y-old.y;
@@ -1859,6 +1863,9 @@ try {
   };
   byId('world').addEventListener('contextmenu',event=>event.preventDefault());
   syncTouchControls();
+  if(v2)byId('prompt').onclick=()=>{
+    if(!byId('prompt').hidden&&scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&findTarget(state,activeMaps))act();
+  };
   byId('next').onclick=()=>act();
   byId('dialogue-dismiss').onclick=cancel;
   byId('movement').onclick=toggleMovement;

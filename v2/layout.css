@@ -20,7 +20,10 @@ body main[data-v2] .game-stage #screen {
 main[data-v2] #dialogue {overflow:auto;max-height:85%;overscroll-behavior:contain}
 main[data-v2] #panel header {flex-wrap:wrap}
 main[data-v2] #panel button {overflow-wrap:anywhere}
-main[data-v2] #prompt {width:max-content;max-width:92%;text-align:center}
+main[data-v2] #prompt {
+  left:2%;bottom:2%;transform:none;width:max-content;max-width:92%;
+  min-height:40px;text-align:center;pointer-events:auto
+}
 main[data-v2][data-touch-controls=visible]>header :is(#movement,#menu) {display:none}
 main[data-v2][data-touch-controls=visible] .game-stage:has(:is(#panel,#dialogue,.production-battle,#chapter-title):not([hidden])){
   grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)

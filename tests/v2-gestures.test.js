@@ -24,18 +24,20 @@ function setup(t) {
   });
   const listen=(type,fn)=>{handlers[type]=fn;};
   install('addEventListener',listen);
-  install('document',{addEventListener:listen,hidden:false});
+  let hit;
+  install('document',{addEventListener:listen,hidden:false,elementFromPoint:()=>hit});
   install('ResizeObserver',class {constructor(fn){handlers.resizeCanvas=fn;} observe(){}});
   const canvas={dataset:{},setPointerCapture(){},
     fieldView:{x:0,y:0,width:15,height:9},
     getBoundingClientRect:()=>({top:0,left:0,width:600,height:360})};
+  hit=canvas;
   const maps={...mapsForEdition(edition)};
   let state=placeWoodlandPlaytest(woodlandPlaytestFixture(dataForEdition(legacy,edition),'opening'),'home');
   const calls=[];
   const nav=bindNavigation(canvas,maps,()=>state,dir=>calls.push(dir),()=>{});
   function send(type,x=7,y=4,fields={}){
     handlers[type]({target:canvas,pointerId:1,isPrimary:true,pointerType:'touch',
-      button:0,clientX:40*x+20,clientY:40*y+20,timeStamp:100,...fields});
+      preventDefault(){},button:0,buttons:type==='pointerup'?0:1,clientX:40*x+20,clientY:40*y+20,timeStamp:100,...fields});
   }
   function tap(x,y,fields){send('pointerdown',x,y,fields);send('pointerup',x,y,fields);}
   function tick(){
@@ -43,7 +45,7 @@ function setup(t) {
     if(move)state=walkVillage(state,move.direction,maps);
     return move;
   }
-  return {maps,nav,canvas,calls,send,tap,tick,get state(){return state;}};
+  return {maps,nav,canvas,calls,send,tap,tick,set hit(value){hit=value;},get state(){return state;}};
 }
 
 test('V2 rejects drags, multitouch, overlays and interrupted gestures',t=>{
@@ -114,4 +116,69 @@ test('V2 ordinary and developer storage do not overlap any Chapter 1 slot or con
     }
   }
   assert.equal(keys.size,20);
+});
+
+test('V2 mouse ignores other buttons, chording and captured releases on UI',t=>{
+  const h=setup(t),mouse={pointerType:'mouse'};
+  for(const button of [1,2]) {
+    h.tap(7,4,{...mouse,button,buttons:1<<button});
+    assert.equal(h.nav.active,false);
+  }
+  h.send('pointerdown',7,4,mouse);
+  h.send('pointermove',7,4,{...mouse,buttons:3});
+  h.send('pointerup',7,4,{...mouse,button:2});
+  assert.equal(h.nav.active,false);
+  h.send('pointerdown',7,4,mouse);
+  h.send('pointerup',7,4,{...mouse,button:2});
+  assert.equal(h.nav.active,false);
+  h.send('pointerdown',7,4,mouse);
+  h.hit={}; // Browser still reports the captured canvas as pointerup's target.
+  h.send('pointerup',7,4,mouse);
+  assert.equal(h.nav.active,false);
+  h.hit=h.canvas;
+  h.send('pointerdown',7,4,mouse);
+  h.send('lostpointercapture',7,4,mouse);
+  h.send('pointerup',7,4,mouse);
+  assert.equal(h.nav.active,false);
+  h.tap(7,4,mouse);
+  h.send('lostpointercapture',7,4,mouse); // Expected implicit release.
+  assert.equal(h.tick().run,false);
+  h.tap(7,4,{...mouse,timeStamp:300});
+  assert.equal(h.tick().run,true);
+});
+
+test('V2 fast ground arrival retains original double-click destination',t=>{
+  const h=setup(t),mouse={pointerType:'mouse'};
+  h.tap(3,4,mouse);
+  assert.equal(h.tick().run,false);
+  h.send('pointerdown',3,4,{...mouse,timeStamp:350});
+  h.tick();
+  assert.equal(h.nav.active,false);
+  h.canvas.fieldView.x=1;
+  h.send('pointerup',3,4,{...mouse,timeStamp:370});
+  assert.equal(h.tick(),undefined);
+  assert.deepEqual([h.state.x,h.state.y],[3,4]);
+  assert.equal(h.nav.active,false);
+});
+
+test('V2 touch and compatibility mouse input cannot share a double-click gesture',t=>{
+  const h=setup(t);
+  h.tap(8,3);
+  assert.equal(h.tick().run,false);
+  h.tap(8,3,{pointerType:'mouse',timeStamp:200});
+  assert.equal(h.tick().run,false);
+});
+
+test('V2 diagonal destinations use legal cardinal steps and avoid furniture',t=>{
+  const h=setup(t);
+  h.tap(12,7,{pointerType:'mouse'});
+  let walked=0;
+  for(let i=0;i<40&&h.nav.active;i++){
+    const before=h.state,move=h.tick();
+    if(!move)continue;
+    assert.equal(Math.abs(h.state.x-before.x)+Math.abs(h.state.y-before.y),1);
+    walked++;
+  }
+  assert.deepEqual([h.state.x,h.state.y],[12,7]);
+  assert.equal(walked,13);
 });

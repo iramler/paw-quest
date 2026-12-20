@@ -8,8 +8,8 @@ export function bindNavigation(canvas,maps,read,interact,inform){
   let pointer,last,request,search,plan,index=0;
   const active=new Set();
   function resetGesture(){pointer=last=null;}
-  function cancel(){
-    resetGesture();
+  function cancel(keepTap=false){
+    if(!keepTap)resetGesture();
     request=search=plan=null;
     delete canvas.dataset.navigation;
   }
@@ -34,7 +34,9 @@ export function bindNavigation(canvas,maps,read,interact,inform){
     if(!direction){
       const goal=plan.interaction;
       const arrived=state.x===plan.x&&state.y===plan.y;
-      cancel();
+      // Keep the first click available briefly after a short ground walk.
+      // Scene and interaction boundaries still clear all gesture state.
+      cancel(arrived&&!goal);
       if(arrived&&goal&&findTarget({...state,facing:goal.facing},maps)?.id===goal.id)
         interact(goal.facing);
       return;
@@ -50,22 +52,33 @@ export function bindNavigation(canvas,maps,read,interact,inform){
   }
   const far=e=>Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>10;
   addEventListener('pointerdown',e=>{
+    if(e.target===canvas&&e.pointerType==='mouse'&&e.button!==0)e.preventDefault();
     active.add(e.pointerId);
-    if(active.size>1||e.target!==canvas||!e.isPrimary||e.button!==0||!read()){
+    if(active.size>1||e.target!==canvas||!e.isPrimary||e.button!==0||(e.pointerType==='mouse'&&e.buttons!==1)||!read()){
       resetGesture();return;
     }
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
     try {canvas.setPointerCapture(e.pointerId);} catch {resetGesture();}
   },true);
   addEventListener('pointermove',e=>{
-    if(pointer?.id===e.pointerId&&far(e))resetGesture();
+    if(pointer?.id===e.pointerId&&(far(e)||(e.pointerType==='mouse'&&e.buttons!==1)))resetGesture();
   },true);
   addEventListener('pointercancel',e=>{active.delete(e.pointerId);resetGesture();},true);
+  // Capture may be revoked before release (e.g. browser/system gesture).
+  // Normal implicit capture loss after a successful release must not erase
+  // the first tap of a double-click.
+  addEventListener('lostpointercapture',e=>{
+    if(pointer?.id===e.pointerId){active.delete(e.pointerId);resetGesture();}
+  },true);
   addEventListener('pointerup',e=>{
     active.delete(e.pointerId);
     if(pointer?.id!==e.pointerId)return;
     const state=read();
-    if(!state||far(e)||e.target!==canvas){resetGesture();return;}
+    // Captured pointerup is retargeted to the canvas even when the actual
+    // release is over an overlay. Check both the initiating and final button
+    // and the live hit surface, in CSS pixels.
+    if(!state||far(e)||!e.isPrimary||e.button!==0||e.target!==canvas||
+      document.elementFromPoint(e.clientX,e.clientY)!==canvas){resetGesture();return;}
     pointer=null;
     const run=last&&last.type===e.pointerType&&e.timeStamp-last.time<=320&&
       Math.hypot(e.clientX-last.x,e.clientY-last.y)<=28;
