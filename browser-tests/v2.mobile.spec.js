@@ -93,3 +93,21 @@ test('V2 touch approaches Dad once, then runs through the home door',async({page
   await expect(page.locator('#location')).toHaveText('Willowbrook Village');
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('paw-quest.v2.save.auto')).game.mapId)).toBe('village');
 });
+
+test('V2 portrait dialogue panel tapping advances without moving the button',async({page,diagnostics})=>{
+  await page.setViewportSize(portrait);
+  await title(page,diagnostics,'/v2/');
+  await button(page,'New Game').tap();
+  const next=page.locator('#next'),line=page.locator('#line');
+  await expect(line).toContainText('wakes');
+  await expect(next).toBeVisible();
+  const initial=await next.boundingBox();
+  await line.tap();
+  await expect(line).toContainText('what adventures');
+  await expect(page.locator('#portrait')).toBeVisible();
+  const changed=await next.boundingBox();
+  expect(Math.abs(changed.x-initial.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(changed.y-initial.y)).toBeLessThanOrEqual(1);
+  await next.tap();
+  await expect(line).toContainText('glances');
+});

@@ -1,0 +1,81 @@
+import {point} from './v2-input.js';
+import {test,expect,button,title,drainDialogue,saveSlot} from './helpers.js';
+
+test.setTimeout(150_000);
+const world=page=>page.locator('#world');
+const next=page=>page.locator('#next');
+const line=page=>page.locator('#line');
+
+async function seedVillage(page,x,y){
+  await page.evaluate(async({x,y})=>{
+    const {dataForEdition}=await import('/src/data/game-editions.js');
+    const {woodlandEdition}=await import('/src/data/woodland-phase1.js');
+    const {serializeSave}=await import('/src/engine/willowbrook.js');
+    const {woodlandPlaytestFixture}=await import('/src/ui/woodland-playtest.js');
+    const keys=['characters','balance','skills','enemies','encounters','combos'];
+    const data=Object.fromEntries(await Promise.all(keys.map(async key=>
+      [key,(await (await fetch('/src/data/'+key+'.json')).json()).records])));
+    const state=woodlandPlaytestFixture(dataForEdition(data,woodlandEdition),'entrance');
+    localStorage.setItem('paw-quest.v2.save.auto',serializeSave({...state,mapId:'village',x,y,followers:[]}));
+  },{x,y});
+  await page.reload();
+  await button(page,'Continue').click();
+  await page.waitForFunction(()=>document.querySelector('#world').fieldMap==='village');
+}
+
+test('V2 pointer accepts off-tile cottage and woodland entrances',async({page,diagnostics})=>{
+  await title(page,diagnostics,'/v2/');
+  await seedVillage(page,37,9);
+  await page.mouse.click(...await point(page,36,6));
+  await expect(page.locator('#location')).toHaveText('Whiskerpaw’s cottage');
+  await seedVillage(page,44,14);
+  await page.mouse.click(...await point(page,47,14));
+  await expect(world(page)).toHaveJSProperty('fieldMap','woodland_entrance');
+  await expect(world(page)).not.toHaveAttribute('data-navigation',/.+/);
+});
+
+test('V2 dialogue advance stays anchored through narration and portrait; panel advances once',async({page,diagnostics})=>{
+  await title(page,diagnostics,'/v2/');
+  await button(page,'New Game').click();
+  await expect(next(page)).toBeEnabled();
+  await expect(line(page)).toContainText('wakes');
+  const anchor=await next(page).boundingBox();
+  await line(page).click();
+  await expect(line(page)).toContainText('what adventures');
+  await expect(page.locator('#portrait')).toBeVisible();
+  let box=await next(page).boundingBox();
+  expect(Math.abs(box.x-anchor.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.y-anchor.y)).toBeLessThanOrEqual(1);
+  await next(page).click();
+  await expect(line(page)).toContainText('glances');
+  box=await next(page).boundingBox();
+  expect(Math.abs(box.x-anchor.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.y-anchor.y)).toBeLessThanOrEqual(1);
+  await drainDialogue(page);
+  await expect(world(page)).not.toHaveAttribute('data-navigation',/.+/);
+});
+
+test('V2 mouse hold walks, redirects, releases and double-press hold runs',async({page,diagnostics})=>{
+  await title(page,diagnostics,'/v2/');
+  await button(page,'New Game').click();
+  await drainDialogue(page);
+  await page.waitForFunction(()=>document.querySelector('#world').fieldMap==='home');
+  await page.mouse.move(...await point(page,12,7));
+  await page.mouse.down();
+  await expect(world(page)).toHaveAttribute('data-navigation','walk');
+  await page.mouse.move(...await point(page,10,7));
+  await page.waitForTimeout(400);
+  await page.mouse.up();
+  await expect(world(page)).not.toHaveAttribute('data-navigation',/.+/);
+  await page.waitForTimeout(350);
+  const target=await point(page,12,3);
+  await page.mouse.click(...target);
+  await page.mouse.down();
+  await expect(world(page)).toHaveAttribute('data-navigation','run');
+  await page.keyboard.press('ArrowUp');
+  await expect(world(page)).not.toHaveAttribute('data-navigation',/.+/);
+  await page.mouse.up();
+  // A stale release cannot re-arm a route after the keyboard interrupted it.
+  await expect(world(page)).not.toHaveAttribute('data-navigation',/.+/);
+  await saveSlot(page);
+});

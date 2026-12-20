@@ -1,7 +1,6 @@
 // Pointer-only entrance resolution. Never change the engine's door tiles.
 import {woodlandVillageDepartures} from '../src/data/woodland-phase1.js';
 import {woodlandOpen} from '../src/data/willowbrook.js';
-import {openRockyCave} from '../src/engine/woodland-phase1.js';
 
 const at=(p,x,y)=>p.x===x&&p.y===y;
 const within=(p,x0,y0,x1,y1)=>p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1;
@@ -45,6 +44,3 @@ export function entranceTarget(state,map,tile,exits=exitsFor(state,map)){
   return groups.size===1?exits.filter(d=>group(d)===group(candidates[0])):[];
 }
 
-export function isOpenEntrance(state,doors){
-  return doors.length>0&&!(state.mapId==='rocky_foothills'&&doors.some(d=>d.id==='T11')&&!openRockyCave(state));
-}

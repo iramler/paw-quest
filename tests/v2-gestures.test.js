@@ -35,13 +35,16 @@ function setup(t) {
   let state=placeWoodlandPlaytest(woodlandPlaytestFixture(dataForEdition(legacy,edition),'opening'),'home');
   const calls=[];
   const nav=bindNavigation(canvas,maps,()=>state,dir=>calls.push(dir),()=>{});
+  let clock=100;
   function send(type,x=7,y=4,fields={}){
+    clock=fields.timeStamp??clock;
     handlers[type]({target:canvas,pointerId:1,isPrimary:true,pointerType:'touch',
-      preventDefault(){},button:0,buttons:type==='pointerup'?0:1,clientX:40*x+20,clientY:40*y+20,timeStamp:100,...fields});
+      preventDefault(){},button:0,buttons:type==='pointerup'?0:1,clientX:40*x+20,clientY:40*y+20,timeStamp:clock,...fields});
   }
   function tap(x,y,fields){send('pointerdown',x,y,fields);send('pointerup',x,y,fields);}
-  function tick(){
-    const move=nav.advance(state);
+  function tick(now=clock){
+    clock=now;
+    const move=nav.advance(state,now);
     if(move)state=walkVillage(state,move.direction,maps);
     return move;
   }
@@ -181,4 +184,60 @@ test('V2 diagonal destinations use legal cardinal steps and avoid furniture',t=>
   }
   assert.deepEqual([h.state.x,h.state.y],[12,7]);
   assert.equal(walked,13);
+});
+
+for(const pointerType of ['mouse','touch']){
+  test('V2 '+pointerType+' hold follows camera, steers and stops on release',t=>{
+    const h=setup(t),p={pointerType};
+    h.send('pointerdown',8,3,{...p,timeStamp:100});
+    assert.equal(h.tick(329),undefined);
+    assert.equal(h.tick(330).run,false);
+    const first=h.state.steps;
+    h.canvas.fieldView.x=1;
+    for(let now=500;now<1700;now+=200)h.tick(now);
+    assert.ok(h.state.steps>first);
+    assert.deepEqual([h.state.x,h.state.y],[9,3]);
+    // Aim at a new location while held; there is no release or second click.
+    h.send('pointermove',7,4,{...p,timeStamp:1800});
+    for(let now=1800;now<3000;now+=200)h.tick(now);
+    assert.deepEqual([h.state.x,h.state.y],[8,4]);
+    // Aim into Lyra's tile (dead zone), then release.
+    assert.equal(h.tick(3100),undefined);
+    h.send('pointerup',7,4,{...p,timeStamp:3200});
+    assert.equal(h.nav.active,false);
+    assert.equal(h.tick(3400),undefined);
+    assert.deepEqual(h.calls,[]);
+  });
+  test('V2 '+pointerType+' double-press hold runs, then release does not queue a click',t=>{
+    const h=setup(t),p={pointerType};
+    h.tap(8,3,{...p,timeStamp:100});
+    assert.equal(h.tick(100).run,false);
+    h.send('pointerdown',8,3,{...p,timeStamp:200});
+    assert.equal(h.tick(430).run,true);
+    h.send('pointerup',8,3,{...p,timeStamp:450});
+    assert.equal(h.nav.active,false);
+    assert.equal(h.tick(600),undefined);
+  });
+}
+test('V2 hold ignores NPC interactions and clears on lifecycle interruption',t=>{
+  const h=setup(t),p={pointerType:'mouse'};
+  let time=1000;
+  for(const type of ['pointercancel','lostpointercapture','blur','pagehide','resize','resizeCanvas']){
+    h.send('pointerdown',10,3,{...p,timeStamp:time});
+    h.tick(time+230);
+    for(let i=1;i<=8;i++)h.tick(time+230+i*200);
+    assert.deepEqual(h.calls,[]);
+    h.send(type,10,3,{...p,timeStamp:time+2000});
+    h.send('pointerup',10,3,{...p,timeStamp:time+2010});
+    assert.equal(h.nav.active,false);
+    assert.equal(h.tick(time+2200),undefined);
+    time+=3000;
+  }
+});
+test('V2 hold release before the next movement opportunity does not become an ordinary click',t=>{
+  const h=setup(t);
+  h.send('pointerdown',8,3,{pointerType:'mouse',timeStamp:100});
+  h.send('pointerup',8,3,{pointerType:'mouse',timeStamp:350});
+  assert.equal(h.nav.active,false);
+  assert.equal(h.tick(400),undefined);
 });

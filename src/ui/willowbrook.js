@@ -1497,7 +1497,7 @@ function frame(now) {
   }
   if (scene==='play' && !state.dialogue&&!state.chapterTitle&&!state.scriptedEvent) {
     const ready=now-started>=delay;
-    const auto=ready&&navigation?.active&&!queuedStep&&!held.size?navigation.advance(state):null;
+    const auto=ready&&navigation&&!queuedStep&&!held.size?navigation.advance(state,now):null;
     if ((queuedStep || held.size || auto) && ready) {
       previous=state;
       const direction=auto?.direction ?? queuedStep?.direction ?? [...held.values()].at(-1);
