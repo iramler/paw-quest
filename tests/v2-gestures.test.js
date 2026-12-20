@@ -245,7 +245,7 @@ test('V2 hold release before the next movement opportunity does not become an or
 
 test('V2 mouse hover is passive, follows camera and resets on departures/interruption/touch',t=>{
   const h=setup(t),initial=serializeSave(h.state);
-  const mouse={pointerType:'mouse',buttons:0};
+  const mouse={pointerType:'mouse',buttons:0,isPrimary:false};
   const hand=()=>Object.hasOwn(h.canvas.dataset,'interactiveHover');
   h.send('pointermove',4,4,mouse);
   assert.ok(hand());assert.equal(h.nav.active,false);

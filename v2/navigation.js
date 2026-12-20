@@ -63,7 +63,9 @@ export function bindNavigation(canvas,maps,read,interact,inform){
     else delete canvas.dataset.interactiveHover;
   }
   function trackHover(e){
-    if(e.pointerType!=='mouse'||!e.isPrimary||e.buttons!==0||e.target!==canvas){clearHover();return;}
+    // A mouse has only one hover pointer. Primary is a gesture gate, not
+    // a requirement for mouse hover (which can precede the first press).
+    if(e.pointerType!=='mouse'||e.buttons!==0||e.target!==canvas){clearHover();return;}
     const state=read();
     if(!state){clearHover();return;}
     hover={x:e.clientX,y:e.clientY,mapId:state.mapId};
