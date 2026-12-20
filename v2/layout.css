@@ -91,3 +91,20 @@ main[data-v2] .game-stage:has(:is(#panel,#dialogue,.production-battle,#chapter-t
   main[data-v2] #screen .production-battle .enemy-name {font-size:max(11px,var(--enemy-font))}
 }
 main[data-v2]:has(#panel:not([hidden])) #save-indicator {display:none}
+
+/* Ordinary dialogue can grow upward with its content; advance always
+   occupies the same lower-right anchor. Only the copy scrolls. Choices
+   retain their original independent grid and scrolling behavior. */
+main[data-v2] #dialogue:has(#next:not([hidden])) {
+  overflow:hidden;
+}
+main[data-v2] #dialogue:has(#next:not([hidden])) .dialogue-controls {
+  align-self:flex-end;flex:none;justify-content:flex-end;align-items:flex-end;
+  max-width:none;flex-wrap:nowrap;
+}
+main[data-v2] #dialogue:has(#next:not([hidden])) #next {
+  flex:none;min-width:44px;min-height:40px;
+}
+main[data-v2] #dialogue:has(#next:not([hidden])) .dialogue-portrait {
+  max-height:55dvh;
+}
