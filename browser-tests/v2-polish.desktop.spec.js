@@ -6,7 +6,7 @@ const world=page=>page.locator('#world');
 const next=page=>page.locator('#next');
 const line=page=>page.locator('#line');
 
-async function seedVillage(page,x,y){
+async function seedVillage(page,x,y,targetX,targetY){
   await page.evaluate(async({x,y})=>{
     const {dataForEdition}=await import('/src/data/game-editions.js');
     const {woodlandEdition}=await import('/src/data/woodland-phase1.js');
@@ -20,15 +20,23 @@ async function seedVillage(page,x,y){
   },{x,y});
   await page.reload();
   await button(page,'Continue').click();
-  await page.waitForFunction(()=>document.querySelector('#world').fieldMap==='village');
+  // The title screen itself paints the village; fieldMap alone can still
+  // be the title camera on WebKit immediately after Continue.
+  await expect(page.locator('#menu')).toBeVisible();
+  await expect(page.locator('#panel')).toBeHidden();
+  await page.waitForFunction(({targetX,targetY})=>{
+    const c=document.querySelector('#world'),v=c.fieldView;
+    return c.fieldMap==='village'&&v&&targetX+.5>=v.x&&targetX+.5<v.x+v.width&&
+      targetY+.5>=v.y&&targetY+.5<v.y+v.height;
+  },{targetX,targetY});
 }
 
 test('V2 pointer accepts off-tile cottage and woodland entrances',async({page,diagnostics})=>{
   await title(page,diagnostics,'/v2/');
-  await seedVillage(page,37,9);
+  await seedVillage(page,37,9,36,6);
   await page.mouse.click(...await point(page,36,6));
   await expect(page.locator('#location')).toHaveText('Whiskerpaw’s cottage');
-  await seedVillage(page,44,14);
+  await seedVillage(page,44,14,47,14);
   await page.mouse.click(...await point(page,47,14));
   await expect(world(page)).toHaveJSProperty('fieldMap','woodland_entrance');
   await expect(world(page)).not.toHaveAttribute('data-navigation',/.+/);
@@ -38,6 +46,7 @@ test('V2 dialogue advance stays anchored through narration and portrait; panel a
   await title(page,diagnostics,'/v2/');
   await button(page,'New Game').click();
   await expect(next(page)).toBeEnabled();
+  await expect(next(page)).toBeVisible();
   await expect(line(page)).toContainText('wakes');
   const anchor=await next(page).boundingBox();
   await line(page).click();
