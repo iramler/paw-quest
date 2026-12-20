@@ -113,11 +113,30 @@ test('Mouse-triggered encounter clears route and battle controls do not click th
 test.describe('Hybrid pointer input',()=>{
   test.use({hasTouch:true,deviceScaleFactor:2});
   test('Touch and mouse share route replacement on a high-density viewport',async({page,diagnostics})=>{
+    await page.addInitScript(()=>{
+      window.pointerEvidence=[];
+      for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture','resize']){
+        addEventListener(type,event=>{
+          const c=document.getElementById('world');
+          window.pointerEvidence.push({
+            type,id:event.pointerId,pointer:event.pointerType,primary:event.isPrimary,
+            button:event.button,buttons:event.buttons,x:event.clientX,y:event.clientY,
+            target:event.target.id,hit:Number.isFinite(event.clientX)?document.elementFromPoint(event.clientX,event.clientY)?.id:null,
+            view:c?.fieldView,active:c?.dataset.navigation
+          });
+        },true);
+      }
+    });
     await home(page,diagnostics);
+    await page.evaluate(()=>window.pointerEvidence=[]);
     await page.touchscreen.tap(...await point(page,12,4));
     await expect(world(page)).toHaveAttribute('data-navigation','walk');
     await click(page,4,4);
-    await expect(page.locator('#dialogue')).toBeVisible();
+    try {await expect(page.locator('#dialogue')).toBeVisible();}
+    catch(error){
+      console.log('Hybrid pointer evidence:',JSON.stringify(await page.evaluate(()=>window.pointerEvidence)));
+      throw error;
+    }
     await stopped(page);
     await drainDialogue(page);
     expect(await page.evaluate(()=>devicePixelRatio)).toBe(2);
