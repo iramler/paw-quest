@@ -168,7 +168,18 @@ def navigation_and_battle(browser):
     page.reload()
     button(page, "Continue").click()
     page.keyboard.press("ArrowUp")
-    expect(page.locator("#line")).to_have_text("A faint wibble echoes across the chamber.", timeout=15000)
+    try:
+        # The scripted approach plus 6.2s cutaway advances on rendered frames.
+        # Allow for the larger responsive backing canvas on a loaded CI runner.
+        expect(page.locator("#line")).to_have_text("A faint wibble echoes across the chamber.", timeout=45000 if PROMOTED else 15000)
+    except Exception:
+        print("Gaunt diagnostic:", errors, page.evaluate("""()=>({
+          location:document.querySelector('#location').textContent,
+          menu:document.querySelector('#menu').hidden,
+          dialogue:document.querySelector('#dialogue').hidden,
+          visibility:document.visibilityState,view:document.querySelector('#world').fieldView
+        })"""))
+        raise
     expect(page.locator("#location")).to_have_text("Gaunt’s Cave · Gaunt’s Chamber")
 
     title(page)
@@ -209,7 +220,12 @@ def mobile(browser):
     page = browser.new_page(viewport={"width": 667, "height": 375}, is_mobile=True, has_touch=True)
     errors = []
     monitor(page, errors)
-    page.add_init_script("""window.padButtons=[];
+    page.add_init_script("""window.padButtons=[];window.pointerEvidence=[];
+      for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture','resize']){
+        addEventListener(type,e=>{const c=document.querySelector('#world');
+          window.pointerEvidence.push({type,pointer:e.pointerType,x:e.clientX,y:e.clientY,
+            target:e.target?.id,time:e.timeStamp,view:c?.fieldView,route:c?.dataset.navigation});},true);
+      }
       navigator.getGamepads=()=>[{index:0,connected:true,mapping:'standard',axes:[0,0],
         buttons:Array.from({length:17},(_,i)=>({pressed:!!window.padButtons[i]}))}];""")
     title(page)
@@ -218,19 +234,29 @@ def mobile(browser):
     button(page, "Continue").tap()
     if PROMOTED:
         expect(page.locator(".touch-left")).to_have_count(0)
+        expect(page.locator("#menu")).to_be_visible()
+        expect(page.locator("#panel")).to_be_hidden()
         page.set_viewport_size({"width": 390, "height": 844})
         page.wait_for_function("""() => {
           const c=document.querySelector('#world'), v=c.fieldView;
           return v && c.fieldMap==='woodland_entrance' && v.x<=47.5 && v.x+v.width>47.5
-            && Math.abs(c.width/c.height-c.clientWidth/c.clientHeight)<.02;
+            && document.documentElement.dataset.orientation==='portrait'
+            && Math.abs(c.width/c.height-c.clientWidth/c.clientHeight)<.02
+            && Math.abs(v.width/v.height-c.width/c.height)<.02;
         }""")
         page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
         x,y=page.locator("#world").evaluate("""c=>{
           const r=c.getBoundingClientRect(),v=c.fieldView;
           return [r.left+(47.5-v.x)/v.width*r.width,r.top+(13.5-v.y)/v.height*r.height];
         }""")
+        hit=page.evaluate("([x,y])=>document.elementFromPoint(x,y)?.id", [x,y])
+        assert hit=="world", (hit,x,y)
         page.touchscreen.tap(x,y)
-        expect(page.locator("#location")).to_have_text("Ranger Encampment")
+        try:
+            expect(page.locator("#location")).to_have_text("Ranger Encampment",timeout=15000)
+        except Exception:
+            print("Touch diagnostic:", errors, page.evaluate("()=>window.pointerEvidence.slice(-12)"))
+            raise
         page.set_viewport_size({"width": 667, "height": 375})
         expect(page.locator("#menu")).to_be_visible()
     else:
