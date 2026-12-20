@@ -25,6 +25,7 @@ test('V2 dialogue, exploration and party survive multiple rotations',async({page
     await rotate(page,size);
     await canvasDrawn(page);
     await expect(page.locator('[data-dir=up]')).toBeInViewport();
+    expect((await page.locator('#world').boundingBox()).height).toBeGreaterThan(size.height*.7);
     await capture(page,info,'home-'+size.width);
   }
   await page.locator('[data-action=menu]').tap();
@@ -53,6 +54,7 @@ test('V2 seeded encounter keeps party, commands and target across rotation',asyn
   const attack=battle.getByRole('button',{name:'Attack',exact:true});
   await expect(attack).toBeInViewport({timeout:30000});
   await expect(battle.locator('#party')).toBeInViewport();
+  expect((await battle.locator('#narration').boundingBox()).y).toBeGreaterThanOrEqual(await battle.locator('#toolbar').evaluate(el=>el.getBoundingClientRect().bottom));
   await capture(page,info,'battle-portrait');
   await attack.tap();
   await expect(battle).toHaveAttribute('data-phase','target');

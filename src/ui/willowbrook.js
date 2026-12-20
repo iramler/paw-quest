@@ -1671,7 +1671,7 @@ function beginRegularEncounter(encounter,restore){
   if(comparisonPage||settings.encounterIntroduction==='classic'||reducedMotion.matches)
     return startBattle(encounter,undefined,undefined,restore);
   const map=mapForState(state,activeMaps);
-  const plan=planEncounterIntro(encounter,map,state,explorationView(map,state.mapId,state.x,state.y),id=>!!approachImages[id]);
+  const plan=planEncounterIntro(encounter,map,state,explorationView(map,state.mapId,state.x,state.y,v2?.framing(byId("world"))),id=>!!approachImages[id]);
   if(!plan)return startBattle(encounter,undefined,undefined,restore);
   rememberMovementKeys();
   show('approach');

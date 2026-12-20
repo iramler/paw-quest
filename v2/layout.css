@@ -67,3 +67,24 @@ main[data-v2] .game-stage:has(:is(#panel,#dialogue,.production-battle,#chapter-t
   main[data-v2] .production-battle #commands button {min-height:44px;width:100%;margin:0}
   main[data-v2] .production-battle #commands .choices {max-height:calc(var(--controls-h) - 96px)}
 }
+@media (orientation:landscape) {
+  main[data-v2][data-touch-controls=visible] .game-stage {
+    grid-template-columns:var(--touch-rail) minmax(0,1fr) var(--touch-rail)
+  }
+}
+@media (orientation:portrait) and (max-width:370px) {
+  main[data-v2][data-touch-controls=visible] .game-stage {grid-template-columns:auto 1fr}
+  main[data-v2] .touch-left {gap:3px}
+}
+/* Override the Chapter 1 narrow landscape container rules even at large text sizes. */
+@media (orientation:portrait) {
+  html[data-text-size] main[data-v2] #screen .production-battle #narration {
+    inset:54px auto auto 50%;transform:translateX(-50%);max-width:96%;
+    height:auto;width:max-content;clip-path:none;padding:.4em .65em;overflow:auto;pointer-events:auto;
+  }
+  main[data-v2] #screen .production-battle #commands:not(:empty) {
+    top:calc(100% + var(--party-h));bottom:auto;transform:none;width:100%;max-height:var(--controls-h)
+  }
+  main[data-v2] #screen .production-battle .enemy-name {font-size:max(11px,var(--enemy-font))}
+}
+main[data-v2]:has(#panel:not([hidden])) #save-indicator {display:none}
