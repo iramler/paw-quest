@@ -70,6 +70,7 @@ const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
 const dialogueCopy=dialogue.querySelector('.dialogue-copy');
 const game=document.querySelector('main');
+const v2=game.hasAttribute('data-v2')?await import('../../v2/viewport.js'):null;
 const edition=game.hasAttribute('data-chapter-one-redesign')?woodlandEdition:undefined;
 const showPortrait=createDialoguePortrait(byId('portrait'),{decodeBudget:edition?800:0});
 const maps=mapsForEdition(edition);
@@ -100,10 +101,11 @@ const comparisonPage=document.querySelector('[data-visual-comparison]');
 const devMode=!comparisonPage&&new URLSearchParams(location.search).get('dev')==='1';
 let previewTerrain='lower', pendingApproach;
 const approachImages={};
-const settingsKey=devMode?(edition?'paw-quest.chapter1.dev.settings':'paw-quest.dev.settings'):
+const prefix=v2?.namespace(devMode);
+const settingsKey=v2?prefix+'settings':devMode?(edition?'paw-quest.chapter1.dev.settings':'paw-quest.dev.settings'):
   comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
-const saveKey=slot=>progressionKey(slot,{
+const saveKey=slot=>v2?prefix+'save.'+slot:progressionKey(slot,{
   edition,development:devMode,visual:!!comparisonPage,visit:comparisonVisit,
 });
 const battleStore=createBattleContinuationStore(()=>window.indexedDB,saveKey('battle-continuation'));
@@ -305,7 +307,7 @@ function downloadSave(raw,label) {
   const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
   const link=document.createElement('a');
   link.href=url;
-  link.download=(edition?'paw-quest-chapter1-':'paw-quest-')+label+'.json';
+  link.download=(v2?'paw-quest-v2-':edition?'paw-quest-chapter1-':'paw-quest-')+label+'.json';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -369,7 +371,7 @@ function title({focusEnding=false}={}) {
   const h=document.createElement('h1');
   h.textContent='Paw Quest';
   panel.append(h);
-  line(comparison?'Willowbrook visual sandbox':edition?'Chapter 1':'Chapter 1 · Willowbrook');
+  line(v2?'Chapter 1 · V2 Development':comparison?'Willowbrook visual sandbox':edition?'Chapter 1':'Chapter 1 · Willowbrook');
   const actions=row();
   if (stored('auto')) button('Continue',latestAutosave,actions);
   button('New Game',requestNewGame,actions);
@@ -1741,7 +1743,7 @@ try {
   const modeD=!comparisonPage;
   if (modeD) {
     canvas.dataset.mode='d';
-    observeCanvasResolution(canvas);
+    if(v2)v2.observeViewport(canvas);else observeCanvasResolution(canvas);
   }
   const [art,...records]=await Promise.all([
     createPainter(canvas,{modeD,smooth:modeD,outdoors:edition===woodlandEdition}),
@@ -1757,7 +1759,7 @@ try {
   data=dataForEdition(Object.fromEntries(
     ['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records])),edition);
   try {
-    const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
+    const saved={...(v2?{}:readSettings(localStorage)),...readSettings(localStorage,settingsKey)};
     settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
   updateAccessibility();

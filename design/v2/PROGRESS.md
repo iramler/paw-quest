@@ -1,0 +1,11 @@
+# V2 implementation log
+
+Baseline 1e473230be8bdca1e02f2957c2b8ffcf23ad6a76 on main. Work only on implementation/v2-responsive-navigation. Keep #129 and Pages separate.
+
+## Foundation
+
+Run npm ci and npm run dev, open /v2/. This separate shell opts into Chapter 1 via data-chapter-one-redesign and development features via data-v2. The shared willowbrook module boots the original data, painter, audio, dialogue, battle and progression. No renderer or gameplay fork. Keep the shell in sync with Chapter 1 DOM changes. Settings, manual slots, autosave and IndexedDB continuation keys use paw-quest.v2. with an extra dev. segment for ?dev=1. Explicit imports retain Chapter 1 validation. No automatic migration.
+
+Audit found a 768×432 logical canvas, 16×9 tile framing, portrait CSS hiding the stage, landscape touch rails, normalized battle formations with overlaid DOM commands, and scroll containers inside panel modes. V2 observes the actual canvas rectangle and caps backing resolution. Next change framing and CSS together. Preserve the game loop's dialogue, cutscene, queued-step and encounter gates. Reuse findRoute, walkVillage and recordTravel. Reference PR #129 NAVIGATION.md and planning/graphical-overhaul-architecture, including the Willowbrook plan. No environmental changes.
+
+357 Node tests passed. Local Playwright lacks its browser executable. Verify new game, dialogue, save isolation and reload via draft PR browser matrix before extending the layout.
