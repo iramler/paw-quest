@@ -13,10 +13,12 @@ button, drain, fixture, monitor, set_source, storage = (
     SUPPORT[name] for name in ("btn", "drain", "fixture", "monitor", "set_source", "storage")
 )
 ROOT = Path(__file__).resolve().parents[1]
-OFFICIAL = "paw-quest.chapter1.save."
+PROMOTED = json.loads((ROOT / ".github/pages-releases.json").read_text()).get("productionInterface") == "v2"
+CLASSIC = "paw-quest.chapter1.save."
+OFFICIAL = "paw-quest.v2.public.save." if PROMOTED else CLASSIC
 PREVIEW = "paw-quest.chapter1.dev.save."
 ORIGINAL = "paw-quest.save."
-SETTINGS = "paw-quest.settings"
+SETTINGS = "paw-quest.v2.public.settings" if PROMOTED else "paw-quest.settings"
 
 
 def title(page, path="/"):
@@ -53,14 +55,33 @@ def routes_and_saves(browser):
     assert len(drain(page)) > 1
 
     historical = (ROOT / "tests/fixtures/before-pr114-northern-crossroads.json").read_text()
-    title(page)
+    if PROMOTED:
+        page.close()
+        page = browser.new_page(viewport={"width": 1180, "height": 720})
+        monitor(page, errors)
+        title(page, "/classic/")
+        expect(page.locator("[data-public-release]")).to_have_count(0)
+    else:
+        title(page)
     original = fixture(page, ORIGINAL + "auto", "original")
-    records = {OFFICIAL + str(slot): historical for slot in ("auto", 1, 2, 3)}
+    records = {CLASSIC + str(slot): historical for slot in ("auto", 1, 2, 3)}
     records[ORIGINAL + "auto"] = original
     set_records(page, records)
+    if PROMOTED:
+        private = {"paw-quest.v2.save.2": historical}
+        set_records(page, private)
+        records.update(private)
     title(page, "/chapter1/index.html?campaign=book#title")
     assert page.url == BASE + "/?campaign=book#title"
     expect(button(page, "Continue")).to_be_visible()
+    if PROMOTED:
+        expect(page.locator("[data-public-release]")).to_have_count(1)
+        records.update({OFFICIAL + str(slot): historical for slot in ("auto", 1, 2, 3)})
+        assert read_records(page, records) == records
+        page.evaluate("key=>localStorage.removeItem(key)", OFFICIAL + "3")
+        page.reload()
+        assert read_records(page, [OFFICIAL + "3"])[OFFICIAL + "3"] is None
+        set_records(page, {OFFICIAL + "3": historical})
     page.reload()
     assert read_records(page, records) == records
     button(page, "Load").click()
@@ -78,6 +99,14 @@ def routes_and_saves(browser):
     expect(page.locator("#location")).to_contain_text("Gathering Grounds")
     assert read_records(page, records) == records
 
+    if PROMOTED:
+        title(page, "/classic/")
+        button(page, "Continue").click()
+        expect(page.locator("#location")).to_contain_text("Gathering Grounds")
+        save_to(page, 2)
+        assert read_records(page, [OFFICIAL + "2"])[OFFICIAL + "2"] == historical
+        # Classic saved independently; capture its new record for subsequent checks.
+        records[CLASSIC + "2"] = read_records(page, [CLASSIC + "2"])[CLASSIC + "2"]
     title(page, "/willowbrook/")
     expect(button(page, "Continue")).to_be_visible()
     assert read_records(page, records) == records
@@ -139,7 +168,18 @@ def navigation_and_battle(browser):
     page.reload()
     button(page, "Continue").click()
     page.keyboard.press("ArrowUp")
-    expect(page.locator("#line")).to_have_text("A faint wibble echoes across the chamber.", timeout=15000)
+    try:
+        # The scripted approach plus 6.2s cutaway advances on rendered frames.
+        # Allow for the larger responsive backing canvas on a loaded CI runner.
+        expect(page.locator("#line")).to_have_text("A faint wibble echoes across the chamber.", timeout=45000 if PROMOTED else 15000)
+    except Exception:
+        print("Gaunt diagnostic:", errors, page.evaluate("""()=>({
+          location:document.querySelector('#location').textContent,
+          menu:document.querySelector('#menu').hidden,
+          dialogue:document.querySelector('#dialogue').hidden,
+          visibility:document.visibilityState,view:document.querySelector('#world').fieldView
+        })"""))
+        raise
     expect(page.locator("#location")).to_have_text("Gaunt’s Cave · Gaunt’s Chamber")
 
     title(page)
@@ -160,6 +200,9 @@ def navigation_and_battle(browser):
     button(page, "Suspend & Quit").click()
     page.get_by_role("dialog", name="Suspend & Quit?").get_by_role("button", name="Suspend & Quit").click()
     expect(button(page, "Resume Adventure")).to_be_visible()
+    if PROMOTED:
+        title(page, "/classic/")
+        expect(button(page, "Resume Adventure")).to_have_count(0)
     title(page, "/preview/?dev=0")
     expect(button(page, "Playtest tools")).to_be_visible()
     expect(button(page, "Resume Adventure")).to_have_count(0)
@@ -177,21 +220,58 @@ def mobile(browser):
     page = browser.new_page(viewport={"width": 667, "height": 375}, is_mobile=True, has_touch=True)
     errors = []
     monitor(page, errors)
-    page.add_init_script("""window.padButtons=[];
+    page.add_init_script("""window.padButtons=[];window.pointerEvidence=[];
+      for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture','resize']){
+        addEventListener(type,e=>{const c=document.querySelector('#world');
+          window.pointerEvidence.push({type,pointer:e.pointerType,x:e.clientX,y:e.clientY,
+            target:e.target?.id,time:e.timeStamp,view:c?.fieldView,route:c?.dataset.navigation});},true);
+      }
       navigator.getGamepads=()=>[{index:0,connected:true,mapping:'standard',axes:[0,0],
         buttons:Array.from({length:17},(_,i)=>({pressed:!!window.padButtons[i]}))}];""")
     title(page)
     fixture(page, OFFICIAL + "auto", "entrance", ["woodland_entrance", 46, 13, "right"])
     page.reload()
     button(page, "Continue").tap()
-    expect(page.locator(".touch-left")).to_be_visible()
-    assert page.evaluate("""() => {
+    if PROMOTED:
+        expect(page.locator(".touch-left")).to_have_count(0)
+        expect(page.locator("#menu")).to_be_visible()
+        expect(page.locator("#panel")).to_be_hidden()
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_function("""() => {
+          const c=document.querySelector('#world'), v=c.fieldView;
+          return v && c.fieldMap==='woodland_entrance' && v.x<=47.5 && v.x+v.width>47.5
+            && document.documentElement.dataset.orientation==='portrait'
+            && Math.abs(c.width/c.height-c.clientWidth/c.clientHeight)<.02
+            && Math.abs(v.width/v.height-c.width/c.height)<.02;
+        }""")
+        page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+        x,y=page.locator("#world").evaluate("""c=>{
+          const r=c.getBoundingClientRect(),v=c.fieldView;
+          return [r.left+(47.5-v.x)/v.width*r.width,r.top+(13.5-v.y)/v.height*r.height];
+        }""")
+        geometry=page.locator("#world").evaluate("""c=>({left:c.getBoundingClientRect().left,
+          right:c.getBoundingClientRect().right,width:innerWidth,screen:document.documentElement.clientWidth,
+          scrollWidth:document.documentElement.scrollWidth})""")
+        assert geometry["left"]>=-1 and geometry["right"]<=geometry["width"]+1, geometry
+        hit=page.evaluate("([x,y])=>document.elementFromPoint(x,y)?.id", [x,y])
+        assert hit=="world", (hit,x,y)
+        page.touchscreen.tap(x,y)
+        try:
+            expect(page.locator("#location")).to_have_text("Ranger Encampment",timeout=15000)
+        except Exception:
+            print("Touch diagnostic:", errors, page.evaluate("()=>window.pointerEvidence.slice(-12)"))
+            raise
+        page.set_viewport_size({"width": 667, "height": 375})
+        expect(page.locator("#menu")).to_be_visible()
+    else:
+        expect(page.locator(".touch-left")).to_be_visible()
+        assert page.evaluate("""() => {
       const [left, world, right] = ['.touch-left', '#screen', '.touch-right']
         .map(selector=>document.querySelector(selector).getBoundingClientRect());
       return left.right<=world.left+.5 && world.right<=right.left+.5 && document.documentElement.scrollWidth===innerWidth;
     }""")
-    page.locator('[data-dir="right"]').tap()
-    expect(page.locator("#location")).to_have_text("Ranger Encampment")
+        page.locator('[data-dir="right"]').tap()
+        expect(page.locator("#location")).to_have_text("Ranger Encampment")
     page.evaluate("padButtons[14]=true")
     expect(page.locator("#location")).to_have_text("Woodland Entrance")
     page.evaluate("padButtons[14]=false")

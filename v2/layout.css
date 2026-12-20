@@ -1,0 +1,131 @@
+header strong {color:#f9d788;white-space:nowrap;font-size:14px}
+html,body {overflow:hidden;overscroll-behavior:none}
+body main[data-v2] {
+  --side:4px;
+  display:grid; grid-template-rows:44px minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);
+  width:100%;height:100dvh;max-width:1550px;
+  padding:var(--gutter-top) var(--gutter-right) var(--gutter-bottom) var(--gutter-left);
+}
+main[data-v2]>header {margin:0;gap:8px;min-width:0}
+main[data-v2]>header #location {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main[data-v2] #location,main[data-v2] #notice:not(:empty),main[data-v2] #menu:not([hidden]) {display:block}
+main[data-v2] .keys {display:none}
+main[data-v2] .game-stage {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  min-height:0;min-width:0;position:relative
+}
+body main[data-v2] .game-stage #screen {
+  width:100%;height:100%;max-width:none;min-height:0;min-width:0;aspect-ratio:auto
+}
+main[data-v2] #dialogue {overflow:auto;max-height:85%;overscroll-behavior:contain}
+main[data-v2] #panel header {flex-wrap:wrap}
+main[data-v2] #panel button {overflow-wrap:anywhere}
+main[data-v2] #prompt {
+  left:2%;bottom:2%;transform:none;width:max-content;max-width:92%;
+  min-height:40px;text-align:center;pointer-events:auto
+}
+/* Keep legacy coarse-device battle styling without allocating virtual-pad rails. */
+main[data-v2][data-touch-controls] .game-stage {
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+}
+main[data-v2][data-touch-controls]>header :is(#movement,#menu):not([hidden]) {display:block;flex:none}
+main[data-v2][data-touch-controls]>header #location {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (orientation:portrait) {
+  main[data-v2] #dialogue {inset:auto 2% 2%;min-height:0;padding:10px;gap:8px}
+  main[data-v2] #panel[data-mode=title] {background:linear-gradient(0deg,#182017fa 12%,#232d20df 58%,#12181222);justify-content:flex-end;padding:7% 7% 10%}
+  main[data-v2] #panel[data-mode=title] h1 {font-size:clamp(2.2rem,10vw,4rem);margin:0}
+  main[data-v2] #panel[data-mode=title] .row {display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  main[data-v2] #panel[data-mode=title] .row button:first-child {grid-column:1/-1;background:#52603a}
+  main[data-v2] #panel button {min-height:44px}
+  main[data-v2] #panel .menu-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menu-overview {grid-template-columns:1fr;grid-template-rows:minmax(0,35fr) minmax(0,65fr)}
+  .overview-list>* {flex:none}
+  .chapter-ending-copy {width:90%}
+  .chapter-ending-actions {width:min(80%,20rem)}
+  main[data-v2] .production-battle {
+    --party-h:clamp(108px,16dvh,145px);
+    --controls-h:clamp(156px,27dvh,260px);
+    grid-template-rows:minmax(0,1fr) var(--party-h);
+    padding-bottom:var(--controls-h);background:var(--panel)
+  }
+  main[data-v2] .production-battle #battlefield {--stack-commands:1}
+  main[data-v2] .production-battle #toolbar {justify-content:center}
+  main[data-v2] .production-battle #toolbar button {min-height:40px;min-width:42px}
+  main[data-v2] .production-battle #narration {top:54px;max-width:96%;max-height:26%;overflow:auto;font-size:1em}
+  main[data-v2] .production-battle #party {padding:5px;overflow:auto;gap:4px}
+  main[data-v2] .production-battle #party .hero-panel {display:block;padding:4px;overflow:auto}
+  main[data-v2] .production-battle #party img {display:none}
+  main[data-v2] .production-battle #commands:not(:empty) {
+    inset:calc(100% + var(--party-h)) 0 auto;
+    transform:none;width:100%;max-width:100%;height:var(--controls-h);max-height:none;
+    padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start
+  }
+  main[data-v2] .production-battle #commands :is(h2,p,.choices) {grid-column:1/-1;margin:0;height:auto}
+  main[data-v2] .production-battle #commands button {min-height:44px;width:100%;margin:0}
+  main[data-v2] .production-battle #commands .choices {max-height:calc(var(--controls-h) - 96px)}
+}
+/* Override the Chapter 1 narrow landscape container rules even at large text sizes. */
+@media (orientation:portrait) {
+  html[data-text-size] main[data-v2] #screen .production-battle #narration {
+    inset:54px auto auto 50%;transform:translateX(-50%);max-width:96%;
+    height:auto;width:max-content;clip-path:none;padding:.4em .65em;overflow:auto;pointer-events:auto;
+  }
+  main[data-v2] #screen .production-battle #commands:not(:empty) {
+    top:calc(100% + var(--party-h));bottom:auto;transform:none;width:100%;max-height:var(--controls-h)
+  }
+  main[data-v2] #screen .production-battle .enemy-name {font-size:max(11px,var(--enemy-font))}
+}
+main[data-v2]:has(#panel:not([hidden])) #save-indicator {display:none}
+
+/* Ordinary dialogue can grow upward with its content; advance always
+   occupies the same lower-right anchor. Only the copy scrolls. Choices
+   retain their original independent grid and scrolling behavior. */
+main[data-v2] #dialogue:has(#next:not([hidden])) {
+  overflow:hidden;
+}
+main[data-v2] #dialogue:has(#next:not([hidden])) .dialogue-controls {
+  align-self:flex-end;flex:none;justify-content:flex-end;align-items:flex-end;
+  max-width:none;flex-wrap:nowrap;
+}
+main[data-v2] #dialogue:has(#next:not([hidden])) #next {
+  flex:none;min-width:44px;min-height:40px;
+}
+main[data-v2] #dialogue:has(#next:not([hidden])) .dialogue-portrait {
+  max-height:55dvh;
+}
+
+/* Replaced elements with percentage dimensions can enlarge an implicit grid
+   track to their intrinsic aspect ratio, overflowing the fixed portrait slot.
+   Bound both tracks and contain the complete approved image for every actor. */
+main[data-v2] #dialogue .dialogue-portrait {
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  min-width:0;min-height:0;
+}
+main[data-v2] #dialogue .dialogue-portrait img {
+  width:100%;height:100%;
+  min-width:0;min-height:0;max-width:100%;max-height:100%;
+  aspect-ratio:auto;object-fit:contain;object-position:center;
+}
+
+main[data-v2] #world {cursor:default}
+main[data-v2] #world[data-interactive-hover] {cursor:pointer}
+
+/* Phone portrait has room for larger dialogue without changing other layouts.
+   Both axes are bounded; image containment from v4 remains authoritative. */
+@media (orientation:portrait) and (max-width:600px) and (any-pointer:coarse) {
+  main[data-v2] #screen {--dialogue-portrait-height:clamp(78px,21cqw,193px)}
+  main[data-v2] #dialogue:has(#next:not([hidden])) {min-height:clamp(100px,15dvh,150px)}
+  main[data-v2] #dialogue .dialogue-portrait {flex-basis:min(26%,158px)}
+  main[data-v2] #dialogue:has(#dialogue-choices:not([hidden])):has(.dialogue-portrait:not([hidden])) {
+    grid-template-columns:min(26%,158px) minmax(0,1fr) auto;
+  }
+  main[data-v2] #dialogue:has(#dialogue-choices:not([hidden])):has(#dialogue-dismiss[hidden]):has(.dialogue-portrait:not([hidden])) {
+    grid-template-columns:min(26%,158px) minmax(0,1fr);
+    grid-template-areas:"portrait copy" "choices choices";
+  }
+  main[data-v2] #dialogue:has(#dialogue-choices:not([hidden])) .dialogue-portrait {
+    height:clamp(48px,15.5cqw,84px);
+  }
+}
+main[data-v2] #chapter-title {touch-action:manipulation;user-select:none;cursor:pointer}

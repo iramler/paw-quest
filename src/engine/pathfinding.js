@@ -5,7 +5,15 @@ const key=(x,y)=>x+','+y;
 // A* searches a snapshot of the active map. Goals can be an exact tile or
 // several legal approach tiles for an object. The caller may rule out
 // transitions or supply additional dynamic obstacles.
-export function findRoute(map,start,destinations,{blocked=()=>false}={}) {
+export function findRoute(map,start,destinations,options) {
+  return routeSearch(map,start,destinations,options).next().value;
+}
+
+// The synchronous API never yields. Interactive callers may opt into
+// resumable slices without changing costs, goals or tie breaking.
+export function* routeSearch(map,start,destinations,{blocked=()=>false}={},sliceMs=Infinity) {
+  let deadline=sliceMs===Infinity?Infinity:performance.now()+sliceMs;
+  let expanded=0;
   const canEnter=(x,y)=>walkable(map,x,y)&&!blocked(x,y);
   const goals=destinations.filter(([x,y])=>canEnter(x,y));
   if(!walkable(map,start.x,start.y)||!goals.length)return null;
@@ -14,6 +22,10 @@ export function findRoute(map,start,destinations,{blocked=()=>false}={}) {
   const first={x:start.x,y:start.y,cost:0,estimate:distance(start.x,start.y)};
   const open=[first], costs=new Map([[key(first.x,first.y),0]]);
   while(open.length){
+    if(sliceMs!==Infinity&&++expanded%32===0&&performance.now()>=deadline){
+      yield;
+      deadline=performance.now()+sliceMs;
+    }
     // Stable sorting and the fixed direction order break equal-cost ties.
     open.sort((a,b)=>a.cost+a.estimate-b.cost-b.estimate||a.estimate-b.estimate);
     const node=open.shift();

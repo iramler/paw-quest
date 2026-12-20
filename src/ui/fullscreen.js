@@ -1,4 +1,4 @@
-export function setupFullscreen(game, button, inform) {
+export function setupFullscreen(game, button, inform, {lockLandscape=true}={}) {
   const fullscreenElement=()=>document.fullscreenElement??document.webkitFullscreenElement;
   const isFullscreen=()=>fullscreenElement()===game;
   const sync=()=>{
@@ -33,7 +33,7 @@ export function setupFullscreen(game, button, inform) {
         game.classList.add('viewport-fill');
         inform('The game now fills the browser window.');
       }
-      if (isFullscreen()&&matchMedia('(pointer:coarse)').matches) {
+      if (lockLandscape&&isFullscreen()&&matchMedia('(pointer:coarse)').matches) {
         try {await screen.orientation?.lock?.('landscape');} catch { /* Rotate prompt remains available. */ }
       }
     }

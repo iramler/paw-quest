@@ -70,11 +70,12 @@ const byId = id => document.getElementById(id);
 const panel=byId('panel'), dialogue=byId('dialogue'), notice=byId('notice');
 const dialogueCopy=dialogue.querySelector('.dialogue-copy');
 const game=document.querySelector('main');
+const v2=game.hasAttribute('data-v2')?await import('../../v2/viewport.js'):null;
 const edition=game.hasAttribute('data-chapter-one-redesign')?woodlandEdition:undefined;
 const showPortrait=createDialoguePortrait(byId('portrait'),{decodeBudget:edition?800:0});
 const maps=mapsForEdition(edition);
 const saveOptions={edition};
-const touchMedia=matchMedia('(any-pointer:coarse) and (orientation:landscape)');
+const touchMedia=matchMedia(v2?'(any-pointer:coarse)':'(any-pointer:coarse) and (orientation:landscape)');
 let virtualPad, touchHidden=false;
 const controls={
   ArrowUp:'up', w:'up', ArrowDown:'down', s:'down',
@@ -85,10 +86,11 @@ const entries=edition?['Party','Journal',recordsLabel,'Regional Map','Save','Loa
   ['Party','Abilities','Journal','Bestiary','Save','Load','Settings','Title Screen'];
 const compass=byId('compass');
 const held=new Map();
-let queuedStep, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
+let navigation,queuedStep, previousPad, padRepeatAt=0,comparisonButtonHeld=false;
 const battleEntryKeys=new Set();
-function clearMovement() { virtualPad?.reset(); held.clear(); queuedStep=undefined; }
+function clearMovement() { navigation?.cancel(); virtualPad?.reset(); held.clear(); queuedStep=undefined; }
 function pressDirection(input, direction) {
+  navigation?.cancel();
   if (held.get(input)!==direction) {
     queuedStep={input,direction};
     held.delete(input);
@@ -100,10 +102,13 @@ const comparisonPage=document.querySelector('[data-visual-comparison]');
 const devMode=!comparisonPage&&new URLSearchParams(location.search).get('dev')==='1';
 let previewTerrain='lower', pendingApproach;
 const approachImages={};
-const settingsKey=devMode?(edition?'paw-quest.chapter1.dev.settings':'paw-quest.dev.settings'):
+const publicV2=!!v2&&game.hasAttribute('data-public-release')&&!devMode;
+const publicSaves=publicV2?await import('../../v2/public-saves.js'):null;
+const prefix=publicSaves?.publicPrefix??v2?.namespace(devMode);
+const settingsKey=v2?prefix+'settings':devMode?(edition?'paw-quest.chapter1.dev.settings':'paw-quest.dev.settings'):
   comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
-const saveKey=slot=>progressionKey(slot,{
+const saveKey=slot=>v2?prefix+'save.'+slot:progressionKey(slot,{
   edition,development:devMode,visual:!!comparisonPage,visit:comparisonVisit,
 });
 const battleStore=createBattleContinuationStore(()=>window.indexedDB,saveKey('battle-continuation'));
@@ -128,7 +133,7 @@ function updateAccessibility() {
   const running=settings.movement==='run';
   control.textContent=running?'Run':'Walk';
   control.setAttribute('aria-label',running?'Running. Switch to walking':'Walking. Switch to running');
-  byId('touch-movement').setAttribute('aria-pressed',String(running));
+  byId('touch-movement')?.setAttribute('aria-pressed',String(running));
 }
 function toggleMovement(){
   const movement=settings.movement==='run'?'walk':'run';
@@ -227,7 +232,7 @@ function show(mode) {
   if (mode==='battle') comparison?.setOpen(false);
   panel.dataset.mode=mode;
   byId('movement').hidden=true;
-  byId('touch-movement').disabled=true;
+  if(!v2)byId('touch-movement').disabled=true;
   if(mode!=='battle')panel.setAttribute('aria-label','Game menu');
   panel.hidden=false;
   panel.replaceChildren();
@@ -305,7 +310,7 @@ function downloadSave(raw,label) {
   const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
   const link=document.createElement('a');
   link.href=url;
-  link.download=(edition?'paw-quest-chapter1-':'paw-quest-')+label+'.json';
+  link.download=(v2?'paw-quest-v2-':edition?'paw-quest-chapter1-':'paw-quest-')+label+'.json';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -369,7 +374,8 @@ function title({focusEnding=false}={}) {
   const h=document.createElement('h1');
   h.textContent='Paw Quest';
   panel.append(h);
-  line(comparison?'Willowbrook visual sandbox':edition?'Chapter 1':'Chapter 1 · Willowbrook');
+  line(publicV2?'Chapter 1':v2?'Chapter 1 · V2 Development':comparison?'Willowbrook visual sandbox':edition?'Chapter 1':'Chapter 1 · Willowbrook');
+  if(v2)line('Tap to walk · Double-tap to run · Select a friend to talk');
   const actions=row();
   if (stored('auto')) button('Continue',latestAutosave,actions);
   button('New Game',requestNewGame,actions);
@@ -968,7 +974,7 @@ function preferencesPanel(fromTitle=false) {
 function renderDialogue() {
   byId('menu').hidden=!!(state.dialogue||state.chapterTitle||state.scriptedEvent);
   byId('movement').hidden=!!(state.dialogue||state.chapterTitle||state.scriptedEvent);
-  byId('touch-movement').disabled=byId('movement').hidden;
+  if(!v2)byId('touch-movement').disabled=byId('movement').hidden;
   if(lastDialogue===state.dialogue&&(!dialogue.hidden||cinematic?.page===lastDialogue))return;
   const previousDialogue=lastDialogue;
   const previousLines=previousDialogue?.lines;
@@ -1077,6 +1083,7 @@ function persistChapterEnding(clockSnapshot) {
 }
 
 function act(selection) {
+  navigation?.cancel();
   if (scene!=='play'||state.scriptedEvent||state.dialogue&&dialogue.hidden) return;
   if (state.chapterTitle) {finishTitle();return;}
   if (performance.now()-started<delay ||
@@ -1271,9 +1278,12 @@ function padMenu(direction) {
 
 function syncTouchControls() {
   const supported=touchMedia.matches;
-  const visible=supported&&!touchHidden;
+  // V2 keeps the coarse-device marker for inherited mobile battle CSS,
+  // but has no virtual pad or restoration control.
+  const visible=supported&&(v2||!touchHidden);
   if(supported)game.dataset.touchControls=visible?'visible':'hidden';
   else delete game.dataset.touchControls;
+  if(v2)return;
   byId('restore-touch').hidden=!supported||!touchHidden;
   if(!visible)virtualPad?.reset();
 }
@@ -1324,7 +1334,7 @@ function pollGamepad(now) {
   const same=previous?.index===pad.index;
   const freshDirection=pad.direction&&(!same||pad.direction!==previous.direction);
   const freshButton=['confirm','cancel','menu','log','inspect','run','leftShoulder'].some(key=>pad[key]&&(!same||!previous[key]));
-  if(!touchHidden&&touchMedia.matches&&(freshDirection||freshButton)){
+  if(!v2&&!touchHidden&&touchMedia.matches&&(freshDirection||freshButton)){
     touchHidden=true;
     syncTouchControls();
   }
@@ -1491,16 +1501,19 @@ function frame(now) {
     beginRegularEncounter(travel.encounter);
   }
   if (scene==='play' && !state.dialogue&&!state.chapterTitle&&!state.scriptedEvent) {
-    if ((queuedStep || held.size) && now-started>=delay) {
+    const ready=now-started>=delay;
+    const auto=ready&&navigation&&!queuedStep&&!held.size?navigation.advance(state,now):null;
+    if ((queuedStep || held.size || auto) && ready) {
       previous=state;
-      const direction=queuedStep?.direction ?? [...held.values()].at(-1);
+      const direction=auto?.direction ?? queuedStep?.direction ?? [...held.values()].at(-1);
       queuedStep=undefined;
       const travel=recordTravel(previous,walkVillage(state,direction,activeMaps),data);
       state=travel.state;
       if (travel.encounter) beginRegularEncounter(travel.encounter);
       started=now;
-      delay=movementDelay(held.has('gamepad')?(previousPad?.run?'run':'walk'):settings.movement);
+      delay=movementDelay(auto?(auto.run?'run':'walk'):held.has('gamepad')?(previousPad?.run?'run':'walk'):settings.movement);
       if (state.mapId!==previous.mapId) {
+        navigation?.cancel();
         walkStarted=null;
         previous=state;
         syncMusic();
@@ -1519,6 +1532,7 @@ function frame(now) {
           syncMusic();
         }
       } else {
+        navigation?.cancel();
         walkStarted=null;
       }
       if(state.scriptedEvent)delay=movementDelay('walk');
@@ -1598,7 +1612,11 @@ function frame(now) {
     const target=findTarget(state,activeMaps);
     const prompt=byId('prompt');
     prompt.hidden=scene!=='play'||!!state.dialogue||!!state.chapterTitle||!!state.scriptedEvent||!target||target.id==='bush'&&state.quest!=='tipped';
-    if (!prompt.hidden && prompt.textContent!==target.name) prompt.textContent=target.name;
+    if (!prompt.hidden) {
+      const label=v2?'Interact: '+target.name:target.name;
+      if(prompt.textContent!==label)prompt.textContent=label;
+      if(v2)prompt.disabled=!!navigation?.active||now-started<delay;
+    }
     for (const follower of state.followers) {
       const old=previous.followers.find(p=>p.id===follower.id)??follower;
       const dx=follower.x-old.x,dy=follower.y-old.y;
@@ -1642,6 +1660,7 @@ function frame(now) {
   const reveal=state?.chapterTitle?1:0;
   painter(map,current,mix(x,28.6,reveal),mix(y,14.2,reveal),cast,now,
     enhancementFrame(state?.dialogue,dialogueElapsed,reducedMotion.matches),beat,reducedMotion.matches,devMode,false,dialogueElapsed);
+  navigation?.paint(map);
   if(storyTransition) {
     const progress=Math.min(1,Math.max(0,(now-storyTransition.start)/400));
     const cue=storyTransition.before.dialogue.next==='chapter-finish'?'ending-fade':'recovery-fade';
@@ -1669,7 +1688,7 @@ function beginRegularEncounter(encounter,restore){
   if(comparisonPage||settings.encounterIntroduction==='classic'||reducedMotion.matches)
     return startBattle(encounter,undefined,undefined,restore);
   const map=mapForState(state,activeMaps);
-  const plan=planEncounterIntro(encounter,map,state,explorationView(map,state.mapId,state.x,state.y),id=>!!approachImages[id]);
+  const plan=planEncounterIntro(encounter,map,state,explorationView(map,state.mapId,state.x,state.y,v2?.framing(byId("world"))),id=>!!approachImages[id]);
   if(!plan)return startBattle(encounter,undefined,undefined,restore);
   rememberMovementKeys();
   show('approach');
@@ -1741,10 +1760,10 @@ try {
   const modeD=!comparisonPage;
   if (modeD) {
     canvas.dataset.mode='d';
-    observeCanvasResolution(canvas);
+    if(v2)v2.observeViewport(canvas);else observeCanvasResolution(canvas);
   }
   const [art,...records]=await Promise.all([
-    createPainter(canvas,{modeD,smooth:modeD,outdoors:edition===woodlandEdition}),
+    createPainter(canvas,{viewport:v2,modeD,smooth:modeD,outdoors:edition===woodlandEdition}),
     ...['characters','balance','skills','enemies','encounters','combos'].map(name=>fetch(new URL('../data/'+name+'.json',import.meta.url))
       .then(response=>{if(!response.ok)throw new Error('Couldn’t load '+name);return response.json();})),
   ]);
@@ -1756,8 +1775,14 @@ try {
   }
   data=dataForEdition(Object.fromEntries(
     ['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records])),edition);
+  if(publicSaves)try{
+    publicSaves.migrateClassicSaves(localStorage,raw=>parseSave(raw,data,saveOptions));
+    await publicSaves.migrateClassicBattle(localStorage,
+      createBattleContinuationStore(()=>window.indexedDB,'paw-quest.chapter1.save.battle-continuation'),
+      battleStore,raw=>decodeBattleContinuation(raw,data,saveOptions));
+  }catch{/* Storage denial must not block startup. */}
   try {
-    const saved={...readSettings(localStorage),...readSettings(localStorage,settingsKey)};
+    const saved={...(v2?{}:readSettings(localStorage)),...readSettings(localStorage,settingsKey)};
     settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
   updateAccessibility();
@@ -1825,26 +1850,54 @@ try {
       lastFrame=requestAnimationFrame(frame);
     }
   });
-  virtualPad=bindVirtualGamepad(document.querySelectorAll('.touch'),{
-    context:touchContext,press:touchDirection,perform:touchAction,
-    release(input,canceled){
-      held.delete(input);
-      if(canceled&&queuedStep?.input===input)queuedStep=undefined;
-    },
-  });
+  if(v2){
+    const {bindNavigation}=await import('../../v2/navigation.js');
+    navigation=bindNavigation(canvas,activeMaps,()=>(
+      scene==='play'&&canvas.fieldMap===state.mapId&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&!cinematic&&
+      !restoringBattle&&!gameSuspended&&!document.hidden&&!held.size&&!queuedStep?state:null
+    ),facing=>{
+      state={...state,facing};
+      act();
+    },inform);
+  }
+  if(!v2){
+    virtualPad=bindVirtualGamepad(document.querySelectorAll('.touch'),{
+      context:touchContext,press:touchDirection,perform:touchAction,
+      release(input,canceled){
+        held.delete(input);
+        if(canceled&&queuedStep?.input===input)queuedStep=undefined;
+      },
+    });
+    byId('restore-touch').onclick=()=>{
+      touchHidden=false;
+      syncTouchControls();
+    };
+  }
   touchMedia.addEventListener('change',syncTouchControls);
-  byId('restore-touch').onclick=()=>{
-    touchHidden=false;
-    syncTouchControls();
-  };
   byId('world').addEventListener('contextmenu',event=>event.preventDefault());
   syncTouchControls();
-  byId('next').onclick=()=>act();
+  if(v2)byId('prompt').onclick=()=>{
+    if(!byId('prompt').hidden&&scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&findTarget(state,activeMaps))act();
+  };
+  if(v2){
+    const {bindDialogueInput}=await import('../../v2/dialogue-input.js');
+    const next=byId('next');
+    bindDialogueInput(byId('screen'),next,()=>(
+      scene==='play'&&state?.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&
+      !cinematic&&!dialogue.hidden&&!next.hidden&&!next.disabled&&
+      !gameSuspended&&!document.hidden&&!restoringBattle&&
+      lastDialogue===state.dialogue&&performance.now()-dialogueSince>=dialogueHold
+      ?state.dialogue:null
+    ),()=>act());
+  }else byId('next').onclick=()=>act();
   byId('dialogue-dismiss').onclick=cancel;
   byId('movement').onclick=toggleMovement;
-  byId('skip-chapter').onclick=finishTitle;
+  if(v2){
+    const {bindChapterIntro}=await import('../../v2/chapter-intro.js');
+    bindChapterIntro(byId('chapter-title'),byId('skip-chapter'),()=>!!state?.chapterTitle,finishTitle);
+  }else byId('skip-chapter').onclick=finishTitle;
   byId('menu').onclick=menu;
-  setupFullscreen(game,byId('fullscreen'),inform);
+  setupFullscreen(game,byId('fullscreen'),inform,{lockLandscape:!v2});
   title();
   // Warm the first portraits while the title is open. Later scenes load on entry.
   preloadDialoguePortraits([...scripts.wake,...scripts.mom,...scripts.dad]);
