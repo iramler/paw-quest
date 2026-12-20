@@ -74,3 +74,29 @@ test('a tap inside the spring footprint resolves to its exposed edge',()=>{
   const state=fixture('cave-spring');
   assert.equal(plan(state,4,15).interaction.id,'cave_spring');
 });
+
+test('V2 facade clicks and the visible Woodland boundary resolve to actual doors, not nearby fallback',()=>{
+  const ready={...fixture('entrance'),mapId:'village',x:37,y:9,followers:[]};
+  for(const [x,y,destination] of [[36,6,'elder'],[38,7,'elder'],[20,6,'home'],[47,14,'woodland_entrance']]){
+    let state=ready;
+    const route=plan(state,x,y);
+    assert.ok(route?.entrance,JSON.stringify({x,y,route}));
+    for(const direction of route.steps)state=walkVillage(state,direction,maps);
+    assert.equal(state.mapId,destination);
+  }
+  assert.equal(plan(ready,37,8).entrance,false);
+  assert.equal(plan(ready,45,14).entrance,false);
+  const locked={...ready,quest:'opening',opening:{...ready.opening,buckCleared:false}};
+  assert.notEqual(plan(locked,47,14)?.entrance,true);
+});
+
+test('V2 region edge clicks resolve only to the same aperture; nearby legal trail stays ground',()=>{
+  const state=fixture('entrance');
+  const route=plan(state,-1,17);
+  assert.ok(route?.entrance);
+  assert.equal(route.x,0);
+  assert.equal(plan(state,2,17).entrance,false);
+  const home=placeWoodlandPlaytest(fixture('opening'),'home');
+  assert.equal(plan(home,6,8).entrance,true);
+  assert.equal(plan(home,7,7).entrance,false);
+});

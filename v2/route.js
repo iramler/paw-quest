@@ -1,8 +1,7 @@
 import {directions,walkable} from '../src/engine/exploration.js';
 import {routeSearch} from '../src/engine/pathfinding.js';
 import {findTarget,mapForState} from '../src/engine/willowbrook.js';
-import {woodlandVillageDepartures} from '../src/data/woodland-phase1.js';
-import {woodlandOpen} from '../src/data/willowbrook.js';
+import {entranceTarget,exitsFor} from './targets.js';
 import {eligibleEventVariant} from '../src/engine/proximity-events.js';
 
 const neighbors=Object.entries(directions);
@@ -34,21 +33,21 @@ function approaches(state,maps,map,tile){
 
 // A route is only a sequence of requests. Never assign a position or
 // dispatch an event here. walkVillage remains responsible for each step.
-export function* planRoute(state,maps,tile,sliceMs=2){
+export function* planRoute(state,maps,tile,sliceMs=2,{groundOnly=false}={}){
   const map=mapForState(state,maps);
-  if(!map.tiles[tile.y]?.[tile.x])return null;
-  const exits=state.mapId==='village'&&woodlandOpen(state)?
-    map.doors.concat(woodlandVillageDepartures):map.doors;
-  const door=exits.some(d=>at(d,tile.x,tile.y));
-  const choices=door?[]:approaches(state,maps,map,tile);
+  const exits=exitsFor(state,map);
+  const doors=entranceTarget(state,map,tile,exits);
+  const door=doors.length>0;
+  if(!door&&!map.tiles[tile.y]?.[tile.x])return null;
+  const choices=door||groundOnly?[]:approaches(state,maps,map,tile);
   const avoid=new Set(exits.map(d=>key(d.x,d.y)));
   for(const event of map.events??[]){
     if(event.activation!=='on-enter'||!eligibleEventVariant(state,event))continue;
     if(event.tiles.some(([x,y])=>at(tile,x,y)||at(state,x,y)||choices.some(p=>at(p,x,y))))continue;
     for(const [x,y] of event.tiles)avoid.add(key(x,y));
   }
-  const blocked=(x,y)=>avoid.has(key(x,y))&&!(door&&at(tile,x,y));
-  const goals=choices.length?choices.map(p=>[p.x,p.y]):[[tile.x,tile.y]];
+  const blocked=(x,y)=>avoid.has(key(x,y))&&!doors.some(d=>at(d,x,y));
+  const goals=door?doors.map(d=>[d.x,d.y]):choices.length?choices.map(p=>[p.x,p.y]):[[tile.x,tile.y]];
   let steps=yield* routeSearch(map,state,goals,{blocked},sliceMs);
   let nearby=false;
   if(!steps&&!door&&!choices.length){
@@ -65,5 +64,5 @@ export function* planRoute(state,maps,tile,sliceMs=2){
   if(!steps)return null;
   let {x,y}=state;
   for(const dir of steps){x+=directions[dir][0];y+=directions[dir][1];}
-  return {steps,x,y,nearby,interaction:choices.find(p=>at(p,x,y))};
+  return {steps,x,y,nearby,entrance:door,interaction:choices.find(p=>at(p,x,y))};
 }
