@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import test from 'node:test';
@@ -46,6 +46,7 @@ function snapshots(t, distinct, promoted=false) {
   const production = create('production', 'stable');
   const preview = create('preview', distinct ? 'development' : 'stable');
   const willowbrook = create('original', distinct ? 'original' : 'stable');
+  cpSync(new URL('../site-icons/', import.meta.url), join(preview, 'site-icons'), {recursive: true});
   const output = join(root, 'output');
   buildPages(output, production, preview, willowbrook, promoted?willowbrook:undefined, promoted?"v2":"classic");
   return {read: file => readFileSync(join(output, file), 'utf8'), output};
@@ -127,4 +128,40 @@ test('promoted V2 root includes public marker and modules; Classic retains froze
   assert.equal(read('preview/src/ui/willowbrook.js'),'development');
   assert.match(read('willowbrook/index.html'),/src="\.\.\/classic\/src\/ui\/willowbrook.js"/);
   assert.equal(runInline(read('classic/index.html'),site+'classic/?dev=1#title'),site+'preview/?dev=1#title');
+});
+
+test('canonical Pages branding uses the approved assets and browser-mode root shortcut', t => {
+  const {read, output} = snapshots(t, true, true);
+  const root = read('index.html');
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  assert.equal(manifest.name, 'Paw Quest');
+  assert.equal(manifest.short_name, 'Paw Quest');
+  assert.equal(manifest.display, 'browser');
+  for (const key of ['id', 'start_url', 'scope']) {
+    assert.equal(new URL(manifest[key], site + 'manifest.webmanifest').href, site);
+  }
+  assert.match(root, /rel="manifest" href="\.\/manifest\.webmanifest"/);
+  assert.match(root, /rel="apple-touch-icon" sizes="180x180" href="\.\/icons\/apple-touch-icon\.png"/);
+  const dimensions = {'apple-touch-icon.png':180, 'favicon-16.png':16, 'favicon-32.png':32,
+    'icon-192.png':192, 'icon-512.png':512};
+  for (const [file, size] of Object.entries(dimensions)) {
+    const image = readFileSync(join(output, 'icons', file));
+    assert.deepEqual(image, readFileSync(new URL('../site-icons/' + file, import.meta.url)));
+    assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(image.readUInt32BE(16), size);
+    assert.equal(image.readUInt32BE(20), size);
+    if (file.startsWith('favicon')) assert.ok(root.includes('href="./icons/' + file + '"'));
+  }
+  for (const icon of manifest.icons) {
+    assert.equal(icon.type, 'image/png');
+    assert.equal(icon.sizes, dimensions[icon.src.split('/').pop()] + 'x' + dimensions[icon.src.split('/').pop()]);
+    assert.ok(existsSync(join(output, icon.src)));
+  }
+  assert.equal(manifest.icons.length, 2);
+  assert.ok(root.includes('href="./icons/favicon.ico"'));
+  assert.deepEqual(readFileSync(join(output, 'icons/favicon.ico')), readFileSync(new URL('../site-icons/favicon.ico', import.meta.url)));
+  assert.ok(!existsSync(join(output, 'icons/halo-master.png')));
+  for (const route of ['classic', 'preview', 'about', 'chapter1']) {
+    assert.doesNotMatch(read(route + '/index.html'), /rel="manifest"|rel="apple-touch-icon"/);
+  }
 });

@@ -5,6 +5,15 @@ import {pathToFileURL} from 'node:url';
 const runtime = ['src', 'assets'];
 const monsterManifest = 'design/approved-assets/monsters/chapter1/manifest.json';
 const sideRoutes = ['willowbrook', 'willowbrook-visual', 'battle-visual', 'exploration', 'sandbox'];
+// Branding is supplied by the current Pages checkout, not the pinned game runtime.
+const siteIcons = ['apple-touch-icon.png', 'favicon.ico', 'favicon-16.png', 'favicon-32.png',
+  'icon-192.png', 'icon-512.png'];
+const iconLinks = `  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/x-icon" href="./icons/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Paw Quest">`;
 const canonicalUrl = 'https://iramler.github.io/paw-quest/';
 const read = (root, path) => readFileSync(join(root, path), 'utf8');
 
@@ -107,7 +116,8 @@ export function buildPages(output, production, preview, willowbrook, classic, pr
     : read(production, 'chapter1/index.html');
   const official = runtimeLinks(sourceEntry, './')
     .replace('<title>Paw Quest · Chapter 1 Development</title>', '<title>Paw Quest</title>')
-    .replace('</head>', `  <link rel="canonical" href="${canonicalUrl}">
+    .replace('</head>', `${iconLinks}
+  <link rel="canonical" href="${canonicalUrl}">
   <script>
     if (new URLSearchParams(location.search).get('dev') === '1') {
       location.replace('./preview/' + location.search + location.hash);
@@ -116,6 +126,8 @@ export function buildPages(output, production, preview, willowbrook, classic, pr
 </head>`)
     .replace('<a href="../">Paw Quest</a>', '<a href="./about/">About Paw Quest</a>');
   write('index.html', official);
+  for (const icon of siteIcons) copy(preview, 'site-icons/' + icon, 'icons/' + icon);
+  copy(preview, 'site-icons/manifest.webmanifest', 'manifest.webmanifest');
   write('chapter1/index.html', legacyEntry);
   write('preview/index.html', runtimeLinks(read(preview, 'chapter1/index.html'), sharedPreview ? '../' : './')
     .replace('</head>', `  ${previewMode}\n</head>`));
