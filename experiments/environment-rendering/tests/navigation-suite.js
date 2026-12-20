@@ -10,6 +10,7 @@ const point=async(page,x,y)=>page.evaluate(([x,y])=>{
 const tap=async(page,info,x,y)=>{const p=await point(page,x,y);if(info.project.name.includes('mobile'))await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);return p};
 const ready=async(page)=>{await page.goto(route);await page.waitForFunction(()=>window.sandbox?.ready);await expect(page.locator('#bench-start')).toBeEnabled();};
 const course=async(page)=>{await page.locator('#nav-course').click();await expect.poll(()=>read(page)).toMatchObject({lab:true});await page.locator('#panel > details').evaluate(e=>e.open=false);await page.evaluate(()=>sandbox.teleport(420,1100));};
+export function registerNavigationTests(){
 test('navigation laboratory: taps, running, redirection, manual and UI isolation',async({page},info)=>{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));await ready(page);await course(page);
  await tap(page,info,540,1100);
@@ -29,7 +30,7 @@ test('navigation laboratory: taps, running, redirection, manual and UI isolation
  await page.locator('#nav-debug').check();expect((await read(page)).target).toBeNull();
  await page.locator('#panel > details').evaluate(e=>e.open=false);
  await page.evaluate(()=>sandbox.setConfig({zoom:1.25}));
- await page.setViewportSize({width:880,height:420});await page.evaluate(()=>sandbox.teleport(420,1100));
+ await page.setViewportSize({width:880,height:420});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await page.evaluate(()=>sandbox.teleport(420,1100));
  const xy=await point(page,550,1050);const actual=await page.evaluate(p=>sandbox.screenToWorld(p.x,p.y),xy);
  expect(actual.x).toBeCloseTo(550,3);expect(actual.y).toBeCloseTo(1050,3);
  await tap(page,info,550,1050);await expect.poll(()=>read(page)).toMatchObject({route:{status:'exact'}});
@@ -70,3 +71,5 @@ test('navigation laboratory: deterministic 30s benchmark, persistence and export
  const download=page.waitForEvent('download');await page.locator('#bench-export').click();expect((await download).suggestedFilename()).toContain('30s-navigation');
  await expect(page.locator('#bench-traversal')).toBeEnabled();await expect(page.locator('#bench-start')).toBeEnabled();
 });
+
+}

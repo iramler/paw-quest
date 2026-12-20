@@ -222,7 +222,7 @@ function resetGesture(){gesture=null;pointers.clear();tapSequence.reset()}
 addEventListener('pointerdown',e=>{pointers.add(e.pointerId);if(pointers.size>1){gesture=null;tapSequence.reset()}},true);
 canvas.addEventListener('pointerdown',e=>{
  if(deviceRun||paused||!ready||e.button!==0||!e.isPrimary||pointers.size!==1)return;
- canvas.focus({preventScroll:true});gesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),method:e.pointerType};canvas.setPointerCapture(e.pointerId)
+ canvas.focus({preventScroll:true});gesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),method:e.pointerType||'mouse'};canvas.setPointerCapture(e.pointerId)
 });
 addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>12){gesture=null;tapSequence.reset()}},true);
 addEventListener('pointerup',e=>{
