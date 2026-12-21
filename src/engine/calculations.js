@@ -16,7 +16,7 @@ export function cumulativeXp(level,balance){
 }
 export function awardXp(progress, amount, balance){
  if(!Number.isSafeInteger(amount)||amount<0) throw new RangeError('Invalid XP');
- const cap=Math.min(balance.globalCap,balance.chapterCap);
+ const cap=balance.individualXp===true?balance.globalCap:Math.min(balance.globalCap,balance.chapterCap);
  if(progress.level>=cap) return {...progress,leveledUp:false};
  const xp=Math.min(progress.xp+amount,cumulativeXp(cap,balance));
  let level=progress.level;

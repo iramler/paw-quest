@@ -1,5 +1,7 @@
 # Combat, monsters and progression
 
+**V2 progression:** the owner-approved [individual progression specification](v2/INDIVIDUAL_PROGRESSION.md) supersedes shared XP and its associated recruitment, cap, and KO rules in the future opted-in V2 edition. This document remains the original Chapter 1/legacy reference until that specification is enabled.
+
 Use the [battle interface specification](battle-interface.md) for commands, ordering of presentation, and accessibility. This document governs mechanics and numerical defaults.
 
 ## Approved decisions

@@ -1,6 +1,7 @@
 import {deriveStats,damage,heal,awardXp,cumulativeXp,levelUpResources} from './calculations.js';
 import {restorationReason,restoreHealth} from './restoration.js';
 import {gauntAction,angelWibble,gauntOutcome} from './gaunt.js';
+import {createXpParticipation,countConsciousRound,battleXpForActor} from './individual-xp.js';
 const alive=xs=>xs.filter(x=>x.hp>0);
 const restorativeTargets=(actors,skill)=>skill.revive===undefined?alive(actors):actors.filter(actor=>!restorationReason(actor,skill));
 export const effectiveStat=(actor,stat)=>actor.stats[stat]*(1+(actor.modifiers?.[stat]?.fraction??0))*(stat==='def'?(actor.defendMultiplier??1):1);
@@ -22,7 +23,7 @@ export function chooseEnemyAction(actor,opponents,data,rng){
 }
 function clearEffects(a){delete a.entangled;delete a.modifiers;delete a.defendMultiplier;}
 
-export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,allowFlee=false,radiantUnlocked=false,bossStory=false}={}){
+export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,allowFlee=false,radiantUnlocked=false,bossStory=false,encounterKind='regular',xpEligible=true,xpParticipation='rounds'}={}){
  if(!Object.hasOwn(data.balance.flee,difficulty))throw new RangeError('Invalid difficulty');
  if(!heroes.length||heroes.length>5||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
  const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={},hp,mp})=>{
@@ -40,7 +41,11 @@ export function startPartyBattle(data,heroes,enemies,{difficulty='normal',script
   const name=(bossStory&&id==='angel'?'Captive Wibble':def.name)+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
   return {id:'enemy_'+i,definition:id,name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
  });
- return {party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive Wibble.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,...(allowFlee&&!boss?{allowFlee:true}:{}),fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
+ const individualXp=data.balance.individualXp===true?createXpParticipation(party,{
+  boss,encounterKind,xpEligible:xpEligible&&!enemies.some(id=>data.enemies[id].xpEligible===false),
+  xpParticipation,
+ }):null;
+ return {...(individualXp?{individualXp}:{}),party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive Wibble.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,...(allowFlee&&!boss?{allowFlee:true}:{}),fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
 }
 export function availableSkills(actor,data){
  return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
@@ -102,7 +107,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    if(!group.some(a=>a.id===c.target))throw new Error('Invalid target');
   }
  }
- const state=structuredClone(previous);state.round++;state.log.push('Round '+state.round);
+ const state=structuredClone(previous);countConsciousRound(state);state.round++;state.log.push('Round '+state.round);
  // Record the state at each cue while it is still available. The resolver
  // remains authoritative and returns the completed round independently.
  const cue=events ? (event)=>events.push({...event,logLength:state.log.length,state:structuredClone({
@@ -221,9 +226,12 @@ function awardBattleVictory(state,data){
  const {balance}=data;
  state.outcome='victory';
  const xp=state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
- state.log.push('Victory! Each hero earns '+xp+' XP.');
+ if(state.individualXp) state.log.push('Victory!');
+ else state.log.push('Victory! Each hero earns '+xp+' XP.');
  for(const actor of state.party){
-  const progress=awardXp(actor,xp,balance);
+  const reward=state.individualXp?battleXpForActor(state,actor,data):xp;
+  const progress=awardXp(actor,reward,balance);
+  if(state.individualXp)state.log.push(actor.name+' earns '+(progress.xp-actor.xp)+' XP.');
   if(progress.leveledUp){
    Object.assign(actor,levelUpResources(actor,data.characters[actor.definition],progress.level,balance,state.difficulty,data.characters));
    state.log.push(actor.name+' reaches level '+progress.level+'.');

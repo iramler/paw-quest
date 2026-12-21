@@ -39,7 +39,7 @@ export function dataForEdition(data,edition) {
   const nest=phaseOneMaps[rockyFoothillsId].npcs.find(point=>point.id===beetleGuard);
   return {...data,encounters:{...data.encounters,
     [boarGuard]:{...data.encounters[boarGuard],allowFlee:true},
-    [beetleGuard]:{enemies:nest.enemies,scripted:true,allowFlee:true}},
+    [beetleGuard]:{enemies:nest.enemies,scripted:true,allowFlee:true,kind:'miniboss'}},
     skills:{...data.skills,...laterSwordSkills},
     enemies:{...data.enemies,...monsters,...Object.fromEntries(Object.values(buckSparring).map(tier=>[tier.enemy,tier.opponent]))}};
 }

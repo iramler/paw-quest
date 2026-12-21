@@ -8,7 +8,7 @@ export const laterSwordSkills={
 };
 
 const opponent=(level,stats,ai)=>({
-  name:'Buck',level,stats,xp:0,ai,
+  name:'Buck',level,stats,xp:0,xpEligible:false,ai,
   description:'Lyra’s swordsmanship instructor.',
 });
 
