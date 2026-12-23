@@ -391,3 +391,16 @@ The creator accepted Batch 1’s artwork and identified a broad trail that narro
 - Christmas Chapter 1 ships Lyra only. After Playthrough 3 and defect remediation, priorities for an Expanded Playtester Release are native tap-to-walk and double-tap-to-run, Leo and optional playtester microphone recording with synchronized gameplay telemetry. Further optional environmental artwork is deferred. [Graphics and environmental layering issue #112](https://github.com/iramler/paw-quest/issues/112)
 
 [Release-completion implementation and verification](chapter1-release-completion-implementation.md)
+
+
+## Franchise mythology and tone checkpoint — 2026-12-23
+
+Source: overarching storyline discussion, user approvals and clarifications through December 23.
+
+- Established: mortal siblings; DL ascended first via accumulation, LL via amplification through cooperation specifically to stop DL; ascension is ongoing. DL's original intention was to help mortals transcend limitations, but its potential success is intentionally unknowable. DL increasingly fails to comprehend harm to ordinary creatures and feels betrayed by LL. DL was stronger; LL won by expending everything while DL would not relinquish accumulated power.
+- Established: LL's deliberate complete sacrifice of consciousness and physical existence; independent Flying Wibbles are fragments of LL, emerge magically, and actively sustain the seal. LL's collective magical legacy can grow or diminish. No ordinary Wibble species is established. Holy Wibble distinction remains open.
+- Approved working direction: active corruption as a shortcut to power and harvesting mechanism, with inadvertent environmental disturbances from leakage past the seal; historical antagonist rediscovered DL's research, established contact through it, and the historical adventure compromised the seal. Exact mechanisms and motives are deferred.
+- Corrected: Gaunt is a corrupted mortal, not a guardian; accepts help without understanding the consequences. Bruce succeeds the dying guardian; detailed merger and guardian mythology remain open. Gargle's pursuit of ascension fits DL's original motivations; later fate unresolved.
+- Chapter 2: subtle incidental NPC observation of ecological/seasonal oddity when first reaching Tibbons; no Chapter 1 edit. Paw Quest 1 ending sets up DL's discovery of Flying Wibbles' significance without revealing the source's identity; sequel follows up. Gargle remains the final antagonist of Paw Quest 1.
+- Approved tone: hopeful, approachable, charming RPG for tweens and adults, with restrained darkness, non-graphic treatment, understated foreshadowing, and optional depth. Author-level mythology need not be explained to players.
+- Consolidated in [mythology](mythology.md) and [narrative guidelines](narrative-guidelines.md), with open questions and status distinctions retained. Documentation only; no gameplay, release, or implementation decisions.

@@ -7,6 +7,7 @@
 - Halo, Angel and all other Wibbles are genderless and nonverbal. Use names or gender-neutral pronouns in dialogue, narration and descriptive text. Halo and Angel are healer-class Flying Wibbles. Their halos identify their class. Angel stays playable throughout Chapter 1. Departure and residence near the well are deferred to the Chapter 2 return.
 - Silkena is introduced in Chapter 3, initially its sole playable character, daughter of at least one former adventuring companion of Whiskerpaw. Her innocent preteen Aang–Katara-inspired chemistry with Tibbons motivates Silken Ambush. Whether both parents were companions remains open.
 - Leah is a dog, slightly older than Lyra, and a cameo in Chapter 3 foreshadowing her hero role in Paw Quest 2.
+- Gaunt is a corrupted mortal vampire bat, not a guardian; Spruce is the forest guardian. See [mythology](mythology.md) for spoiler-bearing backstory.
 - Gargle is the current name of the antagonist formerly called Bargle.
 - The true nature of the corruption (the Dark Lord in Paw Quest 2) is not revealed in Paw Quest 1; the immediate objective is stopping it.
 
