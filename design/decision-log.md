@@ -404,3 +404,11 @@ Source: overarching storyline discussion, user approvals and clarifications thro
 - Chapter 2: subtle incidental NPC observation of ecological/seasonal oddity when first reaching Tibbons; no Chapter 1 edit. Paw Quest 1 ending sets up DL's discovery of Flying Wibbles' significance without revealing the source's identity; sequel follows up. Gargle remains the final antagonist of Paw Quest 1.
 - Approved tone: hopeful, approachable, charming RPG for tweens and adults, with restrained darkness, non-graphic treatment, understated foreshadowing, and optional depth. Author-level mythology need not be explained to players.
 - Consolidated in [mythology](mythology.md) and [narrative guidelines](narrative-guidelines.md), with open questions and status distinctions retained. Documentation only; no gameplay, release, or implementation decisions.
+
+## Guardianship and magical anchors checkpoint — 2026-12-23
+
+- Approved: natural anchors exist independently, benefit their surroundings, and are immovable; natural guardians arise spontaneously from ordinary living creatures and have an innate protective affinity. Created guardians reproduce natural guardianship through research, can be living or constructed, and may have imposed purposes and varying autonomy.
+- Approved: guardians can travel independently of anchors, age very slowly, and lose all guardian benefits if their anchor is destroyed. Living guardians resume ordinary aging. Specific environmental benefits, construct behavior and distance mechanics are not fixed.
+- Approved: Bruce permanently fuses with the dying bear guardian into Spruce, with memories of both. Fusion can be voluntary or involuntary; losing the anchor does not undo Spruce's fusion. Exact historical circumstances remain open.
+- Approved: guardianship is a conceptual step toward ascension, not a required individual stage. LL created artificial anchors for DL's restrictive seal. Flying Wibbles share concepts with created guardians but are not classified as such.
+- Corrected: improving appearance is not canon as Gargle's motivation. Keep his precise motives open. See [mythology](mythology.md#guardianship-anchors-and-fusion). This supersedes earlier provisional guardian-origin alternatives. Documentation only.
