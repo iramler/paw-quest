@@ -32,18 +32,31 @@ Status: approved directions and explicitly labeled working details from the Dece
 - Deliberate magical assistance can be accepted without informed understanding of its corruptive consequences (Gaunt), or knowingly embraced in pursuit of power (Gargle). Corruption can increase strength or transform creatures while also producing harmful consequences. Not all hostile creatures necessarily suffer direct corruption.
 - Purification of a local victim is a real victory but does not repair the ultimate source of the world's imbalance.
 
+### Guardianship, anchors, and fusion
+
+- Natural magical anchors exist independently of guardians and benefit their surroundings. Possible benefits include ecological health, recovery and restorative magic; specific effects and locations are not established. Artificial anchors may also provide local benefits, but need not do so.
+- Anchors are immovable in the magical sense: their connection is bound to a location, even if an artificial anchor has a physical object as its focus. Moving that focus cannot relocate the functioning anchor.
+- Natural guardians begin as ordinary living creatures that spontaneously connect to natural anchors and transform. They retain free will and develop an innate affinity for their associated area and its protection.
+- Created guardians arose from research into natural guardians. They may be transformed living creatures or magically animated constructs, connected to natural or artificial anchors. Their assigned purposes may be magically imposed, with varying autonomy; they need not protect an ecosystem.
+- Guardianship is a conceptual and historical step toward ascension. Ascended mortals overcome dependence on an external anchor and can continue growing in power. Do not impose a mandatory guardian stage or settle exact ascension prerequisites.
+- Guardians and anchors exist independently. Guardians can travel and retain their abilities away from their anchors, allowing Spruce to join Lyra's party. No distance-based penalty is established. An anchor can survive its guardian's death.
+- Natural guardians age very slowly but remain mortal. Destruction of an anchor removes its guardian's extraordinary benefits, including slowed aging; a living guardian returns to ordinary mortality and ages normally thereafter, without retroactive aging. Artificial constructs may become dormant or inanimate; exact construct behavior remains open.
+- Fusion is distinct from guardianship and may be voluntary or involuntary. Bruce, a deer, fuses with the dying bear guardian to become Spruce, retaining memories of both and the guardian's anchor connection. The fusion is permanent: if the anchor is destroyed, Spruce remains Spruce, loses guardian benefits, and finishes aging naturally. The precise ritual, consent circumstances and balance of personalities remain open.
+- LL deliberately created artificial anchors for DL's seal, applying the same principles as guardianship in a forcibly restrictive form. Ordinary anchoring does not geographically confine guardians. DL retains accumulated power; Flying Wibbles collectively sustain the seal. Number, arrangement, locations, and detailed binding mechanics remain open.
+- Flying Wibbles share conceptual features with created guardians through related magical principles, but are not classified as guardians and are not established to depend individually on anchors. Their independent identities and LL's complete sacrifice remain unchanged.
+
 ### The historical adventure
 
 - An individual rediscovered DL's original research and established a connection to DL through attempting to reproduce it. This individual is the historical antagonist defeated by Bruce, Whiskerpaw, and their companions.
 - That adventure is directly linked to the weakening/compromise of the seal and the present resurgence of corruption. The heroes' victory remains meaningful; the exact mechanism and degree of knowledge or responsibility are open.
 - The researcher's specific motives, identity, knowledge of DL, experiments, and fate are intentionally deferred. Their reason for seeking ascension may differ from Gargle's.
-- Bruce becomes a guardian by taking the place of a dying predecessor. Earlier notes propose merging with the dying bear guardian to become Spruce; the merger mechanism and its consequences remain open. Do not extrapolate a universal origin or role for guardians yet.
+- Bruce succeeds the dying bear guardian through permanent fusion, becoming Spruce with both individuals' memories. See guardianship above; the historical circumstances remain open.
 
 ### Present-day connections
 
 - **Gaunt:** a normally peaceful mortal vampire bat, not a forest guardian. He unknowingly accepts magical help offered to restore his declining strength; he does not knowingly choose the suffering and behavior that follow. His capture of Angel and purification remain consistent with Chapter 1; no new dialogue or retroactive gameplay change is required. Do not assign guardian responsibilities or a guardian merger to Gaunt.
-- **Gargle:** learns from ancient magical research that mortal limits can be transcended and pursues personal transformation and ascension. DL's offer of assistance fits both Gargle's insecurity and DL's original ambition to help others overcome their limitations. DL may sincerely believe the help is beneficial while also gaining from it. Gargle's precise knowledge, relationship with DL, transformation stages, and eventual fate remain open.
-- **Spruce:** the corrupted forest guardian of Chapter 4; retain the approved purification and recruitment. Do not assume all guardians sustain the seal or are connected directly to LL. Guardian origins, responsibilities, and succession rules outside Bruce's case are deferred.
+- **Gargle:** learns from ancient magical research that mortal limits can be transcended and pursues personal transformation and ascension. DL's offer of assistance fits DL's original ambition to help others overcome their limitations. Gargle's exact personal motivation remains open; improving his appearance is explicitly not established canon. DL may sincerely believe the help is beneficial while also gaining from it. Gargle's precise knowledge, relationship with DL, transformation stages, and eventual fate remain open.
+- **Spruce:** the corrupted forest guardian of Chapter 4; retain the approved purification and recruitment. Do not assume all guardians sustain the seal or are connected directly to LL. See the guardianship framework above; other succession methods remain open.
 - **Chapter 2 environmental foreshadowing:** introduce a very subtle incidental NPC observation upon first reaching Tibbons's community in summer. The NPC does not recognize corruption or connect the observation to supernatural causes. Early blackberries or fewer dragonflies are illustrative options, not final dialogue. Leave Chapter 1 unchanged. Subsequent regions can exhibit different symptoms without making every region equally ominous.
 
 ### Revelation boundaries and sequel
@@ -68,7 +81,7 @@ Status: approved directions and explicitly labeled working details from the Dece
 - Where and how is DL sealed? How is the seal sustained, how does energy reach the world, and can DL eventually escape without losing accumulated power?
 - What exactly damaged the seal during the historical adventure? What did the researcher and heroes know, and why was the researcher pursuing ascension?
 - Where and under what conditions do Flying Wibbles emerge? What distinguishes Holy Wibbles? How does collective growth or decline affect the seal?
-- What are guardians, how does succession work, and what precisely happened to Bruce and the bear guardian?
+- What are the precise fusion circumstances and personality balance for Spruce? What other succession methods exist, and how are anchors recognized?
 - What does Gargle discover and when? How does the Paw Quest 1 finale trigger DL's discovery? What is required to defeat DL definitively in Paw Quest 2?
 
 Do not convert open questions into settled lore or expose developer-only mythology through ordinary NPC exposition.
