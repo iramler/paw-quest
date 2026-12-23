@@ -29,7 +29,7 @@ Gaunt is a corrupted mortal vampire bat, not a guardian. His initial acceptance 
 - Do not introduce the forest guardian in this chapter.
 - Approved narrative direction: contrast Lyra learning to understand her powers with Gargle seeking powers he does not naturally possess; both may investigate ancient sources of power. Chapter 2 is Gargle1 in the later working encounter chronology.
 - Provisional: Tibbons may be employed by a nearby town whose elder is an old companion of Whiskerpaw; the town may serve as a base. Gargle may be present in that village and meet the party before his antagonistic role is revealed (residency not established).
-- Gargle's research into ascension and desire to transform himself provide the underlying motivation (see [mythology](mythology.md)). Timing of experiments, knowledge of the benefactor, boss form, betrayal, defeat, and departure remain open. Do not reveal the forest guardian or settle the later Chapter 4 chronology conflict here.
+- Gargle's research into ascension provides an underlying direction; his exact motivation remains open and improving his appearance is not established canon (see [mythology](mythology.md)). Timing of experiments, knowledge of the benefactor, boss form, betrayal, defeat, and departure remain open. Do not reveal the forest guardian or settle the later Chapter 4 chronology conflict here.
 
 ## Chapter 3
 
@@ -51,7 +51,7 @@ Gaunt is a corrupted mortal vampire bat, not a guardian. His initial acceptance 
 ## Chapter 4
 
 - Preferred working opening (Chapter 4 scratchpad, 2026-12-03): flash back to Spruce's old adventuring party, including Whiskerpaw and both of Silkena's parents. They save the forest from a villain, and Spruce becomes its guardian. This replaces the earlier assistant proposal to open with the established present-day party as the preferred concept, not a finalized script.
-- User-proposed origin alternative: Spruce was originally a deer named Bruce who merges with a dying bear guardian. The simpler origin in which Spruce becomes guardian without this merger remains possible. The merger explains his deer/bear appearance and may foreshadow Gargle's eventual merged form. Voluntary sacrifice, permanent union, shared memories and a distinct combined identity are assistant suggestions, not settled lore.
+- Approved December 23: Bruce the deer permanently fuses with the dying bear guardian to become Spruce, retaining both sets of memories and the guardian's anchor connection. He remains Spruce even if the anchor is destroyed, but loses guardian benefits and resumes ordinary aging. Exact ritual, consent circumstances and personality balance remain open. See [mythology](mythology.md#guardianship-anchors-and-fusion).
 - Approved historical villain connection (December 23): the antagonist defeated by Bruce and his companions rediscovered DL's original research and made contact with DL through it. The adventure compromised the seal and is linked to the current resurgence. Identity, motivation, exact mechanism and characters' knowledge remain open; do not reveal DL or the benefactor's identity/motives in Paw Quest 1.
 - Proposed playable flashback: Bruce, young Whiskerpaw and Silkena's parents form a temporary party, defeat the historical villain, then transition to Lyra's present-day party. Bruce as physical attacker, Whiskerpaw as mage/support, predetermined levels and advanced specials are suggestions only; parental roles, exact mechanics, duration, levels, transition and save/progression behavior remain open. Whiskerpaw occasionally calling Spruce Bruce is a possible dialogue beat only.
 - Thematic proposal: contrast a protective merger with Gargle's selfish pursuit of power, reinforcing Paw of Unity. Preserve the established present-day mid-chapter boss, recruitment and Gargle defeat below.
@@ -90,6 +90,6 @@ After Chapter 1 completion, interaction with Elder Whiskerpaw initiates Chapter 
 
 - **FC-01:** Decide where the healer Wibble or a story-specific recovery alternative joins the solo Tibbons and Silkena openings before designing their first combat-capable formations.
 - **FC-02:** Give Angel an explicit Chapter 2 handoff from the Chapter 1 party to village residency. Coordinate it with the Elder’s new assignment and the Tibbons perspective switch. The sequence is open.
-- **FC-03:** Reconcile Gargle’s encounter chronology and Whiskerpaw’s historical party before scripting Chapter 4. Keep the provisional Bruce/Spruce alternatives open.
+- **FC-03:** Reconcile Gargle’s encounter chronology and Whiskerpaw’s historical party before scripting Chapter 4. Preserve the approved Bruce/Spruce fusion; resolve its historical circumstances.
 
 The underlying source of the shadow is now established at author level in [mythology](mythology.md); its revelation, the detailed events of Whiskerpaw’s past, Wibble recovery, and Radiant Blade remain open. [Continuity audit](chapter-1-narrative-continuity-audit.md)
