@@ -45,6 +45,22 @@ Status: approved directions and explicitly labeled working details from the Dece
 - LL deliberately created artificial anchors for DL's seal, applying the same principles as guardianship in a forcibly restrictive form. Ordinary anchoring does not geographically confine guardians. DL retains accumulated power; Flying Wibbles collectively sustain the seal. Number, arrangement, locations, and detailed binding mechanics remain open.
 - Flying Wibbles share conceptual features with created guardians through related magical principles, but are not classified as guardians and are not established to depend individually on anchors. Their independent identities and LL's complete sacrifice remain unchanged.
 
+### Natural magic and mortal education
+
+- Magic is naturally occurring and predates guardians and ascension. All living beings contain magic, but conscious practical use is an uncommon aptitude. Talent is partly hereditary, not deterministic; training, experience and study develop it.
+- Lyra is an all-rounder in swordsmanship and magic, not a specialist or a chosen one. Both parents have modest magical aptitude and learned practical magic from Whiskerpaw. Mom can heal minor wounds; Dad's specific aptitude remains open. Lyra learned basics at home, with Whiskerpaw her primary magical tutor and Buck her primary combat instructor. Abilities can be learned through instruction, adventures and books.
+- Recovery sites are weaker concentrations of natural magic on a continuum with natural anchors. They can occur in different physical forms, naturally replenish after use, and can strengthen or weaken; sufficiently strengthened sites may become anchors. Research may enhance them. Exact thresholds and replenishment rates remain open.
+- Enhancement stones can form naturally or be manufactured. They can be consumed directly or imbued into equipment. Benefits in living recipients can dissipate over years as bodies age and renew, while durable materials can retain enhancements much longer. Preserve permanent stat gains within Paw Quest 1; no expiry mechanic is authorized. Equipment benefits apply while equipped; future item architecture should accommodate weapons, armor and enhancements without requiring immediate implementation.
+
+### Shrines, cooperation and purification
+
+- Ancient purple crystal shrines were built around naturally occurring crystal formations, initially as places of reverence. Later researchers learned to exploit these formations and connect shrines into a magical network. Original research purpose, builders and exact activation history remain open. DL currently exploits this network; the purple glow reflects that exploitation, not necessarily the crystals' original color.
+- Flying Wibble shrines belong to LL's artificial seal network, distinct from the ancient crystal network. Related magical and architectural principles can explain their similarities; do not establish that the two networks are identical.
+- All Flying Wibbles can combine and amplify magic through willing cooperation with another creature and participate in purification. Halo-bearing Flying Wibbles are especially gifted at healing; other affinities are possible. Ordinary mortals can learn healing magic. Do not assume all Flying Wibbles are healers or introduce ordinary mortal-only magical combos.
+- Purification requires cooperation between a Flying Wibble and another creature. Radiant Blade combines Halo's purifying magic with Lyra's sword; Angel's healing can relieve Gaunt's suffering but cannot independently purify him. Radiant Blade is the only paired magical combo currently planned; other Wibble combinations remain possible, not commitments. Paw of Unity can break environmental shadows; exact limits and future applications remain open.
+- Approved working explanation for Gaunt's cave: the shrine facilitates a two-way corruptive connection, delivering magical assistance and returning harvested energy. Purifying Gaunt severs his connection, reducing magical throughput and producing recoil that weakens the shrine and surrounding corruption without severing the shrine's connection to DL. The shrine remains active and regional disturbances persist. Exact duration, energy mechanics and whether DL personally feels recoil remain open. Gaunt is not the source of corruption.
+- The cave recovery spring is unaffected in Chapter 1. Do not infer universal immunity of natural restorative sites or anchors; the reason this spring is unaffected remains open.
+
 ### The historical adventure
 
 - An individual rediscovered DL's original research and established a connection to DL through attempting to reproduce it. This individual is the historical antagonist defeated by Bruce, Whiskerpaw, and their companions.
@@ -52,12 +68,18 @@ Status: approved directions and explicitly labeled working details from the Dece
 - The researcher's specific motives, identity, knowledge of DL, experiments, and fate are intentionally deferred. Their reason for seeking ascension may differ from Gargle's.
 - Bruce succeeds the dying bear guardian through permanent fusion, becoming Spruce with both individuals' memories. See guardianship above; the historical circumstances remain open.
 
+### Whiskerpaw's knowledge
+
+- Whiskerpaw and his companions believed their historical victory resolved the threat. He is experienced, knowledgeable and cautious, not omniscient or prone to hasty conclusions.
+- Lyra's report of Gaunt raises suspicions of a connection to his earlier adventure, consistent with existing Chapter 1 dialogue. Between Chapters 1 and 2 he investigates the cave shrine and consults historical records. He may discover evidence of recent activation and ancient crystal-network research. Exact findings, his historical knowledge of corruption and ascension, and when he recognizes the earlier adventure's consequences remain open.
+- He knows observable Flying Wibble abilities, not their true origin or role in the seal. Do not imply knowledge of DL and LL's identities or reveal sequel mythology prematurely.
+
 ### Present-day connections
 
 - **Gaunt:** a normally peaceful mortal vampire bat, not a forest guardian. He unknowingly accepts magical help offered to restore his declining strength; he does not knowingly choose the suffering and behavior that follow. His capture of Angel and purification remain consistent with Chapter 1; no new dialogue or retroactive gameplay change is required. Do not assign guardian responsibilities or a guardian merger to Gaunt.
 - **Gargle:** learns from ancient magical research that mortal limits can be transcended and pursues personal transformation and ascension. DL's offer of assistance fits DL's original ambition to help others overcome their limitations. Gargle's exact personal motivation remains open; improving his appearance is explicitly not established canon. DL may sincerely believe the help is beneficial while also gaining from it. Gargle's precise knowledge, relationship with DL, transformation stages, and eventual fate remain open.
 - **Spruce:** the corrupted forest guardian of Chapter 4; retain the approved purification and recruitment. Do not assume all guardians sustain the seal or are connected directly to LL. See the guardianship framework above; other succession methods remain open.
-- **Chapter 2 environmental foreshadowing:** introduce a very subtle incidental NPC observation upon first reaching Tibbons's community in summer. The NPC does not recognize corruption or connect the observation to supernatural causes. Early blackberries or fewer dragonflies are illustrative options, not final dialogue. Leave Chapter 1 unchanged. Subsequent regions can exhibit different symptoms without making every region equally ominous.
+- **Chapter 2 environmental foreshadowing:** introduce a very subtle incidental NPC observation upon first reaching Tibbons's community in summer. The NPC does not recognize corruption or connect the observation to supernatural causes. Early blackberries or fewer dragonflies are illustrative options, not final dialogue. Leave Chapter 1 environmental foreshadowing unchanged. Subsequent regions can exhibit different symptoms without making every region equally ominous.
 
 ### Revelation boundaries and sequel
 
@@ -72,8 +94,8 @@ Status: approved directions and explicitly labeled working details from the Dece
 - Specific explanations for aggression (heightened instincts, magical discomfort, or both); how passive leakage and active corruption reinforce each other. The environmental imbalance itself is approved direction.
 - Holy Wibbles as a developed form reached through experience and cooperation; rarity of emergence, population changes, and whether congregations strengthen LL's collective power.
 - A particular emotional reaction by DL to discovering LL's legacy, possible affection toward Gargle, and Gargle's potential redemption. No fate or redemption outcome is locked.
-- Link particular combat mechanics, such as Radiant Blade and Paw of Unity, to the mythology where consistent; do not establish new rules or rewrite existing mechanics without approval.
-- Seasonal progression beyond Chapter 2, specific ecological symptoms, and the future roles of the Dark Shrine and Flying Wibble shrine.
+- Further limits and applications of Radiant Blade and Paw of Unity remain open; do not rewrite existing mechanics without approval.
+- Seasonal progression beyond Chapter 2, specific ecological symptoms, and the future roles of the Dark Shrine and the specific Flying Wibble shrine in Chapter 3.
 
 ## Open design questions
 
