@@ -1,0 +1,3013 @@
+{
+  "method": "Node CPU-only, sequential deterministic requests; no browser frame or GPU measurements",
+  "node": "v24.24.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logicalCores": 9,
+  "summary": {
+    "course/open": {
+      "n": 10,
+      "exact": 10,
+      "nearby": 0,
+      "failed": 0,
+      "meanMS": 0.02242700000000042,
+      "p95MS": 0.1571519999999964,
+      "maxMS": 0.1571519999999964,
+      "maxRequestMS": 0.2525019999999927,
+      "maxSliceMS": 0,
+      "maxBytes": 5264,
+      "maxNodes": 0
+    },
+    "course/isolated": {
+      "n": 10,
+      "exact": 0,
+      "nearby": 10,
+      "failed": 0,
+      "meanMS": 0.3077373000000009,
+      "p95MS": 0.8712230000000005,
+      "maxMS": 0.8712230000000005,
+      "maxRequestMS": 0.4877780000000058,
+      "maxSliceMS": 0.5530940000000015,
+      "maxBytes": 12000,
+      "maxNodes": 12
+    },
+    "course/passage": {
+      "n": 10,
+      "exact": 10,
+      "nearby": 0,
+      "failed": 0,
+      "meanMS": 2.5640738000000014,
+      "p95MS": 6.495925,
+      "maxMS": 6.495925,
+      "maxRequestMS": 0.8529559999999918,
+      "maxSliceMS": 3.7942269999999922,
+      "maxBytes": 60752,
+      "maxNodes": 347
+    },
+    "course/sealed": {
+      "n": 10,
+      "exact": 0,
+      "nearby": 10,
+      "failed": 0,
+      "meanMS": 1.435213499999999,
+      "p95MS": 2.609932999999998,
+      "maxMS": 2.609932999999998,
+      "maxRequestMS": 0.19391600000000153,
+      "maxSliceMS": 2.4187609999999893,
+      "maxBytes": 67184,
+      "maxNodes": 336
+    },
+    "course/canopy": {
+      "n": 10,
+      "exact": 10,
+      "nearby": 0,
+      "failed": 0,
+      "meanMS": 0.3228234000000015,
+      "p95MS": 3.1651510000000087,
+      "maxMS": 3.1651510000000087,
+      "maxRequestMS": 3.168025,
+      "maxSliceMS": 0,
+      "maxBytes": 5264,
+      "maxNodes": 0
+    },
+    "course/far": {
+      "n": 10,
+      "exact": 10,
+      "nearby": 0,
+      "failed": 0,
+      "meanMS": 0.012204800000006344,
+      "p95MS": 0.019248000000004595,
+      "maxMS": 0.019248000000004595,
+      "maxRequestMS": 0.029944000000000415,
+      "maxSliceMS": 0,
+      "maxBytes": 5264,
+      "maxNodes": 0
+    },
+    "course/interaction": {
+      "n": 10,
+      "exact": 10,
+      "nearby": 0,
+      "failed": 0,
+      "meanMS": 0.002402599999999211,
+      "p95MS": 0.00343499999999608,
+      "maxMS": 0.00343499999999608,
+      "maxRequestMS": 0.007922000000007756,
+      "maxSliceMS": 0,
+      "maxBytes": 5264,
+      "maxNodes": 0
+    },
+    "standard/short": {
+      "n": 20,
+      "exact": 19,
+      "nearby": 1,
+      "failed": 0,
+      "meanMS": 0.05224289999999741,
+      "p95MS": 0.3028960000000325,
+      "maxMS": 0.46902000000000044,
+      "maxRequestMS": 0.3332809999999995,
+      "maxSliceMS": 0.2524319999999989,
+      "maxBytes": 40528,
+      "maxNodes": 70
+    },
+    "standard/long": {
+      "n": 20,
+      "exact": 19,
+      "nearby": 1,
+      "failed": 0,
+      "meanMS": 3.9492900999999976,
+      "p95MS": 11.239287999999988,
+      "maxMS": 18.310868,
+      "maxRequestMS": 0.47922599999998283,
+      "maxSliceMS": 6.570989999999995,
+      "maxBytes": 391224,
+      "maxNodes": 2901
+    },
+    "dense/short": {
+      "n": 20,
+      "exact": 19,
+      "nearby": 1,
+      "failed": 0,
+      "meanMS": 0.11228729999999416,
+      "p95MS": 0.43101399999997625,
+      "maxMS": 1.052189999999996,
+      "maxRequestMS": 0.30421799999999166,
+      "maxSliceMS": 1.0026759999999797,
+      "maxBytes": 56824,
+      "maxNodes": 84
+    },
+    "dense/long": {
+      "n": 20,
+      "exact": 19,
+      "nearby": 1,
+      "failed": 0,
+      "meanMS": 3.67576605,
+      "p95MS": 8.61478500000004,
+      "maxMS": 10.021957000000015,
+      "maxRequestMS": 0.24793500000001245,
+      "maxSliceMS": 5.513148000000001,
+      "maxBytes": 389960,
+      "maxNodes": 2768
+    }
+  },
+  "rows": [
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.1571519999999964,
+      "nodes": 0,
+      "requestMS": 0.2525019999999927,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.013179000000008045,
+      "nodes": 0,
+      "requestMS": 0.01870799999998951,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.007952000000003068,
+      "nodes": 0,
+      "requestMS": 0.011656999999999584,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.006589000000005285,
+      "nodes": 0,
+      "requestMS": 0.008773000000005027,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.006380000000007158,
+      "nodes": 0,
+      "requestMS": 0.010765000000006353,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.005848999999997773,
+      "nodes": 0,
+      "requestMS": 0.008001000000007252,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.0068299999999936745,
+      "nodes": 0,
+      "requestMS": 0.009282999999996377,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.005768000000003326,
+      "nodes": 0,
+      "requestMS": 0.007711999999997943,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.005888999999996258,
+      "nodes": 0,
+      "requestMS": 0.02916299999999694,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "open",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 420,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.008681999999993195,
+      "nodes": 0,
+      "requestMS": 0.019389000000003875,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.8712230000000005,
+      "nodes": 12,
+      "requestMS": 0.4877780000000058,
+      "maxSliceMS": 0.4736169999999902,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.35974999999999113,
+      "nodes": 12,
+      "requestMS": 0.1805260000000004,
+      "maxSliceMS": 0.18279900000000282,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.6289070000000123,
+      "nodes": 12,
+      "requestMS": 0.07731400000000122,
+      "maxSliceMS": 0.5530940000000015,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.24912700000000143,
+      "nodes": 12,
+      "requestMS": 0.06247199999999964,
+      "maxSliceMS": 0.18865800000000377,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.3077029999999894,
+      "nodes": 12,
+      "requestMS": 0.1007889999999918,
+      "maxSliceMS": 0.20934800000000564,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.12243099999999174,
+      "nodes": 12,
+      "requestMS": 0.04354400000001135,
+      "maxSliceMS": 0.08039800000000241,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.11127299999999707,
+      "nodes": 12,
+      "requestMS": 0.040919999999999845,
+      "maxSliceMS": 0.0714659999999867,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.13006200000000945,
+      "nodes": 12,
+      "requestMS": 0.06112999999999147,
+      "maxSliceMS": 0.06989299999999332,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.10900000000000887,
+      "nodes": 12,
+      "requestMS": 0.03927799999999593,
+      "maxSliceMS": 0.07062399999999514,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "isolated",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.18789700000000664,
+      "nodes": 12,
+      "requestMS": 0.039268000000006964,
+      "maxSliceMS": 0.14975100000000907,
+      "peakBytes": 12000,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 6.495925,
+      "nodes": 347,
+      "requestMS": 0.8529559999999918,
+      "maxSliceMS": 3.7942269999999922,
+      "peakBytes": 60752,
+      "slices": 2
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 4.812537999999989,
+      "nodes": 347,
+      "requestMS": 0.7040059999999926,
+      "maxSliceMS": 3.003902999999994,
+      "peakBytes": 60752,
+      "slices": 2
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 4.673392000000007,
+      "nodes": 347,
+      "requestMS": 0.306241,
+      "maxSliceMS": 3.041650000000004,
+      "peakBytes": 60752,
+      "slices": 2
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 2.689782000000008,
+      "nodes": 347,
+      "requestMS": 0.3597599999999943,
+      "maxSliceMS": 2.341357000000002,
+      "peakBytes": 60752,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 1.227887999999993,
+      "nodes": 347,
+      "requestMS": 0.14183899999999028,
+      "maxSliceMS": 1.0879219999999918,
+      "peakBytes": 60752,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 0.9525030000000072,
+      "nodes": 347,
+      "requestMS": 0.10136899999999116,
+      "maxSliceMS": 0.8528060000000011,
+      "peakBytes": 60752,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 1.1416599999999875,
+      "nodes": 347,
+      "requestMS": 0.09629200000000537,
+      "maxSliceMS": 1.046711000000002,
+      "peakBytes": 60752,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 1.1787350000000032,
+      "nodes": 347,
+      "requestMS": 0.1002679999999998,
+      "maxSliceMS": 1.0800610000000006,
+      "peakBytes": 60752,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 1.224053000000012,
+      "nodes": 347,
+      "requestMS": 0.10009799999998847,
+      "maxSliceMS": 1.1256580000000014,
+      "peakBytes": 60752,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "passage",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1050,
+        "y": 1100
+      },
+      "status": "exact",
+      "ms": 1.2442620000000062,
+      "nodes": 347,
+      "requestMS": 0.3642070000000075,
+      "maxSliceMS": 0.8823800000000119,
+      "peakBytes": 60752,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 1.3261929999999893,
+      "nodes": 336,
+      "requestMS": 0.16864799999999036,
+      "maxSliceMS": 1.1756010000000003,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 1.7685950000000048,
+      "nodes": 336,
+      "requestMS": 0.12958100000000172,
+      "maxSliceMS": 1.6424180000000064,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 1.7952529999999882,
+      "nodes": 336,
+      "requestMS": 0.14654600000000073,
+      "maxSliceMS": 1.6844199999999887,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 1.3325619999999958,
+      "nodes": 336,
+      "requestMS": 0.19391600000000153,
+      "maxSliceMS": 1.1407190000000043,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.8620600000000138,
+      "nodes": 336,
+      "requestMS": 0.0941090000000031,
+      "maxSliceMS": 0.7694230000000033,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 1.1219929999999891,
+      "nodes": 336,
+      "requestMS": 0.09073399999999765,
+      "maxSliceMS": 1.0326409999999981,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 1.2365700000000146,
+      "nodes": 336,
+      "requestMS": 0.09206500000000517,
+      "maxSliceMS": 1.1458279999999945,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 0.9115019999999987,
+      "nodes": 336,
+      "requestMS": 0.09300700000000006,
+      "maxSliceMS": 0.8199079999999981,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 2.609932999999998,
+      "nodes": 336,
+      "requestMS": 0.1935749999999956,
+      "maxSliceMS": 2.4187609999999893,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "sealed",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 1450,
+        "y": 1100
+      },
+      "status": "nearby",
+      "ms": 1.3874739999999974,
+      "nodes": 336,
+      "requestMS": 0.15470699999998772,
+      "maxSliceMS": 1.2351289999999864,
+      "peakBytes": 67184,
+      "slices": 1
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 0.043273999999996704,
+      "nodes": 0,
+      "requestMS": 0.0675200000000018,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 0.003024000000010574,
+      "nodes": 0,
+      "requestMS": 0.004086000000000922,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 0.0021430000000179916,
+      "nodes": 0,
+      "requestMS": 0.0029750000000206,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 0.0020429999999862503,
+      "nodes": 0,
+      "requestMS": 0.0028340000000071086,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 0.001923000000005004,
+      "nodes": 0,
+      "requestMS": 0.0026440000000036434,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 0.001962999999989279,
+      "nodes": 0,
+      "requestMS": 0.0027039999999942665,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 3.1651510000000087,
+      "nodes": 0,
+      "requestMS": 3.168025,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 0.004356000000001359,
+      "nodes": 0,
+      "requestMS": 0.005758000000014363,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 0.0023539999999968586,
+      "nodes": 0,
+      "requestMS": 0.0032249999999862666,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "canopy",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 620,
+        "y": 1040
+      },
+      "status": "exact",
+      "ms": 0.0020030000000019754,
+      "nodes": 0,
+      "requestMS": 0.0028939999999977317,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.019248000000004595,
+      "nodes": 0,
+      "requestMS": 0.029944000000000415,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.012208000000015318,
+      "nodes": 0,
+      "requestMS": 0.012968999999998232,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.01174700000001394,
+      "nodes": 0,
+      "requestMS": 0.012467999999984158,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.01144699999997556,
+      "nodes": 0,
+      "requestMS": 0.012187000000011494,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.011627000000004273,
+      "nodes": 0,
+      "requestMS": 0.01236800000000926,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.011266000000006215,
+      "nodes": 0,
+      "requestMS": 0.01201799999998343,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.010816000000005488,
+      "nodes": 0,
+      "requestMS": 0.011657999999982849,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.011547000000007301,
+      "nodes": 0,
+      "requestMS": 0.012278000000009115,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.011116000000015447,
+      "nodes": 0,
+      "requestMS": 0.01185800000001791,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "far",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 2700,
+        "y": 1500
+      },
+      "status": "exact",
+      "ms": 0.011026000000015301,
+      "nodes": 0,
+      "requestMS": 0.011786999999998216,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.00343499999999608,
+      "nodes": 0,
+      "requestMS": 0.007922000000007756,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.0023439999999936845,
+      "nodes": 0,
+      "requestMS": 0.0031549999999924694,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.0023939999999811334,
+      "nodes": 0,
+      "requestMS": 0.0031740000000013424,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.0022940000000062355,
+      "nodes": 0,
+      "requestMS": 0.0030140000000073996,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.0022430000000213113,
+      "nodes": 0,
+      "requestMS": 0.002964999999989004,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.002233000000018137,
+      "nodes": 0,
+      "requestMS": 0.002973999999994703,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.002202999999980193,
+      "nodes": 0,
+      "requestMS": 0.0029440000000136024,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.0022429999999928896,
+      "nodes": 0,
+      "requestMS": 0.0029749999999921783,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.0023429999999962092,
+      "nodes": 0,
+      "requestMS": 0.0031549999999924694,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "course",
+      "label": "interaction",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 830,
+        "y": 980,
+        "radius": 36
+      },
+      "status": "exact",
+      "ms": 0.0022940000000062355,
+      "nodes": 0,
+      "requestMS": 0.0030439999999885003,
+      "maxSliceMS": 0,
+      "peakBytes": 5264,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 394.19320500455797,
+        "y": 352.5607810355723
+      },
+      "goal": {
+        "x": 219.2474028768092,
+        "y": 394.91602059195503
+      },
+      "status": "exact",
+      "ms": 0.005287999999978865,
+      "nodes": 0,
+      "requestMS": 0.0063790000000096825,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 654.1813611751422,
+        "y": 1601.370066497475
+      },
+      "goal": {
+        "x": 15,
+        "y": 470.33759415925147
+      },
+      "status": "exact",
+      "ms": 18.310868,
+      "nodes": 2784,
+      "requestMS": 0.12070699999998169,
+      "maxSliceMS": 6.570989999999995,
+      "peakBytes": 374336,
+      "slices": 5
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 744.2983914865181,
+        "y": 1648.2680175453424
+      },
+      "goal": {
+        "x": 756.4484944229534,
+        "y": 1827.857479927282
+      },
+      "status": "exact",
+      "ms": 0.007039999999989277,
+      "nodes": 0,
+      "requestMS": 0.0085420000000056,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 1323.7520856549963,
+        "y": 999.4351482950151
+      },
+      "goal": {
+        "x": 2253.352716780548,
+        "y": 90.67628775445553
+      },
+      "status": "exact",
+      "ms": 3.050110999999987,
+      "nodes": 919,
+      "requestMS": 0.14756799999997838,
+      "maxSliceMS": 2.9049679999999967,
+      "peakBytes": 177112,
+      "slices": 1
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 1734.5206280937418,
+        "y": 374.46101857349277
+      },
+      "goal": {
+        "x": 1645.8542412430359,
+        "y": 217.81405293789246
+      },
+      "status": "exact",
+      "ms": 0.006388999999984435,
+      "nodes": 0,
+      "requestMS": 0.008092000000004873,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 717.1716746874154,
+        "y": 499.7955617494881
+      },
+      "goal": {
+        "x": 15,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 0.004838000000006559,
+      "nodes": 0,
+      "requestMS": 0.00557799999998565,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 1054.9253326607868,
+        "y": 500.7529338821769
+      },
+      "goal": {
+        "x": 1009.670342198657,
+        "y": 326.5347206027596
+      },
+      "status": "exact",
+      "ms": 0.0017429999999762913,
+      "nodes": 0,
+      "requestMS": 0.00243399999999383,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 1596.9002231257036,
+        "y": 1423.4973286278546
+      },
+      "goal": {
+        "x": 306.81344631825436,
+        "y": 1583.7349905758701
+      },
+      "status": "exact",
+      "ms": 3.751443999999964,
+      "nodes": 1200,
+      "requestMS": 0.060839999999984684,
+      "maxSliceMS": 3.004222999999996,
+      "peakBytes": 194096,
+      "slices": 2
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 2466.4084846386686,
+        "y": 1525.6416062824428
+      },
+      "goal": {
+        "x": 2291.579882605812,
+        "y": 1482.8051742270404
+      },
+      "status": "exact",
+      "ms": 0.007992000000001553,
+      "nodes": 0,
+      "requestMS": 0.010276000000004615,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 1880.2852468332276,
+        "y": 647.6544063538313
+      },
+      "goal": {
+        "x": 2230.3205034890148,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 0.005978999999996404,
+      "nodes": 0,
+      "requestMS": 0.00693100000000868,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 495.064493897371,
+        "y": 1676.5595633536577
+      },
+      "goal": {
+        "x": 538.2440658386007,
+        "y": 1501.8153944467322
+      },
+      "status": "exact",
+      "ms": 0.0013519999999971333,
+      "nodes": 0,
+      "requestMS": 0.002103000000005295,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 533.3726565353572,
+        "y": 394.9362352490425
+      },
+      "goal": {
+        "x": 651.6287234475973,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 0.0017719999999883385,
+      "nodes": 0,
+      "requestMS": 0.002423999999990656,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 1068.0929280817509,
+        "y": 2101.519265305251
+      },
+      "goal": {
+        "x": 1183.651326941594,
+        "y": 2239.5274406172566
+      },
+      "status": "exact",
+      "ms": 0.003925000000009504,
+      "nodes": 0,
+      "requestMS": 0.004547000000002299,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 1929.585076868534,
+        "y": 1210.2595899254084
+      },
+      "goal": {
+        "x": 2512.5437294664907,
+        "y": 2289
+      },
+      "status": "exact",
+      "ms": 10.900721999999973,
+      "nodes": 2141,
+      "requestMS": 0.07621199999999817,
+      "maxSliceMS": 3.4988119999999867,
+      "peakBytes": 299320,
+      "slices": 4
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 1428.6943561630324,
+        "y": 1322.6053389720619
+      },
+      "goal": {
+        "x": 1608.6694135087007,
+        "y": 1319.6088854977984
+      },
+      "status": "exact",
+      "ms": 0.007500999999990654,
+      "nodes": 0,
+      "requestMS": 0.009593999999992775,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 252.1797880064696,
+        "y": 478.6145213060081
+      },
+      "goal": {
+        "x": 15,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 0.0031449999999892952,
+      "nodes": 0,
+      "requestMS": 0.003985000000000127,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 327.11420933715635,
+        "y": 945.8175434981711
+      },
+      "status": "exact",
+      "ms": 0.0020529999999894244,
+      "nodes": 0,
+      "requestMS": 0.0028140000000007603,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 2630.7392959250137,
+        "y": 1900.939628109336
+      },
+      "goal": {
+        "x": 2471.665678381418,
+        "y": 2289
+      },
+      "status": "exact",
+      "ms": 0.8556600000000003,
+      "nodes": 220,
+      "requestMS": 0.06888099999997621,
+      "maxSliceMS": 0.788220999999993,
+      "peakBytes": 60856,
+      "slices": 1
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 2710.185148450546,
+        "y": 574.9889790080488
+      },
+      "goal": {
+        "x": 2833.8614295121174,
+        "y": 705.7719194199358
+      },
+      "status": "nearby",
+      "ms": 0.3028960000000325,
+      "nodes": 70,
+      "requestMS": 0.05224699999999416,
+      "maxSliceMS": 0.2524319999999989,
+      "peakBytes": 40528,
+      "slices": 1
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 2281.839734944515,
+        "y": 2104.875523224473
+      },
+      "goal": {
+        "x": 2814.8498590173376,
+        "y": 919.1688952444003
+      },
+      "status": "exact",
+      "ms": 11.239287999999988,
+      "nodes": 2777,
+      "requestMS": 0.47922599999998283,
+      "maxSliceMS": 3.3909329999999898,
+      "peakBytes": 375248,
+      "slices": 4
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 2570.617058663629,
+        "y": 1566.5565934963524
+      },
+      "goal": {
+        "x": 2737.6517936554237,
+        "y": 1499.4790465359802
+      },
+      "status": "exact",
+      "ms": 0.008172000000001844,
+      "nodes": 0,
+      "requestMS": 0.01084600000001501,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 608.2428304245695,
+        "y": 916.3434422574937
+      },
+      "goal": {
+        "x": 15,
+        "y": 1006.2002015476005
+      },
+      "status": "exact",
+      "ms": 0.0033249999999895863,
+      "nodes": 0,
+      "requestMS": 0.004176000000001068,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 438.6922042351216,
+        "y": 184.7414049319923
+      },
+      "goal": {
+        "x": 266.6686021864334,
+        "y": 237.7308410319789
+      },
+      "status": "exact",
+      "ms": 0.0016219999999975698,
+      "nodes": 0,
+      "requestMS": 0.0023439999999936845,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 2278.671773476526,
+        "y": 1074.3107377551496
+      },
+      "goal": {
+        "x": 1863.2823885343553,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 0.00798199999999838,
+      "nodes": 0,
+      "requestMS": 0.008521999999999252,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 1851.7835343489423,
+        "y": 1285.9829087741673
+      },
+      "goal": {
+        "x": 1740.7125013619477,
+        "y": 1427.6276249876637
+      },
+      "status": "exact",
+      "ms": 0.002032999999983076,
+      "nodes": 0,
+      "requestMS": 0.002483999999981279,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 973.7659295322374,
+        "y": 958.4342437796295
+      },
+      "goal": {
+        "x": 103.87671674794967,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 2.2762329999999906,
+      "nodes": 600,
+      "requestMS": 0.083233000000007,
+      "maxSliceMS": 2.195151999999979,
+      "peakBytes": 148520,
+      "slices": 1
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 2522.813336108811,
+        "y": 762.2990339063108
+      },
+      "goal": {
+        "x": 2613.870717725806,
+        "y": 607.0297412143656
+      },
+      "status": "exact",
+      "ms": 0.18696500000001492,
+      "nodes": 55,
+      "requestMS": 0.0745200000000068,
+      "maxSliceMS": 0.11473900000001436,
+      "peakBytes": 37592,
+      "slices": 1
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 1012.2600421775132,
+        "y": 153.11784073710442
+      },
+      "goal": {
+        "x": 1647.2210385213125,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 1.2639920000000018,
+      "nodes": 571,
+      "requestMS": 0.057344000000000506,
+      "maxSliceMS": 1.2085900000000152,
+      "peakBytes": 102920,
+      "slices": 1
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 344.75924398284405,
+        "y": 1875.1328057609499
+      },
+      "goal": {
+        "x": 522.4988822195658,
+        "y": 1846.6965437091387
+      },
+      "status": "exact",
+      "ms": 0.0039759999999944284,
+      "nodes": 0,
+      "requestMS": 0.00520700000001284,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 924.0221035899594,
+        "y": 1770.1864699833095
+      },
+      "goal": {
+        "x": 1735.8302185282218,
+        "y": 754.8207306950543
+      },
+      "status": "exact",
+      "ms": 5.0759950000000345,
+      "nodes": 1502,
+      "requestMS": 0.0630530000000249,
+      "maxSliceMS": 3.00792899999999,
+      "peakBytes": 233416,
+      "slices": 2
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 2332.977092731744,
+        "y": 345.81728614866734
+      },
+      "goal": {
+        "x": 2240.9903799963463,
+        "y": 500.53782350597953
+      },
+      "status": "exact",
+      "ms": 0.46902000000000044,
+      "nodes": 41,
+      "requestMS": 0.3332809999999995,
+      "maxSliceMS": 0.14073799999999892,
+      "peakBytes": 37008,
+      "slices": 1
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 614.5035067107528,
+        "y": 900.4660352133214
+      },
+      "goal": {
+        "x": 1035.3072784500973,
+        "y": 2130.475866755306
+      },
+      "status": "exact",
+      "ms": 7.811472000000009,
+      "nodes": 2901,
+      "requestMS": 0.06900200000001178,
+      "maxSliceMS": 3.052925999999985,
+      "peakBytes": 391224,
+      "slices": 3
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 1074.6155692264438,
+        "y": 1177.2620865143836
+      },
+      "goal": {
+        "x": 1021.4855758006968,
+        "y": 1005.281844048628
+      },
+      "status": "exact",
+      "ms": 0.008193000000005668,
+      "nodes": 0,
+      "requestMS": 0.010865999999992937,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 170.6414528656751,
+        "y": 948.7236408516765
+      },
+      "goal": {
+        "x": 1062.202191977046,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 3.6153830000000085,
+      "nodes": 1025,
+      "requestMS": 0.13302600000000098,
+      "maxSliceMS": 3.0047050000000013,
+      "peakBytes": 182488,
+      "slices": 2
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 2427.1401293110102,
+        "y": 1074.383083358407
+      },
+      "goal": {
+        "x": 2496.726929652248,
+        "y": 1240.388135143793
+      },
+      "status": "exact",
+      "ms": 0.008442999999999756,
+      "nodes": 0,
+      "requestMS": 0.010476000000011254,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 2516.850914969109,
+        "y": 390.41604017838836
+      },
+      "goal": {
+        "x": 1308.9223374766266,
+        "y": 870.9454895121289
+      },
+      "status": "nearby",
+      "ms": 8.57990300000003,
+      "nodes": 2820,
+      "requestMS": 0.040590000000008786,
+      "maxSliceMS": 3.525531000000001,
+      "peakBytes": 379152,
+      "slices": 3
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 455.99738156888634,
+        "y": 347.5579624995589
+      },
+      "goal": {
+        "x": 417.22889379517073,
+        "y": 523.3333997931104
+      },
+      "status": "exact",
+      "ms": 0.007790999999997439,
+      "nodes": 0,
+      "requestMS": 0.009964999999994006,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 318.1197007885203,
+        "y": 1032.1118045598269
+      },
+      "goal": {
+        "x": 15,
+        "y": 2078.0796158363937
+      },
+      "status": "exact",
+      "ms": 0.004917000000006055,
+      "nodes": 0,
+      "requestMS": 0.005769000000015012,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "short",
+      "start": {
+        "x": 1938.6816642712802,
+        "y": 826.0439919307828
+      },
+      "goal": {
+        "x": 1963.400673043388,
+        "y": 647.7493744984989
+      },
+      "status": "exact",
+      "ms": 0.0024640000000033524,
+      "nodes": 0,
+      "requestMS": 0.0035059999999873526,
+      "maxSliceMS": 0,
+      "peakBytes": 26984,
+      "slices": 0
+    },
+    {
+      "layout": "standard",
+      "label": "long",
+      "start": {
+        "x": 244.73472302779555,
+        "y": 1515.224548149854
+      },
+      "goal": {
+        "x": 1543.0294030612895,
+        "y": 1448.6593635806837
+      },
+      "status": "exact",
+      "ms": 2.2227729999999895,
+      "nodes": 784,
+      "requestMS": 0.11725300000000516,
+      "maxSliceMS": 2.1074839999999995,
+      "peakBytes": 141432,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 394.19320500455797,
+        "y": 352.5607810355723
+      },
+      "goal": {
+        "x": 219.2474028768092,
+        "y": 394.91602059195503
+      },
+      "status": "exact",
+      "ms": 0.008993000000003804,
+      "nodes": 0,
+      "requestMS": 0.010615999999998849,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 654.1813611751422,
+        "y": 1601.370066497475
+      },
+      "goal": {
+        "x": 15,
+        "y": 470.33759415925147
+      },
+      "status": "exact",
+      "ms": 10.021957000000015,
+      "nodes": 2759,
+      "requestMS": 0.1041930000000093,
+      "maxSliceMS": 5.513148000000001,
+      "peakBytes": 385768,
+      "slices": 3
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 744.2983914865181,
+        "y": 1648.2680175453424
+      },
+      "goal": {
+        "x": 756.4484944229534,
+        "y": 1827.857479927282
+      },
+      "status": "exact",
+      "ms": 0.00907399999999825,
+      "nodes": 0,
+      "requestMS": 0.012529000000000678,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 1323.7520856549963,
+        "y": 999.4351482950151
+      },
+      "goal": {
+        "x": 2253.352716780548,
+        "y": 90.67628775445553
+      },
+      "status": "exact",
+      "ms": 3.217236999999983,
+      "nodes": 796,
+      "requestMS": 0.23660799999998972,
+      "maxSliceMS": 2.9842649999999935,
+      "peakBytes": 168512,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 1734.5206280937418,
+        "y": 374.46101857349277
+      },
+      "goal": {
+        "x": 1645.8542412430359,
+        "y": 217.81405293789246
+      },
+      "status": "exact",
+      "ms": 0.43101399999997625,
+      "nodes": 57,
+      "requestMS": 0.22215700000000993,
+      "maxSliceMS": 0.21225300000000402,
+      "peakBytes": 53544,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 717.1716746874154,
+        "y": 499.7955617494881
+      },
+      "goal": {
+        "x": 15,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 0.009685000000018817,
+      "nodes": 0,
+      "requestMS": 0.011065999999999576,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 374.7450095378701,
+        "y": 925.7817867205827
+      },
+      "status": "exact",
+      "ms": 0.004536999999999125,
+      "nodes": 0,
+      "requestMS": 0.00557799999998565,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 1596.9002231257036,
+        "y": 1423.4973286278546
+      },
+      "goal": {
+        "x": 306.81344631825436,
+        "y": 1583.7349905758701
+      },
+      "status": "exact",
+      "ms": 8.34798200000003,
+      "nodes": 1162,
+      "requestMS": 0.24793500000001245,
+      "maxSliceMS": 3.4692090000000064,
+      "peakBytes": 201552,
+      "slices": 3
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 2466.4084846386686,
+        "y": 1525.6416062824428
+      },
+      "goal": {
+        "x": 2291.579882605812,
+        "y": 1482.8051742270404
+      },
+      "status": "exact",
+      "ms": 0.00945400000000518,
+      "nodes": 0,
+      "requestMS": 0.012067999999999302,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 1880.2852468332276,
+        "y": 647.6544063538313
+      },
+      "goal": {
+        "x": 2230.3205034890148,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 3.0615589999999884,
+      "nodes": 732,
+      "requestMS": 0.11590100000000803,
+      "maxSliceMS": 2.950524999999999,
+      "peakBytes": 143416,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 495.064493897371,
+        "y": 1676.5595633536577
+      },
+      "goal": {
+        "x": 538.2440658386007,
+        "y": 1501.8153944467322
+      },
+      "status": "exact",
+      "ms": 0.011086000000005924,
+      "nodes": 0,
+      "requestMS": 0.014590999999995802,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 533.3726565353572,
+        "y": 394.9362352490425
+      },
+      "goal": {
+        "x": 651.6287234475973,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 0.003654999999980646,
+      "nodes": 0,
+      "requestMS": 0.004707000000024664,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 1068.0929280817509,
+        "y": 2101.519265305251
+      },
+      "goal": {
+        "x": 1183.651326941594,
+        "y": 2239.5274406172566
+      },
+      "status": "exact",
+      "ms": 0.004806999999999562,
+      "nodes": 0,
+      "requestMS": 0.006129000000015594,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 1929.585076868534,
+        "y": 1210.2595899254084
+      },
+      "goal": {
+        "x": 2512.5437294664907,
+        "y": 2289
+      },
+      "status": "exact",
+      "ms": 8.61478500000004,
+      "nodes": 1858,
+      "requestMS": 0.14074700000000462,
+      "maxSliceMS": 3.0057060000000035,
+      "peakBytes": 278440,
+      "slices": 3
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 1428.6943561630324,
+        "y": 1322.6053389720619
+      },
+      "goal": {
+        "x": 1608.6694135087007,
+        "y": 1319.6088854977984
+      },
+      "status": "exact",
+      "ms": 0.007531999999997652,
+      "nodes": 0,
+      "requestMS": 0.010244999999997617,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 252.1797880064696,
+        "y": 478.6145213060081
+      },
+      "goal": {
+        "x": 15,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 0.003765999999984615,
+      "nodes": 0,
+      "requestMS": 0.004486999999983254,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 327.11420933715635,
+        "y": 945.8175434981711
+      },
+      "status": "exact",
+      "ms": 0.001982999999995627,
+      "nodes": 0,
+      "requestMS": 0.003676000000012891,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 2630.7392959250137,
+        "y": 1900.939628109336
+      },
+      "goal": {
+        "x": 2471.665678381418,
+        "y": 2289
+      },
+      "status": "exact",
+      "ms": 1.0303569999999809,
+      "nodes": 260,
+      "requestMS": 0.12053799999998205,
+      "maxSliceMS": 0.910931000000005,
+      "peakBytes": 79528,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 2710.185148450546,
+        "y": 574.9889790080488
+      },
+      "goal": {
+        "x": 2833.8614295121174,
+        "y": 705.7719194199358
+      },
+      "status": "nearby",
+      "ms": 1.052189999999996,
+      "nodes": 84,
+      "requestMS": 0.051006000000000995,
+      "maxSliceMS": 1.0026759999999797,
+      "peakBytes": 56824,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 2281.839734944515,
+        "y": 2104.875523224473
+      },
+      "goal": {
+        "x": 2814.8498590173376,
+        "y": 919.1688952444003
+      },
+      "status": "exact",
+      "ms": 6.8738320000000215,
+      "nodes": 2477,
+      "requestMS": 0.08811899999997763,
+      "maxSliceMS": 3.0071989999999857,
+      "peakBytes": 350896,
+      "slices": 3
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 2570.617058663629,
+        "y": 1566.5565934963524
+      },
+      "goal": {
+        "x": 2737.6517936554237,
+        "y": 1499.4790465359802
+      },
+      "status": "exact",
+      "ms": 0.00739099999998416,
+      "nodes": 0,
+      "requestMS": 0.010044999999990978,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 608.2428304245695,
+        "y": 916.3434422574937
+      },
+      "goal": {
+        "x": 15,
+        "y": 1006.2002015476005
+      },
+      "status": "exact",
+      "ms": 0.0030140000000073996,
+      "nodes": 0,
+      "requestMS": 0.003936000000010154,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 438.6922042351216,
+        "y": 184.7414049319923
+      },
+      "goal": {
+        "x": 266.6686021864334,
+        "y": 237.7308410319789
+      },
+      "status": "exact",
+      "ms": 0.001722999999969943,
+      "nodes": 0,
+      "requestMS": 0.002494000000012875,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 2278.671773476526,
+        "y": 1074.3107377551496
+      },
+      "goal": {
+        "x": 1863.2823885343553,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 5.441502000000014,
+      "nodes": 2231,
+      "requestMS": 0.06732899999997244,
+      "maxSliceMS": 3.004483999999991,
+      "peakBytes": 321680,
+      "slices": 2
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 1851.7835343489423,
+        "y": 1285.9829087741673
+      },
+      "goal": {
+        "x": 1740.7125013619477,
+        "y": 1427.6276249876637
+      },
+      "status": "exact",
+      "ms": 0.008082000000001699,
+      "nodes": 0,
+      "requestMS": 0.010536000000001877,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 973.7659295322374,
+        "y": 958.4342437796295
+      },
+      "goal": {
+        "x": 103.87671674794967,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 1.4926179999999931,
+      "nodes": 587,
+      "requestMS": 0.07664299999999002,
+      "maxSliceMS": 1.4172970000000191,
+      "peakBytes": 160680,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 2522.813336108811,
+        "y": 762.2990339063108
+      },
+      "goal": {
+        "x": 2613.870717725806,
+        "y": 607.0297412143656
+      },
+      "status": "exact",
+      "ms": 0.4233329999999569,
+      "nodes": 51,
+      "requestMS": 0.30421799999999166,
+      "maxSliceMS": 0.12063700000004474,
+      "peakBytes": 50840,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 1012.2600421775132,
+        "y": 153.11784073710442
+      },
+      "goal": {
+        "x": 1647.2210385213125,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 1.8066310000000385,
+      "nodes": 554,
+      "requestMS": 0.08550500000001193,
+      "maxSliceMS": 1.7238790000000108,
+      "peakBytes": 115336,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 344.75924398284405,
+        "y": 1875.1328057609499
+      },
+      "goal": {
+        "x": 522.4988822195658,
+        "y": 1846.6965437091387
+      },
+      "status": "exact",
+      "ms": 0.0057380000000080145,
+      "nodes": 0,
+      "requestMS": 0.008242000000052485,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 924.0221035899594,
+        "y": 1770.1864699833095
+      },
+      "goal": {
+        "x": 1735.8302185282218,
+        "y": 754.8207306950543
+      },
+      "status": "nearby",
+      "ms": 3.3725959999999873,
+      "nodes": 1273,
+      "requestMS": 0.035191999999995005,
+      "maxSliceMS": 3.0056359999999813,
+      "peakBytes": 224808,
+      "slices": 2
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 420,
+        "y": 1100
+      },
+      "goal": {
+        "x": 328.0132872646024,
+        "y": 1254.7205373573122
+      },
+      "status": "exact",
+      "ms": 0.005316999999990912,
+      "nodes": 0,
+      "requestMS": 0.006939999999985957,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 614.5035067107528,
+        "y": 900.4660352133214
+      },
+      "goal": {
+        "x": 1035.3072784500973,
+        "y": 2130.475866755306
+      },
+      "status": "exact",
+      "ms": 7.300249000000008,
+      "nodes": 2768,
+      "requestMS": 0.07642300000003388,
+      "maxSliceMS": 3.0058459999999627,
+      "peakBytes": 389960,
+      "slices": 3
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 1074.6155692264438,
+        "y": 1177.2620865143836
+      },
+      "goal": {
+        "x": 1021.4855758006968,
+        "y": 1005.281844048628
+      },
+      "status": "exact",
+      "ms": 0.009923999999955413,
+      "nodes": 0,
+      "requestMS": 0.012658000000044467,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 170.6414528656751,
+        "y": 948.7236408516765
+      },
+      "goal": {
+        "x": 1062.202191977046,
+        "y": 15
+      },
+      "status": "exact",
+      "ms": 3.7450939999999946,
+      "nodes": 1025,
+      "requestMS": 0.07379900000000816,
+      "maxSliceMS": 3.0090599999999768,
+      "peakBytes": 197296,
+      "slices": 2
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 2427.1401293110102,
+        "y": 1074.383083358407
+      },
+      "goal": {
+        "x": 2496.726929652248,
+        "y": 1240.388135143793
+      },
+      "status": "exact",
+      "ms": 0.23093000000000075,
+      "nodes": 37,
+      "requestMS": 0.1290599999999813,
+      "maxSliceMS": 0.10519500000003745,
+      "peakBytes": 50200,
+      "slices": 1
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 2516.850914969109,
+        "y": 390.41604017838836
+      },
+      "goal": {
+        "x": 1308.9223374766266,
+        "y": 870.9454895121289
+      },
+      "status": "exact",
+      "ms": 7.19325299999997,
+      "nodes": 2620,
+      "requestMS": 0.08548600000000306,
+      "maxSliceMS": 3.0035330000000044,
+      "peakBytes": 367080,
+      "slices": 3
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 455.99738156888634,
+        "y": 347.5579624995589
+      },
+      "goal": {
+        "x": 417.22889379517073,
+        "y": 523.3333997931104
+      },
+      "status": "exact",
+      "ms": 0.009714000000030865,
+      "nodes": 0,
+      "requestMS": 0.012288000000012289,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 318.1197007885203,
+        "y": 1032.1118045598269
+      },
+      "goal": {
+        "x": 15,
+        "y": 2078.0796158363937
+      },
+      "status": "exact",
+      "ms": 0.00694999999996071,
+      "nodes": 0,
+      "requestMS": 0.008282000000008338,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "short",
+      "start": {
+        "x": 1938.6816642712802,
+        "y": 826.0439919307828
+      },
+      "goal": {
+        "x": 1963.400673043388,
+        "y": 647.7493744984989
+      },
+      "status": "exact",
+      "ms": 0.002924000000007254,
+      "nodes": 0,
+      "requestMS": 0.004155999999966298,
+      "maxSliceMS": 0,
+      "peakBytes": 41792,
+      "slices": 0
+    },
+    {
+      "layout": "dense",
+      "label": "long",
+      "start": {
+        "x": 244.73472302779555,
+        "y": 1515.224548149854
+      },
+      "goal": {
+        "x": 1543.0294030612895,
+        "y": 1448.6593635806837
+      },
+      "status": "exact",
+      "ms": 1.9685989999999833,
+      "nodes": 767,
+      "requestMS": 0.06926199999998062,
+      "maxSliceMS": 1.901159000000007,
+      "peakBytes": 153256,
+      "slices": 1
+    }
+  ]
+}

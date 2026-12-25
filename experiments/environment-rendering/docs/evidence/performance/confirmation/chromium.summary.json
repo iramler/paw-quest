@@ -1,0 +1,1777 @@
+{
+  "browserName": "chromium",
+  "version": "143.0.7499.4",
+  "platform": "linux",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "logicalCores": 4,
+  "ramBytes": 16464273408,
+  "viewport": {
+    "width": 1180,
+    "height": 720
+  },
+  "results": [
+    {
+      "variant": "baseline",
+      "rep": 0,
+      "condition": {
+        "id": "dpr2-high",
+        "dpr": 2,
+        "quality": "high"
+      },
+      "generationMS": 6.7000000000116415,
+      "asset": {
+        "loadMS": 106.39999999996508,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        2360,
+        1440
+      ],
+      "summary": {
+        "frames": 74,
+        "fps": 28.46153846153846,
+        "meanMS": 35.13513513513514,
+        "medianMS": 33.30000000000018,
+        "p95MS": 50,
+        "p99MS": 50.100000000000364,
+        "delayedFrames": 73,
+        "estimatedMissed60Hz": 82,
+        "meanPaintMS": 1.062162162157128,
+        "p95PaintMS": 2,
+        "meanGroundMS": 0.04999999999937073,
+        "meanShadowMS": 0.013513513512726923,
+        "meanObjectsMS": 0.9986486486450303,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 46.9054054054054,
+        "meanRevealed": 0.3918918918918919,
+        "last": {
+          "interval": 33.400000000000546,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 1.599999999976717,
+          "drawMS": 1.599999999976717,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 0,
+      "condition": {
+        "id": "dpr2-high",
+        "dpr": 2,
+        "quality": "high"
+      },
+      "generationMS": 7,
+      "asset": {
+        "loadMS": 157.59999999997672,
+        "decodedMiB": 30.672569274902344,
+        "pack": "high"
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1669,
+        1018
+      ],
+      "summary": {
+        "frames": 138,
+        "fps": 54.12189191309122,
+        "meanMS": 18.4768115942029,
+        "medianMS": 16.699999999999818,
+        "p95MS": 33.30000000000018,
+        "p99MS": 33.40000000000009,
+        "delayedFrames": 15,
+        "estimatedMissed60Hz": 15,
+        "meanPaintMS": 12.910869565222958,
+        "p95PaintMS": 18.800000000046566,
+        "meanGroundMS": 0.04420289855350848,
+        "meanShadowMS": 0.014492753622344817,
+        "meanObjectsMS": 12.852173913047105,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 47.27536231884058,
+        "meanRevealed": 0.3115942028985507,
+        "last": {
+          "interval": 16.600000000000364,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 13.299999999988358,
+          "drawMS": 13.299999999988358,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 1.3846435546875,
+          "backingMiB": 6.481330871582031,
+          "cacheEntries": 13,
+          "cacheLimit": 24,
+          "quality": "high",
+          "estimatedMiB": 62.08622741699219
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 0,
+      "condition": {
+        "id": "dpr1-dense",
+        "dpr": 1,
+        "config": {
+          "density": 2
+        },
+        "quality": "balanced"
+      },
+      "generationMS": 9.399999999965075,
+      "asset": {
+        "loadMS": 103.5,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 1,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 143,
+        "fps": 56.080630612965216,
+        "meanMS": 17.83146853146853,
+        "medianMS": 16.699999999999818,
+        "p95MS": 33.29999999999973,
+        "p99MS": 33.399999999999636,
+        "delayedFrames": 10,
+        "estimatedMissed60Hz": 10,
+        "meanPaintMS": 6.955244755244593,
+        "p95PaintMS": 17.099999999976717,
+        "meanGroundMS": 0.047552447551145,
+        "meanShadowMS": 0.0251748251750694,
+        "meanObjectsMS": 6.8818181818192405,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 100.93706293706293,
+        "meanRevealed": 1.5314685314685315,
+        "last": {
+          "interval": 16.600000000000364,
+          "groundMS": 0,
+          "shadowMS": 0.09999999997671694,
+          "objectsMS": 17.600000000034925,
+          "drawMS": 17.70000000001164,
+          "visible": 81,
+          "total": 302,
+          "faded": 4,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 0,
+      "condition": {
+        "id": "dpr1-dense",
+        "dpr": 1,
+        "config": {
+          "density": 2
+        },
+        "quality": "balanced"
+      },
+      "generationMS": 9.900000000023283,
+      "asset": {
+        "loadMS": 100.5,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 1,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 152,
+        "fps": 60.00078948407217,
+        "meanMS": 16.66644736842105,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.800000000000182,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.5460526315808621,
+        "p95PaintMS": 1.1000000000349246,
+        "meanGroundMS": 0.03947368421014337,
+        "meanShadowMS": 0.02236842105278476,
+        "meanObjectsMS": 0.484210526317934,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 100.49342105263158,
+        "meanRevealed": 1.5855263157894737,
+        "last": {
+          "interval": 16.799999999999272,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 0.9000000000232831,
+          "drawMS": 0.9000000000232831,
+          "visible": 81,
+          "total": 302,
+          "faded": 4,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 3.240966796875,
+          "cacheEntries": 13,
+          "cacheLimit": 14,
+          "quality": "balanced",
+          "estimatedMiB": 40.89251708984375
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 0,
+      "condition": {
+        "id": "dpr2-dense-performance",
+        "dpr": 2,
+        "config": {
+          "density": 2
+        },
+        "quality": "performance"
+      },
+      "generationMS": 10,
+      "asset": {
+        "loadMS": 108.09999999997672,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        2360,
+        1440
+      ],
+      "summary": {
+        "frames": 45,
+        "fps": 17.08947288470302,
+        "meanMS": 58.515555555555565,
+        "medianMS": 66.59999999999991,
+        "p95MS": 66.69999999999982,
+        "p99MS": 66.70000000000027,
+        "delayedFrames": 45,
+        "estimatedMissed60Hz": 113,
+        "meanPaintMS": 26.04888888889432,
+        "p95PaintMS": 52.79999999998836,
+        "meanGroundMS": 0.04444444445091196,
+        "meanShadowMS": 0.0199999999992239,
+        "meanObjectsMS": 25.984444444444186,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 98.17777777777778,
+        "meanRevealed": 1.9333333333333333,
+        "last": {
+          "interval": 66.60000000000036,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 49.199999999953434,
+          "drawMS": 49.199999999953434,
+          "visible": 81,
+          "total": 302,
+          "faded": 5,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 0,
+      "condition": {
+        "id": "dpr2-dense-performance",
+        "dpr": 2,
+        "config": {
+          "density": 2
+        },
+        "quality": "performance"
+      },
+      "generationMS": 9.200000000011642,
+      "asset": {
+        "loadMS": 96.30000000004657,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 152,
+        "fps": 60.00315806095056,
+        "meanMS": 16.665789473684214,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.700000000000273,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.5006578947378377,
+        "p95PaintMS": 0.9000000000232831,
+        "meanGroundMS": 0.04144736841944426,
+        "meanShadowMS": 0.01842105263226825,
+        "meanObjectsMS": 0.44078947368612525,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 12.921295166015625,
+        "meanVisible": 100.77631578947368,
+        "meanRevealed": 1.5526315789473684,
+        "last": {
+          "interval": 16.699999999999818,
+          "groundMS": 0,
+          "shadowMS": 0.09999999997671694,
+          "objectsMS": 0.9000000000232831,
+          "drawMS": 1,
+          "visible": 82,
+          "total": 302,
+          "faded": 5,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 12.921295166015625,
+          "shadowMiB": 3.796875,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 3.240966796875,
+          "cacheEntries": 10,
+          "cacheLimit": 10,
+          "quality": "performance",
+          "estimatedMiB": 34.06300354003906
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 0,
+      "condition": {
+        "id": "dpr1-standard",
+        "dpr": 1,
+        "quality": "balanced"
+      },
+      "generationMS": 9.299999999988358,
+      "asset": {
+        "loadMS": 109,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 1,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 151,
+        "fps": 60.00158944607803,
+        "meanMS": 16.666225165562917,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.700000000000273,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.6198675496729603,
+        "p95PaintMS": 1.3999999999650754,
+        "meanGroundMS": 0.17880794702140948,
+        "meanShadowMS": 0.006622516556291391,
+        "meanObjectsMS": 0.4344370860952594,
+        "peakChunkBuildMS": 20.70000000001164,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 47.82781456953642,
+        "meanRevealed": 0.2251655629139073,
+        "last": {
+          "interval": 16.600000000000364,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 1.3999999999650754,
+          "drawMS": 1.3999999999650754,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 0,
+      "condition": {
+        "id": "dpr1-standard",
+        "dpr": 1,
+        "quality": "balanced"
+      },
+      "generationMS": 6,
+      "asset": {
+        "loadMS": 98.79999999998836,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 1,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 150,
+        "fps": 60.00240009600385,
+        "meanMS": 16.665999999999997,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.799999999999727,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.2999999999968956,
+        "p95PaintMS": 0.3999999999650754,
+        "meanGroundMS": 0.1713333333322468,
+        "meanShadowMS": 0.012666666664881632,
+        "meanObjectsMS": 0.11533333333325572,
+        "peakChunkBuildMS": 19,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 48.42666666666667,
+        "meanRevealed": 0.10666666666666667,
+        "last": {
+          "interval": 16.699999999999818,
+          "groundMS": 0,
+          "shadowMS": 0.09999999997671694,
+          "objectsMS": 0.1000000000349246,
+          "drawMS": 0.20000000001164153,
+          "visible": 36,
+          "total": 164,
+          "faded": 1,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 3.240966796875,
+          "cacheEntries": 13,
+          "cacheLimit": 14,
+          "quality": "balanced",
+          "estimatedMiB": 40.89251708984375
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 0,
+      "condition": {
+        "id": "mobile-high-dpr",
+        "dpr": 3,
+        "view": {
+          "width": 844,
+          "height": 390
+        },
+        "quality": "balanced"
+      },
+      "generationMS": 6.5,
+      "asset": {
+        "loadMS": 114.70000000001164,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 3,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1688,
+        780
+      ],
+      "summary": {
+        "frames": 153,
+        "fps": 60.004706251470715,
+        "meanMS": 16.66535947712418,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.700000000000273,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.36797385621097645,
+        "p95PaintMS": 0.8000000000465661,
+        "meanGroundMS": 0.03333333333394204,
+        "meanShadowMS": 0.012418300652225179,
+        "meanObjectsMS": 0.32222222222480923,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 12.921295166015625,
+        "meanVisible": 22.274509803921568,
+        "meanRevealed": 0.16339869281045752,
+        "last": {
+          "interval": 16.59999999999991,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 20.300000000046566,
+          "drawMS": 20.300000000046566,
+          "visible": 25,
+          "total": 164,
+          "faded": 3,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 12.921295166015625,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 0,
+      "condition": {
+        "id": "mobile-high-dpr",
+        "dpr": 3,
+        "view": {
+          "width": 844,
+          "height": 390
+        },
+        "quality": "balanced"
+      },
+      "generationMS": 5.900000000023283,
+      "asset": {
+        "loadMS": 96,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 3,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        970,
+        448
+      ],
+      "summary": {
+        "frames": 150,
+        "fps": 59.99999999999999,
+        "meanMS": 16.666666666666668,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.700000000000273,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.1386666666669771,
+        "p95PaintMS": 0.3999999999650754,
+        "meanGroundMS": 0.04799999999891346,
+        "meanShadowMS": 0.01600000000093132,
+        "meanObjectsMS": 0.07400000000062089,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 12.921295166015625,
+        "meanVisible": 22.16,
+        "meanRevealed": 0.10666666666666667,
+        "last": {
+          "interval": 16.700000000000273,
+          "groundMS": 0.09999999997671694,
+          "shadowMS": 0,
+          "objectsMS": 0.40000000002328306,
+          "drawMS": 0.5,
+          "visible": 24,
+          "total": 164,
+          "faded": 1,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 12.921295166015625,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 1.65771484375,
+          "cacheEntries": 10,
+          "cacheLimit": 14,
+          "quality": "balanced",
+          "estimatedMiB": 35.43287658691406
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 0,
+      "condition": {
+        "id": "dpr2-balanced",
+        "dpr": 2,
+        "quality": "balanced"
+      },
+      "generationMS": 7.099999999976717,
+      "asset": {
+        "loadMS": 108.70000000001164,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        2360,
+        1440
+      ],
+      "summary": {
+        "frames": 73,
+        "fps": 28.079083006385112,
+        "meanMS": 35.61369863013698,
+        "medianMS": 33.30000000000018,
+        "p95MS": 50,
+        "p99MS": 50.100000000000364,
+        "delayedFrames": 72,
+        "estimatedMissed60Hz": 83,
+        "meanPaintMS": 1.0424657534219466,
+        "p95PaintMS": 2.2000000000116415,
+        "meanGroundMS": 0.053424657534565524,
+        "meanShadowMS": 0.023287671234630915,
+        "meanObjectsMS": 0.96575342465275,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 46.84931506849315,
+        "meanRevealed": 0.3835616438356164,
+        "last": {
+          "interval": 33.19999999999982,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 1.6000000000349246,
+          "drawMS": 1.6000000000349246,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 0,
+      "condition": {
+        "id": "dpr2-balanced",
+        "dpr": 2,
+        "quality": "balanced"
+      },
+      "generationMS": 6.699999999953434,
+      "asset": {
+        "loadMS": 100.30000000004657,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1342,
+        819
+      ],
+      "summary": {
+        "frames": 151,
+        "fps": 60.00158944607803,
+        "meanMS": 16.666225165562917,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.799999999999727,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.2092715231794247,
+        "p95PaintMS": 0.40000000002328306,
+        "meanGroundMS": 0.050331125826889415,
+        "meanShadowMS": 0.015894039734482567,
+        "meanObjectsMS": 0.14238410596257778,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 47.4635761589404,
+        "meanRevealed": 0.2913907284768212,
+        "last": {
+          "interval": 16.700000000000728,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 0.29999999998835847,
+          "drawMS": 0.29999999998835847,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 4.192726135253906,
+          "cacheEntries": 13,
+          "cacheLimit": 14,
+          "quality": "balanced",
+          "estimatedMiB": 41.844276428222656
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 0,
+      "condition": {
+        "id": "dpr2-performance",
+        "dpr": 2,
+        "quality": "performance"
+      },
+      "generationMS": 7.099999999976717,
+      "asset": {
+        "loadMS": 117.89999999996508,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        2360,
+        1440
+      ],
+      "summary": {
+        "frames": 72,
+        "fps": 27.87240631774543,
+        "meanMS": 35.87777777777778,
+        "medianMS": 33.30000000000018,
+        "p95MS": 50,
+        "p99MS": 50.100000000000364,
+        "delayedFrames": 72,
+        "estimatedMissed60Hz": 83,
+        "meanPaintMS": 0.558333333333495,
+        "p95PaintMS": 2.2000000000116415,
+        "meanGroundMS": 0.03888888889034408,
+        "meanShadowMS": 0.01388888888808045,
+        "meanObjectsMS": 0.5055555555550705,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 46.94444444444444,
+        "meanRevealed": 0.375,
+        "last": {
+          "interval": 33.30000000000018,
+          "groundMS": 0,
+          "shadowMS": 0.09999999997671694,
+          "objectsMS": 1.5,
+          "drawMS": 1.599999999976717,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 0,
+      "condition": {
+        "id": "dpr2-performance",
+        "dpr": 2,
+        "quality": "performance"
+      },
+      "generationMS": 6.7999999999883585,
+      "asset": {
+        "loadMS": 102.20000000001164,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 150,
+        "fps": 60.00480038403072,
+        "meanMS": 16.665333333333333,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.799999999999727,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.3106666666645712,
+        "p95PaintMS": 0.29999999998835847,
+        "meanGroundMS": 0.18466666666713233,
+        "meanShadowMS": 0.015999999998603017,
+        "meanObjectsMS": 0.10999999999883585,
+        "peakChunkBuildMS": 20.70000000001164,
+        "peakCacheMiB": 12.921295166015625,
+        "meanVisible": 48.36666666666667,
+        "meanRevealed": 0.11333333333333333,
+        "last": {
+          "interval": 16.600000000000364,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 0.20000000001164153,
+          "drawMS": 0.20000000001164153,
+          "visible": 36,
+          "total": 164,
+          "faded": 1,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 12.921295166015625,
+          "shadowMiB": 3.796875,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 3.240966796875,
+          "cacheEntries": 10,
+          "cacheLimit": 10,
+          "quality": "performance",
+          "estimatedMiB": 34.06300354003906
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 1,
+      "condition": {
+        "id": "dpr2-performance",
+        "dpr": 2,
+        "quality": "performance"
+      },
+      "generationMS": 7,
+      "asset": {
+        "loadMS": 101.29999999998836,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 151,
+        "fps": 60.00158944607804,
+        "meanMS": 16.666225165562913,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.799999999999955,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.3384105960278778,
+        "p95PaintMS": 0.40000000002328306,
+        "meanGroundMS": 0.19867549669182558,
+        "meanShadowMS": 0.010596026489141071,
+        "meanObjectsMS": 0.12847682119105072,
+        "peakChunkBuildMS": 22.20000000001164,
+        "peakCacheMiB": 12.921295166015625,
+        "meanVisible": 48.28476821192053,
+        "meanRevealed": 0.11920529801324503,
+        "last": {
+          "interval": 16.59999999999991,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 0.29999999998835847,
+          "drawMS": 0.29999999998835847,
+          "visible": 36,
+          "total": 164,
+          "faded": 1,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 12.921295166015625,
+          "shadowMiB": 3.796875,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 3.240966796875,
+          "cacheEntries": 10,
+          "cacheLimit": 10,
+          "quality": "performance",
+          "estimatedMiB": 34.06300354003906
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 1,
+      "condition": {
+        "id": "dpr2-performance",
+        "dpr": 2,
+        "quality": "performance"
+      },
+      "generationMS": 10.5,
+      "asset": {
+        "loadMS": 125,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        2360,
+        1440
+      ],
+      "summary": {
+        "frames": 74,
+        "fps": 28.282056181922417,
+        "meanMS": 35.358108108108105,
+        "medianMS": 33.30000000000018,
+        "p95MS": 50,
+        "p99MS": 50.100000000000364,
+        "delayedFrames": 73,
+        "estimatedMissed60Hz": 83,
+        "meanPaintMS": 1.0378378378384672,
+        "p95PaintMS": 2.099999999976717,
+        "meanGroundMS": 0.05945945946134727,
+        "meanShadowMS": 0.013513513515873283,
+        "meanObjectsMS": 0.9648648648612466,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 46.87837837837838,
+        "meanRevealed": 0.3783783783783784,
+        "last": {
+          "interval": 50,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 2.099999999976717,
+          "drawMS": 2.099999999976717,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 1,
+      "condition": {
+        "id": "dpr2-balanced",
+        "dpr": 2,
+        "quality": "balanced"
+      },
+      "generationMS": 7.099999999976717,
+      "asset": {
+        "loadMS": 99,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1342,
+        819
+      ],
+      "summary": {
+        "frames": 153,
+        "fps": 60.00235303345231,
+        "meanMS": 16.66601307189542,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.799999999999727,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.33071895424859427,
+        "p95PaintMS": 0.40000000002328306,
+        "meanGroundMS": 0.1790849673192723,
+        "meanShadowMS": 0.015032679740388214,
+        "meanObjectsMS": 0.13660130718893376,
+        "peakChunkBuildMS": 19.79999999998836,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 48.00653594771242,
+        "meanRevealed": 0.1830065359477124,
+        "last": {
+          "interval": 16.699999999999818,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 0.7999999999883585,
+          "drawMS": 0.7999999999883585,
+          "visible": 36,
+          "total": 164,
+          "faded": 3,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 4.192726135253906,
+          "cacheEntries": 13,
+          "cacheLimit": 14,
+          "quality": "balanced",
+          "estimatedMiB": 41.844276428222656
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 1,
+      "condition": {
+        "id": "dpr2-balanced",
+        "dpr": 2,
+        "quality": "balanced"
+      },
+      "generationMS": 9.300000000046566,
+      "asset": {
+        "loadMS": 119.5,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        2360,
+        1440
+      ],
+      "summary": {
+        "frames": 73,
+        "fps": 27.89879996942598,
+        "meanMS": 35.84383561643835,
+        "medianMS": 33.30000000000018,
+        "p95MS": 50,
+        "p99MS": 50.09999999999991,
+        "delayedFrames": 73,
+        "estimatedMissed60Hz": 84,
+        "meanPaintMS": 0.49863013698662034,
+        "p95PaintMS": 1.900000000023283,
+        "meanGroundMS": 0.04657534246846447,
+        "meanShadowMS": 0.01643835616374567,
+        "meanObjectsMS": 0.43561643835441016,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 46.6986301369863,
+        "meanRevealed": 0.3835616438356164,
+        "last": {
+          "interval": 50.099999999999454,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 1.6000000000349246,
+          "drawMS": 1.6000000000349246,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 1,
+      "condition": {
+        "id": "mobile-high-dpr",
+        "dpr": 3,
+        "view": {
+          "width": 844,
+          "height": 390
+        },
+        "quality": "balanced"
+      },
+      "generationMS": 6.599999999976717,
+      "asset": {
+        "loadMS": 101.20000000001164,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 3,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        970,
+        448
+      ],
+      "summary": {
+        "frames": 151,
+        "fps": 60.00397377309755,
+        "meanMS": 16.665562913907287,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.799999999999727,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.11920529801093215,
+        "p95PaintMS": 0.29999999998835847,
+        "meanGroundMS": 0.03774834437016706,
+        "meanShadowMS": 0.008609271523101711,
+        "meanObjectsMS": 0.07284768211766338,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 12.921295166015625,
+        "meanVisible": 22.14569536423841,
+        "meanRevealed": 0.10596026490066225,
+        "last": {
+          "interval": 16.700000000000273,
+          "groundMS": 0.09999999997671694,
+          "shadowMS": 0,
+          "objectsMS": 0.30000000004656613,
+          "drawMS": 0.40000000002328306,
+          "visible": 24,
+          "total": 164,
+          "faded": 1,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 12.921295166015625,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 1.65771484375,
+          "cacheEntries": 10,
+          "cacheLimit": 14,
+          "quality": "balanced",
+          "estimatedMiB": 35.43287658691406
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 1,
+      "condition": {
+        "id": "mobile-high-dpr",
+        "dpr": 3,
+        "view": {
+          "width": 844,
+          "height": 390
+        },
+        "quality": "balanced"
+      },
+      "generationMS": 7,
+      "asset": {
+        "loadMS": 110.29999999998836,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 3,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1688,
+        780
+      ],
+      "summary": {
+        "frames": 153,
+        "fps": 60.004706251470715,
+        "meanMS": 16.66535947712418,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.799999999999727,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.36797385620565026,
+        "p95PaintMS": 0.7999999999883585,
+        "meanGroundMS": 0.04117647058930053,
+        "meanShadowMS": 0.015032679737344677,
+        "meanObjectsMS": 0.311111111107535,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 12.921295166015625,
+        "meanVisible": 22.274509803921568,
+        "meanRevealed": 0.16339869281045752,
+        "last": {
+          "interval": 16.59999999999991,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 20.900000000023283,
+          "drawMS": 20.900000000023283,
+          "visible": 25,
+          "total": 164,
+          "faded": 3,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 12.921295166015625,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 1,
+      "condition": {
+        "id": "dpr1-standard",
+        "dpr": 1,
+        "quality": "balanced"
+      },
+      "generationMS": 6.600000000034925,
+      "asset": {
+        "loadMS": 99.80000000004657,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 1,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 152,
+        "fps": 60.00315806095056,
+        "meanMS": 16.665789473684214,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.700000000000273,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.22105263158262364,
+        "p95PaintMS": 0.6999999999534339,
+        "meanGroundMS": 0.04013157894912997,
+        "meanShadowMS": 0.020394736844249757,
+        "meanObjectsMS": 0.16052631578924392,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 47.526315789473685,
+        "meanRevealed": 0.27631578947368424,
+        "last": {
+          "interval": 16.600000000000364,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 0.5,
+          "drawMS": 0.5,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 3.240966796875,
+          "cacheEntries": 13,
+          "cacheLimit": 14,
+          "quality": "balanced",
+          "estimatedMiB": 40.89251708984375
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 1,
+      "condition": {
+        "id": "dpr1-standard",
+        "dpr": 1,
+        "quality": "balanced"
+      },
+      "generationMS": 9.700000000011642,
+      "asset": {
+        "loadMS": 123.29999999998836,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 1,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 152,
+        "fps": 60.003158060950575,
+        "meanMS": 16.66578947368421,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.700000000000273,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.6151315789489002,
+        "p95PaintMS": 2,
+        "meanGroundMS": 0.04473684210518657,
+        "meanShadowMS": 0.01578947368474665,
+        "meanObjectsMS": 0.554605263158967,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 47.38157894736842,
+        "meanRevealed": 0.3026315789473684,
+        "last": {
+          "interval": 16.600000000000364,
+          "groundMS": 0,
+          "shadowMS": 0.09999999997671694,
+          "objectsMS": 1.7999999999883585,
+          "drawMS": 1.8999999999650754,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 1,
+      "condition": {
+        "id": "dpr2-dense-performance",
+        "dpr": 2,
+        "config": {
+          "density": 2
+        },
+        "quality": "performance"
+      },
+      "generationMS": 9.099999999976717,
+      "asset": {
+        "loadMS": 98.60000000003492,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 153,
+        "fps": 59.99999999999999,
+        "meanMS": 16.666666666666668,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.799999999999727,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.5313725490206731,
+        "p95PaintMS": 1.1000000000349246,
+        "meanGroundMS": 0.043137254900667284,
+        "meanShadowMS": 0.01830065359545604,
+        "meanObjectsMS": 0.46993464052454975,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 12.921295166015625,
+        "meanVisible": 100.79084967320262,
+        "meanRevealed": 1.5555555555555556,
+        "last": {
+          "interval": 16.699999999999818,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 1.400000000023283,
+          "drawMS": 1.400000000023283,
+          "visible": 82,
+          "total": 302,
+          "faded": 5,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 12.921295166015625,
+          "shadowMiB": 3.796875,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 3.240966796875,
+          "cacheEntries": 10,
+          "cacheLimit": 10,
+          "quality": "performance",
+          "estimatedMiB": 34.06300354003906
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 1,
+      "condition": {
+        "id": "dpr2-dense-performance",
+        "dpr": 2,
+        "config": {
+          "density": 2
+        },
+        "quality": "performance"
+      },
+      "generationMS": 10.399999999965075,
+      "asset": {
+        "loadMS": 116.40000000002328,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        2360,
+        1440
+      ],
+      "summary": {
+        "frames": 45,
+        "fps": 16.87542188554714,
+        "meanMS": 59.25777777777777,
+        "medianMS": 66.60000000000036,
+        "p95MS": 66.70000000000027,
+        "p99MS": 66.70000000000027,
+        "delayedFrames": 45,
+        "estimatedMissed60Hz": 115,
+        "meanPaintMS": 26.37111111111525,
+        "p95PaintMS": 54.59999999997672,
+        "meanGroundMS": 0.04444444445220547,
+        "meanShadowMS": 0.040000000001034805,
+        "meanObjectsMS": 26.28666666666201,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 98.4,
+        "meanRevealed": 1.9333333333333333,
+        "last": {
+          "interval": 66.59999999999945,
+          "groundMS": 0.1000000000349246,
+          "shadowMS": 0,
+          "objectsMS": 56.399999999965075,
+          "drawMS": 56.5,
+          "visible": 81,
+          "total": 302,
+          "faded": 5,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 1,
+      "condition": {
+        "id": "dpr1-dense",
+        "dpr": 1,
+        "config": {
+          "density": 2
+        },
+        "quality": "balanced"
+      },
+      "generationMS": 10.399999999965075,
+      "asset": {
+        "loadMS": 95.60000000003492,
+        "decodedMiB": 13.561721801757812,
+        "pack": "compact"
+      },
+      "dpr": 1,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 153,
+        "fps": 60.00235303345231,
+        "meanMS": 16.66601307189542,
+        "medianMS": 16.699999999999818,
+        "p95MS": 16.799999999999727,
+        "p99MS": 16.800000000000182,
+        "delayedFrames": 0,
+        "estimatedMissed60Hz": 0,
+        "meanPaintMS": 0.5862745098039976,
+        "p95PaintMS": 1.2000000000116415,
+        "meanGroundMS": 0.039869281046740784,
+        "meanShadowMS": 0.016993464052515846,
+        "meanObjectsMS": 0.529411764704741,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 100.36601307189542,
+        "meanRevealed": 1.5947712418300655,
+        "last": {
+          "interval": 16.599999999999454,
+          "groundMS": 0.1000000000349246,
+          "shadowMS": 0,
+          "objectsMS": 0.7999999999883585,
+          "drawMS": 0.9000000000232831,
+          "visible": 81,
+          "total": 302,
+          "faded": 3,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 0.542144775390625,
+          "backingMiB": 3.240966796875,
+          "cacheEntries": 13,
+          "cacheLimit": 14,
+          "quality": "balanced",
+          "estimatedMiB": 40.89251708984375
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 1,
+      "condition": {
+        "id": "dpr1-dense",
+        "dpr": 1,
+        "config": {
+          "density": 2
+        },
+        "quality": "balanced"
+      },
+      "generationMS": 9.299999999988358,
+      "asset": {
+        "loadMS": 125,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 1,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1180,
+        720
+      ],
+      "summary": {
+        "frames": 144,
+        "fps": 56.47280285501392,
+        "meanMS": 17.70763888888889,
+        "medianMS": 16.699999999999818,
+        "p95MS": 33.30000000000018,
+        "p99MS": 33.40000000000009,
+        "delayedFrames": 9,
+        "estimatedMissed60Hz": 9,
+        "meanPaintMS": 6.872222222219231,
+        "p95PaintMS": 17.5,
+        "meanGroundMS": 0.03750000000016169,
+        "meanShadowMS": 0.03194444444266588,
+        "meanObjectsMS": 6.802777777776403,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 100.98611111111111,
+        "meanRevealed": 1.5208333333333333,
+        "last": {
+          "interval": 16.699999999999818,
+          "groundMS": 0.19999999995343387,
+          "shadowMS": 0,
+          "objectsMS": 19.70000000001164,
+          "drawMS": 19.899999999965075,
+          "visible": 81,
+          "total": 302,
+          "faded": 4,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    },
+    {
+      "variant": "optimized",
+      "rep": 1,
+      "condition": {
+        "id": "dpr2-high",
+        "dpr": 2,
+        "quality": "high"
+      },
+      "generationMS": 10.200000000011642,
+      "asset": {
+        "loadMS": 160.09999999997672,
+        "decodedMiB": 30.672569274902344,
+        "pack": "high"
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        1669,
+        1018
+      ],
+      "summary": {
+        "frames": 142,
+        "fps": 55.68845837091651,
+        "meanMS": 17.957042253521127,
+        "medianMS": 16.699999999999818,
+        "p95MS": 33.30000000000018,
+        "p99MS": 33.40000000000009,
+        "delayedFrames": 11,
+        "estimatedMissed60Hz": 11,
+        "meanPaintMS": 12.382394366191772,
+        "p95PaintMS": 16.899999999965075,
+        "meanGroundMS": 0.0443661971826067,
+        "meanShadowMS": 0.017605633801997075,
+        "meanObjectsMS": 12.320422535207168,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 47.53521126760563,
+        "meanRevealed": 0.3028169014084507,
+        "last": {
+          "interval": 16.700000000000728,
+          "groundMS": 0.1000000000349246,
+          "shadowMS": 0,
+          "objectsMS": 12.899999999965075,
+          "drawMS": 13,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 0,
+          "scratchMiB": 1.3846435546875,
+          "backingMiB": 6.481330871582031,
+          "cacheEntries": 13,
+          "cacheLimit": 24,
+          "quality": "high",
+          "estimatedMiB": 62.08622741699219
+        }
+      }
+    },
+    {
+      "variant": "baseline",
+      "rep": 1,
+      "condition": {
+        "id": "dpr2-high",
+        "dpr": 2,
+        "quality": "high"
+      },
+      "generationMS": 7.300000000046566,
+      "asset": {
+        "loadMS": 112.19999999995343,
+        "decodedMiB": 44.90625
+      },
+      "dpr": 2,
+      "points": {
+        "x": 2460,
+        "y": 420
+      },
+      "backing": [
+        2360,
+        1440
+      ],
+      "summary": {
+        "frames": 71,
+        "fps": 27.663056183277487,
+        "meanMS": 36.14929577464789,
+        "medianMS": 33.30000000000018,
+        "p95MS": 50.09999999999991,
+        "p99MS": 50.100000000000364,
+        "delayedFrames": 71,
+        "estimatedMissed60Hz": 83,
+        "meanPaintMS": 0.5253521126808113,
+        "p95PaintMS": 2.099999999976717,
+        "meanGroundMS": 0.035211267608913105,
+        "meanShadowMS": 0.019718309857843206,
+        "meanObjectsMS": 0.470422535214055,
+        "peakChunkBuildMS": 0,
+        "peakCacheMiB": 16.797683715820312,
+        "meanVisible": 47.028169014084504,
+        "meanRevealed": 0.352112676056338,
+        "last": {
+          "interval": 33.30000000000018,
+          "groundMS": 0,
+          "shadowMS": 0,
+          "objectsMS": 1.900000000023283,
+          "drawMS": 1.900000000023283,
+          "visible": 35,
+          "total": 164,
+          "faded": 2,
+          "chunks": 6,
+          "chunkBuildMS": 0,
+          "cachedMiB": 16.797683715820312,
+          "shadowMiB": 6.75,
+          "shadowBuildMS": 0,
+          "combinedMiB": 10.539306640625
+        }
+      }
+    }
+  ],
+  "errors": []
+}

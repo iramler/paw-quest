@@ -1,0 +1,75 @@
+{
+  "browserName": "chromium",
+  "version": "143.0.7499.4",
+  "viewport": {
+    "width": 1180,
+    "height": 720
+  },
+  "devicePixelRatio": 1,
+  "backingSize": [
+    1180,
+    720
+  ],
+  "platform": "linux",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "logicalCores": 4,
+  "ramBytes": 16760320000,
+  "seam": {
+    "mean": 0,
+    "max": 0
+  },
+  "results": [
+    {
+      "density": 0.5,
+      "trees": 86,
+      "frames": 137,
+      "meanFPS": 60.00087592519591,
+      "p95IntervalMS": 16.799999999995634,
+      "p95PaintMS": 4.7999999999883585,
+      "peakChunkBuildMS": 0,
+      "peakCachedMiB": 20.674072265625,
+      "shadowMiB": 6.75,
+      "combinedMiB": 10.539306640625,
+      "peakShadowBuildMS": 0,
+      "asset": {
+        "loadMS": 154,
+        "decodedMiB": 44.90625
+      }
+    },
+    {
+      "density": 1,
+      "trees": 164,
+      "frames": 136,
+      "meanFPS": 58.706725373392075,
+      "p95IntervalMS": 16.80000000000291,
+      "p95PaintMS": 2.900000000023283,
+      "peakChunkBuildMS": 0,
+      "peakCachedMiB": 20.674072265625,
+      "shadowMiB": 6.75,
+      "combinedMiB": 10.539306640625,
+      "peakShadowBuildMS": 0,
+      "asset": {
+        "loadMS": 154,
+        "decodedMiB": 44.90625
+      }
+    },
+    {
+      "density": 2,
+      "trees": 302,
+      "frames": 94,
+      "meanFPS": 37.854381443298905,
+      "p95IntervalMS": 33.400000000001455,
+      "p95PaintMS": 25.400000000023283,
+      "peakChunkBuildMS": 0,
+      "peakCachedMiB": 20.674072265625,
+      "shadowMiB": 6.75,
+      "combinedMiB": 10.539306640625,
+      "peakShadowBuildMS": 0,
+      "asset": {
+        "loadMS": 154,
+        "decodedMiB": 44.90625
+      }
+    }
+  ],
+  "errors": []
+}

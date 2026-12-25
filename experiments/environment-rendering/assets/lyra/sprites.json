@@ -1,0 +1,20 @@
+{
+  "image": "overworld_walk.png",
+  "frameWidth": 64,
+  "frameHeight": 96,
+  "directions": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "walkSequence": [
+    0,
+    2,
+    1,
+    2
+  ],
+  "idleFrame": 2,
+  "frameDurationMs": 150,
+  "indexBase": 0
+}

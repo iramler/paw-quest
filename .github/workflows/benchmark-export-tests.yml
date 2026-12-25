@@ -1,0 +1,46 @@
+name: Experimental benchmark export tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'experiments/environment-rendering/**'
+      - 'browser-tests/environment-sandbox.*.spec.js'
+      - '.github/workflows/benchmark-export-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    name: Export / ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            projects: --project=chromium --project=chromium-mobile
+          - engine: firefox
+            projects: --project=firefox
+          - engine: webkit
+            projects: --project=webkit --project=webkit-mobile
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run test:browser -- ${{ matrix.projects }} --grep 'benchmark export reliability|touch pad, device benchmark|navigation laboratory'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: export-${{ matrix.engine }}-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+

@@ -1,0 +1,1092 @@
+{
+  "version": 1,
+  "source_manifest_sha256": "ab28d9f449763e2d0d05af0b327bd4a6535591ad624c088af6393e8606e6505e",
+  "packs": {
+    "compact": {
+      "oak": {
+        "path": "assets/runtime/compact-oak.webp",
+        "dimensions": [
+          734,
+          614
+        ],
+        "bytes": 430342,
+        "sha256": "1b18bc26b583b69ae229d2b472122b39ef24530a62d2f6cda172c0619fa3c93b",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              252,
+              188
+            ],
+            "rect": [
+              97,
+              401,
+              402,
+              300
+            ]
+          },
+          "shadow": {
+            "source": [
+              258,
+              2,
+              290,
+              103
+            ],
+            "rect": [
+              51,
+              531,
+              579,
+              205
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              194,
+              363,
+              290
+            ],
+            "rect": [
+              30,
+              33,
+              580,
+              464
+            ]
+          },
+          "combined": {
+            "source": [
+              369,
+              194,
+              363,
+              418
+            ],
+            "rect": [
+              30,
+              33,
+              580,
+              668
+            ]
+          }
+        }
+      },
+      "maple": {
+        "path": "assets/runtime/compact-maple.webp",
+        "dimensions": [
+          692,
+          597
+        ],
+        "bytes": 336038,
+        "sha256": "27dcc36307d9ac7996ffefd2125d561e2dd275c13d9d5cd9eac139eaaff0f3cb",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              135,
+              173
+            ],
+            "rect": [
+              200,
+              418,
+              215,
+              276
+            ]
+          },
+          "shadow": {
+            "source": [
+              141,
+              2,
+              268,
+              103
+            ],
+            "rect": [
+              70,
+              531,
+              536,
+              205
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              179,
+              342,
+              277
+            ],
+            "rect": [
+              47,
+              29,
+              546,
+              443
+            ]
+          },
+          "combined": {
+            "source": [
+              348,
+              179,
+              342,
+              416
+            ],
+            "rect": [
+              47,
+              29,
+              546,
+              665
+            ]
+          }
+        }
+      },
+      "birch": {
+        "path": "assets/runtime/compact-birch.webp",
+        "dimensions": [
+          608,
+          567
+        ],
+        "bytes": 331018,
+        "sha256": "d1d9b4da91551795daa4a302a4b7b70ddad7e566a68081c603c4582ad670ac38",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              129,
+              129
+            ],
+            "rect": [
+              209,
+              506,
+              205,
+              206
+            ]
+          },
+          "shadow": {
+            "source": [
+              135,
+              2,
+              268,
+              86
+            ],
+            "rect": [
+              68,
+              565,
+              535,
+              171
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              135,
+              300,
+              304
+            ],
+            "rect": [
+              82,
+              24,
+              480,
+              486
+            ]
+          },
+          "combined": {
+            "source": [
+              306,
+              135,
+              300,
+              430
+            ],
+            "rect": [
+              82,
+              24,
+              480,
+              688
+            ]
+          }
+        }
+      },
+      "pine": {
+        "path": "assets/runtime/compact-pine.webp",
+        "dimensions": [
+          570,
+          515
+        ],
+        "bytes": 321546,
+        "sha256": "47a79c5c65197198658f1a044aef1eb895bb45fc49acde83dc7ff85debbcce25",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              97,
+              80
+            ],
+            "rect": [
+              243,
+              579,
+              154,
+              128
+            ]
+          },
+          "shadow": {
+            "source": [
+              103,
+              2,
+              223,
+              80
+            ],
+            "rect": [
+              108,
+              576,
+              445,
+              160
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              86,
+              281,
+              349
+            ],
+            "rect": [
+              97,
+              25,
+              449,
+              558
+            ]
+          },
+          "combined": {
+            "source": [
+              287,
+              86,
+              281,
+              427
+            ],
+            "rect": [
+              97,
+              25,
+              449,
+              682
+            ]
+          }
+        }
+      },
+      "spruce": {
+        "path": "assets/runtime/compact-spruce.webp",
+        "dimensions": [
+          526,
+          516
+        ],
+        "bytes": 317202,
+        "sha256": "d8093b9b4e801d963b00da3ae051ce04da609fd99b84268fbfe812dd16668242",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              122,
+              57
+            ],
+            "rect": [
+              227,
+              616,
+              194,
+              91
+            ]
+          },
+          "shadow": {
+            "source": [
+              128,
+              2,
+              223,
+              80
+            ],
+            "rect": [
+              108,
+              576,
+              445,
+              160
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              86,
+              259,
+              374
+            ],
+            "rect": [
+              112,
+              23,
+              414,
+              597
+            ]
+          },
+          "combined": {
+            "source": [
+              265,
+              86,
+              259,
+              428
+            ],
+            "rect": [
+              112,
+              23,
+              414,
+              684
+            ]
+          }
+        }
+      },
+      "willow": {
+        "path": "assets/runtime/compact-willow.webp",
+        "dimensions": [
+          1098,
+          479
+        ],
+        "bytes": 573214,
+        "sha256": "6247703a72cc718363b097898366e5634b29063d42ecd03811700f6182a8a42a",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              350,
+              307
+            ],
+            "rect": [
+              38,
+              213,
+              559,
+              491
+            ]
+          },
+          "canopy": {
+            "source": [
+              356,
+              2,
+              368,
+              367
+            ],
+            "rect": [
+              26,
+              56,
+              588,
+              586
+            ]
+          },
+          "combined": {
+            "source": [
+              728,
+              2,
+              368,
+              405
+            ],
+            "rect": [
+              26,
+              56,
+              588,
+              648
+            ]
+          },
+          "shadow": {
+            "source": [
+              2,
+              411,
+              279,
+              66
+            ],
+            "rect": [
+              42,
+              604,
+              557,
+              132
+            ]
+          }
+        }
+      },
+      "sycamore": {
+        "path": "assets/runtime/compact-sycamore.webp",
+        "dimensions": [
+          768,
+          515
+        ],
+        "bytes": 445822,
+        "sha256": "52bad06c81a968d8862147c890161a2d190842e88f9150af0ee8608f6ae79cb7",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              271,
+              120
+            ],
+            "rect": [
+              89,
+              513,
+              433,
+              191
+            ]
+          },
+          "shadow": {
+            "source": [
+              277,
+              2,
+              259,
+              60
+            ],
+            "rect": [
+              62,
+              616,
+              517,
+              120
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              126,
+              380,
+              270
+            ],
+            "rect": [
+              16,
+              85,
+              608,
+              432
+            ]
+          },
+          "combined": {
+            "source": [
+              386,
+              126,
+              380,
+              387
+            ],
+            "rect": [
+              16,
+              85,
+              608,
+              619
+            ]
+          }
+        }
+      },
+      "beech": {
+        "path": "assets/runtime/compact-beech.webp",
+        "dimensions": [
+          768,
+          512
+        ],
+        "bytes": 422976,
+        "sha256": "524721b2119c02bb1193eaf07becdcabe6166d29259b5c66a8aa0393ee94e3ac",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              312,
+              120
+            ],
+            "rect": [
+              52,
+              513,
+              498,
+              192
+            ]
+          },
+          "shadow": {
+            "source": [
+              318,
+              2,
+              259,
+              60
+            ],
+            "rect": [
+              62,
+              616,
+              517,
+              120
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              126,
+              380,
+              267
+            ],
+            "rect": [
+              16,
+              91,
+              608,
+              426
+            ]
+          },
+          "combined": {
+            "source": [
+              386,
+              126,
+              380,
+              384
+            ],
+            "rect": [
+              16,
+              91,
+              608,
+              614
+            ]
+          }
+        }
+      }
+    },
+    "high": {
+      "oak": {
+        "path": "assets/runtime/high-oak.webp",
+        "dimensions": [
+          990,
+          1140
+        ],
+        "bytes": 919518,
+        "sha256": "03df0681a596cff4cf516dc240047deaadf2523d0d39cae70cfcf6bb64d3e338",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              402,
+              300
+            ],
+            "rect": [
+              97,
+              401,
+              402,
+              300
+            ]
+          },
+          "canopy": {
+            "source": [
+              408,
+              2,
+              580,
+              464
+            ],
+            "rect": [
+              30,
+              33,
+              580,
+              464
+            ]
+          },
+          "shadow": {
+            "source": [
+              2,
+              470,
+              290,
+              103
+            ],
+            "rect": [
+              51,
+              531,
+              579,
+              205
+            ]
+          },
+          "combined": {
+            "source": [
+              296,
+              470,
+              580,
+              668
+            ],
+            "rect": [
+              30,
+              33,
+              580,
+              668
+            ]
+          }
+        }
+      },
+      "maple": {
+        "path": "assets/runtime/high-maple.webp",
+        "dimensions": [
+          822,
+          1116
+        ],
+        "bytes": 730104,
+        "sha256": "52830ea61f1c0550075687917ce186e53eba6f76426e314a28a70d2e10a4a09a",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              215,
+              276
+            ],
+            "rect": [
+              200,
+              418,
+              215,
+              276
+            ]
+          },
+          "canopy": {
+            "source": [
+              221,
+              2,
+              546,
+              443
+            ],
+            "rect": [
+              47,
+              29,
+              546,
+              443
+            ]
+          },
+          "shadow": {
+            "source": [
+              2,
+              449,
+              268,
+              103
+            ],
+            "rect": [
+              70,
+              531,
+              536,
+              205
+            ]
+          },
+          "combined": {
+            "source": [
+              274,
+              449,
+              546,
+              665
+            ],
+            "rect": [
+              47,
+              29,
+              546,
+              665
+            ]
+          }
+        }
+      },
+      "birch": {
+        "path": "assets/runtime/high-birch.webp",
+        "dimensions": [
+          968,
+          902
+        ],
+        "bytes": 696534,
+        "sha256": "3058b9bc69e5c86ec4275e8b14c21c55a6419fbc15529234bf257ef3a1b8965f",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              205,
+              206
+            ],
+            "rect": [
+              209,
+              506,
+              205,
+              206
+            ]
+          },
+          "shadow": {
+            "source": [
+              211,
+              2,
+              268,
+              86
+            ],
+            "rect": [
+              68,
+              565,
+              535,
+              171
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              212,
+              480,
+              486
+            ],
+            "rect": [
+              82,
+              24,
+              480,
+              486
+            ]
+          },
+          "combined": {
+            "source": [
+              486,
+              212,
+              480,
+              688
+            ],
+            "rect": [
+              82,
+              24,
+              480,
+              688
+            ]
+          }
+        }
+      },
+      "pine": {
+        "path": "assets/runtime/high-pine.webp",
+        "dimensions": [
+          906,
+          818
+        ],
+        "bytes": 701040,
+        "sha256": "7fd5ab1d029659a454208eec756d54aee498034f75fcc1e9f7c620be912ea3e6",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              154,
+              128
+            ],
+            "rect": [
+              243,
+              579,
+              154,
+              128
+            ]
+          },
+          "shadow": {
+            "source": [
+              160,
+              2,
+              223,
+              80
+            ],
+            "rect": [
+              108,
+              576,
+              445,
+              160
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              134,
+              449,
+              558
+            ],
+            "rect": [
+              97,
+              25,
+              449,
+              558
+            ]
+          },
+          "combined": {
+            "source": [
+              455,
+              134,
+              449,
+              682
+            ],
+            "rect": [
+              97,
+              25,
+              449,
+              682
+            ]
+          }
+        }
+      },
+      "spruce": {
+        "path": "assets/runtime/high-spruce.webp",
+        "dimensions": [
+          836,
+          783
+        ],
+        "bytes": 641818,
+        "sha256": "6d47b06a43aa8fb7a925428fc33f694b241f3fd15dba7ad6e0ffe2c5e5c2c5fb",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              194,
+              91
+            ],
+            "rect": [
+              227,
+              616,
+              194,
+              91
+            ]
+          },
+          "shadow": {
+            "source": [
+              200,
+              2,
+              223,
+              80
+            ],
+            "rect": [
+              108,
+              576,
+              445,
+              160
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              97,
+              414,
+              597
+            ],
+            "rect": [
+              112,
+              23,
+              414,
+              597
+            ]
+          },
+          "combined": {
+            "source": [
+              420,
+              97,
+              414,
+              684
+            ],
+            "rect": [
+              112,
+              23,
+              414,
+              684
+            ]
+          }
+        }
+      },
+      "willow": {
+        "path": "assets/runtime/high-willow.webp",
+        "dimensions": [
+          1747,
+          722
+        ],
+        "bytes": 834920,
+        "sha256": "bd10497052824efcdf0ea79d544bb2fabfca4cf47c743807c5b88270a2273a0d",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              559,
+              491
+            ],
+            "rect": [
+              38,
+              213,
+              559,
+              491
+            ]
+          },
+          "canopy": {
+            "source": [
+              565,
+              2,
+              588,
+              586
+            ],
+            "rect": [
+              26,
+              56,
+              588,
+              586
+            ]
+          },
+          "combined": {
+            "source": [
+              1157,
+              2,
+              588,
+              648
+            ],
+            "rect": [
+              26,
+              56,
+              588,
+              648
+            ]
+          },
+          "shadow": {
+            "source": [
+              2,
+              654,
+              279,
+              66
+            ],
+            "rect": [
+              42,
+              604,
+              557,
+              132
+            ]
+          }
+        }
+      },
+      "sycamore": {
+        "path": "assets/runtime/high-sycamore.webp",
+        "dimensions": [
+          1224,
+          818
+        ],
+        "bytes": 963034,
+        "sha256": "c0f2b8825a2d3c20d255fa7bdafce77cb2a8503ff1faa098f3c94fbde8a1ece8",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              433,
+              191
+            ],
+            "rect": [
+              89,
+              513,
+              433,
+              191
+            ]
+          },
+          "shadow": {
+            "source": [
+              439,
+              2,
+              259,
+              60
+            ],
+            "rect": [
+              62,
+              616,
+              517,
+              120
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              197,
+              608,
+              432
+            ],
+            "rect": [
+              16,
+              85,
+              608,
+              432
+            ]
+          },
+          "combined": {
+            "source": [
+              614,
+              197,
+              608,
+              619
+            ],
+            "rect": [
+              16,
+              85,
+              608,
+              619
+            ]
+          }
+        }
+      },
+      "beech": {
+        "path": "assets/runtime/high-beech.webp",
+        "dimensions": [
+          1224,
+          814
+        ],
+        "bytes": 888574,
+        "sha256": "2f5017ab507f6ba23a8e15371c158f2ddfa2027427a0ba7a9945b8ef9730abcd",
+        "parts": {
+          "trunk": {
+            "source": [
+              2,
+              2,
+              498,
+              192
+            ],
+            "rect": [
+              52,
+              513,
+              498,
+              192
+            ]
+          },
+          "shadow": {
+            "source": [
+              504,
+              2,
+              259,
+              60
+            ],
+            "rect": [
+              62,
+              616,
+              517,
+              120
+            ]
+          },
+          "canopy": {
+            "source": [
+              2,
+              198,
+              608,
+              426
+            ],
+            "rect": [
+              16,
+              91,
+              608,
+              426
+            ]
+          },
+          "combined": {
+            "source": [
+              614,
+              198,
+              608,
+              614
+            ],
+            "rect": [
+              16,
+              91,
+              608,
+              614
+            ]
+          }
+        }
+      }
+    }
+  },
+  "occupancy": {
+    "oak": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP4AAAAAAAAAAAD+AwAAAAAAAAC4/z8AAAAAAACAf/9/AAAAAAAA4P//fwAAAAAAAPD//38AAAAAAIDz//8/HwAAAADg/////z8AAAAA4P////9/AAAAAO7//////wAAAAD//////38AAAAA////////AQAAwP///////wEAAID//////98AAADA//////+PAgAA4P///////xcAAPD///////9/AADg////////fwAAIP7///////8BAPz/////////AwD//////////wOA//////////8HgP//////////B8D/////////fwLg/////////38A4P////////93APD/////////+wCA//////////8BwP//////////A+D//////////wPw//////////8H8P//////////D8D//////////w+A4/////////8HAOH/////////AgBe/////////wEA/v////////8HwP//////////B/D//////////w/w//////////8P4P///////3//D/D//////////AHg/////////8MB4P//v/////8LAOD//3//////PwAA/P///////38AAP7//wP8//9/AAD///8A+P//fwCA//8/AOD///8AgP/+HwCA////AIB3/w8AAP//DwAAMP8EAAA+/x8AAID/AAAAPJ8fAACA/wAAADQeHwAAwE8AAAAADAAAAMAHAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "maple": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAPgBAAAAAAAAAIT7AwAAAAAAAACe/wEAAAAAAADA//8zAAAAAAAAwP//PwAAAAAAAMD///8BAAAAAADU////AQAAAAAA/////wEAAAAAgL////8OAAAAAMD/////DwAAAAAA/////z8AAAAAeP////8/AAAAAP//////PwAAAID//////z8AAACA//////8/AAAAgP///////wMAAMD///////8DAAAA////////HwAAwPn//////x8AAOD///////8/AADg////////PwAAwP///////z8AAPj///////8fAAD8////////HwAA+P///////x8AAP7///////8RAAD/////////dgAA//////////8AAPz/////////AAD0/////////wAA8P////////8BAPD/////////AQDw/////////wMA/v////////8AAP//////////AID/////////DwCA/////////w8AgP////////9/AID7////////PwAA/P////////8AAP7///3/////AAD+/////////wAA3P3//////z8AAAD+/////79/AACA//////9/fwAAwP//////fwQAAID//////38AAAAA/v//uf8/AAAAAP//D/D/HwAAAAD//wPg/R8AAAAAxD8BgOM9AAAAAMAHAACDEAAAAADAAQAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "birch": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAQAAAAAAAAMAPAPQHAAAAAAAA/wH/BwAAAAAAAH4A/AcAAAAAAPB/3P8PAAAAAADw/++/DwAAAAAA+P8nPwwAAAAAAMD/jzcAAAAAAECA/59/AAAAAABg9///P/AAAAAAgP///59/AAAAAFD+////fgAAAABw/v////YAAAAAMP7///8lAAAAABD/9///BQAAAIAb/////88AAACAf/z////3BwAAQP/9f/z//wUAAAD6///8//8AAAAA/P+//uf/BwAAAPz/O/7P/wcAAAD+/zH4j/8fAABg+/7/+f2/PwAA4GM2/3//3DMAAMAnwP9//NsjAABwB8D/H+xDAwAAMOP8/x9EAgIAAAD///9/5gAAAAAA7v//f/vvAAAAAPr//9//fwAAAID////f/f8HAADg//9b/PiPBwAAoP9vvP/9Pw8AAAD+b/z///8MAACA8f/////8AQAAsPnz////YAAAAPjJ4f/e/2EAAADogPj/f//hAQAA4ID//3+egQEAAGCQ/v///x0AAAAg+B////8PAAAAAPg/n/f/BwAAAAD8Z4+H/z8AAAAA//+Pt/0/AAAAgP/4j//NPwAAAIB2/p/nzwYAAAAAbPaf5wFvAAAAAA7ynrcAYwAAAAAP8Lz/AWcAAAAAA/C8vwYGAAAAAAEw/I8PBgAAAAAAEPiPAwQAAAAAAAD4BwMAAAAAAAAA+AcCAAAAAAAAAPgDAAAAAAAAAAD4AwAAAAAAAAAA+AMAAAAAAAAAAPADAAAAAAAAAADwAwAAAAAAAAAA8AMAAAAAAAAAAPADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "pine": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAwAAAAAAAAAA+A8AAAAAAAAAAPgPAAAAAAAAAADwNwAAAAAAAAAAgH8AAAAAAAAAAOQ/PAAAAAAAAMDtDx8AAAAAAAC4/8cfAAAAAAAA+P//HwAAAAAAAPj//wEAAAAAAAAA/v8AAAAAAAAAAPD/BwAAAAAAAID9/8cMAAAAAACA///xBwAAAACAj////x8AAAAAAH////8fAAAAAAD/////HwAAAAAA+P9/fwMAAAAAAPz/H2QAAAAAAPD//38AAAAAAADg//9/AQAAAAAA8P+f/08AAAAAAPgPfP//AQAAAAD4Af///xwAAAAAUAD///8/AAAAAAAQ8P///wEAAAAAMPyP/f8BAAAAAP7////HAAAAAAD////DBwAAAADw//8/AAYAAAAA/////wAAAAAAAP///+cGAAAAAMA/Pnz3nwAAAADgjR/8//8AAAAAQIAH9P//AAAAAAAAgP///28AAAAAAOC/5///BQAAAADnh//+/wcAAAAAj8H/H78HAAAA4D/4/z9+AAAAAPx//P8/IAAAAAD8////DwAAAAAA////BwYAAAAAAP////9/AwAAAACQh//v/wcAAAAA+IfHB48DAAAAAPwDgP9vAAAAAAD/AYD//x8AAAAA5wD+//8fAAAAAAA4////HwAAAAAA/f+PfwAAAAAAgP//B/8DAAAAAPD/nwf+DwAAAADw//1n7B8AAAAAwP///5z/AAAAAAD8yv8B/wAAAAD8/8MXAQAAAACA/9/D1x8AAAAAAP/Pwv8PAAAAAMD/A+D/3wEAAADg/wH45/8DAAAAAPQB/Gf/AQAAAAD4AcAH9wcAAAAAfADAB88GAAAAACAAwAceAAAAAAAAAMAHCAAAAAAAAADABwAAAAAAAAAAwAcAAAAAAAAAAMAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "spruce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAACAAQAAAAAAAAAAgAEAAAAAAAAAAOADAAAAAAAAAADYDwAAAAAAAAAA8AcAAAAAAAAAAPAHAAAAAAAAAADmMwAAAAAAAAAA/j8AAAAAAAAAAP4fAAAAAAAAAAD8HwAAAAAAAAAA+I8BAAAAAAAAwP//AQAAAAAAAID//wEAAAAAAACA/38AAAAAAAAAAP9/AAAAAAAAAAD+PwAAAAAAAACg//8PAAAAAAAA+P//BwAAAAAAAPD//wEAAAAAAADw//8BAAAAAAAAwP9/AAAAAAAAAJD//+UAAAAAAID///9/AAAAAAAA////fwAAAAAAAP7//z8AAAAAAAD8//8/AAAAAAAA/P//BwAAAAAAAOD//w8AAAAAAADA///7AwAAAADg/////wEAAAAA4P////8DAAAAAMD/////AAAAAACA////fwAAAAAAgP////8AAAAAAAD+//8LAAAAAAAA8P//HwAAAAAArPj///8/AAAAAPz/////HwAAAAD4/////x8AAAAA8P////8HAAAAAOD/////BwAAAADg/////wEAAAAAYP////8BAAAAAID///9/AAAAAAAA/v///wkAAAAA6P////9/AAAAAP7/////PwAAAAD+/////z8AAAAA/P////8PAAAAAPD/////BwAAAADw/////wEAAAAAAP////8PAAAAAOj/////bwAAAAD///////8BAACA////////AAAAAP///////wAAAAD8/////y8AAAAA8P////8fAAAAAPj/////AQAAAADA/////wcAAAAA+P////8/AAAAAP///////wEAAID///////8BAAAA////////AAAAAPz/////DwAAAACA/////wMAAAAAwP////8fAAAAAPj/////PwAAAAD+//////8AAAAA/P////8/AAAAAPD/////DgAAAABw/f/f/QEAAAAAAPz/HxkAAAAAAAAgwAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "willow": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAADg34QfAAAAAAAA4P/PPwAAAAAAAPD///8AAAAAAAD/////AQAAAACA/////wEAAAAAwP////8BAAAAAOD/////AwAAAADg/////wMAAAAA4P////8/AAAAAOf/////PwAAAAD///////8BAACA////////AwAA8P///////wMAAPD///////8CAAD8////////PwAA/v///////38AAP7///////9/AAD//////////wEA//////////8BAP//////////AYD//9////v//wPA///////v//8B4P//////+///AeD///////v//wNw////f/////8BcP///33/////A+D////7/v///weg////85n7//8HgP////cb////B+D/////g////wfg/////8P///8P4P/////j3/3/B/D////54+///w/w////46H3//8P4P///+/D8///D/D///9/w/H//w/w////f0DA//8P8P///38A3P7/DfD///9/AP///w/w/////gD///8PYP////iA////DfD////jgP///w/w////wMD///8HYP///wfA/f//B/D///8FwPz//wfg////BQD6//8HYP///wWA7///B2D///8B4P//+wcg///fAeD+/3sHYP7/nwHg/v97ByC+/58A4P7/ewMA//8fAOT+//kHAL//HwD27vn9BgC83xsA5u79+QMAvv8PAOLu//0CAL7/CwBmzvn9AgA83wkAYu55eQAAvN8JAELGfHgAALybAQAARnh4AAA+iwEAAMZ4fAAAnMsBAABGePgAALyDAAAARDh4AAC4gwEAAAA8eAAAnAEBAAAAPHAAADwBAAAAADhgAAA8AQAAAAA4MAAAGAEAAAAAGGAAADgBAAAAABggAAAYAAAAAAAwIAAAGAAAAAAAEAAAABAAAAEAABAAAAAQAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "sycamore": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKABAAAAAAAAAMDwGwAAAAAAAADg/38AAAAAAACY4P//AwAAAAAA//P//wcAAAAAgP/H//8HAAAAADj/1///AAAAAAD8////f/ADAAAA/v/////+GwAAAP7//////z8AAOD4//////8fAAD4////////DwAA+P///////w8AAPD///////8fAADg////////BwAAwP///////wcAAND///+///8HAAD8////////4wAA/v////////8BAP7/////f///AQD//////v//fwEA+////5v///8HAPj/////P/j/DwDg/////7/6/w/wiP9///////8D+L//9///////A/i//////////w/wH//////+//8f+P////l//v//D/j//3/4f/j//x/Y///8oP/j/v8fQO///5//w/7/OwD////f/8P//wPg/+//3//zjw8D4P/l////+4cPAPj/+/////wBfwD4///8//98Wv4A+P5x//+fP/x/APj+/f///z///wEI/n////8///8DAP///P//////H4D///v//////x+A//8f//////8fAP7/////f///EwDwfP7//3///wOAf//4/38//3cD4H9/8P8/GP5nAOD/f+D/PwD/BwBg4Q/g/z+A5w8AIPAP4P8/gOAHAADwB8D/PwCgAwAA4AHA/z8AAAMAAOAAwP8/AAAAAAAAAMD/HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "beech": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAPzdwQEAAAAA/AX4//8PAAAAAP4f+P//PwAAAAD3/////z8AAAAAsP////8HAAAAAID/////AAAAAAD/////vwEAAACA//7///8HAAAAgP//////6zkAAPD/////////AAD8/////5///wEA/v////////8BAHb////////hAQAA/P//////BwAAwO+v/+///w8AAPz/j/+///8LAID/////////SQDg///////8//8B4P//////5///A/D4//////v//w9A/P////////8fAP///////+//GwCcvvv+v7uJfxAAhP//7/8BPHwAAPD//+/7uP8wAAD/////uP//MACA/////////wcAgP////////9PAMD//+f//////wfA//+f//////8PAPyf/vj3////HwDAB/zv8////wMAADz+/4P+//8DAPz///8fnuD/D4D+//////+/8B/w////////f8A/+P//+ff///8fJ+D///f//+f/fwLw///f+f+//P8A+P7N/PH/P/y/ADwK9P///+8PAwAE8Pz////j/y8AAP//n/9X/v//AYD//w/+B////wPA//8f/+e///8PwP//P///////D0D9/x///////x4AdP8Y+P//P3wSAOD/EPgf/H9gAADwHwD4D/z/IwAA/B8A+A90/wEAAPwfAPgPIP4HAAD+CgD4BwDwDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  }
+}

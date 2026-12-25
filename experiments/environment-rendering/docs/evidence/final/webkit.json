@@ -1,0 +1,87 @@
+{
+  "browserName": "webkit",
+  "version": "26.0",
+  "viewport": {
+    "width": 1180,
+    "height": 720
+  },
+  "devicePixelRatio": 2,
+  "backingSize": [
+    2360,
+    1440
+  ],
+  "platform": "linux",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logicalCores": 4,
+  "ramBytes": 16759283712,
+  "seam": {
+    "mean": 0.00014467592592592592,
+    "max": 1
+  },
+  "results": [
+    {
+      "density": 0.5,
+      "regenerateMS": 4,
+      "warmupPeakPaintMS": 1.000000000007276,
+      "warmupPeakShadowBuildMS": 0,
+      "warmupPeakChunkBuildMS": 0,
+      "trees": 86,
+      "frames": 28,
+      "meanFPS": 12.993039443155453,
+      "p95IntervalMS": 82,
+      "p95PaintMS": 1.000000000007276,
+      "peakChunkBuildMS": 0,
+      "peakCachedMiB": 20.674072265625,
+      "shadowMiB": 6.75,
+      "combinedMiB": 10.539306640625,
+      "peakShadowBuildMS": 0,
+      "asset": {
+        "loadMS": 252,
+        "decodedMiB": 44.90625
+      }
+    },
+    {
+      "density": 1,
+      "regenerateMS": 12.999999999992724,
+      "warmupPeakPaintMS": 2,
+      "warmupPeakShadowBuildMS": 1,
+      "warmupPeakChunkBuildMS": 0,
+      "trees": 164,
+      "frames": 26,
+      "meanFPS": 12.070566388115136,
+      "p95IntervalMS": 90,
+      "p95PaintMS": 2,
+      "peakChunkBuildMS": 0,
+      "peakCachedMiB": 20.674072265625,
+      "shadowMiB": 6.75,
+      "combinedMiB": 10.539306640625,
+      "peakShadowBuildMS": 0,
+      "asset": {
+        "loadMS": 252,
+        "decodedMiB": 44.90625
+      }
+    },
+    {
+      "density": 2,
+      "regenerateMS": 12,
+      "warmupPeakPaintMS": 6,
+      "warmupPeakShadowBuildMS": 4,
+      "warmupPeakChunkBuildMS": 0,
+      "trees": 302,
+      "frames": 19,
+      "meanFPS": 8.425720620842572,
+      "p95IntervalMS": 143,
+      "p95PaintMS": 4,
+      "peakChunkBuildMS": 0,
+      "peakCachedMiB": 20.674072265625,
+      "shadowMiB": 6.75,
+      "combinedMiB": 10.539306640625,
+      "peakShadowBuildMS": 0,
+      "asset": {
+        "loadMS": 252,
+        "decodedMiB": 44.90625
+      }
+    }
+  ],
+  "errors": []
+}
