@@ -391,3 +391,33 @@ The creator accepted Batch 1’s artwork and identified a broad trail that narro
 - Christmas Chapter 1 ships Lyra only. After Playthrough 3 and defect remediation, priorities for an Expanded Playtester Release are native tap-to-walk and double-tap-to-run, Leo and optional playtester microphone recording with synchronized gameplay telemetry. Further optional environmental artwork is deferred. [Graphics and environmental layering issue #112](https://github.com/iramler/paw-quest/issues/112)
 
 [Release-completion implementation and verification](chapter1-release-completion-implementation.md)
+
+
+## Franchise mythology and tone checkpoint — 2026-12-23
+
+Source: overarching storyline discussion, user approvals and clarifications through December 23.
+
+- Established: mortal siblings; DL ascended first via accumulation, LL via amplification through cooperation specifically to stop DL; ascension is ongoing. DL's original intention was to help mortals transcend limitations, but its potential success is intentionally unknowable. DL increasingly fails to comprehend harm to ordinary creatures and feels betrayed by LL. DL was stronger; LL won by expending everything while DL would not relinquish accumulated power.
+- Established: LL's deliberate complete sacrifice of consciousness and physical existence; independent Flying Wibbles are fragments of LL, emerge magically, and actively sustain the seal. LL's collective magical legacy can grow or diminish. No ordinary Wibble species is established. Holy Wibble distinction remains open.
+- Approved working direction: active corruption as a shortcut to power and harvesting mechanism, with inadvertent environmental disturbances from leakage past the seal; historical antagonist rediscovered DL's research, established contact through it, and the historical adventure compromised the seal. Exact mechanisms and motives are deferred.
+- Corrected: Gaunt is a corrupted mortal, not a guardian; accepts help without understanding the consequences. Bruce succeeds the dying guardian; detailed merger and guardian mythology remain open. Gargle's pursuit of ascension fits DL's original motivations; later fate unresolved.
+- Chapter 2: subtle incidental NPC observation of ecological/seasonal oddity when first reaching Tibbons; no Chapter 1 edit. Paw Quest 1 ending sets up DL's discovery of Flying Wibbles' significance without revealing the source's identity; sequel follows up. Gargle remains the final antagonist of Paw Quest 1.
+- Approved tone: hopeful, approachable, charming RPG for tweens and adults, with restrained darkness, non-graphic treatment, understated foreshadowing, and optional depth. Author-level mythology need not be explained to players.
+- Consolidated in [mythology](mythology.md) and [narrative guidelines](narrative-guidelines.md), with open questions and status distinctions retained. Documentation only; no gameplay, release, or implementation decisions.
+
+## Guardianship and magical anchors checkpoint — 2026-12-23
+
+- Approved: natural anchors exist independently, benefit their surroundings, and are immovable; natural guardians arise spontaneously from ordinary living creatures and have an innate protective affinity. Created guardians reproduce natural guardianship through research, can be living or constructed, and may have imposed purposes and varying autonomy.
+- Approved: guardians can travel independently of anchors, age very slowly, and lose all guardian benefits if their anchor is destroyed. Living guardians resume ordinary aging. Specific environmental benefits, construct behavior and distance mechanics are not fixed.
+- Approved: Bruce permanently fuses with the dying bear guardian into Spruce, with memories of both. Fusion can be voluntary or involuntary; losing the anchor does not undo Spruce's fusion. Exact historical circumstances remain open.
+- Approved: guardianship is a conceptual step toward ascension, not a required individual stage. LL created artificial anchors for DL's restrictive seal. Flying Wibbles share concepts with created guardians but are not classified as such.
+- Corrected: improving appearance is not canon as Gargle's motivation. Keep his precise motives open. See [mythology](mythology.md#guardianship-anchors-and-fusion). This supersedes earlier provisional guardian-origin alternatives. Documentation only.
+
+
+## Chapter 1 mythology reconciliation — 2026-12-23
+
+- Approved natural magic, uncommon practical aptitude, partly hereditary talent, Lyra's all-rounder education, recovery sites as weaker natural magical concentrations, enhancement stones and equipment longevity, distinct shrine networks, Flying Wibble cooperation and purification, Gaunt's severed connection and magical recoil, and Whiskerpaw's cautious investigation. See [mythology](mythology.md).
+- Chapter 1 cave and Gaunt dialogue reviewed against approved design and boss source; retain existing scenes, including shrine observations, healing versus purification, and Whiskerpaw's report. Cave spring remains unaffected; universal immunity is not established. No runtime trigger audit was performed.
+- Two approved dialogue revisions are pending implementation, not part of this documentation checkpoint. Opening Mom exchange (fit into existing surrounding script): Mom: “Elder Whiskerpaw wanted to speak with you today.” Lyra: “Ooh! Maybe he has some new magic to teach me!” Mom: “If only you were that excited when I tried to teach you a little healing magic!” Lyra: “Mooom!”
+- Approved optional Whiskerpaw abilities tutorial sequence: Whiskerpaw: “An ordinary Attack doesn't require any MP. Abilities, however, can do remarkable things.” Lyra: “Buck has been teaching me some sword techniques!” Whiskerpaw: “You're fortunate to have such a good instructor. And don't forget the magic we've been practicing together.” Lyra: “I wonder what other abilities I'll learn!” Whiskerpaw: “Some deal powerful blows, while others can restore health. Each adventurer has their own unique Abilities.” Whiskerpaw: “I learned some of my finest spells during my own adventures, and others from the pages of old books. Never underestimate the value of either, Lyra.” Whiskerpaw: “Flying Wibbles with halos are particularly gifted at healing.” Lyra: “Really? That's amazing, Halo!” Halo: “Wibble!”
+- Preserve Buck's existing dialogue. No gameplay changes, production changes or new mechanics authorized in this checkpoint. Historical adventure details, Holy Wibbles, precise shrine activation and recovery spring resistance remain open.

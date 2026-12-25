@@ -2,6 +2,8 @@
 
 Status: this combines explicit user decisions and working story outlines. Specific dialogue, map layouts, encounter scripts and transitions are not final unless stated.
 
+See [Franchise mythology](mythology.md) for the December 2026 approved underlying history, corruption, Flying Wibbles, and sequel-reveal restrictions, and [Narrative and audience guidelines](narrative-guidelines.md) for tone. Those later decisions supersede incompatible brainstorming below; specific scripts remain open.
+
 ## Chapter 1
 
 See [Chapter 1](chapter-1.md) for the approved event order and current production boundary, and [the dialogue script](dialogue/chapter-1.md) for approved opening scenes.
@@ -10,7 +12,11 @@ Internal quest name: Angel's Rescue.
 
 See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered quest gates, maps, NPCs, Gaunt battle and purification, Angel’s playable return and the approved bedtime conclusion. Angel remains playable after completion and is expected to become a resident near the well during a Chapter 2 return. The trigger is open.
 
+Gaunt is a corrupted mortal vampire bat, not a guardian. His initial acceptance of DL's help to regain declining strength is an author-level explanation, undisclosed in the current chapter. No changes to the released script are required.
+
 ## Chapter 2
+
+- Approved foreshadowing: upon first reaching Tibbons's community, an ordinary NPC makes an incidental observation of an unusual seasonal or ecological event without understanding its cause. Exact dialogue open; do not add a corresponding line to Chapter 1.
 
 - Approved opening: Tibbons is initially the sole playable character. Develop his own story and level him up before switching perspective to Lyra and Halo; they meet him within Chapter 2. Dragon Quest IV is a structural inspiration, not a requirement to copy its chapter separation.
 - Approved environmental direction: Tibbons's village is very loosely inspired by Waterville from Emmet Otter's Jug-Band Christmas. Rustic riverside architecture, docks, workshops and acoustic jug-band influences are possible treatments, not approved asset or music specifications.
@@ -18,18 +24,17 @@ See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered que
 - Elder Whiskerpaw asks Lyra to investigate why animals are behaving strangely and learn more about Radiant Blade.
 - Lyra and Halo leave town through the newly opened woodland path. Earlier woodland monsters can be comically easy.
 - Introduce Tibbons, a treasure hunter who links the heroes to the chapter's main area.
-- First part: Flying Wibble shrine, linked to special powers.
+- Earlier first-part Flying Wibble shrine concept is superseded by the later Chapter 2 planning direction: reserve the shrine for Silkena's Chapter 3 rescue storyline; the Chapter 2 expedition destination is open.
 - Second part: Gargle, the chapter boss.
 - Do not introduce the forest guardian in this chapter.
 - Approved narrative direction: contrast Lyra learning to understand her powers with Gargle seeking powers he does not naturally possess; both may investigate ancient sources of power. Chapter 2 is Gargle1 in the later working encounter chronology.
 - Provisional: Tibbons may be employed by a nearby town whose elder is an old companion of Whiskerpaw; the town may serve as a base. Gargle may be present in that village and meet the party before his antagonistic role is revealed (residency not established).
-- Provisional shrine details: revelations about Halo, Radiant Blade or special unlocks; exact discoveries and mechanics are open.
-- Provisional Gargle arc: eccentric scholar researching the shrine, initially helpful, frustrated by others' innate powers; shrine success may intensify jealousy and lead to experiments with another source of magic, potentially connected to animal behavior. His initial motives, timing of experiments, boss form, defeat and departure are open. Do not reveal the forest guardian or settle the later Chapter 4 chronology conflict here.
+- Gargle's research into ascension provides an underlying direction; his exact motivation remains open and improving his appearance is not established canon (see [mythology](mythology.md)). Timing of experiments, knowledge of the benefactor, boss form, betrayal, defeat, and departure remain open. Do not reveal the forest guardian or settle the later Chapter 4 chronology conflict here.
 
 ## Chapter 3
 
 - Approved (Chapter 3 scratchpad, 2026-12-03): Silkena begins as the sole playable character, analogous to Tibbons's Chapter 2 prologue, before meeting the established party. Exact progression, perspective switch and recruitment remain open.
-- Provisional opening premise: Flying Wibbles are appearing more frequently. Possible hooks include an injured visitor, a mysterious gathering, disappearances, or Silkena's parents recalling a similar phenomenon from their adventures with Whiskerpaw. The gathering is an assistant-preferred suggestion, not a selected plot. Increased appearances may be a response to spreading corruption, but neither the cause nor historical rarity is established. Preserve Halo's distinctive role; avoiding another permanent Flying Wibble companion is a suggestion only. The opening may build on Chapter 2's shrine discoveries without fixing those revelations.
+- Provisional opening premise: Flying Wibbles are appearing more frequently. Possible hooks include an injured visitor, a mysterious gathering, disappearances, or Silkena's parents recalling a similar phenomenon from their adventures with Whiskerpaw. The gathering is an assistant-preferred suggestion, not a selected plot. Increased appearances may be a response to spreading corruption, but neither the cause nor historical rarity is established. Preserve Halo's distinctive role; avoiding another permanent Flying Wibble companion is a suggestion only. The Flying Wibble shrine is reserved for this rescue storyline rather than Chapter 2; its exact discoveries and destination role remain open.
 
 - Preferred working prologue concept (user, 2026-12-03): Silkena rescues Flying Wibbles and recruits them into a temporary playable party as she explores. She escorts them to a destination where they can leave her group; this may also be where she meets Lyra, Halo and Tibbons. The rescue party supersedes the solo-only exploration concept, but Silkena still starts alone. Destination, reason for rescue, exact number and convergence sequence remain open. A sanctuary or shrine-linked gathering place is a suggestion only.
 - Approved tonal direction for this concept: magic-heavy, satisfying combat ("magic blasting"). Showcase Silkena's offensive magic alongside temporary Flying Wibble support. Proposed encounter design: larger enemy formations, area attacks such as Silk Burst, healing and Holy Light from slimes; exact temporary ability kits, colors, balance and encounter composition are not approved. Up to four slimes would fit the existing five-member party limit, not a required recruitment count. Tibbons being impressed by Silkena's magic is a possible relationship beat, not a scripted event.
@@ -46,8 +51,8 @@ See [canonical Chapter 1 implementation reference](chapter-1.md) for ordered que
 ## Chapter 4
 
 - Preferred working opening (Chapter 4 scratchpad, 2026-12-03): flash back to Spruce's old adventuring party, including Whiskerpaw and both of Silkena's parents. They save the forest from a villain, and Spruce becomes its guardian. This replaces the earlier assistant proposal to open with the established present-day party as the preferred concept, not a finalized script.
-- User-proposed origin alternative: Spruce was originally a deer named Bruce who merges with a dying bear guardian. The simpler origin in which Spruce becomes guardian without this merger remains possible. The merger explains his deer/bear appearance and may foreshadow Gargle's eventual merged form. Voluntary sacrifice, permanent union, shared memories and a distinct combined identity are assistant suggestions, not settled lore.
-- User-proposed historical villain connection: the villain may set up Gargle's benefactor. Options include the benefactor, an earlier servant (assistant preference), or a previously corrupted creature. Identity, relationship and historical corruption details remain open; do not reveal the Dark Lord or the benefactor's identity/motives in Paw Quest 1.
+- Approved December 23: Bruce the deer permanently fuses with the dying bear guardian to become Spruce, retaining both sets of memories and the guardian's anchor connection. He remains Spruce even if the anchor is destroyed, but loses guardian benefits and resumes ordinary aging. Exact ritual, consent circumstances and personality balance remain open. See [mythology](mythology.md#guardianship-anchors-and-fusion).
+- Approved historical villain connection (December 23): the antagonist defeated by Bruce and his companions rediscovered DL's original research and made contact with DL through it. The adventure compromised the seal and is linked to the current resurgence. Identity, motivation, exact mechanism and characters' knowledge remain open; do not reveal DL or the benefactor's identity/motives in Paw Quest 1.
 - Proposed playable flashback: Bruce, young Whiskerpaw and Silkena's parents form a temporary party, defeat the historical villain, then transition to Lyra's present-day party. Bruce as physical attacker, Whiskerpaw as mage/support, predetermined levels and advanced specials are suggestions only; parental roles, exact mechanics, duration, levels, transition and save/progression behavior remain open. Whiskerpaw occasionally calling Spruce Bruce is a possible dialogue beat only.
 - Thematic proposal: contrast a protective merger with Gargle's selfish pursuit of power, reinforcing Paw of Unity. Preserve the established present-day mid-chapter boss, recruitment and Gargle defeat below.
 
@@ -67,7 +72,7 @@ Gargle is the final antagonist; the mysterious benefactor's identity and motives
 
 ## Future game
 
-Paw Quest 2 reveals the Dark Lord as the true nature of corruption and features Leah as a hero. Alice is Flora's younger sister. The user intends to incorporate her into the quest eventually; chapter, role and whether this is in Paw Quest 1 or a later game are not fixed. A concept sheet was generated from the user's drawing; final artwork and personality are not approved.
+Paw Quest 2 reveals the Dark Lord as the true source of corruption and features Leah as a hero. The Paw Quest 1 end-game scene sets up DL discovering the Flying Wibbles' true significance to the seal; the scene must not explicitly reveal DL's identity or the deeper mythology. Exact trigger and presentation are open. Alice is Flora's younger sister. The user intends to incorporate her into the quest eventually; chapter, role and whether this is in Paw Quest 1 or a later game are not fixed. A concept sheet was generated from the user's drawing; final artwork and personality are not approved.
 
 ## Chapter 2 opening — approved travel and release integration
 After Chapter 1 completion, interaction with Elder Whiskerpaw initiates Chapter 2 when available. He assigns the investigation and teaches Lyra Homeward and Escape (0 MP, exploration only) in preparation for travel beyond familiar woodland; unlock new route. Exact teaching dialogue deferred. This describes Lyra's segment; the approved Tibbons prologue precedes the perspective switch. The interaction/release gate must be reconciled with that prologue before implementation. Before release he gives closing dialogue; loading does not automatically relocate the party or initiate a cutscene. See exploration-and-saving.md.
@@ -85,6 +90,6 @@ After Chapter 1 completion, interaction with Elder Whiskerpaw initiates Chapter 
 
 - **FC-01:** Decide where the healer Wibble or a story-specific recovery alternative joins the solo Tibbons and Silkena openings before designing their first combat-capable formations.
 - **FC-02:** Give Angel an explicit Chapter 2 handoff from the Chapter 1 party to village residency. Coordinate it with the Elder’s new assignment and the Tibbons perspective switch. The sequence is open.
-- **FC-03:** Reconcile Gargle’s encounter chronology and Whiskerpaw’s historical party before scripting Chapter 4. Keep the provisional Bruce/Spruce alternatives open.
+- **FC-03:** Reconcile Gargle’s encounter chronology and Whiskerpaw’s historical party before scripting Chapter 4. Preserve the approved Bruce/Spruce fusion; resolve its historical circumstances.
 
-The source of the shadow and the details of Whiskerpaw’s past, Wibble recovery and Radiant Blade remain open. [Continuity audit](chapter-1-narrative-continuity-audit.md)
+The underlying source of the shadow is now established at author level in [mythology](mythology.md); its revelation, the detailed events of Whiskerpaw’s past, Wibble recovery, and Radiant Blade remain open. [Continuity audit](chapter-1-narrative-continuity-audit.md)

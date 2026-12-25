@@ -13,6 +13,8 @@ Consolidated 2026-11-28 from project conversations. Public repository explicitly
 - [Monsters, bestiary and encounters](monsters-and-bestiary.md)
 - [Exploration, saving and difficulty](exploration-and-saving.md)
 - [Story and chapters](story-and-chapters.md)
+- [Franchise mythology — major spoilers](mythology.md)
+- [Narrative and audience guidelines](narrative-guidelines.md)
 - [Artwork and interface](artwork-and-interface.md)
 - [Willowbrook visual comparison](willowbrook-visual-comparison.md)
 - [Audio design](audio.md)
