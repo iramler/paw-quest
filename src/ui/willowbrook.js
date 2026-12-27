@@ -1705,7 +1705,7 @@ function startBattle(encounter,guardId,options,restore) {
   mountBattle({...begun,guardId,encounterId},restore);
 }
 function startBuckSparring(tier,restore){
-  mountBattle({...beginBuckPractice(state,data,tier),sparringTier:tier},restore);
+  mountBattle({...beginBuckPractice(state,data,tier,v2&&!game.hasAttribute('data-public-release')?crypto.getRandomValues(new Uint32Array(1))[0]:undefined),sparringTier:tier},restore);
 }
 
 function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion,sparringTier},restore,resume) {

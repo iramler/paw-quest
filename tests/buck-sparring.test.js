@@ -176,3 +176,15 @@ test('Buck can reach either living hero in every tier; practice replays the same
     assert.deepEqual([...seen].sort(),['halo','lyra'],tier);
   }
 });
+
+test('rematch seeds vary practice streams without advancing the travel seed',()=>{
+  const state=woodlandPlaytestFixture(data,'entrance',1);
+  const before=structuredClone(state);
+  const draws=seed=>{
+    const {rng}=beginBuckPractice(state,data,'standard',seed);
+    return [rng(),rng(),rng()];
+  };
+  assert.deepEqual(draws(37),draws(37));
+  assert.notDeepEqual(draws(37),draws(38));
+  assert.deepEqual(state,before);
+});
