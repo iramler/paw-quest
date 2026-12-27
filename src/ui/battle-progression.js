@@ -6,14 +6,8 @@ export function victoryProgression(start,finish,data) {
     return {individual:finish.party.map(hero=>{
       const before=start.party.find(actor=>actor.id===hero.id);
       const notes=[];
-      if(finish.outcome==='victory'){
-        if(finish.foes.some(foe=>{
-          const enemy=data.enemies[foe.definition];
-          return enemy.xp>0&&(enemy.xpTargetLevel??enemy.level)>before.level;
-        }))notes.push('Catch-up bonus');
-        if(policy==='rounds'&&consciousRounds[hero.id]<finish.round){
-          notes.push('Conscious '+consciousRounds[hero.id]+'/'+finish.round+' rounds');
-        }
+      if(finish.outcome==='victory'&&policy==='rounds'&&consciousRounds[hero.id]<finish.round){
+        notes.push('Conscious '+consciousRounds[hero.id]+'/'+finish.round+' rounds');
       }
       return {name:hero.name,notes,...actorProgress([before],[hero],data)};
     })};

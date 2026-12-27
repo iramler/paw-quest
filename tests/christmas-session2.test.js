@@ -174,3 +174,17 @@ test('Angel counts in the active party, even KO; scripted groups never depart or
     assert.ok(!startPartyBattle(data,earned,[slime],{...options,encounterKind:options.kind}).letGo);
   }
 });
+
+test('individual results keep adjusted XP and participation without a catch-up label',()=>{
+  const start=startPartyBattle(data,party(1,4),[second]);
+  const end=structuredClone(start);
+  end.outcome='victory';
+  end.round=2;
+  end.individualXp.consciousRounds.lyra=2;
+  end.individualXp.consciousRounds.halo=1;
+  for(const hero of end.party)hero.xp+=battleXpForActor(end,hero,data);
+  const [lead,ally]=victoryProgression(start,end,data).individual;
+  assert.equal(lead.gained,Math.ceil(data.enemies[second].regularXp*1.25));
+  assert.deepEqual(lead.notes,[]);
+  assert.deepEqual(ally.notes,['Conscious 1/2 rounds']);
+});

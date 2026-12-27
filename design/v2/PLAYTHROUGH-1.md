@@ -17,3 +17,9 @@ Use [Christmas rules](../christmas-playtest-improvements.md) and [approved progr
 | 14 | Too few encounters after purification → same experimental interval on both sides. Verify weak-group departure, zero XP and exemptions deterministically, including Angel. |
 
 Owner acceptance: check touch walk/run through triggers, camera and cutscene continuity, dialogue/music sync, KO and purification, battle commands and results in phone/tablet portrait and landscape. Check post-rescue travel feel. No new balance runs.
+
+## Verification notes
+
+- **06 / 07:** No new switches or map edits. The field painter receives the developer flag for diagnostics. Both woodland variants already cover all five passable columns in either direction and persist separate completion flags; the tap planner was avoiding live events.
+- **08 / 14:** Auto already respected Entangle. Share its primary choice with manual commands. Only new experimental encounter thresholds lose the post-rescue slowdown; retain saved counters.
+- **11–13:** Test the cast, not camera cropping. Cue the existing warning page after the failed heal, not the start of the scene. No KO art change: playback holds the corrupted collapse through victory and swaps at the purification impact.

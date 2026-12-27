@@ -52,6 +52,10 @@ main[data-v2][data-touch-controls]>header #location {min-width:0;overflow:hidden
   main[data-v2] .production-battle #battlefield {--stack-commands:1}
   main[data-v2] .production-battle #toolbar {justify-content:center}
   main[data-v2] .production-battle #toolbar button {min-height:40px;min-width:42px}
+  main[data-v2] .production-battle[data-chapter-one] .enemy-announcement {
+    top:calc(var(--top) + 48px);left:50%;transform:translateX(-50%);
+    width:min(94%,28rem);max-height:calc(100% - var(--party-h) - var(--controls-h) - var(--top) - 48px)
+  }
   main[data-v2] .production-battle #narration {top:54px;max-width:96%;max-height:26%;overflow:auto;font-size:1em}
   main[data-v2] .production-battle #party {padding:5px;overflow:auto;gap:4px}
   main[data-v2] .production-battle #party .hero-panel {display:block;padding:4px;overflow:auto}

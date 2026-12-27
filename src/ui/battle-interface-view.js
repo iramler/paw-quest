@@ -237,9 +237,11 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
       }
       const reason=id==='special'?(session.specials().length?'':'No learned abilities'):session.blocked(id);
       const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
-      add(label,activate,{disabled:reason,detail:chapter1&&id==='flee'&&reason?'':reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')}).dataset.command=id;
+      const hideDetail=id==='flee'&&(session.quickQueue||chapter1&&reason);
+      const detail=hideDetail?'':reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'');
+      add(label,activate,{disabled:reason,detail}).dataset.command=id;
     }
-    if(session.state.letGo)add('Let Go',()=>beginTarget('let_go','command'),{detail:'1 XP each'}).dataset.command='let_go';
+    if(session.state.letGo)add('Let Go',()=>beginTarget('let_go','command')).dataset.command='let_go';
     if(autoAttack&&session.autoAvailable)add('Auto Attack',()=>commit(()=>session.autoAttack())).dataset.command='auto';
     if(session.actions().length||(session.quickQueue&&session.queued(active)))secondary();
   } else if(phase==='awakening'||phase==='awakeningChoice'){
@@ -293,7 +295,7 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
     const release=flee&&session.pending?.skill==='let_go';
     heading(release?'Let the enemies go?':flee?'Flee encounter?':'Replace queued actions?');
     const soleTarget=!flee&&session.quickQueue&&session.targets().length===1;
-    commandBox.append(node('p','',release?'End the encounter peacefully. Each active hero receives 1 XP.':flee?'The party will attempt to escape together.':
+    commandBox.append(node('p','',release?'End the encounter peacefully.':flee?'The party will attempt to escape together.':
       soleTarget?'Replace both actions with '+titleCase(session.choice)+' on '+session.targets()[0].name+'?':
       'Radiant Blade reserves Lyra and Halo. Queued actions are replaced only after you choose a target.'));
     const proceed=release?'Let Go':flee?'Attempt escape':soleTarget?'Replace actions':'Choose target';
