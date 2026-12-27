@@ -30,6 +30,19 @@ export function saveEditionMatches(actual,expected) {
 
 const chapter1EnemyAttack={amber_slime:27,autumn_bramble:25,cave_beetle:25,iron_beetle:28};
 
+// Private V2 only. Random formations and named guards may share a monster
+// definition, but scripted battles keep their original award.
+export function withPlaytestProgression(data) {
+  const regular=new Set(Object.values(data.encounters).flatMap(table=>
+    table.groups?.flatMap(group=>group.enemies)??[]));
+  const enemies={...data.enemies};
+  for(const id of regular){
+    const enemy=enemies[id];
+    enemies[id]={...enemy,regularXp:enemy.xp*2};
+  }
+  return {...data,balance:{...data.balance,individualXp:true,xmas05:true},enemies};
+}
+
 export function dataForEdition(data,edition) {
   if(edition!==woodlandEdition)return data;
   const monsters=Object.fromEntries(Object.entries(chapter1Monsters).map(([id,{name,description}])=>{

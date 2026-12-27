@@ -4,7 +4,7 @@ import {recruit} from './exploration.js';
 export function temporaryActor(id, progress, data) {
   const definition=data.characters[id];
   if(!definition?.temporary)throw new Error('Unknown temporary companion');
-  const {level,xp}=progress;
+  const {level,xp}=data.balance.individualXp?{level:1,xp:0}:progress;
   const stats=deriveStats(definition,level,data.balance,{},data.characters);
   return {id,definition:id,name:definition.name,level,xp,stats,bonuses:{},hp:stats.hp,mp:stats.mp};
 }

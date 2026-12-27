@@ -250,7 +250,7 @@ export function interactVillage(state, data, activeMaps = mapsForEdition(state.e
         if(state.edition===woodlandEdition)advanced=awardEnhancement(advanced,'heartstone',data);
         const lyra=state.edition===woodlandEdition?advanced.party[0]:
           applyUpgrade(state.party[0],data.characters[reward.recipient],reward.stat,reward.tier,data.balance);
-        advanced={...advanced,party:[lyra,hero('halo',data,lyra.xp,lyra.level)],opening:{...state.opening,heartstone:true}};
+        advanced={...advanced,party:[lyra,data.balance.individualXp?hero('halo',data):hero('halo',data,lyra.xp,lyra.level)],opening:{...state.opening,heartstone:true}};
       }
       if (reward?.id==='spiritstone' && reward.phase==='award' &&
           next==='woodland-spiritstone' && canCollectSpiritstone(state)) {
@@ -736,14 +736,14 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
   }
   const party = s.party.map((member,index) => {
     const id = expected[index];
-    const max = Math.min(data.balance.globalCap,data.balance.chapterCap);
+    const max = data.balance.individualXp?data.balance.globalCap:Math.min(data.balance.globalCap,data.balance.chapterCap);
     if (member?.id !== id || !Number.isInteger(member.level) || member.level < 1 ||
         member.level > max || !Number.isSafeInteger(member.xp) ||
         member.xp < cumulativeXp(member.level,data.balance) ||
         (member.level < max && member.xp >= cumulativeXp(member.level+1,data.balance)) ||
         !member.bonuses || !Object.entries(member.bonuses).every(([key,value]) =>
           (redesigned?Object.hasOwn(data.balance.growth,key):['hp','mp','atk','def','spd'].includes(key)) && Number.isSafeInteger(value) && value >= 0) ||
-        (temporary.includes(id)&&(Object.keys(member.bonuses).length||member.level!==s.party[0].level||member.xp!==s.party[0].xp)) ||
+        (temporary.includes(id)&&(Object.keys(member.bonuses).length||(!data.balance.individualXp&&(member.level!==s.party[0].level||member.xp!==s.party[0].xp)))) ||
         (id === 'lyra' && s.quest === 'ready' && !(member.bonuses.hp >= 5))) {
       throw new Error('Invalid party progression in save.');
     }

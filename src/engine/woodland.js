@@ -31,7 +31,7 @@ export function sampleGroup(groups,random) {
   let ticket=random*groups.reduce((sum,group)=>sum+group.weight,0);
   return groups.find(group=>(ticket-=group.weight)<0).enemies;
 }
-function setThreshold(counter,table,pace) {
+function setThreshold(counter,table,pace,interval) {
   const [random,next]=nextRoll(counter);
   const [minimum,maximum]=table.steps;
   const weights=table.stepWeights;
@@ -42,7 +42,7 @@ function setThreshold(counter,table,pace) {
   } else {
     offset=Math.floor(random*(maximum-minimum+1));
   }
-  return {...next,threshold:Math.round((minimum+offset)/pace)};
+  return {...next,threshold:interval*Math.round((minimum+offset)/pace)};
 }
 
 export function recordTravel(previous,next,data,{deferEncounter=false}={}) {
@@ -59,7 +59,7 @@ export function recordTravel(previous,next,data,{deferEncounter=false}={}) {
   const table=data.encounters[region];
   const pace=next.edition===woodlandEdition?chapter1EncounterPace:legacyEncounterPace;
   let counter=next.encounter.threshold===null
-    ? setThreshold(next.encounter,table,next.radiantUnlocked?pace.afterGaunt:pace.beforeGaunt) : next.encounter;
+    ? setThreshold(next.encounter,table,next.radiantUnlocked?pace.afterGaunt:pace.beforeGaunt,data.balance?.xmas05?2:1) : next.encounter;
   // Keep the saved whole-step unit, including existing checkpoints and
   // thresholds. Regions can lower main-trail credit; side paths add one.
   const main=map.mainTrail?.[next.y]?.[next.x];

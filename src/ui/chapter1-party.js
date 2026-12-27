@@ -62,7 +62,7 @@ function panelArtwork(member,button,directPortraits) {
 export function mountChapter1Party({panel,data,directPortraits=false,party,radiantUnlocked,selected,button,meter,onSelect,apply}){
   const {list,detail}=menuOverview(panel,'Party members','Character details');
   const cards=new Map();
-  const cap=Math.min(data.balance.chapterCap,data.balance.globalCap);
+  const cap=data.balance.individualXp?data.balance.globalCap:Math.min(data.balance.chapterCap,data.balance.globalCap);
   const current=()=>party().find(member=>member.id===selected)??party()[0];
   function choose(id) {
     selected=id;

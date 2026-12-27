@@ -5,7 +5,7 @@ import {menuNode,menuOverview,selectMenuCard} from './chapter1-menu-layout.js';
 import {approvedMonster,enemySprite,loadEnemySprite} from './enemy-art.js';
 
 export const battleHistoryLimit=10;
-const outcomes={victory:'Victory',defeat:'Defeat',fled:'Escaped'};
+const outcomes={released:'Let Go',victory:'Victory',defeat:'Defeat',fled:'Escaped'};
 
 export function appendBattleRecord(history,battle) {
   if(!outcomes[battle.outcome])return history;
@@ -23,7 +23,7 @@ export function discoveredBestiary(records,enemies,scriptedDefeats) {
   return records.filter(record=>record.seen>0&&record.id!=='angel'&&enemies[record.id]).map(record=>{
     const foe=enemies[record.id];
     const {description,observed,stats}=bestiaryDisclosure(record,foe,{scriptedDefeats});
-    return {id:record.id,name:foe.name,seen:record.seen,defeated:record.defeated,description,observed,stats,xp:stats?foe.xp:undefined};
+    return {id:record.id,name:foe.name,seen:record.seen,defeated:record.defeated,description,observed,stats,xp:stats?(foe.regularXp??foe.xp):undefined};
   });
 }
 

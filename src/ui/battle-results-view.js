@@ -6,6 +6,11 @@ import {node} from './battle-interface-view.js';
 
 export function battleResultScreens(progress,chapter1,combo){
   if(!progress)return [{summary:true}];
+  if(progress.individual){
+    const pages=progress.individual.flatMap(({name,...personal})=>
+      battleResultScreens(personal,chapter1,false).map(screen=>({...screen,summary:false,recipient:name,gained:personal.gained,notes:personal.notes})));
+    return [...pages,...(combo?[{combo}]:[]),{summary:true}];
+  }
   const pages=progress.stages.flatMap((stage,i)=>{
     const gain=progress.levelPages[i];
     if(!gain)return [{stage,summary:chapter1}];
@@ -20,7 +25,7 @@ export function battleResultScreens(progress,chapter1,combo){
 }
 
 export function showBattleResults(box,{start,state,data,finish,audio,reduced,edition,practice=false,manualDetails=()=>false}) {
-  const victory=state.outcome==='victory';
+  const victory=['victory','released'].includes(state.outcome);
   const progress=victory&&!practice?victoryProgression(start,state,data):null;
   const combo=edition&&victory&&state.bossStory&&state.radiantUnlocked?'radiant_blade':null;
   const screens=battleResultScreens(progress,!!edition,combo);
@@ -39,7 +44,7 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
     render(true);
   }
   function render(moveFocus) {
-    const {stage,level,hero,summary,ability,combo:learnedCombo}=screens[index];
+    const {stage,level,hero,summary,recipient,gained,notes,ability,combo:learnedCombo}=screens[index];
     elapsed=0;
     timer=Infinity;
     bar=null;
@@ -47,15 +52,21 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
     box.hidden=false;
     box.classList.toggle('level-celebration',!!level&&!hero&&!reduced());
     box.classList.toggle('ability-learned',!!(ability||learnedCombo));
-    box.append(node('h2','',learnedCombo?'Combo Learned!':ability?'Ability Learned!':summary?(practice?'Practice complete':{victory:'Victory',defeat:'The party fell',fled:'Escaped'}[state.outcome]):
-      (stage?'Party experience':hero?hero.name+' · Level '+level:'Party reaches level '+level+'!')));
+    box.append(node('h2','',learnedCombo?'Combo Learned!':ability?'Ability Learned!':summary?(practice?'Practice complete':{victory:'Victory',released:'Let Go',defeat:'The party fell',fled:'Escaped'}[state.outcome]):
+      (stage?(recipient?recipient+' · Experience':'Party experience'):hero?hero.name+' · Level '+level:(recipient??'Party')+' reaches level '+level+'!')));
+    if(summary&&progress?.individual){
+      for(const actor of progress.individual){
+        box.append(node('p','',actor.name+' · +'+actor.gained+' XP · Level '+actor.to));
+      }
+    }
     if(stage) {
-      box.append(node('p','',(progress.gained?'+'+progress.gained+' XP · ':'')+'Level '+stage.level));
+      box.append(node('p','',(recipient?'+'+gained+' XP · ':progress.gained?'+'+progress.gained+' XP · ':'')+'Level '+stage.level));
+      if(notes?.length)box.append(node('p','',notes.join(' · ')));
       bar=node('progress','shared-xp');
-      bar.setAttribute('aria-label','Shared party experience');
+      bar.setAttribute('aria-label',recipient?recipient+' experience':'Shared party experience');
       bar.max=1;
       bar.value=reduced()?stage.to:stage.from;
-      box.append(bar,node('p','',stage.level===stage.cap?'Chapter level cap reached':stage.xp+' / '+stage.required+' XP'));
+      box.append(bar,node('p','',stage.level===stage.cap?recipient?'Level cap reached':'Chapter level cap reached':stage.xp+' / '+stage.required+' XP'));
     } else if(ability||learnedCombo) {
       if(learnedCombo)audio.celebrateLevel();
       const details=node('div','learned-ability-details');
@@ -98,7 +109,7 @@ export function showBattleResults(box,{start,state,data,finish,audio,reduced,edi
       if(!hero.learned.length&&!manualDetails())timer=3800;
     } else if(level) {
       audio.celebrateLevel();
-      box.append(node('p','','The party grows stronger.'));
+      box.append(node('p','',recipient?recipient+' grows stronger.':'The party grows stronger.'));
       if(!manualDetails())timer=1800;
     }
     const final=index===screens.length-1;

@@ -36,12 +36,13 @@ export function battleXpForActor(state, actor, data) {
   const startingLevel=progression.startingLevels[actor.id];
   const hundredths=state.foes.reduce((sum,foe)=>{
     const enemy=data.enemies[foe.definition];
-    if (enemy.xp===0) return sum;
+    const base=state.scripted?enemy.xp:enemy.regularXp??enemy.xp;
+    if (base===0) return sum;
     const target=enemy.xpTargetLevel??enemy.level;
-    if (!Number.isSafeInteger(enemy.xp)||enemy.xp<0||!Number.isInteger(target)||target<1) {
+    if (!Number.isSafeInteger(base)||base<0||!Number.isInteger(target)||target<1) {
       throw new RangeError('Invalid enemy XP definition: '+foe.definition);
     }
-    return sum+enemy.xp*xpMultiplierPercent(startingLevel-target);
+    return sum+base*xpMultiplierPercent(startingLevel-target);
   },0);
   if (progression.policy==='full'||state.difficulty==='easy') return Math.ceil(hundredths/100);
   const rounds=state.round;

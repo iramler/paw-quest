@@ -30,7 +30,7 @@ export function placePlaytestParty(state,mapId){
 }
 
 export function levelPlaytestParty(state,level,data){
-  const cap=Math.min(data.balance.globalCap,data.balance.chapterCap);
+  const cap=data.balance.individualXp?data.balance.globalCap:Math.min(data.balance.globalCap,data.balance.chapterCap);
   if(!Number.isInteger(level)||level<1||level>cap)return state;
   return {...state,party:state.party.map(hero=>{
     const stats=deriveStats(data.characters[hero.id],level,data.balance,hero.bonuses,data.characters);
