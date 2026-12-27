@@ -2,7 +2,6 @@ import {directions,walkable} from '../src/engine/exploration.js';
 import {routeSearch} from '../src/engine/pathfinding.js';
 import {findTarget,mapForState} from '../src/engine/willowbrook.js';
 import {entranceTarget,exitsFor} from './targets.js';
-import {eligibleEventVariant} from '../src/engine/proximity-events.js';
 import {canCollectSpiritstone,openRockyCave} from '../src/engine/woodland-phase1.js';
 
 const neighbors=Object.entries(directions);
@@ -65,11 +64,8 @@ export function* planRoute(state,maps,tile,sliceMs=2,{groundOnly=false}={}){
   const door=doors.length>0;
   if(!door&&!map.tiles[tile.y]?.[tile.x])return null;
   const avoid=new Set(exits.map(d=>key(d.x,d.y)));
-  for(const event of map.events??[]){
-    if(event.activation!=='on-enter'||!eligibleEventVariant(state,event))continue;
-    if(event.tiles.some(([x,y])=>at(tile,x,y)||at(state,x,y)||choices.some(p=>at(p,x,y))))continue;
-    for(const [x,y] of event.tiles)avoid.add(key(x,y));
-  }
+  // An on-enter tile is walkable, not a wall. The first event reached
+  // by walkVillage takes control and clears the remaining route.
   const blocked=(x,y)=>avoid.has(key(x,y))&&!doors.some(d=>at(d,x,y));
   const goals=door?doors.map(d=>[d.x,d.y]):choices.length?choices.map(p=>[p.x,p.y]):[[tile.x,tile.y]];
   let steps=yield* routeSearch(map,state,goals,{blocked},sliceMs);

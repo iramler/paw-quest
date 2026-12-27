@@ -115,3 +115,22 @@ test('V2 hover shares pointer aperture and object geometry but suppresses known 
   assert.ok(hover(fixture('entrance'),16,7));
   assert.ok(hover(fixture('cave-spring'),4,15));
 });
+
+test('a destination beyond an entry scene routes through it and stops at the first crossing',()=>{
+  for(const [key,x,y,id] of [
+    ['cave-entrance',12,24,'cave-arrival'],['cave-cry',18,11,'cave-cry'],
+    ['cave-gaunt',18,7,'cave-confrontation'],['hollow-first',12,10,'hidden-hollow-friendship'],
+    ['deep-first',15,11,'deep-woodland-unease'],['deep-return',8,8,'deep-woodland-unease'],
+  ]){
+    let state=fixture(key);
+    const route=plan(state,x,y);
+    assert.ok(route&&!route.nearby,key);
+    for(const direction of route.steps){
+      state=walkVillage(state,direction,maps);
+      if(state.scriptedEvent)break;
+    }
+    assert.equal(state.scriptedEvent?.id,id,key);
+    assert.notDeepEqual([state.x,state.y],[x,y]);
+    assert.equal(walkVillage(state,'up',maps),state);
+  }
+});

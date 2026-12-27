@@ -291,3 +291,16 @@ test('outdoor redesign music selects phase-specific arrangements and never assig
   assert.equal(musicTracks.woodland_high.gapless,true);
   assert.equal(explorationMusic({mapId:'foothills'},mapsForEdition().foothills),'forest');
 });
+
+test('each Deep Woodland crossing stages both ways and persists only its own scene',()=>{
+  for(const [key,scene,flag] of [['deep-first','unease','deep-woodland-first'],['deep-return','homeward','deep-woodland-return']]){
+    for(const x of [9,10,11,12,13])for(const [y,dir] of [[9,'down'],[11,'up']]){
+      const from=reload(place(deepWoodlandId,x,y,dir,key));
+      const entered=step(from,dir).state;
+      assert.equal(entered.scriptedEvent?.scene,scene);
+      const done=reload(settle(entered));
+      assert.ok(done.woodland.flags.includes(flag));
+      assert.equal(step({...done,x,y},dir).state.scriptedEvent,undefined);
+    }
+  }
+});
