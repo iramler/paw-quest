@@ -1,12 +1,26 @@
-# XMAS-05 · Chapter 1 calibration checkpoint
+# XMAS-05 · Chapter 1 approved progression
 
-**Decision pending, not a release.** The shortest story route should just reach level 5 before Gaunt, moderate exploration level 5, both optional stones level 5 with occasional 6, extensive grinding 6, and extreme grinding 7+ inefficiently. Keep the [approved individual rules](INDIVIDUAL_PROGRESSION.md), authored XP targets, combat and thresholds fixed. Use the literal 2× regular award for evaluation, not the trial table. No tested table satisfies the whole brief.
+**Owner approved: 2× regular enemy base XP.** The owner accepts the existing 64-seed Normal results below, not the higher sensitivity trials. Apply the award once, before the [approved individual rules](INDIVIDUAL_PROGRESSION.md). Scripted rewards, level modifiers, combat and thresholds stay unchanged. These pre-Gaunt expectations replace the former shortest-route Level 5 requirement.
 
-Private development only: `/v2/?dev=1&xmas05=1` uses separate local slots. No change to shared balance data, default XP activation or published editions. Chapter 1 supports independent recruitment, meters/results, saving and suspended battles. This is not sign-off on the cross-party registry, Chapter 2 switching or the full Phase 2/3 release gates. Legacy suspended fights finish with shared XP because no conscious-round history exists.
+| Normal route | Expected level before Gaunt |
+|---|---|
+| Shortest story route | Usually 4; occasional 3 is acceptable |
+| Moderate exploration without both stones | Usually 4; occasionally 5 |
+| Thorough exploration with both enhancement stones | Usually 5; occasionally 6 |
+| Extensive grinding | 6 |
+| Extreme grinding | 7 |
+
+A player who rushes may need more exploration or fights to defeat Gaunt. Arrival level does not predict victory.
+
+## Activation and acceptance
+
+The owner authorized normal private V2 activation subject to compatibility. **Activation is blocked, not calibration.** The [Phase 2/3 gate](INDIVIDUAL_PROGRESSION.md#implementation-phases-and-acceptance) requires persistent records, rosters and compatible V2 saves. Chapter 1 can save independent active members, but dismissing a temporary member discards the record and re-recruitment creates a new one. Saves and battle continuations still use the Chapter 1 version-1 envelopes. The opt-in suspension validator checks XP participation; legacy fights without round history finish on shared XP. This is not full Phase 2/3 acceptance.
+
+Keep `/v2/?dev=1&xmas05=1` and its slots isolated. Do not copy or overwrite experimental saves. Default private V2, production and preview are unchanged. Before activation, verify compatible records, save/reload and exactly-once suspended victory awards. The owner should check mobile commands and Back, portraits and results, perceived music balance, Buck rematches, departures and Let Go on physical devices, plus a full resource-limited Normal Chapter 1 playthrough including Gaunt.
 
 ## Regular enemy base XP
 
-| Monster | Before | 2× playtest | Sensitivity trial only |
+| Monster | Before | Approved 2× | Sensitivity trial only |
 |---|---:|---:|---:|
 | Green Blob | 10 | 20 | 40 |
 | Sporeling | 20 | 40 | 70 |
@@ -18,7 +32,7 @@ Private development only: `/v2/?dev=1&xmas05=1` uses separate local slots. No ch
 | Stumpcrusher | 41 | 82 | 130 |
 | Iron Beetle | 51 | 102 | 140 |
 
-Scripted rewards remain authored even for the same species. Buck awards zero. His ordinary private V2 rematches use fresh local seeds; explicit seeds replay exactly. No targeting changes or streak controls.
+Scripted rewards remain authored even for the same species. Buck awards zero. The owner approved fresh local seeds for ordinary private V2 rematches; explicit seeds replay exactly. No targeting changes or streak controls.
 
 ## Normal route evidence
 
@@ -56,4 +70,4 @@ The trial improves direct readiness at the cost of a nearly guaranteed level 6 f
 
 Run `node tools/simulate-xmas.mjs 64 double`; replace the mode with `old direct moderate thorough` for the baseline or `trial` for the sensitivity table. Seeds are paired across modes, not matched formations after pacing or RNG changes. These routes measure variability within a policy, not the distribution of human play styles.
 
-Normal, level 1 and 0 XP each at the woodland entrance, after Halo joins. The fixture skips dialogue prerequisites. Shortest walkable paths between waypoints, real movement credits, map transitions, encounters, battle rounds, guard groups and enhancements. Direct follows exits; moderate adds workshop and hollow; thorough adds both stone guards and a deep-woods loop. These routes take Let Go when offered. Grinding instead fights every remaining group and repeats foothill laps until ≥24 or ≥50 random opportunities, so totals can overshoot. The coordinated policy starts fights at full resources; failed fights retry the same formation with continued combat RNG, no XP or checkpoint walking (0.09 retries per direct playtest run). No Buck, cave grinding or boss combat. Check physical-device presentation, mixed-level results and full resource-limited Normal routes with the owner before activation.
+Normal, level 1 and 0 XP each at the woodland entrance, after Halo joins. The fixture skips dialogue prerequisites. Shortest walkable paths between waypoints, real movement credits, map transitions, encounters, battle rounds, guard groups and enhancements. Direct follows exits; moderate adds workshop and hollow; thorough adds both stone guards and a deep-woods loop. These routes take Let Go when offered. Grinding instead fights every remaining group and repeats foothill laps until ≥24 or ≥50 random opportunities, so totals can overshoot. The coordinated policy starts fights at full resources; failed fights retry the same formation with continued combat RNG, no XP or checkpoint walking (0.09 retries per direct playtest run). No Buck, cave grinding or boss combat.

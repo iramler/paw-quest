@@ -1,12 +1,14 @@
 # Paw Quest V2 — Christmas playtest improvements
 
-Recorded December 27, 2026. Source: project owner's daughter's Christmas Chapter 1 playthrough and subsequent design discussion. Normal difficulty. Documentation only; implementation pending.
+Recorded December 27, 2026. Source: project owner's daughter's Christmas Chapter 1 playthrough and subsequent design discussion. Normal difficulty. Sessions 1–2: implementation and acceptance status below.
 
 ## Scope and release protection
 Target implementation/v2-responsive-navigation. Preserve public Christmas and preview editions, private testing deployment, save compatibility, and existing V2 improvements. No merges or deployments without explicit authorization. Follow main's AGENTS.md and docs/development-workflow.md. Establish rollback checkpoints before implementation batches.
 
 ## XMAS-01 — Buck targeting (investigation)
 Observed Buck repeatedly attacking Halo every round. Inspect actual targeting logic and reproduce across sparring tiers; distinguish intentional strategy, randomness and defects. Do not assume a cause or prescribe a new AI policy before inspection. Verify both eligible party members can be targeted where intended. Medium priority.
+
+**Owner approved:** use fresh isolated randomness for ordinary private V2 Buck rematches. Keep explicit seeds reproducible, targeting AI and probabilities unchanged, and all tiers XP-free. Genuine streaks remain possible.
 
 ## XMAS-02 — Combat navigation (approved)
 Remove dedicated Cancel Target button; use a consistent, visually secondary Back control across combat submenus. Back returns to the previous menu without committing actions. Display context-specific instructions and highlight valid targets. Make valid targets easy to tap. Automatically select when only one valid target exists. Queue selected actions immediately; clearly display each character's queued command and target, and permit revision before Resolve Round. Resolve Round remains the explicit execution/confirmation step. Editing must not consume MP or turns. Support touch, mouse and keyboard. Verify existing functionality first; preserve existing visual style. Medium priority.
@@ -38,6 +40,8 @@ C: Let Go and overworld fleeing.
 D: regression tests and owner playtest. Separate checkpoints; no deployment without approval.
 
 ## Verification
-Targeted tests for navigation/back/revision/one-target behavior, no premature resource consumption, encounter rate and XP changes, eligibility boundaries, mixed-level parties, KO/reserve inclusion rules, mixed enemy groups, flee probabilities and cap, scripted exemptions, zero-XP overworld fleeing and fixed Let Go reward. Run core gameplay regression suite for shared-system changes. Verify save compatibility and edition isolation. Owner checks mobile usability, perceived music balance, and full Chapter 1 Normal pacing; target completion level 6–7 without grinding remains a balancing goal, not a guaranteed outcome. Record actual results and any unresolved defects.
+Targeted tests for navigation/back/revision/one-target behavior, no premature resource consumption, encounter rate and XP changes, eligibility boundaries, mixed-level parties, KO/reserve inclusion rules, mixed enemy groups, flee probabilities and cap, scripted exemptions, zero-XP overworld fleeing and fixed Let Go reward. Run core gameplay regression suite for shared-system changes. Verify save compatibility and edition isolation. Owner acceptance remains open for physical-device controls and presentation, perceived music balance and a full Normal Chapter 1 playthrough through Gaunt. Confirm results with actual resource management, not only fully restored simulation parties.
 
-[Session 2: Buck rematches, XMAS-05 development gate, enemy XP and route evidence](v2/XMAS-05-progression.md). Calibration and normal activation remain open.
+The owner accepted the literal **2× regular XP** table and the existing Normal route evidence. Before Gaunt, expect Level 4 on the shortest route (occasional 3 acceptable), 4 with occasional 5 on moderate exploration, 5 with occasional 6 with both stones, 6 with extensive grinding and 7 with extreme grinding. Rushing can require more exploration or combat. These expectations replace the direct Level 5 target.
+
+[Session 2: approved rewards, route evidence and activation requirements](v2/XMAS-05-progression.md). Default private V2 activation is authorized subject to the existing progression compatibility gates, which have not cleared. No deployment authorized.
