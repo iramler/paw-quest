@@ -32,7 +32,7 @@ export const finaleScenes={
   frantic:[
     speak('gaunt','Please! The pain is coming back. I need your light!','pained'),
     narrate('The captive gives a faint, tired wibble. No light comes.','captive-wibble'),
-    speak('gaunt','No… no! Stay back!','frantic'),
+    speak('gaunt','No… no! Stay back!','frantic','gaunt-frantic'),
     narrate('Gaunt lashes out with both wings.','gaunt-stirs'),
   ],
   awakening:[

@@ -82,7 +82,7 @@ const woodlandBattle={track:'battle_forest'};
 const areaBattles={woodland:woodlandBattle,cave:{track:'battle_cave'}};
 const scriptedBattles={
   gaunt:{track:'gaunt_main',phases:[{
-    track:'gaunt_frantic',dialogue:'frantic',
+    track:'gaunt_frantic',dialogue:'gaunt-frantic',
     // Captive failure has no dialogue cue in combat. Its scripted response
     // is the Wing Buffet launched after the captive has fallen.
     response:{enemy:'gaunt',skill:'wing_buffet',fallen:'angel'},

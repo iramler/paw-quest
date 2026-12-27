@@ -52,6 +52,8 @@ export function createScriptedBattleDialogue(container,onFinish,{synchronize=fal
     scroll(direction){copy.scrollBy(0,direction==='up'?-42:42);},
     get active(){return !!entry;},
     get page(){return entry?.pages[index];},
+    // A page can be selected but still hidden while its portrait decodes.
+    get visibleCue(){return box.hidden?undefined:this.cue;},
     get cue(){return entry?.pages[index][2];},
   };
 }

@@ -107,17 +107,23 @@ const chamber={
 };
 
 export function stageChamberIntroduction(state,cast,effect,beat) {
-  if(state.scriptedEvent?.id==='cave-confrontation')return true;
-  if(state.dialogue?.lines[0][2]!=='gaunt-descent')return false;
-  const t=effect==='gaunt-descent'?beat:1;
+  if(state.radiantUnlocked||state.dialogue?.next==='purification')return false;
+  // The portrait camera can already see the chamber during the cry.
+  // Keep the captive on the same mark through staging, retries and descent.
   const {perch,shelter,landing}=chamber;
+  cast.push({id:'angel',...shelter,facing:'down',narrative:{key:'captive'},hoverDrop:1});
+  if(state.startGaunt){
+    cast.push({id:'gaunt',...landing,facing:'down'});
+    return true;
+  }
+  if(state.dialogue?.lines[0][2]!=='gaunt-descent')return true;
+  const t=effect==='gaunt-descent'?beat:1;
   const lyra=cast.find(actor=>actor.id==='lyra'),halo=cast.find(actor=>actor.id==='halo');
   const haloAdvance=effect==='halo-approach'?between(beat,0,.8):
     Number(state.dialogue.lines.slice(0,state.dialogue.page).some(line=>line[2]==='halo-approach'));
   if(lyra)lyra.facing=t>.30&&t<.41?'left':'up';
   if(halo)Object.assign(halo,{x:17+.38*haloAdvance,y:6-.39*haloAdvance,
     facing:t>.27&&t<.38?'right':'up'});
-  if(t>=.14)cast.push({id:'angel',...shelter,facing:'down',narrative:{key:'captive'},hoverDrop:1});
   if(t>=.40){
     const descent=between(t,.65,.90);
     cast.push({

@@ -212,3 +212,25 @@ test('Angel narrative cells use the production timing, with held exhaustion and 
   assert.equal(narrativeColumn(manifest,'recovering',0,true),3);
   assert.equal(narrativeColumn(manifest,'restored',880),0);
 });
+
+test('portrait and landscape share Angel’s captive mark from the cry through staging, descent and retry',()=>{
+  const cry=walkVillage(fixture('cave-cry'),'up'),heard=stage(cry);
+  const approach=finish(heard),entry=walkVillage(fixture('cave-gaunt'),'up'),intro=stage(entry);
+  const actorsAt=(state,t=0)=>{
+    const actors=cast();
+    stageFinale(redesignedCave,state,actors,'gaunt-descent',t);
+    return actors;
+  };
+  const captive=find(actorsAt(cry),'angel');
+  assert.equal(captive.narrative.key,'captive');
+  for(const state of [cry,heard,approach,entry,{...entry,gauntAttempted:true},intro]){
+    const actors=actorsAt(state);
+    assert.deepEqual(actors.filter(a=>a.id==='angel'),[captive]);
+    assert.equal(find(actors,'gaunt'),undefined);
+  }
+  for(const t of [.2,.5,.8,1])assert.deepEqual(find(actorsAt(intro,t),'angel'),captive);
+  const opening=actorsAt(finish(intro));
+  assert.equal(find(opening,'gaunt').y,find(actorsAt(intro,1),'gaunt').y);
+  assert.deepEqual(find(opening,'angel'),captive);
+  assert.ok(!actorsAt({...approach,radiantUnlocked:true}).some(actor=>actor.narrative?.key==='captive'));
+});

@@ -451,7 +451,7 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
       root.inert=restoreLocked;
       soundtrack=music;
       onPurified=purified;
-      const restoredTrack=resume&&battle.frantic?encounterPhaseTrack(soundtrack,'frantic'):undefined;
+      const restoredTrack=resume&&battle.frantic?encounterPhaseTrack(soundtrack,'gaunt-frantic'):undefined;
       playBattleMusic(restoredTrack??soundtrack?.track);
       if(soundtrack?.track)resumeExplorationMusic=audio.holdExploration();
       title=name;
@@ -530,7 +530,7 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
       } else if(!wait&&results)results.update(dt);
       const prefs=preferences();
       if(session){
-        if(session.phase!=='result')playBattleMusic(encounterPhaseTrack(soundtrack,session.dialogue,session.frame));
+        if(session.phase!=='result')playBattleMusic(encounterPhaseTrack(soundtrack,script.visibleCue,session.frame));
         renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
           {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue,storyBoss:session.state.bossStory});
       }
