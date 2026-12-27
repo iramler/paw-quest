@@ -3,7 +3,7 @@ import {elevationLift} from './elevation-art.js';
 import {beetleGuard,encampmentId,onSteppingStone} from '../data/woodland-phase1.js';
 import {beginBuckPractice} from '../engine/buck-practice.js';
 import {advanceExplorationEvent} from '../engine/proximity-events.js';
-import {dataForEdition,mapsForEdition,progressionKey} from '../data/game-editions.js';
+import {withPlaytestProgression,dataForEdition,mapsForEdition,progressionKey} from '../data/game-editions.js';
 import {boarGuard,woodlandEdition} from '../data/woodland-phase1.js';
 import {woodlandObjective} from '../engine/woodland-phase1.js';
 import {stageWoodlandDialogue,woodlandCinematicDuration,woodlandSceneHold} from './woodland-staging.js';
@@ -100,11 +100,14 @@ function pressDirection(input, direction) {
 let delay=movementDelay('walk');
 const comparisonPage=document.querySelector('[data-visual-comparison]');
 const devMode=!comparisonPage&&new URLSearchParams(location.search).get('dev')==='1';
+let departure;
 let previewTerrain='lower', pendingApproach;
 const approachImages={};
+const privateV2=!!v2&&!game.hasAttribute('data-public-release');
+const xmasPlaytest=privateV2&&devMode&&new URLSearchParams(location.search).get('xmas05')==='1';
 const publicV2=!!v2&&game.hasAttribute('data-public-release')&&!devMode;
 const publicSaves=publicV2?await import('../../v2/public-saves.js'):null;
-const prefix=publicSaves?.publicPrefix??v2?.namespace(devMode);
+const prefix=xmasPlaytest?v2.namespace(true)+'xmas05.':publicSaves?.publicPrefix??v2?.namespace(devMode);
 const settingsKey=v2?prefix+'settings':devMode?(edition?'paw-quest.chapter1.dev.settings':'paw-quest.dev.settings'):
   comparisonPage?'paw-quest.visual.settings':sharedSettingsKey;
 let comparison,buildComparisonVisit,comparisonVisit=false;
@@ -612,7 +615,7 @@ function submenu(entry) {
       const {description,observed,stats,remaining}=bestiaryDisclosure(record,foe,{scriptedDefeats:state.scriptedDefeats});
       if(description)line(description);
       if(observed.length)line('Observed abilities · '+observed.map(titleCase).join(', '));
-      if(stats)line(Object.entries(stats).map(([stat,value])=>stat.toUpperCase()+' '+value).join(' · ')+' · '+foe.xp+' XP');
+      if(stats)line(Object.entries(stats).map(([stat,value])=>stat.toUpperCase()+' '+value).join(' · ')+' · '+(foe.regularXp??foe.xp)+' XP');
       else if(remaining!==null)line(edition?'Complete statistics undiscovered.':
         'Complete statistics after '+remaining+' more '+(remaining===1?'defeat.':'defeats.'));
     }
@@ -657,12 +660,12 @@ function partyMeter(label,value,max,parent=panel){
 function showParty(focusId){
   show('submenu');
   heading('Party',backToMenu);
-  const hero=state.party[0], cap=Math.min(data.balance.chapterCap,data.balance.globalCap);
+  const hero=state.party[0], cap=data.balance.individualXp?data.balance.globalCap:Math.min(data.balance.chapterCap,data.balance.globalCap);
   const prior=cumulativeXp(hero.level,data.balance), end=cumulativeXp(Math.min(hero.level+1,cap),data.balance);
   const progress=row();
-  line('Party level '+hero.level,progress);
+  if(!data.balance.individualXp)line('Party level '+hero.level,progress);
   playtimeDisplay=line('Playtime · '+formatPlaytime(playtime.elapsed()),progress);
-  partyMeter('Shared XP',hero.xp-prior,end-prior);
+  if(!data.balance.individualXp)partyMeter('Shared XP',hero.xp-prior,end-prior);
   playtimeDisplay.className='party-playtime';
   const cards=document.createElement('div');
   cards.className='party-cards';
@@ -794,7 +797,7 @@ function playtestMenu(previewLevel){
   line('Isolated playtest state. Enter an area or set the party’s level and restore its resources.');
   const form=row();
   const label=document.createElement('label'), level=document.createElement('input');
-  level.type='number';level.min=1;level.max=Math.min(data.balance.chapterCap,data.balance.globalCap);
+  level.type='number';level.min=1;level.max=data.balance.individualXp?data.balance.globalCap:Math.min(data.balance.chapterCap,data.balance.globalCap);
   level.value=Number.isInteger(previewLevel)?previewLevel:(state?.party[0].level??(edition?5:1));
   label.append('Party level ',level);
   form.append(label);
@@ -1498,7 +1501,7 @@ function frame(now) {
   if(scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent&&state.encounter.deferred&&!document.hidden){
     const travel=releaseDeferredEncounter(state,data);
     state=travel.state;
-    beginRegularEncounter(travel.encounter);
+    handleTravel(travel,now);
   }
   if (scene==='play' && !state.dialogue&&!state.chapterTitle&&!state.scriptedEvent) {
     const ready=now-started>=delay;
@@ -1509,7 +1512,7 @@ function frame(now) {
       queuedStep=undefined;
       const travel=recordTravel(previous,walkVillage(state,direction,activeMaps),data);
       state=travel.state;
-      if (travel.encounter) beginRegularEncounter(travel.encounter);
+      handleTravel(travel,now);
       started=now;
       delay=movementDelay(auto?(auto.run?'run':'walk'):held.has('gamepad')?(previousPad?.run?'run':'walk'):settings.movement);
       if (state.mapId!==previous.mapId) {
@@ -1646,6 +1649,17 @@ function frame(now) {
       lift:mix(elevationLift(map,previous.x,previous.y),elevationLift(map,state.x,state.y)),x:openingWalk?x-(1-beat)*.8:x,y:openingWalk?y-(1-beat)*.53:y,facing:look,
       crouching:resting||effect==='kneel'||openingWalk&&beat<.35,walkElapsed:openingWalk?now-dialogueSince:walkStarted===null?null:now-walkStarted});
   }
+  if(departure){
+    const {plan,mapId,since}=departure;
+    const elapsed=now-since;
+    if(scene!=='play'||mapId!==current.mapId||elapsed>=plan.duration)departure=undefined;
+    else {
+      const pose=encounterPose(plan,reducedMotion.matches?plan.duration/2:elapsed);
+      pose.alpha=Math.min(pose.alpha,1-elapsed/plan.duration);
+      cast.push({x:pose.x,y:pose.y,approach:pose,image:approachImages[plan.enemy],
+        facesLeft:approvedMonster(plan.enemy,edition)?.facesLeft});
+    }
+  }
   if(pendingApproach){
     const {plan,elapsed}=pendingApproach;
     const pose=encounterPose(plan,elapsed);
@@ -1684,6 +1698,19 @@ function rememberMovementKeys(){
   battleEntryKeys.clear();
   for(const input of held.keys())if(controls[input])battleEntryKeys.add(input);
 }
+function handleTravel(travel,now) {
+  if(travel.encounter)return beginRegularEncounter(travel.encounter);
+  if(!travel.departing)return;
+  // A field effect only: do not transition scenes, capture input or change music.
+  const map=mapForState(state,activeMaps);
+  const plan=planEncounterIntro({enemies:travel.departing},map,state,
+    explorationView(map,state.mapId,state.x,state.y,v2?.framing(byId('world'))),id=>!!approachImages[id]);
+  const enemy=travel.departing.find(id=>approachImages[id]&&Object.hasOwn(encounterIntros,id));
+  if(!enemy)return;
+  const from={x:state.x,y:state.y};
+  const to=plan?.from??{x:state.x+(state.facing==='left'?-2:2),y:state.y};
+  departure={mapId:state.mapId,since:now,plan:{enemy,...encounterIntros[enemy],from,to,duration:700}};
+}
 function beginRegularEncounter(encounter,restore){
   if(comparisonPage||settings.encounterIntroduction==='classic'||reducedMotion.matches)
     return startBattle(encounter,undefined,undefined,restore);
@@ -1705,7 +1732,8 @@ function startBattle(encounter,guardId,options,restore) {
   mountBattle({...begun,guardId,encounterId},restore);
 }
 function startBuckSparring(tier,restore){
-  mountBattle({...beginBuckPractice(state,data,tier,v2&&!game.hasAttribute('data-public-release')?crypto.getRandomValues(new Uint32Array(1))[0]:undefined),sparringTier:tier},restore);
+  const seed=privateV2?crypto.getRandomValues(new Uint32Array(1))[0]:undefined;
+  mountBattle({...beginBuckPractice(state,data,tier,seed),sparringTier:tier},restore);
 }
 
 function mountBattle({battle,rng,guardId,encounterId,legacyCaveRegion,sparringTier},restore,resume) {
@@ -1775,6 +1803,10 @@ try {
   }
   data=dataForEdition(Object.fromEntries(
     ['characters','balance','skills','enemies','encounters','combos'].map((key,index)=>[key,records[index].records])),edition);
+  // Owner activation remains separate from implementing and testing XMAS-05.
+  if(xmasPlaytest){
+    data=withPlaytestProgression(data);
+  }
   if(publicSaves)try{
     publicSaves.migrateClassicSaves(localStorage,raw=>parseSave(raw,data,saveOptions));
     await publicSaves.migrateClassicBattle(localStorage,

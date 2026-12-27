@@ -1,3 +1,4 @@
+import {weakEncounter} from './weak-encounters.js';
 import {deriveStats,damage,heal,awardXp,cumulativeXp,levelUpResources} from './calculations.js';
 import {restorationReason,restoreHealth} from './restoration.js';
 import {gauntAction,angelWibble,gauntOutcome} from './gaunt.js';
@@ -45,7 +46,8 @@ export function startPartyBattle(data,heroes,enemies,{difficulty='normal',script
   boss,encounterKind,xpEligible:xpEligible&&!enemies.some(id=>data.enemies[id].xpEligible===false),
   xpParticipation,
  }):null;
- return {...(individualXp?{individualXp}:{}),party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive Wibble.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,...(allowFlee&&!boss?{allowFlee:true}:{}),fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
+ const letGo=data.balance.xmas05&&individualXp?.eligible&&!scripted&&!boss&&encounterKind==='regular'&&weakEncounter(party,enemies,data).letGo;
+ return {...(letGo?{letGo:true}:{}),...(individualXp?{individualXp}:{}),party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive Wibble.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,...(allowFlee&&!boss?{allowFlee:true}:{}),fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
 }
 export function availableSkills(actor,data){
  return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
@@ -222,14 +224,32 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
  return state;
 }
 
+export function letGo(previous,data){
+ if(previous.outcome!=='active'||!previous.letGo||previous.boss||previous.scripted||
+    !previous.individualXp?.eligible||!weakEncounter(previous.party,previous.foes.map(foe=>foe.definition),data).letGo){
+   throw new Error('Cannot let this group go');
+ }
+ const state=structuredClone(previous);
+ state.outcome='released';
+ state.log.push('The enemies leave peacefully.');
+ for(const actor of [...state.party,...state.foes])clearEffects(actor);
+ for(const actor of state.party)applyReward(state,actor,1,data);
+ return state;
+}
+
 function awardBattleVictory(state,data){
- const {balance}=data;
  state.outcome='victory';
- const xp=state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
+ const xp=state.individualXp?0:state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
  if(state.individualXp) state.log.push('Victory!');
  else state.log.push('Victory! Each hero earns '+xp+' XP.');
  for(const actor of state.party){
   const reward=state.individualXp?battleXpForActor(state,actor,data):xp;
+  applyReward(state,actor,reward,data);
+ }
+}
+
+function applyReward(state,actor,reward,data){
+  const {balance}=data;
   const progress=awardXp(actor,reward,balance);
   if(state.individualXp)state.log.push(actor.name+' earns '+(progress.xp-actor.xp)+' XP.');
   if(progress.leveledUp){
@@ -241,7 +261,6 @@ function awardBattleVictory(state,data){
   }
   actor.level=progress.level;
   actor.xp=progress.xp;
- }
 }
 
 export function awakenRadiantBlade(previous,data,events){

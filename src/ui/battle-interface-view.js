@@ -239,6 +239,7 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
       const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
       add(label,activate,{disabled:reason,detail:chapter1&&id==='flee'&&reason?'':reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')}).dataset.command=id;
     }
+    if(session.state.letGo)add('Let Go',()=>beginTarget('let_go','command'),{detail:'1 XP each'}).dataset.command='let_go';
     if(autoAttack&&session.autoAvailable)add('Auto Attack',()=>commit(()=>session.autoAttack())).dataset.command='auto';
     if(session.actions().length||(session.quickQueue&&session.queued(active)))secondary();
   } else if(phase==='awakening'||phase==='awakeningChoice'){
@@ -289,12 +290,13 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
     else commandBox.append(list);
   } else if(phase==='decision'||phase==='warning') {
     const flee=phase==='decision';
-    heading(flee?'Flee encounter?':'Replace queued actions?');
+    const release=flee&&session.pending?.skill==='let_go';
+    heading(release?'Let the enemies go?':flee?'Flee encounter?':'Replace queued actions?');
     const soleTarget=!flee&&session.quickQueue&&session.targets().length===1;
-    commandBox.append(node('p','',flee?'The party will attempt to escape together.':
+    commandBox.append(node('p','',release?'End the encounter peacefully. Each active hero receives 1 XP.':flee?'The party will attempt to escape together.':
       soleTarget?'Replace both actions with '+titleCase(session.choice)+' on '+session.targets()[0].name+'?':
       'Radiant Blade reserves Lyra and Halo. Queued actions are replaced only after you choose a target.'));
-    const proceed=flee?'Attempt escape':soleTarget?'Replace actions':'Choose target';
+    const proceed=release?'Let Go':flee?'Attempt escape':soleTarget?'Replace actions':'Choose target';
     add(proceed,()=>commit(()=>session.confirm()),{cls:'confirm-button'});
     secondary();
   } else if(phase==='result') result({heading,add});

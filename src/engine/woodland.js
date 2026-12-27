@@ -2,6 +2,7 @@ import {caveSpring,caveSpringCheckpoint,redesignedCaveId} from '../data/gaunt-ca
 import {redesignedSpringCheckpoint} from '../data/gaunt-cave-redesign.js';
 import {hollowId,hollowSpring,phaseOneMaps,woodlandEdition} from '../data/woodland-phase1.js';
 import {mapsForEdition} from '../data/game-editions.js';
+import {weakEncounter} from './weak-encounters.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
 import {placeAt} from './elevation.js';
@@ -69,21 +70,30 @@ export function recordTravel(previous,next,data,{deferEncounter=false}={}) {
     ...(trailQuarter||counter.trailQuarter!==undefined?{trailQuarter}:{})};
   if (counter.steps<counter.threshold) return {state:{...next,encounter:counter},encounter:null};
   if(deferEncounter||next.scriptedEvent)return {state:{...next,encounter:{...counter,deferred:region}},encounter:null};
-  return rollTravelEncounter(next,counter,table);
+  return rollTravelEncounter(next,counter,table,data);
 }
 
-function rollTravelEncounter(state,counter,table) {
+function rollTravelEncounter(state,counter,table,data) {
   const [random,rolled]=nextRoll(counter);
-  return {
-    state:{...state,encounter:rolled},
-    encounter:{enemies:sampleGroup(table.groups,random),scripted:false},
-  };
+  const enemies=sampleGroup(table.groups,random);
+  const regular=!table.scripted&&(!table.kind||table.kind==='regular')&&table.xpEligible!==false;
+  const chance=regular&&data.balance?.xmas05?weakEncounter(state.party,enemies,data).flee:0;
+  const encounter={enemies,scripted:!!table.scripted,...(table.kind?{kind:table.kind}:{}),
+    ...(table.xpEligible===false?{xpEligible:false}:{})};
+  if(chance){
+    const [roll,after]=nextRoll(rolled);
+    if(roll<chance){
+      return {state:{...state,encounter:emptyCounter(rolled.zone,after.seed)},encounter:null,departing:enemies};
+    }
+    return {state:{...state,encounter:after},encounter};
+  }
+  return {state:{...state,encounter:rolled},encounter};
 }
 
 export function releaseDeferredEncounter(state,data) {
   if(state.scriptedEvent||state.dialogue||!state.encounter.deferred)return {state,encounter:null};
   const {deferred,...counter}=state.encounter;
-  return rollTravelEncounter(state,counter,data.encounters[deferred]);
+  return rollTravelEncounter(state,counter,data.encounters[deferred],data);
 }
 
 export function beginEncounter(state,encounter,data,{bossStory=false}={}) {

@@ -1,4 +1,4 @@
-import {awakenRadiantBlade,canFlee,canWait, attemptFlee, fleeChance, radiantRestrictions, resolvePartyRound} from '../engine/party-battle.js';
+import {letGo,awakenRadiantBlade,canFlee,canWait, attemptFlee, fleeChance, radiantRestrictions, resolvePartyRound} from '../engine/party-battle.js';
 import {restorationReason} from '../engine/restoration.js';
 import {createChoreographedPlayback, animationClock} from './battle-animation.js';
 
@@ -47,6 +47,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     const actor=current();
     if (!actor) return 'This hero cannot act';
     if (id==='wait') return canWait(actor)?'':'Wait is available while Entangled';
+    if (id==='let_go') return state.letGo?'':'Not eligible';
     if (id==='flee') return canFlee(state)?'':'Scripted encounters cannot be fled';
     if (id==='radiant_blade') return radiantRestrictions(state,data).join(' · ');
     if (actor.entangled && skill(id).physical) return 'Entangled';
@@ -84,7 +85,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     error='';
     origin=from;
     choice=id;
-    if (id==='flee') {
+    if (id==='flee'||id==='let_go') {
       pending={actor:active,skill:id};
       phase='decision';
     } else if (id==='defend'||id==='wait') replace({actor:active,skill:id});
@@ -101,7 +102,9 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     const before=state, events=[];
     try {
       const resolved=awakening?awakenRadiantBlade(before,data,events):
+        flee&&commands[0].skill==='let_go'?letGo(before,data):
         flee?attemptFlee(before,data,rng,events):resolvePartyRound(before,commands,data,rng,events);
+      if(resolved.outcome==='released')events.push({type:'state',state:resolved,logLength:resolved.log.length});
       const playback=createChoreographedPlayback(before,events,{chapter1});
       clock=animationClock(playback,announce);
       if(resolved.log[before.log.length]==='Round '+resolved.round)logLength=before.log.length+1;
@@ -180,7 +183,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     back() {
       error='';
       if (phase==='awakeningChoice')phase='awakening';
-      else if (phase==='decision') phase='command';
+      else if (phase==='decision') {phase='command';pending=choice=null;}
       else if (phase==='warning'||phase==='target'||phase==='group') phase=origin;
       else if (phase==='special') phase='command';
       else if (phase==='command' && (revising || queue.has(active))) next();
