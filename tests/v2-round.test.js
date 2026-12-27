@@ -80,3 +80,32 @@ test('V2 uses living targets, preserves combo warnings, and reviews automatic co
   assert.equal(auto.actions().length,2);
   assert.equal(auto.state.round,0);
 });
+
+test('V2 primary command and Auto Attack agree per conscious hero, including an entirely bound party',()=>{
+  for(const mask of [1,2,3]){
+    const manual=setup(),auto=setup();
+    for(const session of [manual,auto]){
+      session.state.party.forEach((hero,index)=>{if(mask&(1<<index))hero.entangled=true;});
+    }
+    for(const actor of manual.state.party){
+      assert.equal(manual.active,actor.id);
+      const primary=actor.entangled?'wait':'attack';
+      assert.equal(manual.primaryCommand,primary);
+      assert.equal(manual.defenseCommand,'defend');
+      assert.ok(manual.blocked(actor.entangled?'attack':'wait'));
+      assert.equal(manual.blocked(primary),'');
+      manual.select(primary);
+      assert.equal(manual.autoAvailable,false);
+      manual.autoAttack();
+    }
+    auto.autoAttack();
+    assert.equal(auto.phase,'review');
+    assert.deepEqual(auto.actions(),manual.actions());
+    assert.equal(auto.actions().length,2);
+    auto.confirm();
+    assert.equal(auto.phase,'playback',auto.error);
+    assert.equal(auto.state.round,1);
+    assert.ok(auto.state.party.every(a=>!a.entangled));
+    assert.equal(auto.state.log.filter(line=>line.includes('breaks free')).length,mask===3?2:1);
+  }
+});

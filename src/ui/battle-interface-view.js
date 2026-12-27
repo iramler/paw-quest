@@ -230,7 +230,7 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
   }
   if(phase==='command') {
     heading(actorName(active));
-    for(const [id,label] of [['attack','Attack'],['special',abilityLabel],[session.defenseCommand,commandName(session.defenseCommand,chapter1)],['flee','Flee']]) {
+    for(const [id,label] of [[session.primaryCommand,commandName(session.primaryCommand,chapter1)],['special',abilityLabel],[session.defenseCommand,commandName(session.defenseCommand,chapter1)],['flee','Flee']]) {
       if(id==='flee'&&endPractice){
         add('End Practice',endPractice).dataset.command='end-practice';
         continue;

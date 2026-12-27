@@ -116,11 +116,15 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
       error='Round could not resolve. '+cause.message+'. Revise a command.';
     }
   }
+  const primaryCommand=actor=>canWait(actor)?'wait':'attack';
   function autoAttack(){
     if(phase!=='command'||queue.size||state.bossStory)return;
     const target=state.foes.find(foe=>foe.hp>0)?.id;
     if(!target)return;
-    const commands=living().map(actor=>canWait(actor)?{actor:actor.id,skill:'wait'}:{actor:actor.id,skill:'attack',target});
+    const commands=living().map(actor=>{
+      const skill=primaryCommand(actor);
+      return {actor:actor.id,skill,...(skill==='attack'?{target}:{})};
+    });
     if(!quickQueue)return perform(commands,false);
     for(const action of commands)queue.set(action.actor,action);
     next();
@@ -148,7 +152,8 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     get frame(){return frame;},
     get active(){return active;},
     get error(){return error;},
-    get defenseCommand(){return canWait(current())?'wait':'defend';},
+    get primaryCommand(){return quickQueue?primaryCommand(current()):'attack';},
+    get defenseCommand(){return !quickQueue&&canWait(current())?'wait':'defend';},
     get phase(){return phase;},
     get canSuspend(){return commandPhases.has(phase);},
     snapshot(){

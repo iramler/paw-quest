@@ -145,3 +145,32 @@ test('suspension preserves individual participation and a pending release; inval
   snapshot.battle.individualXp.consciousRounds.lyra=1;
   assert.throws(resume,/XP/);
 });
+
+test('only XMAS-05 keeps pre-purification intervals after Gaunt, when rolling fresh thresholds',()=>{
+  const game={...departedParty(77,'normal'),edition:woodlandEdition,mapId:'deep_woodland',x:11,y:9,
+    encounter:{zone:'woodland',steps:0,threshold:null,seed:77}};
+  const draw=(rules,radiantUnlocked)=>recordTravel(game,{...game,radiantUnlocked,steps:game.steps+1},rules).state.encounter;
+  assert.deepEqual(draw(data,true),draw(data,false));
+  assert.equal(draw(data,true).threshold,2*draw(chapter,false).threshold);
+  assert.ok(draw(chapter,true).threshold>draw(chapter,false).threshold);
+});
+
+test('Angel counts in the active party, even KO; scripted groups never depart or use Let Go',()=>{
+  const roster=[...party(7,7),{id:'angel',level:1,hp:0}];
+  assert.deepEqual(weakEncounter(roster,[slime,second],data),{letGo:true,flee:0});
+  const game={...departedParty(1,'normal'),party:roster,encounter:{zone:'woodland',steps:8,threshold:8,seed:1,deferred:'lower'}};
+  const run=(heroes,options={})=>releaseDeferredEncounter({...game,party:heroes},
+    {...data,encounters:{lower:{groups:[{enemies:[slime],weight:1}],...options}}});
+  const earned=roster.map(a=>({...a,level:5}));
+  const result=run(earned);
+  assert.deepEqual(result.departing,[slime]);
+  assert.equal(result.encounter,null);
+  assert.deepEqual(result.state.party,earned);
+  assert.equal(result.state.encounter.steps,0);
+  assert.ok(run(roster).encounter);
+  for(const options of [{scripted:true},{kind:'miniboss'},{kind:'boss'},{xpEligible:false}]){
+    const {encounter,departing}=run(earned,options);
+    assert.ok(encounter&&!departing);
+    assert.ok(!startPartyBattle(data,earned,[slime],{...options,encounterKind:options.kind}).letGo);
+  }
+});
