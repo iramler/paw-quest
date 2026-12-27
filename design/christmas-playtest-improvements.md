@@ -39,3 +39,5 @@ D: regression tests and owner playtest. Separate checkpoints; no deployment with
 
 ## Verification
 Targeted tests for navigation/back/revision/one-target behavior, no premature resource consumption, encounter rate and XP changes, eligibility boundaries, mixed-level parties, KO/reserve inclusion rules, mixed enemy groups, flee probabilities and cap, scripted exemptions, zero-XP overworld fleeing and fixed Let Go reward. Run core gameplay regression suite for shared-system changes. Verify save compatibility and edition isolation. Owner checks mobile usability, perceived music balance, and full Chapter 1 Normal pacing; target completion level 6–7 without grinding remains a balancing goal, not a guaranteed outcome. Record actual results and any unresolved defects.
+
+[Session 2: Buck rematches, XMAS-05 development gate, enemy XP and route evidence](v2/XMAS-05-progression.md). Calibration and normal activation remain open.
