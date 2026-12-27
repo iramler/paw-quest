@@ -18,7 +18,7 @@ export function specialDescription(id,skill) {
 
 const commandPhases=new Set(['command','special','target','group','decision','warning','review','awakening','awakeningChoice']);
 
-export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0,announce=false,resume,chapter1=false}) {
+export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0,announce=false,resume,chapter1=false,quickQueue=false}) {
   let state=battle, clock, frame, active, phase, choice, origin, pending, revising=false;
   let error='', logLength=state.log.length;
   const observed=new Map();
@@ -72,6 +72,13 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     }
     next();
   }
+  function beginSelection() {
+    phase=groupTarget(choice)?'group':'target';
+    if(!quickQueue)return;
+    const eligible=targets();
+    if(phase==='group'&&eligible.length)replace({actor:active,skill:choice});
+    else if(eligible.length===1)target(eligible[0].id);
+  }
   function select(id,from='command') {
     if (phase!==from||from==='special'&&!specials().includes(id)||blocked(id)) return;
     error='';
@@ -84,7 +91,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     else if (data.combos?.[id]&&participants(id,active).some(member=>queue.has(member)&&member!==active&&queue.get(member)!==queue.get(active))) {
       pending={actor:active,skill:id};
       phase='warning';
-    } else phase=groupTarget(id)?'group':'target';
+    } else beginSelection();
   }
   function target(id) {
     if (phase!=='target'||!targets().some(actor=>actor.id===id)) return;
@@ -110,7 +117,10 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     if(phase!=='command'||queue.size||state.bossStory)return;
     const target=state.foes.find(foe=>foe.hp>0)?.id;
     if(!target)return;
-    perform(living().map(actor=>canWait(actor)?{actor:actor.id,skill:'wait'}:{actor:actor.id,skill:'attack',target}),false);
+    const commands=living().map(actor=>canWait(actor)?{actor:actor.id,skill:'wait'}:{actor:actor.id,skill:'attack',target});
+    if(!quickQueue)return perform(commands,false);
+    for(const action of commands)queue.set(action.actor,action);
+    next();
   }
   function observe(action) {
     const enemy=action&&state.foes.find(foe=>foe.id===action.actor);
@@ -130,6 +140,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
   }
   return {
     get state(){return state;},
+    get quickQueue(){return quickQueue;},
     get visible(){return frame?.state??state;},
     get frame(){return frame;},
     get active(){return active;},
@@ -180,7 +191,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
     },
     confirm() {
       if (phase==='awakeningChoice')perform([],false,true);
-      else if (phase==='warning') phase='target';
+      else if (phase==='warning') beginSelection();
       else if(phase==='group'&&targets().length)replace({actor:active,skill:choice});
       else if (phase==='decision') perform([pending],true);
       else if (phase==='review') perform(actions(),false);

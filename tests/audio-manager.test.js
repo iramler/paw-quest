@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {audioDefaults,audioPreferences,createAudioManager} from '../src/ui/audio-manager.js';
-import {battleMusicTracks,encounterMusicTracks,encounterPhaseTrack,encounterSoundtrack,explorationMusic,musicTracks,titleMusic} from '../src/data/music.js';
+import {v2ExplorationTracks,battleMusicTracks,encounterMusicTracks,encounterPhaseTrack,encounterSoundtrack,explorationMusic,musicTracks,titleMusic} from '../src/data/music.js';
 
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture() {
@@ -451,4 +451,14 @@ test('the recruitment music dip honors the mix controls and releases cleanly',as
   release();
   audio.setPreferences(audioDefaults);
   assert.equal(created[0].weight,.5);
+});
+
+test('V2 balances both forest routes without changing the reference mix or loop metadata',()=>{
+  const v2=v2ExplorationTracks();
+  for(const [id,track] of Object.entries(musicTracks)){
+    if(id==='forest'||id.startsWith('woodland_')){
+      assert.deepEqual(v2[id],{...track,gain:6});
+      assert.equal(track.gain,undefined);
+    }else assert.equal(v2[id],track);
+  }
 });

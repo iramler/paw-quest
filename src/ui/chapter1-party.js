@@ -21,15 +21,22 @@ export function memberAbilities(member,data,radiantUnlocked) {
   return abilities;
 }
 
-function panelArtwork(member,button) {
+function panelArtwork(member,button,directPortraits) {
   const artwork=menuNode('div','overview-portrait');
   const set=dialoguePortraitSets[member.id];
   const fallback=characterPortrait(member.id);
   if(!set&&!fallback)return artwork;
   const image=menuNode('img');
   image.alt='';
-  artwork.append(image);
-  if(!set){image.src=fallback;return artwork;}
+  if(!set){image.src=fallback;artwork.append(image);return artwork;}
+  if(directPortraits){
+    const advance=button('Next portrait',()=>step(1),artwork);
+    advance.className='portrait-cycle';
+    advance.dataset.primaryAction='';
+    advance.dataset.overviewLane='detail';
+    advance.setAttribute('aria-label','Next portrait for '+member.name);
+    advance.prepend(image);
+  }else artwork.append(image);
   const expressions=[set.fallback,...set.expressions.filter(value=>value!==set.fallback)];
   let index=0;
   const picker=menuNode('div','portrait-picker');
@@ -52,7 +59,7 @@ function panelArtwork(member,button) {
   return artwork;
 }
 
-export function mountChapter1Party({panel,data,party,radiantUnlocked,selected,button,meter,onSelect,apply}){
+export function mountChapter1Party({panel,data,directPortraits=false,party,radiantUnlocked,selected,button,meter,onSelect,apply}){
   const {list,detail}=menuOverview(panel,'Party members','Character details');
   const cards=new Map();
   const cap=Math.min(data.balance.chapterCap,data.balance.globalCap);
@@ -81,6 +88,7 @@ export function mountChapter1Party({panel,data,party,radiantUnlocked,selected,bu
         card.replaceChildren(img,content);
       }else card.replaceChildren(content);
       content.append(menuNode('strong','',member.name),menuNode('span','overview-muted','Level '+member.level));
+      if(directPortraits)content.append(menuNode('span','profile-link','View profile ›'));
       const prior=cumulativeXp(member.level,data.balance);
       const end=cumulativeXp(Math.min(cap,member.level+1),data.balance);
       meter('HP',member.hp,member.stats.hp,content);
@@ -149,7 +157,7 @@ export function mountChapter1Party({panel,data,party,radiantUnlocked,selected,bu
     stats.append(attributes);
     const upgrades=Object.entries(member.bonuses??{}).map(([stat,value])=>'+'+value+' '+stat.toUpperCase());
     stats.append(menuNode('p','overview-muted',upgrades.length?'Permanent upgrades · '+upgrades.join(', '):'No permanent upgrades yet.'));
-    summary.append(stats,panelArtwork(member,button));
+    summary.append(stats,panelArtwork(member,button,directPortraits));
     detail.replaceChildren(summary,menuNode('h4','','Learned abilities'));
     const field=new Set(data.characters[member.id]?fieldSkills(member,data):[]);
     const abilities=memberAbilities(member,data,radiantUnlocked);

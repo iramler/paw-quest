@@ -12,12 +12,12 @@ import {createBattleResultsAudio} from './battle-results-audio.js';
 import {showBattleResults} from './battle-results-view.js';
 import {mountBattleInterface} from './battle-interface-shell.js';
 import {
-  actionNarration,approximateHealth,battleLayout,battleSpeeds,canFocus,enemyHealthVisible,moveFocus,node,renderCommands,renderFighters,renderHistory,statusDetails,
+  actionSummary,actionNarration,approximateHealth,battleLayout,battleSpeeds,canFocus,enemyHealthVisible,moveFocus,node,renderCommands,renderFighters,renderHistory,statusDetails,
 } from './battle-interface-view.js';
 
 const directions={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
 
-export async function createProductionBattle(root,{data,edition,audio,sounds,preferences,changePreferences,reduced,fullscreen}) {
+export async function createProductionBattle(root,{data,edition,quickQueue=false,audio,sounds,preferences,changePreferences,reduced,fullscreen}) {
   mountBattleInterface(root,{tools:`
     <button id="inspect" class="panel icon" type="button" aria-label="Inspect combatants" title="Inspect combatants">ⓘ</button>
     <button id="battle-settings" class="panel" type="button">Settings</button>
@@ -84,7 +84,11 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     if(session.error)text=session.error;
     else if(intro>0)text=session.state.boss?'Gaunt blocks the way.':'An encounter!';
     else if(session.phase==='group')text=titleCase(session.choice)+' · '+(data.skills[session.choice]?.target==='enemies'?'All enemies':'All allies');
-    else if(session.phase==='target')text=titleCase(session.choice)+' · Select target';
+    else if(session.phase==='target')text=titleCase(session.choice)+' · '+(quickQueue
+      ? (session.state.foes.includes(session.targets()[0])?'Choose a highlighted enemy':'Choose a highlighted ally') : 'Select target');
+    else if(quickQueue&&session.phase==='special')text=actorName(session.active)+' · Choose an available ability';
+    else if(quickQueue&&session.phase==='review')text='Select an action to change it, or resolve the round.';
+    else if(quickQueue&&session.phase==='command')text=actorName(session.active)+' · Choose an action';
     else if(session.phase==='playback')text=actionNarration(session.frame,actorName,session.state.round,!!edition);
     else if(session.phase!=='result')text+=' · Round '+(session.state.round+1);
     const actor=session.frame?.action;
@@ -101,7 +105,9 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     const fighter=focus.dataset.fighter;
     const party=partyBox.contains(focus) && (focus.dataset.target??focus.dataset.actor);
     renderFighters({session,visible:session.visible,interactive:intro<=0&&session.phase!=='result',
-      layout,marked,sceneHealth:true,healthVisible:showHealth,fighterBox,partyBox,chooseTarget:id=>commit(()=>session.target(id)),
+      layout,marked,sceneHealth:true,healthVisible:showHealth,fighterBox,partyBox,
+      describe:quickQueue?action=>actionSummary(action,data,actorName):undefined,
+      chooseTarget:id=>commit(()=>session.target(id)),
       chooseActor:id=>commit(()=>session.choose(id)),inspect});
     if(fighter||party){
       const box=fighter?fighterBox:partyBox;
@@ -119,10 +125,14 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     if(focus&&!dialog.open)focusCommands();
   }
   function focusCommands() {
-    const target=[...fighterBox.querySelectorAll('[data-target]')].find(el=>el.dataset.target===marked);
+    const target=[...fighterBox.querySelectorAll('[data-target]')].find(el=>el.dataset.target===marked)
+      ??(quickQueue?partyBox.querySelector('[data-target]'):null);
     const remembered=[...commandBox.querySelectorAll('[data-special]')].find(el=>el.dataset.special===session.lastSpecial);
-    const first=target??remembered??commandBox.querySelector('.confirm-button, button:not([aria-disabled=true])')??(session.phase==='playback'?root:get('log'));
-    first.focus({preventScroll:!remembered});
+    // Selecting the last command must not turn a repeated Enter into execution.
+    const revise=quickQueue&&session.phase==='review'?commandBox.querySelector('.choices button'):null;
+    const first=target??remembered??revise??commandBox.querySelector('.confirm-button, button:not([aria-disabled=true])')
+      ??(session.phase==='playback'?root:get('log'));
+    first.focus({preventScroll:!remembered&&!revise});
   }
   function commit(change,feedback='confirm') {
     const was=session.phase;
@@ -327,10 +337,11 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   get('battle-fullscreen').onclick=fullscreen;
   root.addEventListener('pointerdown',()=>root.classList.remove('navigating'));
   root.addEventListener('focusin',event=>{
-    if(session?.phase!=='target'||!event.target.dataset.target)return;
-    marked=event.target.dataset.target;
-    for(const target of root.querySelectorAll('[data-target]')){
-      target.toggleAttribute('data-marker',session.multiTarget||target.dataset.target===marked);
+    const id=event.target.dataset.target??event.target.dataset.pick;
+    if(session?.phase!=='target'||!id)return;
+    marked=id;
+    for(const target of root.querySelectorAll('[data-target],[data-pick]')){
+      target.toggleAttribute('data-marker',session.multiTarget||(target.dataset.target??target.dataset.pick)===marked);
     }
   });
   function move(direction,fromPad=false) {
@@ -347,7 +358,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       return;
     }
     if(fromPad&&session.phase==='command'&&!dialog.open){
-      const commands=[...commandBox.querySelectorAll('[data-command]')];
+      const commands=[...commandBox.querySelectorAll(quickQueue?'[data-command], .battle-back':'[data-command]')];
       const index=commands.indexOf(current);
       let next;
       if(direction==='up'||direction==='down'){
@@ -433,7 +444,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   return {
     start({battle,rng,region,name,remembered,remember,finish,exitPreview,music,purified,suspendBattle,resume,practice:practiceMode=false}) {
       practice=practiceMode;
-      session=createBattleSession({data,battle,rng,remembered,remember,announce:true,resume:resume?.selection,chapter1:!!edition});
+      session=createBattleSession({data,battle,rng,quickQueue,remembered,remember,announce:true,resume:resume?.selection,chapter1:!!edition});
       initial=resume?.initial??battle;
       suspension=suspendBattle;
       restoreLocked=!!resume;

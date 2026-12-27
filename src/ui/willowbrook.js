@@ -38,7 +38,7 @@ import {
   difficulties, objectives, people, newGame, dialogueChoices, findTarget, finishBuckPractice,
   interactVillage, walkVillage, mapForState, serializeSave, parseSave, canCancelDialogue, cancelVillageDialogue,
 } from '../engine/willowbrook.js';
-import {musicTracks,battleMusicTracks,encounterMusicTracks,chapterSceneTracks,explorationMusic,titleMusic,encounterSoundtrack} from '../data/music.js';
+import {musicTracks,v2ExplorationTracks,battleMusicTracks,encounterMusicTracks,chapterSceneTracks,explorationMusic,titleMusic,encounterSoundtrack} from '../data/music.js';
 import {audioDefaults,audioPreferences,createAudioManager} from './audio-manager.js';
 import {readSettings,sharedSettingsKey} from './audio-settings.js';
 import {createBrowserAudio} from './browser-audio.js';
@@ -140,7 +140,7 @@ function toggleMovement(){
   changePreferences({movement});
 }
 let informedAudioBlock=false;
-const audio=createAudioManager({tracks:{...musicTracks,...encounterMusicTracks,...battleMusicTracks},backend:createBrowserAudio(),onBlocked:()=>{
+const audio=createAudioManager({tracks:{...(v2?v2ExplorationTracks():musicTracks),...encounterMusicTracks,...battleMusicTracks},backend:createBrowserAudio(),onBlocked:()=>{
   if (informedAudioBlock) return;
   informedAudioBlock=true;
   inform('Tap, click, or press a key to enable music.');
@@ -632,7 +632,7 @@ function showPartyOverview(){
   heading('Party',()=>{if(!partyOverview?.back())backToMenu();});
   playtimeDisplay=line('Playtime · '+formatPlaytime(playtime.elapsed()),panel.firstElementChild);
   playtimeDisplay.className='party-playtime';
-  partyOverview=mountChapter1Party({panel,data,party:()=>state.party,radiantUnlocked:state.radiantUnlocked,
+  partyOverview=mountChapter1Party({panel,data,directPortraits:!!v2,party:()=>state.party,radiantUnlocked:state.radiantUnlocked,
     selected:selectedPartyMember,button,meter:partyMeter,apply:applyFieldRestoration,onSelect:id=>{selectedPartyMember=id;}});
   partyOverview.focus();
 }
@@ -1786,7 +1786,7 @@ try {
     settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
   updateAccessibility();
-  productionBattle=await createProductionBattle(battleRoot,{data,edition,audio,sounds:battleSounds,
+  productionBattle=await createProductionBattle(battleRoot,{data,edition,quickQueue:!!v2,audio,sounds:battleSounds,
     preferences:()=>settings,changePreferences,reduced:()=>reducedMotion.matches,
     fullscreen:()=>byId('fullscreen').click()});
   audio.setPreferences(settings);

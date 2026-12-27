@@ -29,6 +29,16 @@ const locationMusic = {
   home:'willowbrook', village:'willowbrook', elder:'willowbrook',
   lower:'forest', middle:'forest', upper:'forest', foothills:'forest',
 };
+// Forest masters measure -27.9 to -28.3 LUFS vs Willowbrook at -11.8.
+// +15.6 dB keeps the woods a little softer and the loudest true peak below -1 dB.
+export function v2ExplorationTracks() {
+  const tracks={...musicTracks};
+  for(const [id,track] of Object.entries(musicTracks)){
+    if(id==='forest'||id.startsWith('woodland_'))tracks[id]={...track,gain:6};
+  }
+  return tracks;
+}
+
 const environmentMusic = {forest:'forest',cave:'cave',gaunts_cave:'cave',woodland:'forest'};
 
 export function explorationMusic(state,map) {

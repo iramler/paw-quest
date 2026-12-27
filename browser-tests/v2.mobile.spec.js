@@ -37,6 +37,14 @@ test('V2 dialogue, exploration and party survive multiple rotations',async({page
   await button(page,'Party').tap();
   await rotate(page,portrait);
   await expect(page.locator('#panel')).toContainText('Lyra');
+  const portraitButton=page.locator('#panel .portrait-cycle');
+  const image=portraitButton.locator('img');
+  await expect(image).toBeVisible();
+  const original=await image.getAttribute('src');
+  await portraitButton.tap();
+  await expect(image).not.toHaveAttribute('src',original);
+  await page.getByRole('button',{name:'Previous expression'}).tap();
+  await expect(image).toHaveAttribute('src',original);
   await capture(page,info,'party');
   await rotate(page,landscape);
   await expect(page.locator('#panel')).toContainText('Lyra');
@@ -69,7 +77,22 @@ test('V2 seeded encounter keeps party, commands and target across rotation',asyn
   await expect(battle).toHaveAttribute('data-phase','target');
   await capture(page,info,'battle-landscape');
   await rotate(page,portrait);
+  const back=battle.locator('#commands .battle-back');
+  await expect(back).toHaveText('Back');
+  await expect(battle.locator('#commands [data-pick]')).toHaveCount(2);
+  await back.tap();
+  await expect(battle).toHaveAttribute('data-phase','command');
+  await attack.tap();
   await battle.locator('#fighters [data-target="enemy_0"]').first().tap();
+  await expect(battle.locator('#party .queued').first()).toContainText('Attack →');
+  await battle.locator('[data-command="defend"]').tap();
+  await expect(battle).toHaveAttribute('data-phase','review');
+  await battle.locator('#commands .choices button').first().tap();
+  await attack.tap();
+  await battle.locator('[data-pick="enemy_1"]').tap();
+  await expect(battle).toHaveAttribute('data-phase','review');
+  await expect(battle.locator('#commands .choices button').last()).toContainText('Defend');
+  await expect(battle.locator('#commands .confirm-button')).toHaveText('Resolve Round');
 });
 
 
