@@ -33,13 +33,15 @@ Gaunt is a corrupted mortal vampire bat, not a guardian. His initial acceptance 
 
 ## Chapter 3
 
-- Approved (Chapter 3 scratchpad, 2026-12-03): Silkena begins as the sole playable character, analogous to Tibbons's Chapter 2 prologue, before meeting the established party. Exact progression, perspective switch and recruitment remain open.
+- Approved December 28 structure: Part 1 is a playable historical adventure led by Silkena's parents, chronologically preceding Chapter 4's historical adventure. Introduce the original five companions (both parents, Bruce, Whiskerpaw and the researcher) as friends and establish earlier encounters with Flying Wibbles, providing context for Whiskerpaw's Chapter 1 recollection. Specific encounters, shrine discoveries, reasons for rarity and parental roles remain open. The researcher should be established as a genuine companion before his later downfall. Transition to Silkena's present-day solo opening and rescue storyline; exact transition remains open.
+
+- Approved (Chapter 3 scratchpad, 2026-12-03): Silkena begins her present-day segment as the sole playable character, analogous to Tibbons's Chapter 2 prologue, before meeting the established party. Exact progression, perspective switch and recruitment remain open.
 - Provisional opening premise: Flying Wibbles are appearing more frequently. Possible hooks include an injured visitor, a mysterious gathering, disappearances, or Silkena's parents recalling a similar phenomenon from their adventures with Whiskerpaw. The gathering is an assistant-preferred suggestion, not a selected plot. Increased appearances may be a response to spreading corruption, but neither the cause nor historical rarity is established. Preserve Halo's distinctive role; avoiding another permanent Flying Wibble companion is a suggestion only. The Flying Wibble shrine is reserved for this rescue storyline rather than Chapter 2; its exact discoveries and destination role remain open.
 
 - Preferred working prologue concept (user, 2026-12-03): Silkena rescues Flying Wibbles and recruits them into a temporary playable party as she explores. She escorts them to a destination where they can leave her group; this may also be where she meets Lyra, Halo and Tibbons. The rescue party supersedes the solo-only exploration concept, but Silkena still starts alone. Destination, reason for rescue, exact number and convergence sequence remain open. A sanctuary or shrine-linked gathering place is a suggestion only.
 - Approved tonal direction for this concept: magic-heavy, satisfying combat ("magic blasting"). Showcase Silkena's offensive magic alongside temporary Flying Wibble support. Proposed encounter design: larger enemy formations, area attacks such as Silk Burst, healing and Holy Light from slimes; exact temporary ability kits, colors, balance and encounter composition are not approved. Up to four slimes would fit the existing five-member party limit, not a required recruitment count. Tibbons being impressed by Silkena's magic is a possible relationship beat, not a scripted event.
 
-- Introduce Silkena, daughter of at least one former adventuring companion of Elder Whiskerpaw; whether both parents were companions is open.
+- Introduce Silkena, daughter of two former adventuring companions of Elder Whiskerpaw.
 - Silkena and Tibbons immediately hit it off; innocent preteen flirtation inspired by Aang and Katara motivates their combo.
 - Dog village retains recognizable canine stereotypes and humor. Leah is slightly older than Lyra, a cameo foreshadowing her hero role in Paw Quest 2. Her parents preventing her from investigating is provisional.
 - No Flora in Chapter 3.
@@ -50,10 +52,11 @@ Gaunt is a corrupted mortal vampire bat, not a guardian. His initial acceptance 
 
 ## Chapter 4
 
-- Preferred working opening (Chapter 4 scratchpad, 2026-12-03): flash back to Spruce's old adventuring party, including Whiskerpaw and both of Silkena's parents. They save the forest from a villain, and Spruce becomes its guardian. This replaces the earlier assistant proposal to open with the established present-day party as the preferred concept, not a finalized script.
-- Approved December 23: Bruce the deer permanently fuses with the dying bear guardian to become Spruce, retaining both sets of memories and the guardian's anchor connection. He remains Spruce even if the anchor is destroyed, but loses guardian benefits and resumes ordinary aging. Exact ritual, consent circumstances and personality balance remain open. See [mythology](mythology.md#guardianship-anchors-and-fusion).
-- Approved historical villain connection (December 23): the antagonist defeated by Bruce and his companions rediscovered DL's original research and made contact with DL through it. The adventure compromised the seal and is linked to the current resurgence. Identity, motivation, exact mechanism and characters' knowledge remain open; do not reveal DL or the benefactor's identity/motives in Paw Quest 1.
-- Proposed playable flashback: Bruce, young Whiskerpaw and Silkena's parents form a temporary party, defeat the historical villain, then transition to Lyra's present-day party. Bruce as physical attacker, Whiskerpaw as mage/support, predetermined levels and advanced specials are suggestions only; parental roles, exact mechanics, duration, levels, transition and save/progression behavior remain open. Whiskerpaw occasionally calling Spruce Bruce is a possible dialogue beat only.
+- Approved December 28 structure: Part 1 is a playable historical adventure centered on Bruce, continuing the earlier history introduced in Chapter 3. The original party has five members: Bruce, Whiskerpaw, both of Silkena's parents and the researcher. Short cinematics and playable stages can cover important events across an extended period; exact duration and stage count are open.
+- Whiskerpaw and the researcher rediscover safe enhancement-stone absorption. The researcher escalates his experiments under DL's hidden influence, becomes corrupted, and attacks Spireoak, the bear guardian blocking access to a natural anchor. The remaining four companions defeat him; Whiskerpaw's conventional healing fails, and the researcher briefly regains clarity before dying.
+- Spireoak, mortally wounded, proposes fusion after the battle. Bruce accepts voluntarily out of protective selflessness. Spruce (Spireoak + Bruce) retains Bruce's personality, both sets of memories and the guardian's anchor connection. The fusion is permanent. See [mythology](mythology.md#the-historical-adventure).
+- The historical adventure inadvertently compromises DL's seal. Earlier shrine reactivation is a possible playable discovery, not a finalized explanation. The party believes it has resolved the threat. Preserve the sequel reveal boundary.
+- Provisional playable stages: party adventures, ancient discoveries, enhancement-stone research, shrine experiments, growing disagreements, guardian confrontation, four-member battle, and closing fusion cinematic. These may be distributed across Chapters 3 and 4; no fixed stage count or scripts. Bruce's defensive combat role, Whiskerpaw's versatile magic, the researcher's specialist magic, temporary levels, parental roles, recovery and save/progression mechanics remain open.
 - Thematic proposal: contrast a protective merger with Gargle's selfish pursuit of power, reinforcing Paw of Unity. Preserve the established present-day mid-chapter boss, recruitment and Gargle defeat below.
 
 - Corrupted Spruce is the mid-chapter boss. After defeat and cleansing, Spruce joins the party immediately.
@@ -83,13 +86,13 @@ After Chapter 1 completion, interaction with Elder Whiskerpaw initiates Chapter 
 
 - **Chapter 2:** Tibbons and Gargle’s possible dark-energy recovery is provisional. A healer Wibble is the default otherwise.
 - **Chapter 3:** Silkena’s rescued companions should include at least one healer Wibble when combat is available. Specific companion classes and abilities are proposals.
-- **Chapter 4:** The Bruce/Spruce flashback party may have a healer Flying Wibble. Identity, appearance, fate and exact party composition remain provisional.
+- **Chapter 4:** The five original companions are established. Any temporary healer Flying Wibble or alternative recovery mechanic remains provisional; do not assume a Flying Wibble participates in the researcher battle or that the party knows cooperative purification.
 
 
 ### Chapter 1 continuity for future planning
 
 - **FC-01:** Decide where the healer Wibble or a story-specific recovery alternative joins the solo Tibbons and Silkena openings before designing their first combat-capable formations.
 - **FC-02:** Give Angel an explicit Chapter 2 handoff from the Chapter 1 party to village residency. Coordinate it with the Elder’s new assignment and the Tibbons perspective switch. The sequence is open.
-- **FC-03:** Reconcile Gargle’s encounter chronology and Whiskerpaw’s historical party before scripting Chapter 4. Preserve the approved Bruce/Spruce fusion; resolve its historical circumstances.
+- **FC-03:** Reconcile Gargle’s encounter chronology and Whiskerpaw’s historical party before scripting Chapter 4. Preserve the approved historical party, researcher confrontation and Bruce/Spireoak fusion; resolve exact scripts and encounter mechanics.
 
 The underlying source of the shadow is now established at author level in [mythology](mythology.md); its revelation, the detailed events of Whiskerpaw’s past, Wibble recovery, and Radiant Blade remain open. [Continuity audit](chapter-1-narrative-continuity-audit.md)
