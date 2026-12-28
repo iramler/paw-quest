@@ -39,7 +39,7 @@ function arrival(seed,style) {
         if(battle.outcome==='victory')break;
         results.retries++;
       }
-      if(battle.outcome!=='victory')throw Error('No victory at '+[seed,style,state.mapId,encounter.enemies]);
+      if(battle.outcome!=='victory')throw new StalledRoute(state.mapId);
     }
     state=finishEncounter(begun.state,battle,id);
   }
@@ -117,13 +117,18 @@ function arrival(seed,style) {
 
   return results;
 }
+class StalledRoute extends Error {}
 const routes=new Map();
 // 'old' replays the Session 1 Chapter 1 edition; 'double' is the literal
 // XMAS-05 XP table. 'trial' is a simulation-only sensitivity check.
-const mode=process.argv[3]??'double';
-if(!['old','double','trial'].includes(mode))throw Error('Expected old, double, or trial');
+const mode=process.argv[3]??'session2';
+if(!['old','double','trial','session2'].includes(mode))throw Error('Expected old, double, trial or session2');
 const chapter=dataForEdition(legacyData,woodlandEdition);
 const data=mode==='old'?chapter:withPlaytestProgression(chapter);
+if(mode==='double'||mode==='trial'){
+  data.balance.encounterInterval=2;
+  for(const enemy of Object.values(data.enemies))if(enemy.regularXp)enemy.regularXp=enemy.xp*2;
+}
 if(mode==='trial'){
   // Evaluated offline only; do not ship these as game balance.
   const trial=[40,70,105,130,140];
@@ -134,17 +139,25 @@ if(!Number.isSafeInteger(samples)||samples<1)throw Error('Expected a positive sa
 const styles=['direct','moderate','thorough','grind','extreme'];
 for(const style of process.argv.slice(4).length?process.argv.slice(4):styles){
   if(!styles.includes(style))throw Error('Unknown route '+style);
-  const runs=Array.from({length:samples},(_,i)=>arrival(42000+i,style));
+  const runs=[],stalled={};
+  for(let i=0;i<samples;i++){
+    try { runs.push(arrival(42000+i,style)); }
+    catch(error){
+      if(!(error instanceof StalledRoute))throw error;
+      stalled[error.message]=(stalled[error.message]??0)+1;
+    }
+  }
+  if(!runs.length)throw Error('All runs stalled: '+JSON.stringify(stalled));
   const mean=key=>+(runs.reduce((s,r)=>s+r[key],0)/runs.length).toFixed(2);
   function describe(milestone,index){
     const xp=runs.map(r=>r[milestone][index]).sort((a,b)=>a-b);
     const levels=xp.map(n=>awardXp({level:1,xp:0},n,data.balance).level);
     const counts={};
     for(const level of levels)counts[level]=(counts[level]??0)+1;
-    return {xp:[.05,.5,.95].map(p=>xp[Math.floor((samples-1)*p)]),counts};
+    return {xp:[.05,.5,.95].map(p=>xp[Math.floor((runs.length-1)*p)]),counts};
   }
   const both=runs.filter(r=>r.gaunt.every(xp=>xp>=cumulativeXp(5,data.balance))).length;
   const over=runs.filter(r=>r.gaunt.some(xp=>xp>=cumulativeXp(7,data.balance))).length;
-  console.log(JSON.stringify({mode,style,samples,both,over,...Object.fromEntries(['rolls','battles','ran','let','guards','retries'].map(k=>[k,mean(k)])),
+  console.log(JSON.stringify({mode,style,samples,arrivals:runs.length,stalled,both,over,...Object.fromEntries(['rolls','battles','ran','let','guards','retries'].map(k=>[k,mean(k)])),
     ...Object.fromEntries(['gathering','deep','rocky','gaunt','after'].map(key=>[key,[describe(key,0),describe(key,1)]]))}));
 }

@@ -1,5 +1,7 @@
 # XMAS-05 · Chapter 1 approved progression
 
+Superseded for regular encounter pacing and base XP only by [Session 2](PLAYTHROUGH-2.md). Historical results below describe the previous trial.
+
 **Owner approved: 2× regular enemy base XP.** The owner accepts the existing 64-seed Normal results below, not the higher sensitivity trials. Apply the award once, before the [approved individual rules](INDIVIDUAL_PROGRESSION.md). Scripted rewards, level modifiers, combat and thresholds stay unchanged. These pre-Gaunt expectations replace the former shortest-route Level 5 requirement.
 
 | Normal route | Expected level before Gaunt |

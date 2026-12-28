@@ -43,7 +43,8 @@ function setThreshold(counter,table,pace,interval) {
   } else {
     offset=Math.floor(random*(maximum-minimum+1));
   }
-  return {...next,threshold:interval*Math.round((minimum+offset)/pace)};
+  const original=Math.round((minimum+offset)/pace);
+  return {...next,threshold:Math.round(interval*original)};
 }
 
 export function recordTravel(previous,next,data,{deferEncounter=false}={}) {
@@ -62,7 +63,7 @@ export function recordTravel(previous,next,data,{deferEncounter=false}={}) {
   const playtest=data.balance?.xmas05;
   const rate=next.radiantUnlocked&&!playtest?pace.afterGaunt:pace.beforeGaunt;
   let counter=next.encounter.threshold===null
-    ? setThreshold(next.encounter,table,rate,playtest?2:1) : next.encounter;
+    ? setThreshold(next.encounter,table,rate,playtest?(data.balance.encounterInterval??4/3):1) : next.encounter;
   // Keep the saved whole-step unit, including existing checkpoints and
   // thresholds. Regions can lower main-trail credit; side paths add one.
   const main=map.mainTrail?.[next.y]?.[next.x];

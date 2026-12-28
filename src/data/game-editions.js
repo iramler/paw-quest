@@ -38,9 +38,9 @@ export function withPlaytestProgression(data) {
   const enemies={...data.enemies};
   for(const id of regular){
     const enemy=enemies[id];
-    enemies[id]={...enemy,regularXp:enemy.xp*2};
+    enemies[id]={...enemy,regularXp:enemy.xp*85/100};
   }
-  return {...data,balance:{...data.balance,individualXp:true,xmas05:true},enemies};
+  return {...data,balance:{...data.balance,individualXp:true,xmas05:true,encounterInterval:4/3},enemies};
 }
 
 export function dataForEdition(data,edition) {

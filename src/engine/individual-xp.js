@@ -34,9 +34,11 @@ export function battleXpForActor(state, actor, data) {
   if (state.outcome!=='victory' || !progression?.eligible ||
       !Object.hasOwn(progression.startingLevels,actor.id)) return 0;
   const startingLevel=progression.startingLevels[actor.id];
-  const hundredths=state.foes.reduce((sum,foe)=>{
+  const units=state.foes.reduce((sum,foe)=>{
     const enemy=data.enemies[foe.definition];
-    const base=state.scripted?enemy.xp:enemy.regularXp??enemy.xp;
+    // Hundredths of base XP retain fractional playtest awards. Apply level and
+    // participation factors before the one final ceiling, including mixed groups.
+    const base=Math.round((state.scripted?enemy.xp:enemy.regularXp??enemy.xp)*100);
     if (base===0) return sum;
     const target=enemy.xpTargetLevel??enemy.level;
     if (!Number.isSafeInteger(base)||base<0||!Number.isInteger(target)||target<1) {
@@ -44,15 +46,15 @@ export function battleXpForActor(state, actor, data) {
     }
     return sum+base*xpMultiplierPercent(startingLevel-target);
   },0);
-  if (progression.policy==='full'||state.difficulty==='easy') return Math.ceil(hundredths/100);
+  if (progression.policy==='full'||state.difficulty==='easy') return Math.ceil(units/10000);
   const rounds=state.round;
   const conscious=progression.consciousRounds[actor.id];
   if (!Number.isSafeInteger(conscious)||conscious<0||conscious>rounds) {
     throw new RangeError('Invalid conscious round count');
   }
-  if (rounds===0) return state.difficulty==='normal'?Math.ceil(hundredths/200):0;
+  if (rounds===0) return state.difficulty==='normal'?Math.ceil(units/20000):0;
   // Keep integer ratios until the single final ceiling; avoid floating-point
   // artifacts at exact integer reward boundaries.
-  if (state.difficulty==='normal'&&2*conscious<rounds) return Math.ceil(hundredths/200);
-  return Math.ceil(hundredths*conscious/(100*rounds));
+  if (state.difficulty==='normal'&&2*conscious<rounds) return Math.ceil(units/20000);
+  return Math.ceil(units*conscious/(10000*rounds));
 }

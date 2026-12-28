@@ -23,19 +23,27 @@ const slime='green_slime';
 const second=Object.keys(data.enemies).find(id=>data.enemies[id].level===2&&data.enemies[id].regularXp);
 const party=(a,b)=>[{id:'lyra',level:a},{id:'halo',level:b,hp:0}];
 
-test('regular XP doubles once; guards and other editions keep authored rewards',()=>{
+test('regular XP is 85% of the original once; guards and other editions keep authored rewards',()=>{
   assert.equal(chapter.enemies[slime].regularXp,undefined);
   const again=withPlaytestProgression(data);
   for(const [id,enemy] of Object.entries(data.enemies)){
-    if(enemy.regularXp)assert.equal(again.enemies[id].regularXp,2*chapter.enemies[id].xp);
+    if(enemy.regularXp)assert.equal(again.enemies[id].regularXp,chapter.enemies[id].xp*85/100);
     assert.equal(enemy.xp,chapter.enemies[id].xp);
   }
   const guard=data.encounters[boarGuard], id=guard.enemies[0], level=data.enemies[id].level;
   for(const scripted of [true,false]){
     const battle=startPartyBattle(data,party(level,level),[id],{scripted,difficulty:'easy'});
     battle.outcome='victory';
-    assert.equal(battleXpForActor(battle,battle.party[0],data),data.enemies[id].xp*(scripted?1:2));
+    assert.equal(battleXpForActor(battle,battle.party[0],data),Math.ceil(data.enemies[id].xp*(scripted?1:.85)));
   }
+});
+
+test('fractional base XP is aggregated before the single ceiling and catch-up still doubles it',()=>{
+  const battle=startPartyBattle(data,party(1,1),[slime,slime],{difficulty:'easy'});
+  battle.outcome='victory';
+  assert.equal(battleXpForActor(battle,battle.party[0],data),17);
+  const higher={...data,enemies:{...data.enemies,[slime]:{...data.enemies[slime],xpTargetLevel:5}}};
+  assert.equal(battleXpForActor(battle,battle.party[0],higher),34);
 });
 
 test('exact mean, weakest member (including KO), strongest foe, exemptions and capped odds',()=>{
@@ -79,13 +87,13 @@ test('Let Go can be cancelled; confirmation grants one XP per active hero once, 
   assert.throws(()=>letGo(end,data));
 });
 
-test('a new interval doubles, an in-flight threshold is retained, deferred departures roll once and reset grace',()=>{
+test('a new interval targets 75% frequency, an in-flight threshold is retained, deferred departures roll once and reset grace',()=>{
   const game={...departedParty(99,'normal'),mapId:'lower',x:3,y:13,
     encounter:{zone:'woodland',steps:0,threshold:null,seed:99}};
   const step={...game,steps:game.steps+1};
   const before=recordTravel(game,step,chapter).state.encounter;
   assert.ok(before.threshold>0);
-  assert.deepEqual(recordTravel(game,step,data).state.encounter,{...before,threshold:2*before.threshold});
+  assert.deepEqual(recordTravel(game,step,data).state.encounter,{...before,threshold:Math.round(before.threshold*4/3)});
   assert.equal(recordTravel(game,{...step,encounter:before},data).state.encounter.threshold,before.threshold);
   const fixed={...data,encounters:{...data.encounters,lower:{groups:[{enemies:[slime],weight:1}]}}};
   for(const level of [3,4,5,10]){
@@ -151,7 +159,7 @@ test('only XMAS-05 keeps pre-purification intervals after Gaunt, when rolling fr
     encounter:{zone:'woodland',steps:0,threshold:null,seed:77}};
   const draw=(rules,radiantUnlocked)=>recordTravel(game,{...game,radiantUnlocked,steps:game.steps+1},rules).state.encounter;
   assert.deepEqual(draw(data,true),draw(data,false));
-  assert.equal(draw(data,true).threshold,2*draw(chapter,false).threshold);
+  assert.equal(draw(data,true).threshold,Math.round(draw(chapter,false).threshold*4/3));
   assert.ok(draw(chapter,true).threshold>draw(chapter,false).threshold);
 });
 

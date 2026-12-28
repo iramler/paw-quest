@@ -128,6 +128,8 @@ test('preferences and a approved 20-defeat bestiary milestone preserve defaults 
   const [entry]=saved.bestiary;
   assert.deepEqual(entry.observed,['attack']);
   assert.equal(bestiaryDisclosure(entry,data.enemies.green_slime).remaining,20);
+  assert.equal(bestiaryDisclosure(entry,data.enemies.green_slime).description,null);
+  assert.equal(bestiaryDisclosure({...entry,defeated:1},data.enemies.green_slime).description,data.enemies.green_slime.description);
   assert.equal(bestiaryDisclosure({...entry,defeated:19},data.enemies.green_slime).stats,null);
   assert.deepEqual(bestiaryDisclosure({...entry,defeated:20},data.enemies.green_slime).stats,data.enemies.green_slime.stats);
   assert.equal(bestiaryDisclosure({id:'gaunt',seen:1,defeated:0},data.enemies.gaunt).stats,null);
