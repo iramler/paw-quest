@@ -41,7 +41,7 @@ Status: approved directions and explicitly labeled working details from the Dece
 - Guardianship is a conceptual and historical step toward ascension. Ascended mortals overcome dependence on an external anchor and can continue growing in power. Do not impose a mandatory guardian stage or settle exact ascension prerequisites.
 - Guardians and anchors exist independently. Guardians can travel and retain their abilities away from their anchors, allowing Spruce to join Lyra's party. No distance-based penalty is established. An anchor can survive its guardian's death.
 - Natural guardians age very slowly but remain mortal. Destruction of an anchor removes its guardian's extraordinary benefits, including slowed aging; a living guardian returns to ordinary mortality and ages normally thereafter, without retroactive aging. Artificial constructs may become dormant or inanimate; exact construct behavior remains open.
-- Fusion is distinct from guardianship and may be voluntary or involuntary. Bruce, a deer, fuses with the dying bear guardian to become Spruce, retaining memories of both and the guardian's anchor connection. The fusion is permanent: if the anchor is destroyed, Spruce remains Spruce, loses guardian benefits, and finishes aging naturally. The precise ritual, consent circumstances and balance of personalities remain open.
+- Fusion is distinct from guardianship and may be voluntary or involuntary. Bruce, a deer, fuses with the dying bear guardian to become Spruce, retaining memories of both and the guardian's anchor connection. The fusion is permanent: if the anchor is destroyed, Spruce remains Spruce, loses guardian benefits, and finishes aging naturally. Spireoak proposes the fusion and Bruce voluntarily accepts. Spruce is predominantly Bruce, with Spireoak's additional memories and guardian connection; the precise ritual remains open.
 - LL deliberately created artificial anchors for DL's seal, applying the same principles as guardianship in a forcibly restrictive form. Ordinary anchoring does not geographically confine guardians. DL retains accumulated power; Flying Wibbles collectively sustain the seal. Number, arrangement, locations, and detailed binding mechanics remain open.
 - Flying Wibbles share conceptual features with created guardians through related magical principles, but are not classified as guardians and are not established to depend individually on anchors. Their independent identities and LL's complete sacrifice remain unchanged.
 
@@ -63,16 +63,21 @@ Status: approved directions and explicitly labeled working details from the Dece
 
 ### The historical adventure
 
-- An individual rediscovered DL's original research and established a connection to DL through attempting to reproduce it. This individual is the historical antagonist defeated by Bruce, Whiskerpaw, and their companions.
-- That adventure is directly linked to the weakening/compromise of the seal and the present resurgence of corruption. The heroes' victory remains meaningful; the exact mechanism and degree of knowledge or responsibility are open.
-- The researcher's specific motives, identity, knowledge of DL, experiments, and fate are intentionally deferred. Their reason for seeking ascension may differ from Gargle's.
-- Bruce succeeds the dying bear guardian through permanent fusion, becoming Spruce with both individuals' memories. See guardianship above; the historical circumstances remain open.
+- The original adventuring party consists of Bruce, Whiskerpaw, both of Silkena's parents, and a male researcher who is a genuine friend and later becomes the historical antagonist. His name, species and combat kit remain open.
+- Whiskerpaw and the researcher study DL's rediscovered writings together, initially motivated by their potential to benefit ordinary creatures. They rediscover safe direct absorption of enhancement stones by living recipients, connecting the historical research to Lyra's Chapter 1 Heartstone. The researcher is the stronger book scholar; Whiskerpaw is more practically oriented and learns from both experience and study.
+- The researcher pursues greater magical absorption, including access to a natural anchor. DL establishes contact and gradually encourages and assists him behind the scenes. He is already corrupted when he attacks the bear guardian, Spireoak, who obstructs access to the anchor. His original altruistic convictions remain recognizable; corruption distorts judgment rather than eliminating responsibility. The exact contact, experiments and knowledge of DL remain open.
+- The remaining four companions fight and defeat their former friend. Whiskerpaw attempts conventional healing but cannot save him from corruption. The researcher briefly regains clarity before dying; exact dialogue and physiological/magical mechanism remain open. Treat the death poignantly and non-graphically.
+- After the battle, the mortally wounded Spireoak proposes fusion. Bruce voluntarily accepts because of his protective, self-sacrificing personality, not a desire for power. Whiskerpaw need not know the fusion process beforehand. Bruce's possible forest birthplace remains provisional.
+- Spruce combines the names Spireoak and Bruce. His personality and identity are fundamentally Bruce's, with Spireoak's memories and guardian connection. The permanent physical transformation and anchor-dependent benefits follow the established guardianship rules.
+- The historical adventure inadvertently compromises DL's seal, but the party believes the threat is resolved. Reactivating the ancient crystal shrine network during earlier experiments is a working possibility, not a settled mechanism. Do not equate Spireoak's natural anchor with LL's artificial seal anchors.
+- The failed healing establishes why Lyra and Halo's successful purification of Gaunt surprises Whiskerpaw: cooperative purification achieves what conventional healing could not. Radiant Blade and eventually Paw of Unity represent advances beyond the earlier party's capabilities.
+- Reveal this history through successive playable historical adventures in Chapters 3 and 4, not a single exposition sequence. Chapter 3 Part 1 centers Silkena's parents and earlier encounters with Flying Wibbles; Chapter 4 Part 1 centers Bruce and the researcher's downfall. Whiskerpaw need not recognize the links between all these events. Preserve sequel revelation boundaries.
 
 ### Whiskerpaw's knowledge
 
 - Whiskerpaw and his companions believed their historical victory resolved the threat. He is experienced, knowledgeable and cautious, not omniscient or prone to hasty conclusions.
 - Lyra's report of Gaunt raises suspicions of a connection to his earlier adventure, consistent with existing Chapter 1 dialogue. Between Chapters 1 and 2 he investigates the cave shrine and consults historical records. He may discover evidence of recent activation and ancient crystal-network research. Exact findings, his historical knowledge of corruption and ascension, and when he recognizes the earlier adventure's consequences remain open.
-- He knows observable Flying Wibble abilities, not their true origin or role in the seal. Do not imply knowledge of DL and LL's identities or reveal sequel mythology prematurely.
+- He encountered Flying Wibbles during the earlier adventures, providing context for his Chapter 1 comment about not having seen them for many years. He knows observable Flying Wibble abilities, not their true origin or role in the seal. Do not imply knowledge of DL and LL's identities or reveal sequel mythology prematurely.
 
 ### Present-day connections
 
@@ -101,9 +106,9 @@ Status: approved directions and explicitly labeled working details from the Dece
 
 - What species were the siblings? How did each initially ascend, and what precisely constitutes ascension?
 - Where and how is DL sealed? How is the seal sustained, how does energy reach the world, and can DL eventually escape without losing accumulated power?
-- What exactly damaged the seal during the historical adventure? What did the researcher and heroes know, and why was the researcher pursuing ascension?
+- What exactly damaged the seal during the historical adventure? What did the researcher and heroes know, and what exact experiments compromised the seal?
 - Where and under what conditions do Flying Wibbles emerge? What distinguishes Holy Wibbles? How does collective growth or decline affect the seal?
-- What are the precise fusion circumstances and personality balance for Spruce? What other succession methods exist, and how are anchors recognized?
+- What is the precise fusion ritual for Spruce? What other succession methods exist, and how are anchors recognized?
 - What does Gargle discover and when? How does the Paw Quest 1 finale trigger DL's discovery? What is required to defeat DL definitively in Paw Quest 2?
 
 Do not convert open questions into settled lore or expose developer-only mythology through ordinary NPC exposition.
