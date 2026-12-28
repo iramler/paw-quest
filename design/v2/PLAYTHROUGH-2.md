@@ -27,3 +27,58 @@ Run `node tools/simulate-xmas.mjs 64 session2`. Compare `old` (original) and `do
 | Extreme | 64/64 | 52.23 | 6 | 7 |
 
 All six direct stalls occurred in Deep Woodland. The routes trend below the requested arrival and completion targets. Do not infer an actual player's failure rate or adjust other parameters from this run.
+
+## Private V2 battle presentation contract · Session 2B
+
+Keep this policy for every chapter. A first-time player needs to connect the
+command, who acted, whom it affected, and what changed. Do not rely on a
+flashing number, the combat log, vibration or an optional preview. Do not
+change the resolver to make an animation easier to schedule.
+
+- The private V2 entry point sets `readable` on production battles and passes
+  it through the session. Other editions keep their existing presentation.
+  This is independent of the progression playtest flag and difficulty.
+- Resolve a round exactly once. Send the existing action, impact, state and
+  dialogue snapshots through `src/ui/battle-animation.js`. A blocked action may
+  carry a reason; never reroll it or infer the result by reapplying a skill.
+  `src/ui/battle-presentation.js` turns adjacent snapshots into ordered
+  messages. Add new status or consequence rules there, not to the renderer.
+  Each result uses its own impact snapshot, not the resolved round. The
+  animation clock holds just before the next launch, including its sounds.
+- **Always require a fresh confirmation:** a hero falls or comes back, a
+  disabling effect lands, an action is blocked or interrupted, escape fails,
+  a story page or phase changes, or a results page needs review. Set
+  `critical:true` for a new required notice. Scripted pages remain manual.
+  Each page owns its input. Ignore held confirm, avoid clicking through
+  hidden buttons, and never forward the same event to a new command.
+- **Routine:** hits, misses, ordinary healing, enemy defeats, defenses,
+  expired effects and recoveries can time out. Use Next or the same confirm
+  key to finish sooner. Off disables optional ability previews only.
+  Continue advances mandatory notices. Enemy retreat before combat stays
+  a field effect with a text explanation; it is not a defeated species.
+- For a captive KO, show the fallen captive and Gaunt's reaction, then his
+  existing frantic portrait, then the phase notification. The visible
+  notification cues the track before the forced response. For failed healing,
+  retain the original line and music cue, then show the phase notice instead
+  of a duplicate ability preview. An already-frantic boss can still react to
+  loss without another phase announcement or music restart. The existing
+  response cue remains a fallback. No combat or story flag is set by playback.
+- Keep suspension at command boundaries. Do not serialize the clock, portrait
+  decode state or partial notices. Resuming an existing frantic fight restores
+  the track without replaying the scene. A background tab or open modal does
+  not consume a notice's reading time.
+
+### Initial timing (milliseconds)
+
+| Battle speed | Motion multiplier | Routine minimum | Per character over 26 |
+|---|---:|---:|---:|
+| Slow (default) | 0.72 | 1750 | 42 |
+| Normal | 1.5 | 1150 | 30 |
+| Fast | 3 | 620 | 17 |
+
+Tune the presentation module, never the battle formulas. The existing numeric
+preference key stores 1, 1.5 and 3. Legacy 2 remains selected as Fast, retaining
+2× motion and the Fast text budget. Existing reduced-motion and scripted combo
+overrides still apply. The separate ability-preview preference is unchanged.
+No timer can retire a critical notice. On-device playtesting with a beginner,
+not an automated deadline test, determines whether these values feel right.

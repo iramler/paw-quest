@@ -1,7 +1,7 @@
 import {renderDialogueText} from './dialogue.js';
 import {createDialoguePortrait,preloadDialoguePortraits} from './dialogue-portrait.js';
 
-export function createScriptedBattleDialogue(container,onFinish,{synchronize=false}={}){
+export function createScriptedBattleDialogue(container,onFinish,{synchronize=false,tapToAdvance=false}={}){
   const box=document.createElement('section'), portrait=document.createElement('span');
   const copy=document.createElement('div'), speaker=document.createElement('strong'), line=document.createElement('p');
   const button=document.createElement('button');
@@ -28,6 +28,7 @@ export function createScriptedBattleDialogue(container,onFinish,{synchronize=fal
     speaker.hidden=!speaker.textContent;
     const image=showPortrait(page);
     box.dataset.cue=page[2]??'';
+    box.toggleAttribute('data-phase-notice',tapToAdvance&&actor==='notification');
     renderDialogueText(line,page);
     copy.scrollTop=0;
     const reveal=()=>{
@@ -45,6 +46,10 @@ export function createScriptedBattleDialogue(container,onFinish,{synchronize=fal
     else {hide();onFinish();}
   }
   button.onclick=advance;
+  // Read a visible page at a time, even if the next portrait is not ready.
+  if(tapToAdvance)box.onclick=event=>{
+    if(!event.target.closest('button')&&copy.scrollHeight<=copy.clientHeight)advance();
+  };
   function hide(){entry=undefined;box.hidden=true;}
   return {
     show(pages,names){entry={pages,names};index=0;preloadDialoguePortraits(pages);render();},

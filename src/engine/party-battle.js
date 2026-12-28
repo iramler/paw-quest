@@ -137,7 +137,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    const def=data.combos.radiant_blade,participants=def.participants.map(id=>state.party.find(p=>p.id===id));
    const blocked=participants.some(p=>!p.hp||p.mp<def.mpEach)||participants[0].entangled;
    for(const p of participants)delete p.entangled;
-   if(blocked){state.log.push('Radiant Blade is interrupted!');cue?.({type:'action',actor:'lyra',skill:'wait',narration:'Radiant Blade is interrupted!'});continue;}
+   if(blocked){state.log.push('Radiant Blade is interrupted!');cue?.({type:'action',actor:'lyra',skill:'wait',interrupted:true,narration:'Radiant Blade is interrupted!'});continue;}
    const target=alive(state.foes).find(f=>f.id===combo.target)??alive(state.foes)[0];
    for(const p of participants)p.mp-=def.mpEach;
    const narration='Lyra and Halo unleash Radiant Blade!';
@@ -175,7 +175,8 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   if(!c||(restrained&&skills[c.skill].physical)){
    const action=c?.skill;
    state.log.push(action==='defend'?a.name+' is too tangled to defend!':!action||action==='attack'?a.name+' struggles against the vines and cannot attack!':a.name+' cannot use '+action.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')+' while tangled in vines!');
-   state.log.push(a.name+' breaks free from the vines!');cue?.({type:'state'});continue;
+   state.log.push(a.name+' breaks free from the vines!');
+   cue?.({type:'state',reason:state.log.at(-2)+' '+state.log.at(-1)});continue;
   }
   if(restrained)state.log.push(a.name+' breaks free from the vines!');
   const s=skills[c.skill];let targets;
@@ -184,7 +185,10 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   if(s.target==='ally')targets=restorativeTargets(allies,s).filter(t=>t.id===c.target);
   if(s.target==='allies')targets=restorativeTargets(allies,s);
   if(s.target==='self')targets=[a];
-  if(!targets?.length){if(restrained)cue?.({type:'state'});state.log.push(a.name+' has no valid target.');continue;}
+  if(!targets?.length){
+   state.log.push(a.name+' has no valid target.');
+   cue?.({type:'state',reason:state.log.at(-1)});continue;
+  }
   a.mp-=c.free?0:s.mp;
   cue?.({type:'action',actor:a.id,skill:c.skill,targets:targets.map(target=>target.id)});
   const hits=cue ? [] : null;

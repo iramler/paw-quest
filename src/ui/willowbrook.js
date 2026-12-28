@@ -57,6 +57,7 @@ import {chapter1Monsters} from '../data/chapter1-monsters.js';
 import {approvedMonster,enemySprite,loadEnemySprite} from './enemy-art.js';
 import {specialDescription,titleCase} from './battle-session.js';
 import {createBattleResultsAudio} from './battle-results-audio.js';
+import {readingChoices,readingLabel,readingSpeed} from './battle-presentation.js';
 import {battleSpeed,battleSpeeds} from './battle-interface-view.js';
 import {createProductionBattle} from './production-battle.js';
 import {decodeBattleContinuation,encodeBattleContinuation} from '../engine/battle-continuation.js';
@@ -920,14 +921,14 @@ function preferencesPanel(fromTitle=false) {
     const legend=document.createElement('legend');
     legend.textContent='Battle Speed';
     speed.append(legend);
-    for (const value of battleSpeeds) {
+    for (const value of privateV2?readingChoices(settings.battleSpeed):battleSpeeds) {
       const label=document.createElement('label'), choice=document.createElement('input');
       choice.type='radio';
       choice.name='battle-speed';
       choice.value=value;
       choice.checked=settings.battleSpeed===value;
       choice.onchange=()=>changePreferences({battleSpeed:value});
-      label.append(choice,' '+value+'×');
+      label.append(choice,' '+(privateV2?readingLabel(value):value+'×'));
       speed.append(label);
     }
     panel.append(speed);
@@ -1701,6 +1702,7 @@ function rememberMovementKeys(){
 function handleTravel(travel,now) {
   if(travel.encounter)return beginRegularEncounter(travel.encounter);
   if(!travel.departing)return;
+  if(privateV2)inform('The enemies ran away before the battle. No XP earned.');
   // A field effect only: do not transition scenes, capture input or change music.
   const map=mapForState(state,activeMaps);
   const plan=planEncounterIntro({enemies:travel.departing},map,state,
@@ -1815,10 +1817,10 @@ try {
   }catch{/* Storage denial must not block startup. */}
   try {
     const saved={...(v2?{}:readSettings(localStorage)),...readSettings(localStorage,settingsKey)};
-    settings={battleSpeed:battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};
+    settings={battleSpeed:privateV2?readingSpeed(saved.battleSpeed):battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};
   } catch { /* Defaults work without storage. */ }
   updateAccessibility();
-  productionBattle=await createProductionBattle(battleRoot,{data,edition,quickQueue:!!v2,audio,sounds:battleSounds,
+  productionBattle=await createProductionBattle(battleRoot,{data,edition,quickQueue:!!v2,readable:privateV2,audio,sounds:battleSounds,
     preferences:()=>settings,changePreferences,reduced:()=>reducedMotion.matches,
     fullscreen:()=>byId('fullscreen').click()});
   audio.setPreferences(settings);

@@ -154,3 +154,58 @@ test('V2 touch dialogue advances from the field and panel without moving the but
   await expect(page.locator('#menu')).toBeVisible();
   await expect(page.locator('#world')).not.toHaveAttribute('data-navigation',/.+/);
 });
+
+test('V2 readable consequences support phone touch and tablet keyboard',async({page,diagnostics})=>{
+  await page.setViewportSize(portrait);
+  await title(page,diagnostics,'/v2/');
+  const fixture=JSON.parse(await readFile(new URL('../tests/fixtures/before-pr114-northern-crossroads.json',import.meta.url),'utf8'));
+  Object.assign(fixture.game,{x:14,y:9,facing:'right'});
+  Object.assign(fixture.game.encounter,{steps:0,threshold:1,seed:42000});
+  await page.evaluate(f=>{
+    localStorage.setItem('paw-quest.v2.save.auto',JSON.stringify(f));
+    localStorage.setItem('paw-quest.v2.settings',JSON.stringify({encounterIntroduction:'classic',enemyAnnouncements:'off'}));
+  },fixture);
+  await page.reload();
+  await button(page,'Continue').tap();
+  await page.waitForFunction(()=>document.querySelector('#world').fieldMap==='gathering_grounds');
+  await rotate(page,portrait);
+  await page.touchscreen.tap(...await point(page,15,9));
+  const battle=page.locator('.production-battle');
+  const attack=battle.getByRole('button',{name:'Attack',exact:true});
+  await expect(attack).toBeInViewport({timeout:30000});
+  const settings=battle.locator('#battle-settings');
+  await settings.tap();
+  const speed=battle.getByLabel('Battle speed',{exact:true});
+  await expect(speed.locator('option')).toHaveText(['Slow','Normal','Fast']);
+  await expect(speed).toHaveValue('1');
+  await speed.selectOption('1.5');
+  await battle.locator('dialog').getByRole('button',{name:'Done',exact:true}).tap();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('paw-quest.v2.settings')).battleSpeed)).toBe(1.5);
+  await attack.tap();
+  await battle.locator('#fighters [data-target="enemy_0"]').first().tap();
+  await expect(battle.locator('#party .queued').first()).toContainText('Attack →');
+  await battle.locator('[data-command="defend"]').tap();
+  await battle.locator('#commands .confirm-button').tap();
+  const panel=battle.locator('.enemy-announcement');
+  const advance=panel.getByRole('button');
+  await expect(advance).toBeVisible({timeout:12000});
+  const fits=async()=>{
+    await expect(advance).toBeInViewport({ratio:1});
+    expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight)).toBe(true);
+    expect((await advance.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  };
+  await fits();
+  await advance.tap();
+  await expect(battle).toHaveAttribute('data-phase','playback');
+  await page.setViewportSize({width:1024,height:768});
+  await expect(advance).toBeVisible({timeout:12000});
+  await fits();
+  await page.keyboard.press('Enter');
+  await expect(battle).toHaveAttribute('data-phase','playback');
+  await expect(advance).toBeVisible({timeout:12000});
+  await expect(panel).not.toHaveText('');
+  // Routine notices must retire without a third input. The exact time
+  // between notices depends on the selected action and browser frame rate.
+  const last=await panel.innerText();
+  await expect.poll(async()=>await panel.isHidden()||await panel.innerText()!==last).toBe(true);
+});

@@ -171,3 +171,14 @@ main[data-v2] #panel .portrait-cycle {
 }
 main[data-v2] #panel .portrait-cycle img {height:clamp(4em,14cqw,8em)}
 main[data-v2] #panel .portrait-picker button {min-height:44px;min-width:44px}
+
+/* Consequences share the existing safe-area-aware ability strip. Keep a
+   thumb-sized advance button and let long messages wrap beside it. */
+main[data-v2] .production-battle[data-readable] .enemy-announcement {
+  font-size:clamp(1rem,2vw,1.15rem);line-height:1.25;
+}
+main[data-v2] .production-battle[data-readable] .enemy-announcement-copy {min-width:0;line-height:1.25}
+main[data-v2] .production-battle[data-readable] .enemy-announcement button {min-height:44px;min-width:64px}
+main[data-v2] .production-battle[data-readable] .scripted-battle-dialogue[data-phase-notice] p {
+  color:var(--accent,#f4ce85);font-size:1.15em;font-weight:bold
+}

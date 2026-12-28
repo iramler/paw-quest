@@ -69,7 +69,18 @@ export const chamberConfrontation=[
 ];
 export const chamberRetry=[narrate('', 'gaunt-descent'),...finaleScenes.retry];
 
-// Angel's name is still unknown during the encounter.
+const phaseNotice=(cue='gaunt-stirs')=>['notification','Gaunt has become frantic!',cue];
+const reaction=[
+  narrate('Your attack knocks out the captive. Gaunt spreads his wings!','gaunt-stirs'),
+  speak('gaunt','No! Please, wake up!','frantic','gaunt-stirs'),
+];
+export const readableBattleScenes={
+  captiveReaction:[...reaction,phaseNotice('gaunt-frantic')],
+  captiveLoss:reaction, // The music and phase already changed in an earlier round.
+  frantic:[...finaleScenes.frantic.slice(0,-1),phaseNotice()],
+};
+
+// The party does not know the captive's name during this fight.
 export const chapterOneBattleScenes={
   learned:[finaleScenes.learned[0]],
   forcedHealing:[
