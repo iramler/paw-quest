@@ -601,7 +601,7 @@ function submenu(entry) {
       if(!foe||record.id==='angel')continue;
       const listing=row(), art=document.createElement('img');
       art.className='bestiary-sprite';art.src=enemySprite(record.id,edition);art.alt='';
-      if(record.defeated){
+      if(record.seen){
         listing.append(art);
         if(approvedMonster(record.id,edition)){
           loadEnemySprite(record.id,edition).then(crop=>{

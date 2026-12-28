@@ -109,6 +109,7 @@ test('a new interval targets 75% frequency, an in-flight threshold is retained, 
       assert.equal(releaseDeferredEncounter(result.state,fixed).encounter,null);
       assert.equal(result.state.party,state.party);
       if(departed){
+        assert.deepEqual(result.state.bestiary,game.bestiary);
         escapes++;
         assert.equal(result.encounter,null);
         assert.equal(result.state.encounter.threshold,null);
@@ -195,4 +196,32 @@ test('individual results keep adjusted XP and participation without a catch-up l
   assert.equal(lead.gained,Math.ceil(data.enemies[second].regularXp*1.25));
   assert.deepEqual(lead.notes,[]);
   assert.deepEqual(ally.notes,['Conscious 1/2 rounds']);
+});
+
+import {attemptFlee} from '../src/engine/party-battle.js';
+import {discoveredBestiary} from '../src/ui/chapter1-records.js';
+
+test('discovery follows each foe, even when a mixed battle ends in escape or Let Go',()=>{
+  const game=departedParty(955,'easy');
+  const entries=state=>discoveredBestiary(state.bestiary,data.enemies);
+  assert.deepEqual(entries(game),[]);
+  for(const release of [false,true]){
+    const battle=startPartyBattle(data,party(10,10),[slime,second,second],{difficulty:'easy'});
+    const leave=b=>release?letGo(b,data):attemptFlee(b,data,createRng(111));
+    const seen=finishEncounter(game,leave(battle));
+    assert.deepEqual(entries(seen).map(e=>[e.name,e.description,e.stats]),
+      [slime,second].map(id=>[data.enemies[id].name,null,null]));
+    battle.foes[0].hp=0;
+    const mixed=finishEncounter(game,leave(battle));
+    const [dead,live]=entries(mixed);
+    assert.equal(dead.defeated,1);
+    assert.equal(dead.description,data.enemies[slime].description);
+    assert.equal(dead.stats,null);
+    assert.equal(live.seen,2);
+    assert.equal(live.defeated,0);
+    assert.equal(live.description,null);
+    const later=finishEncounter(mixed,leave(startPartyBattle(data,party(10,10),[slime],{difficulty:'easy'})));
+    assert.equal(entries(later)[0].description,dead.description);
+    assert.equal(entries(later)[0].defeated,1);
+  }
 });

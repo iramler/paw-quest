@@ -115,7 +115,10 @@ export function finishEncounter(state,battle,guardId) {
     if(foe.definition==='angel'&&battle.bossStory)continue;
     const old=bestiary.get(foe.definition)??{id:foe.definition,seen:0,defeated:0};
     const observed=[...new Set([...(old.observed??[]),...(battle.observations?.[foe.definition]??[])])];
-    bestiary.set(foe.definition,{...old,seen:old.seen+1,defeated:old.defeated+Number(victories&&foe.hp===0),
+    // A later escape or release cannot undo an earlier knockout. Scripted
+    // opponents still require victory (e.g. Gaunt's forced defeat scene).
+    const defeated=foe.hp===0&&(victories||(!battle.boss&&['fled','released'].includes(battle.outcome)));
+    bestiary.set(foe.definition,{...old,seen:old.seen+1,defeated:old.defeated+Number(defeated),
       ...(observed.length?{observed}:{})});
   }
   const next={

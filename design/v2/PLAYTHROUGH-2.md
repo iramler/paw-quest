@@ -11,7 +11,7 @@ Apply this standard to future chapters and their playtests. Verify input with a 
 
 ## Christmas playtest · Session 2
 
-Private V2 only. Retain the existing isolated progression switch and saves (see [progression](XMAS-05-progression.md) and [Playthrough 1](PLAYTHROUGH-1.md)). Supersede the previous half-rate, double-XP trial for new random encounters: target three encounters per four original intervals, both before and after purification, with 85% of original regular XP before individual adjustments. Keep in-progress travel counters, boss and guard rewards, and zero XP for sparring. Descriptions require a defeat, independent of the existing statistics threshold. End either purified shrine scene with Lyra’s suggestion to revisit Gaunt unless his optional reflection is complete.
+Private V2 only. Retain the existing isolated progression switch and saves (see [progression](XMAS-05-progression.md) and [Playthrough 1](PLAYTHROUGH-1.md)). Supersede the previous half-rate, double-XP trial for new random encounters: target three encounters per four original intervals, both before and after purification, with 85% of original regular XP before individual adjustments. Keep in-progress travel counters, boss and guard rewards, and zero XP for sparring. Descriptions require a defeat, independent of the existing statistics threshold. End either purified shrine scene with Halo’s concerned suggestion to revisit Gaunt unless his optional reflection is complete.
 
 Deferred: Chapter 1 completion illustration fang, battle history log, noncombat pacing audit, Chapter 2 and unrelated artwork/environment work.
 

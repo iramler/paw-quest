@@ -37,7 +37,7 @@ export const caveLines={
     speak("lyra", "There's something strange about this crystal. I don't think we should touch it.", "worried"),
   ],
   revisitGaunt:[
-    speak("lyra", "I wonder how Gaunt is feeling now. Maybe we should go back and talk to him before we leave.", "worried"),
+    speak("halo", "I wonder how Gaunt is feeling now. Maybe we should go back and talk to him before we leave.", "concerned"),
   ],
   shrineReturn:[
     narrate("Lyra examines the shrine."),

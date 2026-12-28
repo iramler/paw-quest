@@ -33,7 +33,7 @@ function status(entry) {
 }
 
 function enemyArt(entry,edition) {
-  if(!entry.defeated){
+  if(!entry.seen){
     const placeholder=menuNode('span','overview-enemy-art overview-unknown-art','?');
     placeholder.setAttribute('aria-hidden','true');
     return placeholder;
