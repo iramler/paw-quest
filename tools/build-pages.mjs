@@ -2,6 +2,10 @@ import {cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync}
 import {dirname, join, relative, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+
 const runtime = ['src', 'assets'];
 const monsterManifest = 'design/approved-assets/monsters/chapter1/manifest.json';
 const sideRoutes = ['willowbrook', 'willowbrook-visual', 'battle-visual', 'exploration', 'sandbox'];
@@ -150,6 +154,46 @@ export function buildPages(output, production, preview, willowbrook, classic, pr
   write('.nojekyll', '');
 }
 
+// Keep the public V2 modules and CSS at their Christmas paths. Only the
+// development entry points at this independently versioned module graph.
+export function stagePlaytest(output,production,checkout,builtAt=new Date()){
+  const git=(...args)=>execFileSync('git',['-C',checkout,...args],{encoding:'utf8'}).trim();
+  const pin=read(checkout,'.github/v2-playtest.sha').trim();
+  if(!/^[0-9a-f]{40}$/.test(pin))throw Error('Invalid V2 playtest SHA');
+  if(!existsSync(join(output,'v2/index.html')))throw Error('Missing V2 development route');
+  git('fetch','--no-tags','--depth=1','origin',pin);
+  const commit=git('rev-parse','FETCH_HEAD^{commit}');
+  if(commit!==pin)throw Error('Unexpected V2 source');
+  // Reuse only identical immutable artwork/audio from the pinned release.
+  const assets=execFileSync('git',['-C',production,'rev-parse','HEAD:assets'],{encoding:'utf8'}).trim();
+  if(assets!==git('rev-parse',commit+':assets'))throw Error('V2 assets changed; review the asset pin before publishing');
+  const folder='runtime/'+commit+'/'+builtAt.getTime()+'/';
+  const destination=join(output,'v2',folder);
+  const source=mkdtempSync(join(tmpdir(),'paw-v2-'));
+  try{
+    git('worktree','add','--no-checkout','--detach',source,commit);
+    try{
+      git('-C',source,'restore','--source=HEAD','--worktree','--','src','v2',monsterManifest);
+      for(const path of ['src','v2',monsterManifest]){
+        cpSync(join(source,path),join(destination,path),{recursive:true});
+      }
+      cpSync(join(output,'assets'),join(destination,'assets'),{recursive:true});
+      const info={commit,builtAt:builtAt.toISOString()};
+      writeFileSync(join(destination,'v2/build.js'),'export const build = '+JSON.stringify(info)+';\n');
+      const entry=read(source,'v2/index.html')
+        .replaceAll('"../src/', '"./'+folder+'src/')
+        .replace('href="./layout.css"', 'href="./'+folder+'v2/layout.css"');
+      if(!entry.includes('src="./'+folder+'src/ui/willowbrook.js"')||entry.includes('data-public-release'))
+        throw Error('Unexpected V2 playtest entry');
+      writeFileSync(join(output,'v2/index.html'),entry);
+    }finally{
+      git('worktree','remove','--force',source);
+    }
+  }finally{
+    rmSync(source,{recursive:true,force:true});
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
   if (args.length !== 4 && args.length !== 6) {
@@ -157,4 +201,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   }
   const [output,production,preview,willowbrook,classic] = args.slice(0,5).map(path=>resolve(path));
   buildPages(output,production,preview,willowbrook,classic,args[5]);
+  if(args[5]==='v2'&&existsSync(join(preview,'.github/v2-playtest.sha'))){
+    stagePlaytest(output,production,preview);
+  }
 }
