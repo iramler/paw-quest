@@ -44,13 +44,14 @@ test.describe('High-density mouse',()=>{
     await stopped(page);
 
     // The direct diagonal crosses Dad's tile and furniture. Only legal
-    // cardinal steps should lead to the opposite corner.
+    // steps around the obstacles should lead to the opposite corner.
     await click(page,12,7);
     await expect(world(page)).toHaveAttribute('data-navigation','walk');
     await stopped(page);
     const first=await saveGame(page);
     expect(first).toMatchObject({mapId:'home',x:12,y:7});
-    expect(first.steps).toBeGreaterThanOrEqual(13);
+    expect(first.steps).toBeGreaterThanOrEqual(9);
+    expect(first.steps).toBeLessThan(13);
     await page.setViewportSize({width:700,height:960});
     await page.evaluate(()=>{document.documentElement.style.zoom='1.15';});
     await expect.poll(()=>world(page).evaluate(c=>Math.abs(c.width/c.height-c.clientWidth/c.clientHeight))).toBeLessThan(.015);

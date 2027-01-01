@@ -1,6 +1,6 @@
 import {tileAt} from './viewport.js';
 import {interactiveTargetAt,planRoute} from './route.js';
-import {directions,canStep} from '../src/engine/exploration.js';
+import {travelDirections,canTravel} from '../src/engine/exploration.js';
 import {mapForState,findTarget} from '../src/engine/willowbrook.js';
 import {elevationLift} from '../src/ui/elevation-art.js';
 
@@ -71,8 +71,8 @@ export function bindNavigation(canvas,maps,read,interact,inform){
     hover={x:e.clientX,y:e.clientY,mapId:state.mapId};
     refreshHover(performance.now(),true);
   }
-  function beginHold(now){
-    if(!pointer||pointer.continuous||now-pointer.time<HOLD_MS)return;
+  function beginHold(now,drag=false){
+    if(!pointer||pointer.continuous||(!drag&&now-pointer.time<HOLD_MS))return;
     pointer.continuous=true;
     last=null;
     stopRoute();
@@ -119,8 +119,8 @@ export function bindNavigation(canvas,maps,read,interact,inform){
         interact(goal.facing);
       return;
     }
-    const [dx,dy]=directions[direction];
-    if(!canStep(mapForState(state,maps),state,state.x+dx,state.y+dy)){
+    const [dx,dy]=travelDirections[direction];
+    if(!canTravel(mapForState(state,maps),state,state.x+dx,state.y+dy)){
       if(request.retry){if(pointer?.continuous)stopRoute();else cancel();}
       else start(state,request.tile,request.run,true,request.groundOnly);
       return;
@@ -148,8 +148,7 @@ export function bindNavigation(canvas,maps,read,interact,inform){
   addEventListener('pointermove',e=>{
     if(pointer?.id!==e.pointerId){trackHover(e);return;}
     if(e.pointerType==='mouse'&&e.buttons!==1){interruptPointer();return;}
-    beginHold(e.timeStamp);
-    if(!pointer.continuous&&far(e)){interruptPointer();return;}
+    beginHold(e.timeStamp,far(e));
     pointer.x=e.clientX;pointer.y=e.clientY;
     if(pointer.continuous&&document.elementFromPoint(pointer.x,pointer.y)!==canvas)cancel();
   },true);

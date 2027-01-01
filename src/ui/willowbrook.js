@@ -33,7 +33,7 @@ import {enhancementDuration,enhancementFrame} from './stat-enhancement-art.js';
 import {renderDialogueText} from './dialogue.js';
 import {createDialoguePortrait,preloadDialoguePortraits} from './dialogue-portrait.js';
 import {buckAside} from '../data/willowbrook.js';
-import {directions} from '../engine/exploration.js';
+import {directions,combineDirections,travelDistance} from '../engine/exploration.js';
 import {
   difficulties, objectives, people, newGame, dialogueChoices, findTarget, finishBuckPractice,
   interactVillage, walkVillage, mapForState, serializeSave, parseSave, canCancelDialogue, cancelVillageDialogue,
@@ -1351,7 +1351,7 @@ function touchAction(action) {
 function pollGamepad(now) {
   const previous=previousPad;
   const pads=document.hasFocus()?navigator.getGamepads?.():null;
-  const standard=readGamepad(pads);
+  const standard=readGamepad(pads,privateV2&&scene==='play'&&!state.dialogue&&!state.chapterTitle&&!state.scriptedEvent);
   const buttons=standard&&Array.from(pads).find(pad=>pad?.index===standard.index)?.buttons;
   const pad=standard&&{...standard,leftShoulder:!!buttons?.[4]?.pressed,run:!!buttons?.[5]?.pressed,log:!!buttons?.[3]?.pressed,inspect:!!buttons?.[2]?.pressed};
   previousPad=pad;
@@ -1531,15 +1531,19 @@ function frame(now) {
     const auto=ready&&navigation&&!queuedStep&&!held.size?navigation.advance(state,now):null;
     if ((queuedStep || held.size || auto) && ready) {
       previous=state;
-      const direction=auto?.direction ?? queuedStep?.direction ?? [...held.values()].at(-1);
+      let direction=auto?.direction ?? queuedStep?.direction ?? [...held.values()].at(-1);
+      if(privateV2&&!auto&&held.size>1&&!held.has('gamepad')){
+        const keys=[...held.values()];
+        direction=combineDirections(keys.at(-2),keys.at(-1));
+      }
       queuedStep=undefined;
       const travel=recordTravel(previous,walkVillage(state,direction,activeMaps),data);
       state=travel.state;
       handleTravel(travel,now);
       started=now;
-      delay=movementDelay(auto?(auto.run?'run':'walk'):held.has('gamepad')?(previousPad?.run?'run':'walk'):settings.movement);
+      delay=travelDistance(direction)*movementDelay(auto?(auto.run?'run':'walk'):held.has('gamepad')?(previousPad?.run?'run':'walk'):settings.movement);
       if (state.mapId!==previous.mapId) {
-        navigation?.cancel();
+        clearMovement();
         walkStarted=null;
         previous=state;
         syncMusic();

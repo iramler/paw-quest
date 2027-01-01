@@ -67,9 +67,12 @@ export function recordTravel(previous,next,data,{deferEncounter=false}={}) {
   // Keep the saved whole-step unit, including existing checkpoints and
   // thresholds. Regions can lower main-trail credit; side paths add one.
   const main=map.mainTrail?.[next.y]?.[next.x];
-  const ticks=(counter.trailQuarter??0)+(main?map.mainTrailCredit:4);
+  const diagonal=Math.abs(next.x-previous.x)===1&&Math.abs(next.y-previous.y)===1;
+  const credit=(main?map.mainTrailCredit:4)*(diagonal?Math.SQRT2:1)+(counter.tickRemainder??0);
+  const ticks=(counter.trailQuarter??0)+Math.floor(credit);
   const trailQuarter=ticks%4;
-  counter={...counter,steps:counter.steps+Math.floor(ticks/4),
+  counter={...counter,steps:Math.min(counter.threshold,counter.steps+Math.floor(ticks/4)),
+    ...(diagonal?{tickRemainder:credit-Math.floor(credit)}:{}),
     ...(trailQuarter||counter.trailQuarter!==undefined?{trailQuarter}:{})};
   if (counter.steps<counter.threshold) return {state:{...next,encounter:counter},encounter:null};
   if(deferEncounter||next.scriptedEvent)return {state:{...next,encounter:{...counter,deferred:region}},encounter:null};

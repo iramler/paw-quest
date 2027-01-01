@@ -1,5 +1,6 @@
 // W3C standard mapping. Prefer the D-pad and ignore small stick drift.
-export function readGamepad(pads) {
+import {combineDirections} from '../engine/exploration.js';
+export function readGamepad(pads,diagonal=false) {
   const pad = Array.from(pads ?? []).find(device => device?.connected && device.mapping === 'standard');
   if (!pad) return null;
   const pressed = index => pad.buttons[index]?.pressed ?? false;
@@ -10,6 +11,11 @@ export function readGamepad(pads) {
   if (dx || dy) direction = dy ? (dy < 0 ? 'up' : 'down') : (dx < 0 ? 'left' : 'right');
   else if (Math.max(Math.abs(x), Math.abs(y)) >= .45) {
     direction = Math.abs(x) > Math.abs(y) ? (x < 0 ? 'left' : 'right') : (y < 0 ? 'up' : 'down');
+  }
+  if(diagonal){
+    const horizontal=dx||dy?dx:Math.abs(x)>=.45?x:0;
+    const vertical=dx||dy?dy:Math.abs(y)>=.45?y:0;
+    if(horizontal&&vertical)direction=combineDirections(horizontal<0?'left':'right',vertical<0?'up':'down');
   }
   return {index:pad.index,direction,confirm:pressed(0),cancel:pressed(1),menu:pressed(9)};
 }

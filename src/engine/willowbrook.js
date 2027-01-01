@@ -14,7 +14,7 @@ import {enterProximityEvent,startExplorationEvent} from './proximity-events.js';
 import {readPlaytime} from './playtime.js';
 import {temporaryActor} from './temporary-party.js';
 import {beginGauntConfrontation,commitPurification,finaleDialogue,markRecoverySeen,reportedToElder,showRecoveryCheckpoint,welcomeAngel} from './chapter-finale.js';
-import {directions, recruit, startExploration, step, walkable} from './exploration.js';
+import {directions, travelDirections, canTravel, recruit, startExploration, step, walkable} from './exploration.js';
 import {mapWithNpcPositions,validateNpcPositions} from './npc-positions.js';
 import {placeAt,sameElevation,validSavedElevation} from './elevation.js';
 import {applyUpgrade, deriveStats, cumulativeXp} from './calculations.js';
@@ -529,9 +529,15 @@ function beginInteraction(state,data,activeMaps,target) {
   return flavor[id] ? say(state,people[id] ? id : target.name,flavor[id]) : state;
 }
 export function walkVillage(state, direction, activeMaps = mapsForEdition(state.edition)) {
-  const [dx,dy]=directions[direction]??[0,0];
+  const [dx,dy]=travelDirections[direction]??[0,0];
   if (state.dialogue||state.chapterTitle||state.scriptedEvent||state.startGaunt) return state;
   const current=mapForState(state,activeMaps);
+  if(dx&&dy){
+    const facing=dx<0?'left':'right';
+    const exit=state.mapId==='village'&&woodlandOpen(state)&&woodlandVillageDepartures.some(d=>
+      (d.x===state.x+dx&&d.y===state.y+dy)||(d.x===state.x+dx&&d.y===state.y)||(d.x===state.x&&d.y===state.y+dy));
+    if(exit||!canTravel(current,state,state.x+dx,state.y+dy))return {...state,facing};
+  }
   if(state.mapId==='village'&&woodlandOpen(state)){
     if(state.edition===woodlandEdition){
       const departure=woodlandVillageDepartures.find(door=>door.x===state.x+dx&&door.y===state.y+dy);
@@ -786,7 +792,8 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
     s.woodland?.flags.includes(steppingStoneFlag);
   if(deferred&&(!redesigned||s.mapId!==deepWoodlandId&&!pendingStoneEncounter||zone!==counter.zone||
       counter.deferred!==map.region||counter.steps!==counter.threshold))throw new Error('Invalid deferred encounter.');
-  if (!Number.isSafeInteger(counter.steps)||counter.steps<0||
+  if ((counter.tickRemainder!==undefined&&!(Number.isFinite(counter.tickRemainder)&&counter.tickRemainder>=0&&counter.tickRemainder<1))||
+      !Number.isSafeInteger(counter.steps)||counter.steps<0||
       (counter.trailQuarter!==undefined&&(!Number.isInteger(counter.trailQuarter)||counter.trailQuarter<0||counter.trailQuarter>3))||
       (counter.threshold!==null&&(!Number.isSafeInteger(counter.threshold)||counter.threshold<1||
         counter.steps>counter.threshold||(!battleContinuation&&!deferred&&counter.steps===counter.threshold)))||
