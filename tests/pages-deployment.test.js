@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -6,7 +7,7 @@ import test from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {woodlandEdition} from '../src/data/woodland-phase1.js';
 import {progressionKey} from '../src/data/game-editions.js';
-import {buildPages} from '../tools/build-pages.mjs';
+import {buildPages,stagePlaytest} from '../tools/build-pages.mjs';
 
 const chapter = `<head><title>Paw Quest · Chapter 1 Development</title>
 <link rel="stylesheet" href="../src/ui/willowbrook.css"></head>
@@ -164,4 +165,33 @@ test('canonical Pages branding uses the approved assets and browser-mode root sh
   for (const route of ['classic', 'preview', 'about', 'chapter1']) {
     assert.doesNotMatch(read(route + '/index.html'), /rel="manifest"|rel="apple-touch-icon"/);
   }
+});
+
+test('the V2 tester loads its pinned graph and build stamp while the public edition stays frozen',t=>{
+  const {read,output}=snapshots(t,true,true);
+  const source=join(dirname(output),'preview');
+  const git=(...args)=>execFileSync('git',['-C',source,...args],{encoding:'utf8'}).trim();
+  const stable=['index.html','src/ui/willowbrook.js','v2/layout.css','classic/index.html','preview/index.html'];
+  const baseline=stable.map(read);
+  git('init','-q');
+  git('remote','add','origin',source);
+  git('add','.');
+  git('-c','user.name=Test','-c','user.email=test@example.org','commit','-qm','V2 source');
+  const sha=git('rev-parse','HEAD');
+  mkdirSync(join(source,'.github'),{recursive:true});
+  const pin=join(source,'.github/v2-playtest.sha');
+  writeFileSync(pin,'main');
+  assert.throws(()=>stagePlaytest(output,source,source),/Invalid V2/);
+  writeFileSync(pin,sha);
+  writeFileSync(join(source,'src/ui/willowbrook.js'),'different wrapper checkout');
+  const when=new Date('2027-01-01T12:00:00Z');
+  stagePlaytest(output,source,source,when);
+  const root='runtime/'+sha+'/'+when.getTime()+'/';
+  assert.ok(read('v2/index.html').includes('./'+root+'src/ui/willowbrook.js'));
+  assert.ok(read('v2/index.html').includes('./'+root+'v2/layout.css'));
+  assert.doesNotMatch(read('v2/index.html'),/data-public-release/);
+  assert.equal(read('v2/'+root+'src/ui/willowbrook.js'),'development');
+  const stamp=read('v2/'+root+'v2/build.js');
+  assert.ok(stamp.includes(sha)&&stamp.includes(when.toISOString()));
+  assert.deepEqual(stable.map(read),baseline);
 });
