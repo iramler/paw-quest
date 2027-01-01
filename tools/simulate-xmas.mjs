@@ -9,7 +9,7 @@ import {advanceExplorationEvent} from '../src/engine/proximity-events.js';
 import {beginEncounter,finishEncounter,recordTravel,releaseDeferredEncounter} from '../src/engine/woodland.js';
 import {interactVillage,mapForState,walkVillage} from '../src/engine/willowbrook.js';
 import {placeWoodlandPlaytest,woodlandPlaytestFixture} from '../src/ui/woodland-playtest.js';
-import {resolvePartyRound,letGo} from '../src/engine/party-battle.js';
+import {resolvePartyRound,attemptFlee,letGo} from '../src/engine/party-battle.js';
 import {policy} from './simulate.mjs';
 
 function arrival(seed,style) {
@@ -17,7 +17,7 @@ function arrival(seed,style) {
   state=placeWoodlandPlaytest({...state,encounter:{...state.encounter,seed}},entranceId);
 
   if(state.difficulty!=='normal'||state.party.some(actor=>actor.level!==1||actor.xp))throw Error('Unexpected fixture');
-  const results={rolls:0,battles:0,ran:0,let:0,guards:0,retries:0};
+  const results={rolls:0,battles:0,ran:0,let:0,guards:0,retries:0,fled:0,boost:[0,0]};
   function win(encounter,id) {
     const begun=beginEncounter(state,encounter,data);
     const release=style!=='grind'&&style!=='extreme'&&begun.battle.letGo;
@@ -33,13 +33,29 @@ function arrival(seed,style) {
       for(let attempt=0;attempt<100;attempt++){
         battle=structuredClone(begun.battle);
         for(const actor of battle.party){actor.hp=actor.stats.hp;actor.mp=actor.stats.mp;}
+        if(style==='flee'&&!id&&!attempt&&results.battles%3===0){
+          battle=attemptFlee(battle,data,begun.rng);
+          if(battle.outcome==='fled'){results.fled++;break;}
+        }
         while(battle.outcome==='active'&&battle.round<60){
           battle=resolvePartyRound(battle,policy(battle,'coordinated',data),data,begun.rng);
         }
         if(battle.outcome==='victory')break;
         results.retries++;
       }
-      if(battle.outcome!=='victory')throw new StalledRoute(state.mapId);
+      if(battle.outcome==='victory'&&battle.individualXp){
+        // Compare the same victory with no below-target bonus, keeping
+        // participation, over-level penalties and rounding unchanged.
+        for(const [i,actor] of battle.party.entries()){
+          const level=battle.individualXp.startingLevels[actor.id];
+          const enemies=Object.fromEntries(battle.foes.map(({definition:id})=>{
+            const enemy=data.enemies[id];
+            return [id,{...enemy,xpTargetLevel:Math.min(level,enemy.xpTargetLevel??enemy.level)}];
+          }));
+          results.boost[i]+=battleXpForActor(battle,actor,data)-battleXpForActor(battle,actor,{...data,enemies});
+        }
+      }
+      if(!['victory','fled'].includes(battle.outcome))throw new StalledRoute(state.mapId);
     }
     state=finishEncounter(begun.state,battle,id);
   }
@@ -81,7 +97,7 @@ function arrival(seed,style) {
   mark('gathering');
   if(style!=='direct'){
     exit('beaver_workshop');exit('gathering_grounds');
-    if(style!=='moderate'){
+    if(!['moderate','flee'].includes(style)){
       exit('brookside_trail');go([13,29]);win(data.encounters[boarGuard],boarGuard);
       go([12,33]);state=awardEnhancement(state,'spiritstone',data);exit('gathering_grounds');
     }
@@ -89,17 +105,17 @@ function arrival(seed,style) {
   }
   exit('deep_woodland');
   mark('deep');
-  if(style!=='direct'&&style!=='moderate'){
+  if(style!=='direct'&&!['moderate','flee'].includes(style)){
     go([15,32]);go([44,20]);go([15,32]);
   }
   exit(rockyFoothillsId);
   mark('rocky');
-  if(style!=='direct'&&style!=='moderate'){
+  if(style!=='direct'&&!['moderate','flee'].includes(style)){
     go([18,35]);win(data.encounters[beetleGuard],beetleGuard);
     go([18,38]);state=awardEnhancement(state,'mightstone',data);
   }
   if(style==='grind'||style==='extreme'){
-    const limit=style==='grind'?24:50;
+    const limit=results.rolls+(style==='grind'?24:50);
     for(let laps=0;results.rolls<limit;laps++){
       if(laps>=40)throw Error('Unexpected encounter pacing');
       go([1,19]);go([18,35]);
@@ -124,6 +140,8 @@ const routes=new Map();
 const mode=process.argv[3]??'session2';
 if(!['old','double','trial','session2'].includes(mode))throw Error('Expected old, double, trial or session2');
 const chapter=dataForEdition(legacyData,woodlandEdition);
+// Historical comparisons predate ordinary beetles in the Foothills.
+if(mode!=='session2')chapter.encounters[rockyFoothillsId]=chapter.encounters.upper;
 const data=mode==='old'?chapter:withPlaytestProgression(chapter);
 if(mode==='double'||mode==='trial'){
   data.balance.encounterInterval=2;
@@ -136,7 +154,7 @@ if(mode==='trial'){
 }
 const samples=Number(process.argv[2]??64);
 if(!Number.isSafeInteger(samples)||samples<1)throw Error('Expected a positive sample size');
-const styles=['direct','moderate','thorough','grind','extreme'];
+const styles=['direct','moderate','flee','thorough','grind','extreme'];
 for(const style of process.argv.slice(4).length?process.argv.slice(4):styles){
   if(!styles.includes(style))throw Error('Unknown route '+style);
   const runs=[],stalled={};
@@ -149,15 +167,22 @@ for(const style of process.argv.slice(4).length?process.argv.slice(4):styles){
   }
   if(!runs.length)throw Error('All runs stalled: '+JSON.stringify(stalled));
   const mean=key=>+(runs.reduce((s,r)=>s+r[key],0)/runs.length).toFixed(2);
+  function quantiles(values){
+    values.sort((a,b)=>a-b);
+    return [.05,.5,.95].map(p=>values[Math.floor((values.length-1)*p)]);
+  }
   function describe(milestone,index){
-    const xp=runs.map(r=>r[milestone][index]).sort((a,b)=>a-b);
+    const xp=runs.map(r=>r[milestone][index]);
     const levels=xp.map(n=>awardXp({level:1,xp:0},n,data.balance).level);
     const counts={};
     for(const level of levels)counts[level]=(counts[level]??0)+1;
-    return {xp:[.05,.5,.95].map(p=>xp[Math.floor((runs.length-1)*p)]),counts};
+    return {xp:quantiles(xp),counts};
   }
   const both=runs.filter(r=>r.gaunt.every(xp=>xp>=cumulativeXp(5,data.balance))).length;
   const over=runs.filter(r=>r.gaunt.some(xp=>xp>=cumulativeXp(7,data.balance))).length;
-  console.log(JSON.stringify({mode,style,samples,arrivals:runs.length,stalled,both,over,...Object.fromEntries(['rolls','battles','ran','let','guards','retries'].map(k=>[k,mean(k)])),
+  console.log(JSON.stringify({mode,style,samples,arrivals:runs.length,stalled,both,over,
+    rollRange:quantiles(runs.map(r=>r.rolls)),
+    boost:[0,1].map(i=>quantiles(runs.map(r=>r.boost[i]))),
+    split:runs.filter(r=>r.gaunt[0]!==r.gaunt[1]).length,...Object.fromEntries(['rolls','battles','ran','let','guards','retries','fled'].map(k=>[k,mean(k)])),
     ...Object.fromEntries(['gathering','deep','rocky','gaunt','after'].map(key=>[key,[describe(key,0),describe(key,1)]]))}));
 }
