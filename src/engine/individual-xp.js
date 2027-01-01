@@ -1,5 +1,4 @@
-// Phase 1: opt-in rules only. Do not enable in a playable edition until
-// individual results, recruitment and persistence are ready.
+// Enabled by the private V2 progression switch. Classic play keeps shared XP.
 export function xpMultiplierPercent(difference) {
   if (!Number.isInteger(difference)) throw new RangeError('Invalid level difference');
   return difference <= -4 ? 200 : difference >= 4 ? 10 :

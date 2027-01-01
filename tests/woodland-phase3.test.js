@@ -161,10 +161,11 @@ test('deep scenes complete independently, retain earned encounter credit and def
   const start=ready(), encounter={zone:'woodland',seed:42,steps:7,threshold:8,trailQuarter:3};
   const triggered=step({...start,encounter},'down');
   assert.equal(triggered.encounter,null);
-  assert.equal(triggered.state.encounter.deferred,'upper');
+  assert.equal(triggered.state.encounter.deferred,'deep_woodland');
   assert.equal(triggered.state.scriptedEvent.scene,'unease');
   assert.throws(()=>serializeSave(triggered.state),/Finish the scene/);
   const first=reload(settle(triggered.state));
+  assert.deepEqual(reload({...first,encounter:{...first.encounter,deferred:'upper'}}),first);
   assert.ok(first.woodland.flags.includes('deep-woodland-first'));
   const a=releaseDeferredEncounter(first,data), b=releaseDeferredEncounter(reload(first),data);
   assert.deepEqual(a,b);

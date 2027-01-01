@@ -778,6 +778,9 @@ export function parseSave(text, data, {battleContinuation=false,edition}={}) {
   }
   const zone=maps[s.mapId].zone??null;
   const counter=s.encounter;
+  // Older V2 saves stored the template name during these two scenes.
+  if(redesigned&&((s.mapId===deepWoodlandId&&counter.deferred==='upper')||
+      (s.mapId===brooksideId&&counter.deferred==='middle')))counter.deferred=s.mapId;
   const deferred=counter.deferred!==undefined;
   const pendingStoneEncounter=s.mapId===brooksideId&&s.y===31&&[19,23].includes(s.x)&&
     s.woodland?.flags.includes(steppingStoneFlag);
