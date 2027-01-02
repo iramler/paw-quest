@@ -196,6 +196,12 @@ test('shrine first discoveries, reduced glow revisit, Angel reactions and repeat
     assert.equal(lines.some(([id])=>id==='angel'),angel);
     assert.equal(lines.some(line=>line[1].includes('glowing nearly as brightly')), !first);
     assert.equal(lines.some(line=>line[1].includes('who built it')), first);
+    assert.deepEqual(lines.at(-1),['halo',
+      'I wonder how Gaunt is feeling now. Maybe we should go back and talk to him before we leave.',
+      undefined,{expression:'concerned'}]);
+    const done={...start,woodland:{...start.woodland,flags:[...start.woodland.flags,caveFlags.gauntReflection]}};
+    assert.deepEqual(enterShrine(done).dialogue.lines,
+      enterShrine(start).dialogue.lines.slice(0,-1));
     assert.equal(has(arriving,'shrineAfter'),false);
     const completed=reload(finish(arriving));
     assert.equal(has(completed,'shrineAfter'),true);

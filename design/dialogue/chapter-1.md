@@ -31,13 +31,13 @@ In the redesigned Woodland Entrance, Halo proudly flutters during the introducti
 
 *Mom gently straightens Lyra's cape.*
 
-**Mom:** Well, Elder Whiskerpaw stopped by earlier. He was hoping you'd come see him today.
+**Mom:** Elder Whiskerpaw wanted to speak with you today.
 
-**Lyra:** Really? What for?
+**Lyra:** Ooh! Maybe he has some new magic to teach me!
 
-**Mom:** He didn't say. I'm sure he'll tell you when you get there.
+**Mom:** If only you were that excited when I tried to teach you a little healing magic!
 
-**Lyra:** Okay!
+**Lyra:** Mooom!
 
 **Mom:** Have fun, sweetheart!
 
@@ -686,15 +686,15 @@ Both lead to farewell.
 
 *Whiskerpaw nods approvingly.*
 
-**Whiskerpaw:** You're fortunate to have such a good instructor. But not all Abilities involve swinging a sword.
+**Whiskerpaw:** You're fortunate to have such a good instructor. And don't forget the magic we've been practicing together.
 
-**Lyra:** What other kinds are there?
+**Lyra:** I wonder what other abilities I'll learn!
 
 **Whiskerpaw:** Some deal powerful blows, while others can restore health. Each adventurer has their own unique Abilities.
 
 *Whiskerpaw smiles nostalgically.*
 
-**Whiskerpaw:** I was quite the wizard in my younger days. These days I mostly like reading, writing, and sitting by my fire.
+**Whiskerpaw:** I learned some of my finest spells during my own adventures, and others from the pages of old books. Never underestimate the value of either, Lyra.
 
 *Halo gives a flutter.*
 

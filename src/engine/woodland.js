@@ -2,6 +2,7 @@ import {caveSpring,caveSpringCheckpoint,redesignedCaveId} from '../data/gaunt-ca
 import {redesignedSpringCheckpoint} from '../data/gaunt-cave-redesign.js';
 import {hollowId,hollowSpring,phaseOneMaps,woodlandEdition} from '../data/woodland-phase1.js';
 import {mapsForEdition} from '../data/game-editions.js';
+import {weakEncounter} from './weak-encounters.js';
 import {startPartyBattle} from './party-battle.js';
 import {createRng} from './rng.js';
 import {placeAt} from './elevation.js';
@@ -31,7 +32,7 @@ export function sampleGroup(groups,random) {
   let ticket=random*groups.reduce((sum,group)=>sum+group.weight,0);
   return groups.find(group=>(ticket-=group.weight)<0).enemies;
 }
-function setThreshold(counter,table,pace) {
+function setThreshold(counter,table,pace,interval) {
   const [random,next]=nextRoll(counter);
   const [minimum,maximum]=table.steps;
   const weights=table.stepWeights;
@@ -42,7 +43,8 @@ function setThreshold(counter,table,pace) {
   } else {
     offset=Math.floor(random*(maximum-minimum+1));
   }
-  return {...next,threshold:Math.round((minimum+offset)/pace)};
+  const original=Math.round((minimum+offset)/pace);
+  return {...next,threshold:Math.round(interval*original)};
 }
 
 export function recordTravel(previous,next,data,{deferEncounter=false}={}) {
@@ -58,37 +60,55 @@ export function recordTravel(previous,next,data,{deferEncounter=false}={}) {
     return {state:next,encounter:null};
   const table=data.encounters[region];
   const pace=next.edition===woodlandEdition?chapter1EncounterPace:legacyEncounterPace;
+  const playtest=data.balance?.xmas05;
+  const rate=next.radiantUnlocked&&!playtest?pace.afterGaunt:pace.beforeGaunt;
   let counter=next.encounter.threshold===null
-    ? setThreshold(next.encounter,table,next.radiantUnlocked?pace.afterGaunt:pace.beforeGaunt) : next.encounter;
+    ? setThreshold(next.encounter,table,rate,playtest?data.balance.encounterInterval:1) : next.encounter;
   // Keep the saved whole-step unit, including existing checkpoints and
   // thresholds. Regions can lower main-trail credit; side paths add one.
   const main=map.mainTrail?.[next.y]?.[next.x];
-  const ticks=(counter.trailQuarter??0)+(main?map.mainTrailCredit:4);
+  const diagonal=Math.abs(next.x-previous.x)===1&&Math.abs(next.y-previous.y)===1;
+  const credit=(main?map.mainTrailCredit:4)*(diagonal?Math.SQRT2:1)+(counter.tickRemainder??0);
+  const ticks=(counter.trailQuarter??0)+Math.floor(credit);
   const trailQuarter=ticks%4;
-  counter={...counter,steps:counter.steps+Math.floor(ticks/4),
+  counter={...counter,steps:Math.min(counter.threshold,counter.steps+Math.floor(ticks/4)),
+    ...(diagonal?{tickRemainder:credit-Math.floor(credit)}:{}),
     ...(trailQuarter||counter.trailQuarter!==undefined?{trailQuarter}:{})};
   if (counter.steps<counter.threshold) return {state:{...next,encounter:counter},encounter:null};
   if(deferEncounter||next.scriptedEvent)return {state:{...next,encounter:{...counter,deferred:region}},encounter:null};
-  return rollTravelEncounter(next,counter,table);
+  return rollTravelEncounter(next,counter,table,data);
 }
 
-function rollTravelEncounter(state,counter,table) {
+function rollTravelEncounter(state,counter,table,data) {
   const [random,rolled]=nextRoll(counter);
-  return {
-    state:{...state,encounter:rolled},
-    encounter:{enemies:sampleGroup(table.groups,random),scripted:false},
-  };
+  const enemies=sampleGroup(table.groups,random);
+  const regular=!table.scripted&&(!table.kind||table.kind==='regular')&&table.xpEligible!==false;
+  const chance=regular&&data.balance?.xmas05?weakEncounter(state.party,enemies,data).flee:0;
+  const encounter={enemies,scripted:!!table.scripted,...(table.kind?{kind:table.kind}:{}),
+    ...(table.xpEligible===false?{xpEligible:false}:{})};
+  if(chance){
+    const [roll,after]=nextRoll(rolled);
+    if(roll<chance){
+      return {state:{...state,encounter:emptyCounter(rolled.zone,after.seed)},encounter:null,departing:enemies};
+    }
+    return {state:{...state,encounter:after},encounter};
+  }
+  return {state:{...state,encounter:rolled},encounter};
 }
 
 export function releaseDeferredEncounter(state,data) {
   if(state.scriptedEvent||state.dialogue||!state.encounter.deferred)return {state,encounter:null};
   const {deferred,...counter}=state.encounter;
-  return rollTravelEncounter(state,counter,data.encounters[deferred]);
+  return rollTravelEncounter(state,counter,data.encounters[deferred],data);
 }
 
 export function beginEncounter(state,encounter,data,{bossStory=false}={}) {
   const [random,counter]=nextRoll(state.encounter);
-  const battle=startPartyBattle(data,state.party,encounter.enemies,{difficulty:state.difficulty,scripted:encounter.scripted,allowFlee:encounter.allowFlee,radiantUnlocked:state.radiantUnlocked,bossStory});
+  const battle=startPartyBattle(data,state.party,encounter.enemies,{difficulty:state.difficulty,scripted:encounter.scripted,allowFlee:encounter.allowFlee,radiantUnlocked:state.radiantUnlocked,bossStory,
+    encounterKind:encounter.kind,xpEligible:encounter.xpEligible,xpParticipation:encounter.xpParticipation});
+  if(battle.individualXp&&encounter.kind==='miniboss'&&encounter.xpPercent){
+    battle.individualXp.basePercent=encounter.xpPercent;
+  }
   return {state:{...state,encounter:counter},battle,rng:createRng(Math.floor(random*0x100000000))};
 }
 
@@ -101,7 +121,10 @@ export function finishEncounter(state,battle,guardId) {
     if(foe.definition==='angel'&&battle.bossStory)continue;
     const old=bestiary.get(foe.definition)??{id:foe.definition,seen:0,defeated:0};
     const observed=[...new Set([...(old.observed??[]),...(battle.observations?.[foe.definition]??[])])];
-    bestiary.set(foe.definition,{...old,seen:old.seen+1,defeated:old.defeated+Number(victories&&foe.hp===0),
+    // A later escape or release cannot undo an earlier knockout. Scripted
+    // opponents still require victory (e.g. Gaunt's forced defeat scene).
+    const defeated=foe.hp===0&&(victories||(!battle.boss&&['fled','released'].includes(battle.outcome)));
+    bestiary.set(foe.definition,{...old,seen:old.seen+1,defeated:old.defeated+Number(defeated),
       ...(observed.length?{observed}:{})});
   }
   const next={

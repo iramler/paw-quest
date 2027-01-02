@@ -32,7 +32,7 @@ export const finaleScenes={
   frantic:[
     speak('gaunt','Please! The pain is coming back. I need your light!','pained'),
     narrate('The captive gives a faint, tired wibble. No light comes.','captive-wibble'),
-    speak('gaunt','No… no! Stay back!','frantic'),
+    speak('gaunt','No… no! Stay back!','frantic','gaunt-frantic'),
     narrate('Gaunt lashes out with both wings.','gaunt-stirs'),
   ],
   awakening:[
@@ -69,9 +69,29 @@ export const chamberConfrontation=[
 ];
 export const chamberRetry=[narrate('', 'gaunt-descent'),...finaleScenes.retry];
 
-// Angel's name is still unknown during the encounter.
+const phaseNotice=(cue='gaunt-stirs')=>['notification','Gaunt has become frantic!',cue];
+const reaction=[
+  narrate('The captive collapses. Halo wibbles in alarm as Gaunt spreads his wings!','gaunt-stirs'),
+  speak('gaunt','No! Please, wake up!','frantic','gaunt-stirs'),
+];
+export const readableBattleScenes={
+  haloAlarm:[narrate('Halo darts between you and the captive with a frightened wibble!', 'halo-alarm',
+    {character:'halo',expression:'worried'})],
+  haloPlea:[narrate('Halo wibbles softly, reaching toward the captive.', 'halo-plea',
+    {character:'halo',expression:'concerned'})],
+  haloUrgent:[narrate('Halo lets out a shrill wibble. The little one can barely stand!', 'halo-urgent',
+    {character:'halo',expression:'worried'})],
+  captiveReaction:[...reaction,phaseNotice('gaunt-frantic')],
+  captiveLoss:reaction, // The music and phase already changed in an earlier round.
+  frantic:[...finaleScenes.frantic.slice(0,-1),phaseNotice()],
+};
+
+// The party does not know the captive's name during this fight.
 export const chapterOneBattleScenes={
   learned:[finaleScenes.learned[0]],
+  wibble:[narrate('The captive Wibble wibbles nervously.','captive-wibble',{character:'angel',expression:'worried'})],
+  wibbleWeary:[narrate('The captive Wibble gives a weary wibble.','captive-wibble',{character:'angel',expression:'concerned'})],
+  wibbleFaint:[narrate('The captive Wibble barely manages an exhausted wibble.','captive-wibble',{character:'angel',expression:'sleepy'})],
   forcedHealing:[
     speak('gaunt','Heal me. Please, it hurts!','pained'),
     narrate('The captive pulls back with a frightened wibble.','captive-wibble',{character:'angel',expression:'worried'}),

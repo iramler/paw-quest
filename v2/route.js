@@ -1,8 +1,7 @@
-import {directions,walkable} from '../src/engine/exploration.js';
+import {directions,travelDirections,walkable} from '../src/engine/exploration.js';
 import {routeSearch} from '../src/engine/pathfinding.js';
 import {findTarget,mapForState} from '../src/engine/willowbrook.js';
 import {entranceTarget,exitsFor} from './targets.js';
-import {eligibleEventVariant} from '../src/engine/proximity-events.js';
 import {canCollectSpiritstone,openRockyCave} from '../src/engine/woodland-phase1.js';
 
 const neighbors=Object.entries(directions);
@@ -65,14 +64,11 @@ export function* planRoute(state,maps,tile,sliceMs=2,{groundOnly=false}={}){
   const door=doors.length>0;
   if(!door&&!map.tiles[tile.y]?.[tile.x])return null;
   const avoid=new Set(exits.map(d=>key(d.x,d.y)));
-  for(const event of map.events??[]){
-    if(event.activation!=='on-enter'||!eligibleEventVariant(state,event))continue;
-    if(event.tiles.some(([x,y])=>at(tile,x,y)||at(state,x,y)||choices.some(p=>at(p,x,y))))continue;
-    for(const [x,y] of event.tiles)avoid.add(key(x,y));
-  }
+  // An on-enter tile is walkable, not a wall. The first event reached
+  // by walkVillage takes control and clears the remaining route.
   const blocked=(x,y)=>avoid.has(key(x,y))&&!doors.some(d=>at(d,x,y));
   const goals=door?doors.map(d=>[d.x,d.y]):choices.length?choices.map(p=>[p.x,p.y]):[[tile.x,tile.y]];
-  let steps=yield* routeSearch(map,state,goals,{blocked},sliceMs);
+  let steps=yield* routeSearch(map,state,goals,{blocked,diagonal:true},sliceMs);
   let nearby=false;
   if(!steps&&!door&&!choices.length){
     // Restrict fallback to local ground, never a different interaction or exit.
@@ -81,12 +77,12 @@ export function* planRoute(state,maps,tile,sliceMs=2,{groundOnly=false}={}){
       for(let dx=-radius;dx<=radius;dx++)for(let dy=-radius;dy<=radius;dy++){
         if(Math.abs(dx)+Math.abs(dy)===radius)alternatives.push([tile.x+dx,tile.y+dy]);
       }
-      steps=yield* routeSearch(map,state,alternatives,{blocked},sliceMs);
+      steps=yield* routeSearch(map,state,alternatives,{blocked,diagonal:true},sliceMs);
     }
     nearby=true;
   }
   if(!steps)return null;
   let {x,y}=state;
-  for(const dir of steps){x+=directions[dir][0];y+=directions[dir][1];}
+  for(const dir of steps){x+=travelDirections[dir][0];y+=travelDirections[dir][1];}
   return {steps,x,y,nearby,entrance:door,interaction:choices.find(p=>at(p,x,y))};
 }

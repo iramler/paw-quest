@@ -91,7 +91,28 @@ const trailApproachPaint={
 const regionNames={
   [entranceId]:'Woodland Entrance',[brooksideId]:'Brookside Trail',[encampmentId]:'Ranger Encampment',
 };
-const encounterRegions={[entranceId]:'lower',[brooksideId]:'middle',[gatheringId]:'middle',[deepWoodlandId]:'upper',[rockyFoothillsId]:'upper'};
+// Original formations are shared with the classic edition. Current maps
+// own their population IDs, including when two use the same template.
+const populations={
+  [entranceId]:tables=>tables.lower,
+  [brooksideId]:tables=>tables.middle,
+  [gatheringId]:tables=>tables.middle,
+  [deepWoodlandId]:tables=>tables.upper,
+  [rockyFoothillsId]:({upper})=>({
+    ...upper,
+    // Retain all old groups (also needed for suspended battles). Original
+    // weights total 10,000. Add 40% beetle encounters without changing pace.
+    groups:[
+      ...upper.groups.map(group=>({...group,weight:group.weight*3})),
+      {enemies:['cave_beetle'],weight:8000},
+      {enemies:['iron_beetle'],weight:5000},
+      {enemies:['cave_beetle','iron_beetle'],weight:7000},
+    ],
+  }),
+};
+export function woodlandEncounters(tables){
+  return Object.fromEntries(Object.entries(populations).map(([id,build])=>[id,build(tables)]));
+}
 const isScenery=point=>point.decorative||point.kind==='tent'||point.kind==='crate';
 const isInspection=point=>['clearing','inspection','damaged-trees','overlook'].includes(point.kind);
 
@@ -129,7 +150,7 @@ function makeMap(id,layout) {
     .flatMap(point=>(point.footprint??[[point.x,point.y]]).map(([x,y])=>xyKey(x,y))));
   const tiles=terrain.map((row,y)=>Array.from(row,(tile,x)=>
     solid.has(xyKey(x,y))?'#':tileTypes[tile]??'#').join(''));
-  const region=encounterRegions[id];
+  const region=Object.hasOwn(populations,id)?id:undefined;
   const plants=layout.gathering_clearings?.flatMap(({decorations},index)=>
     decorations.map(([x,y])=>({x,y,kind:['herbs','mushrooms','flowers'][index]})))??[];
   if(layout.decorative_shore_rocks){

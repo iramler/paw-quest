@@ -1,6 +1,8 @@
+import {weakEncounter} from './weak-encounters.js';
 import {deriveStats,damage,heal,awardXp,cumulativeXp,levelUpResources} from './calculations.js';
 import {restorationReason,restoreHealth} from './restoration.js';
 import {gauntAction,angelWibble,gauntOutcome} from './gaunt.js';
+import {createXpParticipation,countConsciousRound,battleXpForActor} from './individual-xp.js';
 const alive=xs=>xs.filter(x=>x.hp>0);
 const restorativeTargets=(actors,skill)=>skill.revive===undefined?alive(actors):actors.filter(actor=>!restorationReason(actor,skill));
 export const effectiveStat=(actor,stat)=>actor.stats[stat]*(1+(actor.modifiers?.[stat]?.fraction??0))*(stat==='def'?(actor.defendMultiplier??1):1);
@@ -22,7 +24,7 @@ export function chooseEnemyAction(actor,opponents,data,rng){
 }
 function clearEffects(a){delete a.entangled;delete a.modifiers;delete a.defendMultiplier;}
 
-export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,allowFlee=false,radiantUnlocked=false,bossStory=false}={}){
+export function startPartyBattle(data,heroes,enemies,{difficulty='normal',scripted=false,allowFlee=false,radiantUnlocked=false,bossStory=false,encounterKind='regular',xpEligible=true,xpParticipation='rounds'}={}){
  if(!Object.hasOwn(data.balance.flee,difficulty))throw new RangeError('Invalid difficulty');
  if(!heroes.length||heroes.length>5||!enemies.length||enemies.length>6||new Set(heroes.map(h=>h.id)).size!==heroes.length) throw new RangeError('Invalid group');
  const party=heroes.map(({id,level=1,xp=cumulativeXp(level,data.balance),bonuses={},hp,mp})=>{
@@ -40,7 +42,12 @@ export function startPartyBattle(data,heroes,enemies,{difficulty='normal',script
   const name=(bossStory&&id==='angel'?'Captive Wibble':def.name)+(counts.get(id)>1?' '+String.fromCharCode(65+ordinal):'');
   return {id:'enemy_'+i,definition:id,name,stats:{...def.stats},hp:def.stats.hp,mp:def.stats.mp,criticalImmune:def.criticalImmune??false};
  });
- return {party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive Wibble.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,...(allowFlee&&!boss?{allowFlee:true}:{}),fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
+ const individualXp=data.balance.individualXp===true?createXpParticipation(party,{
+  boss,encounterKind,xpEligible:xpEligible&&!enemies.some(id=>data.enemies[id].xpEligible===false),
+  xpParticipation,
+ }):null;
+ const letGo=data.balance.xmas05&&individualXp?.eligible&&!scripted&&!boss&&encounterKind==='regular'&&weakEncounter(party,enemies,data).letGo;
+ return {...(letGo?{letGo:true}:{}),...(individualXp?{individualXp}:{}),party,foes,round:0,outcome:'active',log:boss?(bossStory?['Free the captive Wibble.']:['Protect Angel! Defeat Gaunt without knocking Angel out.']):[],difficulty,scripted:scripted||boss,...(allowFlee&&!boss?{allowFlee:true}:{}),fleeAttempts:0,boss,...(bossStory?{bossStory:true}:{}),radiantUnlocked:!boss&&radiantUnlocked};
 }
 export function availableSkills(actor,data){
  return ['attack','defend',...data.characters[actor.definition].skills].filter(id=>{const s=data.skills[id];return actor.level>=(s.level??1)&&actor.mp>=s.mp;});
@@ -102,7 +109,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    if(!group.some(a=>a.id===c.target))throw new Error('Invalid target');
   }
  }
- const state=structuredClone(previous);state.round++;state.log.push('Round '+state.round);
+ const state=structuredClone(previous);countConsciousRound(state);state.round++;state.log.push('Round '+state.round);
  // Record the state at each cue while it is still available. The resolver
  // remains authoritative and returns the completed round independently.
  const cue=events ? (event)=>events.push({...event,logLength:state.log.length,state:structuredClone({
@@ -130,7 +137,7 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
    const def=data.combos.radiant_blade,participants=def.participants.map(id=>state.party.find(p=>p.id===id));
    const blocked=participants.some(p=>!p.hp||p.mp<def.mpEach)||participants[0].entangled;
    for(const p of participants)delete p.entangled;
-   if(blocked){state.log.push('Radiant Blade is interrupted!');cue?.({type:'action',actor:'lyra',skill:'wait',narration:'Radiant Blade is interrupted!'});continue;}
+   if(blocked){state.log.push('Radiant Blade is interrupted!');cue?.({type:'action',actor:'lyra',skill:'wait',interrupted:true,narration:'Radiant Blade is interrupted!'});continue;}
    const target=alive(state.foes).find(f=>f.id===combo.target)??alive(state.foes)[0];
    for(const p of participants)p.mp-=def.mpEach;
    const narration='Lyra and Halo unleash Radiant Blade!';
@@ -168,7 +175,8 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   if(!c||(restrained&&skills[c.skill].physical)){
    const action=c?.skill;
    state.log.push(action==='defend'?a.name+' is too tangled to defend!':!action||action==='attack'?a.name+' struggles against the vines and cannot attack!':a.name+' cannot use '+action.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')+' while tangled in vines!');
-   state.log.push(a.name+' breaks free from the vines!');cue?.({type:'state'});continue;
+   state.log.push(a.name+' breaks free from the vines!');
+   cue?.({type:'state',reason:state.log.at(-2)+' '+state.log.at(-1)});continue;
   }
   if(restrained)state.log.push(a.name+' breaks free from the vines!');
   const s=skills[c.skill];let targets;
@@ -177,7 +185,10 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
   if(s.target==='ally')targets=restorativeTargets(allies,s).filter(t=>t.id===c.target);
   if(s.target==='allies')targets=restorativeTargets(allies,s);
   if(s.target==='self')targets=[a];
-  if(!targets?.length){if(restrained)cue?.({type:'state'});state.log.push(a.name+' has no valid target.');continue;}
+  if(!targets?.length){
+   state.log.push(a.name+' has no valid target.');
+   cue?.({type:'state',reason:state.log.at(-1)});continue;
+  }
   a.mp-=c.free?0:s.mp;
   cue?.({type:'action',actor:a.id,skill:c.skill,targets:targets.map(target=>target.id)});
   const hits=cue ? [] : null;
@@ -217,13 +228,34 @@ function resolveRound(previous,commands,data,rng,forfeit,events){
  return state;
 }
 
+export function letGo(previous,data){
+ if(previous.outcome!=='active'||!previous.letGo||previous.boss||previous.scripted||
+    !previous.individualXp?.eligible||!weakEncounter(previous.party,previous.foes.map(foe=>foe.definition),data).letGo){
+   throw new Error('Cannot let this group go');
+ }
+ const state=structuredClone(previous);
+ state.outcome='released';
+ state.log.push('The enemies leave peacefully.');
+ for(const actor of [...state.party,...state.foes])clearEffects(actor);
+ for(const actor of state.party)applyReward(state,actor,1,data);
+ return state;
+}
+
 function awardBattleVictory(state,data){
- const {balance}=data;
  state.outcome='victory';
- const xp=state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
- state.log.push('Victory! Each hero earns '+xp+' XP.');
+ const xp=state.individualXp?0:state.foes.reduce((sum,f)=>sum+data.enemies[f.definition].xp,0);
+ if(state.individualXp) state.log.push('Victory!');
+ else state.log.push('Victory! Each hero earns '+xp+' XP.');
  for(const actor of state.party){
-  const progress=awardXp(actor,xp,balance);
+  const reward=state.individualXp?battleXpForActor(state,actor,data):xp;
+  applyReward(state,actor,reward,data);
+ }
+}
+
+function applyReward(state,actor,reward,data){
+  const {balance}=data;
+  const progress=awardXp(actor,reward,balance);
+  if(state.individualXp)state.log.push(actor.name+' earns '+(progress.xp-actor.xp)+' XP.');
   if(progress.leveledUp){
    Object.assign(actor,levelUpResources(actor,data.characters[actor.definition],progress.level,balance,state.difficulty,data.characters));
    state.log.push(actor.name+' reaches level '+progress.level+'.');
@@ -233,7 +265,6 @@ function awardBattleVictory(state,data){
   }
   actor.level=progress.level;
   actor.xp=progress.xp;
- }
 }
 
 export function awakenRadiantBlade(previous,data,events){

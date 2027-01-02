@@ -29,6 +29,16 @@ const locationMusic = {
   home:'willowbrook', village:'willowbrook', elder:'willowbrook',
   lower:'forest', middle:'forest', upper:'forest', foothills:'forest',
 };
+// Forest masters measure -27.9 to -28.3 LUFS vs Willowbrook at -11.8.
+// +15.6 dB keeps the woods a little softer and the loudest true peak below -1 dB.
+export function v2ExplorationTracks() {
+  const tracks={...musicTracks};
+  for(const [id,track] of Object.entries(musicTracks)){
+    if(id==='forest'||id.startsWith('woodland_'))tracks[id]={...track,gain:6};
+  }
+  return tracks;
+}
+
 const environmentMusic = {forest:'forest',cave:'cave',gaunts_cave:'cave',woodland:'forest'};
 
 export function explorationMusic(state,map) {
@@ -72,9 +82,8 @@ const woodlandBattle={track:'battle_forest'};
 const areaBattles={woodland:woodlandBattle,cave:{track:'battle_cave'}};
 const scriptedBattles={
   gaunt:{track:'gaunt_main',phases:[{
-    track:'gaunt_frantic',dialogue:'frantic',
-    // Captive failure has no dialogue cue in combat. Its scripted response
-    // is the Wing Buffet launched after the captive has fallen.
+    track:'gaunt_frantic',dialogue:'gaunt-frantic',
+    // Fallback for legacy playback without the private reaction pages.
     response:{enemy:'gaunt',skill:'wing_buffet',fallen:'angel'},
   }]},
 };

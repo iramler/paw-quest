@@ -391,3 +391,8 @@ The creator accepted Batch 1’s artwork and identified a broad trail that narro
 - Christmas Chapter 1 ships Lyra only. After Playthrough 3 and defect remediation, priorities for an Expanded Playtester Release are native tap-to-walk and double-tap-to-run, Leo and optional playtester microphone recording with synchronized gameplay telemetry. Further optional environmental artwork is deferred. [Graphics and environmental layering issue #112](https://github.com/iramler/paw-quest/issues/112)
 
 [Release-completion implementation and verification](chapter1-release-completion-implementation.md)
+
+
+## V2 individual character progression — 2026-12-21
+
+Source: owner-approved 13-decision individual-progression architecture conversation and Phase 1 implementation assignment. The [canonical V2 specification](v2/INDIVIDUAL_PROGRESSION.md) records all approved decisions, overrides to the legacy shared system, precise reward rules and deferred phases. Active-only independent XP, enemy-level catch-up/ceiling, conscious-round KO credit, boss/miniboss full participation, zero Buck XP, fixed recruitment, independent Flying Wibble records, persistent separate parties, scripted leadership/convergence, individual results, Chapter 1 pacing, new isolated saves without migration, configurable global cap and unchanged level-up recovery/ability unlocks are approved. Phase 1 deliberately gates the new mechanics pending supporting persistence and presentation. No release or Chapter 2 implementation is authorized by this decision.

@@ -6,6 +6,7 @@ import {beginBuckPractice} from '../src/engine/buck-practice.js';
 import {boundaryTrailSegments,woodlandProps} from '../src/ui/woodland-phase1-art.js';
 import {celebratoryDialoguePortrait,dialoguePortraitSets,resolveDialoguePortrait} from '../src/data/dialogue-portraits.js';
 import {chapterOneJournal} from '../src/data/chapter1-journal.js';
+import {scripts} from '../src/data/willowbrook-dialogue.js';
 import {dataForEdition,mapsForEdition} from '../src/data/game-editions.js';
 import {finishBuckPractice,interactVillage,mapForState,newGame,parseSave,serializeSave} from '../src/engine/willowbrook.js';
 import {resolvePartyRound} from '../src/engine/party-battle.js';
@@ -63,12 +64,29 @@ function tutorialChoice() {
   return state;
 }
 
+test('redesigned opening Mom exchange is optional and preserves the opening save state',()=>{
+  const start=finishPages(newGame(data,'normal',woodlandEdition));
+  const state={...start,x:11,y:3,facing:'left'};
+  const conversation=advance(state);
+  assert.equal(conversation.dialogue.lines,scripts.mom);
+  assert.deepEqual(conversation.dialogue.lines.slice(4,8).map(page=>{
+    const {character,expression}=resolveDialoguePortrait(page);
+    return [character,expression];
+  }),[['mother','warm_proud'],['lyra','excited'],['mother','delighted'],['lyra','annoyed']]);
+  assert.equal(conversation.dialogue.lines[3][2],'mother-gesture');
+  const done=saveRoundTrip(finishPages(conversation));
+  assert.equal(done.quest,start.quest);
+  assert.deepEqual(done.opening,start.opening);
+  assert.deepEqual(done.party,start.party);
+});
+
 test('Whiskerpaw walks around occupied tiles, keeps his position, and allows skipping',()=>{
   const offered=tutorialChoice();
   const skipped=finishPages(advance(offered,1));
   assert.equal(skipped.quest,'ready');
   assert.equal(skipped.opening.tutorial,'declined');
   assert.equal(skipped.npcPositions,undefined);
+  assert.deepEqual(saveRoundTrip(skipped).opening,skipped.opening);
   const byChair={...offered,x:9,y:2};
   let walking=advance(byChair,0);
   assert.ok(walking.scriptedEvent.steps.length>=2);
@@ -78,9 +96,17 @@ test('Whiskerpaw walks around occupied tiles, keeps his position, and allows ski
     assert.notDeepEqual([elder.x,elder.y],[byChair.x,byChair.y]);
   }
   assert.match(walking.dialogue.lines[0][1],/settles comfortably into his chair/);
+  assert.deepEqual(walking.dialogue.lines.slice(scripts.tutorialYes.length,scripts.tutorialYes.length+scripts.tutorial.length),scripts.tutorial);
+  const abilities=scripts.tutorial.slice(19,33).filter(page=>page[0]!==null);
+  assert.deepEqual(abilities.map(page=>{
+    const {character,expression}=resolveDialoguePortrait(page);
+    return [character,expression];
+  }),[['elder','neutral'],['lyra','excited'],['elder','warm_proud'],['lyra','excited'],
+    ['elder','neutral'],['elder','thoughtful'],['elder','neutral'],['lyra','excited'],['halo','happy']]);
   const done=finishPages(walking);
   assert.equal(done.quest,'ready');
   assert.deepEqual(saveRoundTrip(done).npcPositions,done.npcPositions);
+  assert.equal(saveRoundTrip(done).opening.tutorial,'completed');
 });
 
 test('Buck offers optional practice and every outcome continues with the existing departure gate',()=>{

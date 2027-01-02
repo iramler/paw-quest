@@ -61,6 +61,7 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
     throw new Error('The suspended encounter does not match this adventure.');
   }
   const initial=startPartyBattle(data,parsed.party,group,{
+    encounterKind:encounter?.kind,xpEligible:encounter?.xpEligible,xpParticipation:encounter?.xpParticipation,
     difficulty:parsed.difficulty,bossStory:boss,scripted:!!encounter,allowFlee:encounter?.allowFlee,radiantUnlocked:parsed.radiantUnlocked,
   });
   const matches=(actors,base)=>actors.length===base.length&&actors.every((actor,i)=>
@@ -72,6 +73,7 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
   const isHero=id=>living.some(actor=>actor.id===id);
   const isActor=id=>actors.some(actor=>actor.id===id);
   const isSkill=id=>Object.hasOwn(data.skills,id)||Object.hasOwn(data.combos,id)||['wait','flee'].includes(id);
+  const lettingGo=selection.phase==='decision'&&selection.pending?.skill==='let_go';
   const validAction=action=>action&&isHero(action.actor)&&isSkill(action.skill)&&
     (action.target===undefined||isActor(action.target));
   if(!matches(battle.party,initial.party)||!matches(battle.foes,initial.foes)||
@@ -81,9 +83,10 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
       !phases.includes(selection.phase)||(awakening?!boss||battle.outcome!=='awakening':battle.outcome!=='active')||
       !living.length||(selection.phase==='review'?selection.active!==undefined:!isHero(selection.active))||
       !Array.isArray(selection.actions)||!selection.actions.every(validAction)||
-      (selection.choice!=null&&!isSkill(selection.choice))||
+      (selection.choice!=null&&!isSkill(selection.choice)&&!(initial.letGo&&selection.choice==='let_go'))||
+      (lettingGo&&(!initial.letGo||selection.choice!=='let_go'||selection.pending.actor!==selection.active))||
       (selection.origin!=null&&!['command','special'].includes(selection.origin))||
-      (selection.pending!=null&&!validAction(selection.pending))||
+      (selection.pending!=null&&!lettingGo&&!validAction(selection.pending))||
       (marked!=null&&!isActor(marked))||
       !Array.isArray(selection.observed)||!selection.observed.every(entry=>
         Array.isArray(entry)&&group.includes(entry[0])&&Array.isArray(entry[1])&&
@@ -94,6 +97,28 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
   // Encounter rules come from the current edition, including old suspensions.
   const {allowFlee:storedPolicy,...restored}=presented;
   if(initial.allowFlee)restored.allowFlee=true;
+  delete restored.letGo;
+  if(initial.letGo)restored.letGo=true;
+  const tracking=battle.individualXp;
+  if(tracking){
+    // Re-derive authored rewards from the validated encounter, including older saves.
+    delete tracking.basePercent;
+    if(encounter?.kind==='miniboss'&&encounter.xpPercent)tracking.basePercent=encounter.xpPercent;
+    const expected=initial.individualXp;
+    const ids=initial.party.map(hero=>hero.id);
+    if(!expected||tracking.eligible!==expected.eligible||tracking.policy!==expected.policy||
+        !tracking.startingLevels||!tracking.consciousRounds||
+        Object.keys(tracking.startingLevels).length!==ids.length||Object.keys(tracking.consciousRounds).length!==ids.length||
+        !initial.party.every(({id,level,xp},index)=>{
+          const count=tracking.consciousRounds[id], current=battle.party[index];
+          return tracking.startingLevels[id]===level&&current.level===level&&current.xp===xp&&
+            Number.isSafeInteger(count)&&count>=0&&count<=battle.round;
+        }))throw new Error('Invalid suspended XP participation.');
+  }else if(initial.individualXp){
+    // Legacy shared-XP suspensions lack round history. Keep that battle
+    // shared; all newly generated battles start individual tracking.
+    delete restored.letGo;
+  }
   return {game:migrated||relocated?parsed:game,guardId,encounterId,battle:restored,initial,selection,marked,rng:createRng(rngState),
     ...(inheritedRegion?{legacyCaveRegion:inheritedRegion}:{})};
 }

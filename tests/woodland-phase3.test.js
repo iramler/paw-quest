@@ -161,10 +161,11 @@ test('deep scenes complete independently, retain earned encounter credit and def
   const start=ready(), encounter={zone:'woodland',seed:42,steps:7,threshold:8,trailQuarter:3};
   const triggered=step({...start,encounter},'down');
   assert.equal(triggered.encounter,null);
-  assert.equal(triggered.state.encounter.deferred,'upper');
+  assert.equal(triggered.state.encounter.deferred,'deep_woodland');
   assert.equal(triggered.state.scriptedEvent.scene,'unease');
   assert.throws(()=>serializeSave(triggered.state),/Finish the scene/);
   const first=reload(settle(triggered.state));
+  assert.deepEqual(reload({...first,encounter:{...first.encounter,deferred:'upper'}}),first);
   assert.ok(first.woodland.flags.includes('deep-woodland-first'));
   const a=releaseDeferredEncounter(first,data), b=releaseDeferredEncounter(reload(first),data);
   assert.deepEqual(a,b);
@@ -290,4 +291,17 @@ test('outdoor redesign music selects phase-specific arrangements and never assig
   assert.equal(explorationMusic({edition,mapId:gatheringId},maps[gatheringId]),'woodland_original');
   assert.equal(musicTracks.woodland_high.gapless,true);
   assert.equal(explorationMusic({mapId:'foothills'},mapsForEdition().foothills),'forest');
+});
+
+test('each Deep Woodland crossing stages both ways and persists only its own scene',()=>{
+  for(const [key,scene,flag] of [['deep-first','unease','deep-woodland-first'],['deep-return','homeward','deep-woodland-return']]){
+    for(const x of [9,10,11,12,13])for(const [y,dir] of [[9,'down'],[11,'up']]){
+      const from=reload(place(deepWoodlandId,x,y,dir,key));
+      const entered=step(from,dir).state;
+      assert.equal(entered.scriptedEvent?.scene,scene);
+      const done=reload(settle(entered));
+      assert.ok(done.woodland.flags.includes(flag));
+      assert.equal(step({...done,x,y},dir).state.scriptedEvent,undefined);
+    }
+  }
 });

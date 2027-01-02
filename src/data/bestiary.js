@@ -9,7 +9,7 @@ export function bestiaryDisclosure(entry,foe,{scriptedDefeats=[]}={}){
   const seen=entry.observed??[];
   const abilities=boss?['heal','wing_buffet']:Object.keys(foe.ai??{}).filter(id=>id!=='attack');
   return {
-    description:entry.seen>0&&entry.id!=='angel'?foe.description:null,
+    description:entry.defeated>0&&entry.id!=='angel'?foe.description:null,
     observed:complete&&defeatedUnique?[...new Set([...seen,...abilities])]:ordinary?seen:[],
     stats:complete?foe.stats:null,
     remaining:ordinary?complete?0:Math.max(0,completionDefeats-entry.defeated):null,

@@ -1,8 +1,23 @@
 import {cumulativeXp,deriveStats} from '../engine/calculations.js';
 
 export function victoryProgression(start,finish,data) {
-  const first=start.party[0], final=finish.party[0], balance=data.balance;
-  const cap=Math.min(balance.chapterCap,balance.globalCap);
+  if(finish.individualXp){
+    const {policy,consciousRounds}=finish.individualXp;
+    return {individual:finish.party.map(hero=>{
+      const before=start.party.find(actor=>actor.id===hero.id);
+      const notes=[];
+      if(finish.outcome==='victory'&&policy==='rounds'&&consciousRounds[hero.id]<finish.round){
+        notes.push('Conscious '+consciousRounds[hero.id]+'/'+finish.round+' rounds');
+      }
+      return {name:hero.name,notes,...actorProgress([before],[hero],data)};
+    })};
+  }
+  return actorProgress(start.party,finish.party,data);
+}
+
+function actorProgress(before,after,data) {
+  const first=before[0], final=after[0], balance=data.balance;
+  const cap=balance.individualXp?balance.globalCap:Math.min(balance.chapterCap,balance.globalCap);
   const levelPages=[];
   const stages=[];
   let xp=first.xp;
@@ -15,7 +30,7 @@ export function victoryProgression(start,finish,data) {
   }
   for(let level=first.level+1;level<=final.level;level++){
     stage(level-1,cumulativeXp(level,balance));
-    levelPages.push({level,heroes:finish.party.map(hero=>{
+    levelPages.push({level,heroes:after.map(hero=>{
       const definition=data.characters[hero.definition];
       const previous=deriveStats(definition,level-1,balance,hero.bonuses,data.characters);
       const current=deriveStats(definition,level,balance,hero.bonuses,data.characters);

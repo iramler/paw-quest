@@ -12,6 +12,7 @@ import {beginEncounter,recordTravel} from '../src/engine/woodland.js';
 import {finishStoryBattle} from '../src/engine/chapter-finale.js';
 import {canCancelDialogue,cancelVillageDialogue,dialogueChoices,interactVillage,parseSave,serializeSave,walkVillage} from '../src/engine/willowbrook.js';
 import {animationClock,animationFor,animationScene,createChoreographedPlayback} from '../src/ui/battle-animation.js';
+import {gauntBattlePose} from '../src/ui/gaunt-art.js';
 import {stageFinale} from '../src/ui/chapter-finale-art.js';
 import {wibblePose} from '../src/ui/wibble-art.js';
 import {createBattlePlayback} from '../src/ui/battle-playback.js';
@@ -297,6 +298,16 @@ test('mandatory cinematic queues one manual unlock, spends no MP, and only award
   assert.deepEqual(events[0].state.party.map(hero=>hero.mp),fallen.party.map(hero=>hero.mp));
   assert.equal(events[0].cinematic,true);
   assert.equal(events[1].state.foes[0].purified,true);
+  const timeline=createChoreographedPlayback(fallen,events,{chapter1:true});
+  const contact=timeline.cues.find(cue=>cue.kind==='impact').time;
+  const poseAt=time=>{
+    const frame=timeline.frame(time);
+    return gauntBattlePose(frame.state.foes.find(foe=>foe.definition==='gaunt'),frame.action);
+  };
+  assert.equal(poseAt(0),'collapsed');
+  assert.equal(poseAt(contact-1),'collapsed');
+  assert.equal(poseAt(contact),'purified');
+  assert.equal(poseAt(timeline.duration),'purified');
   assert.equal(events[2].scene,'learned');
   assert.equal(awakened.radiantUnlocked,true);
   assert.equal(awakenRadiantBlade(awakened,data),awakened);

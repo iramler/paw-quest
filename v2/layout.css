@@ -52,6 +52,10 @@ main[data-v2][data-touch-controls]>header #location {min-width:0;overflow:hidden
   main[data-v2] .production-battle #battlefield {--stack-commands:1}
   main[data-v2] .production-battle #toolbar {justify-content:center}
   main[data-v2] .production-battle #toolbar button {min-height:40px;min-width:42px}
+  main[data-v2] .production-battle[data-chapter-one] .enemy-announcement {
+    top:calc(var(--top) + 48px);left:50%;transform:translateX(-50%);
+    width:min(94%,28rem);max-height:calc(100% - var(--party-h) - var(--controls-h) - var(--top) - 48px)
+  }
   main[data-v2] .production-battle #narration {top:54px;max-width:96%;max-height:26%;overflow:auto;font-size:1em}
   main[data-v2] .production-battle #party {padding:5px;overflow:auto;gap:4px}
   main[data-v2] .production-battle #party .hero-panel {display:block;padding:4px;overflow:auto}
@@ -129,3 +133,73 @@ main[data-v2] #world[data-interactive-hover] {cursor:pointer}
   }
 }
 main[data-v2] #chapter-title {touch-action:manipulation;user-select:none;cursor:pointer}
+
+/* Show all legal recipients, reserving the moving marker for keyboard focus. */
+main[data-v2] .production-battle [data-eligible] {
+  outline:2px solid var(--accent);outline-offset:-2px;
+  background-color:color-mix(in srgb,var(--accent),transparent 88%);
+}
+main[data-v2] .production-battle #commands :is([data-pick],.battle-back) {
+  min-height:44px;min-width:44px
+}
+main[data-v2] .production-battle #commands [data-pick][data-marker] {
+  border-color:var(--accent);background:var(--selection)
+}
+main[data-v2] .production-battle #commands .battle-back {
+  background:var(--panel);color:var(--subtle);font-weight:normal;border-color:var(--line)
+}
+main[data-v2] .production-battle #commands .battle-back:is(:focus-visible,:hover) {
+  color:var(--ink);background:var(--selection)
+}
+main[data-v2] .production-battle #party .queued {
+  white-space:normal;overflow-wrap:anywhere;color:var(--accent);line-height:1.15
+}
+main[data-v2] .production-battle #commands.target-controls {
+  display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:max-content;max-width:95%
+}
+main[data-v2] .production-battle #commands.target-controls button {margin:0}
+@media (orientation:portrait) {
+  main[data-v2] .production-battle #commands.target-controls:not(:empty) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  main[data-v2] .production-battle[data-phase=review] #commands .choices {max-height:calc(var(--controls-h) - 100px)}
+}
+main[data-v2] #panel .profile-link {font-size:.85em;color:var(--overview-gold)}
+main[data-v2] #panel .portrait-cycle {
+  display:block;width:100%;padding:.25em;font-size:.85em;color:var(--overview-gold);
+  border-color:var(--overview-edge)
+}
+main[data-v2] #panel .portrait-cycle img {height:clamp(4em,14cqw,8em)}
+main[data-v2] #panel .portrait-picker button {min-height:44px;min-width:44px}
+
+/* Keep one header control, including narrow landscape windows. */
+body main[data-v2]:has(.production-battle[data-readable]:not([hidden])) > header #fullscreen {visibility:visible}
+main[data-v2] .production-battle[data-readable] .battle-continue {
+  position:absolute;z-index:10;left:50%;transform:translateX(-50%);bottom:8px;
+  width:min(76%,18rem);min-height:48px;background:var(--button)
+}
+main[data-v2] .production-battle .battle-continue[hidden] {display:none}
+main[data-v2] .production-battle[data-readable] .scripted-battle-dialogue {
+  left:3%;right:3%;align-items:center;gap:.75em;
+  background:var(--panel);border:2px solid var(--accent);border-radius:12px;
+  bottom:64px;max-height:calc(100% - 116px);min-height:0;overflow:auto
+}
+main[data-v2] .production-battle[data-readable] .scripted-battle-dialogue .dialogue-copy {
+  max-height:calc(100% - 4px)
+}
+@media (orientation:portrait) {
+  main[data-v2] .production-battle[data-readable] .battle-continue {
+    top:calc(100% + var(--party-h) + 14px);bottom:auto
+  }
+  main[data-v2] .production-battle[data-readable] .scripted-battle-dialogue {
+    bottom:8px;max-height:calc(100% - 62px)
+  }
+}
+main[data-v2] .production-battle[data-readable] .enemy-announcement {
+  font-size:clamp(1rem,2vw,1.15rem);line-height:1.25;
+}
+main[data-v2] .production-battle[data-readable] .enemy-announcement-copy {min-width:0;line-height:1.25}
+
+main[data-v2] .production-battle[data-readable] .scripted-battle-dialogue[data-phase-notice] p {
+  color:var(--accent,#f4ce85);font-size:1.15em;font-weight:bold
+}

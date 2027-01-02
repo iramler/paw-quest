@@ -2,12 +2,14 @@
   "schemaVersion": 1,
   "records": {
     "guard_boar": {
+      "kind": "miniboss",
       "enemies": [
         "shadow_touched_boar"
       ],
       "scripted": true
     },
     "gaunt": {
+      "kind": "boss",
       "enemies": [
         "gaunt",
         "angel"

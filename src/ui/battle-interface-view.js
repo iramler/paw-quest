@@ -64,6 +64,14 @@ const commandName=(id,chapter1)=>chapter1&&id==='wait'?'Break Free':titleCase(id
 function queueLabel(command,chapter1) {
   return command?commandName(command.skill,chapter1):'';
 }
+function actionTarget(action,data,actorName,showSelf=true) {
+  if(action.target)return actorName(action.target);
+  const kind=(data.skills[action.skill]??data.combos[action.skill])?.target;
+  return kind==='enemies'?'All enemies':kind==='allies'?'All allies':showSelf?actorName(action.actor):'';
+}
+export function actionSummary(action,data,actorName) {
+  return queueLabel(action,true)+' → '+actionTarget(action,data,actorName);
+}
 export function actionNarration(frame,actorName,round,chapter1=false) {
   const action=frame?.action;
   if(!action)return 'Resolving round '+(frame?.state.round||round);
@@ -98,7 +106,7 @@ export function enemyHealthVisible(difficulty,boss){
   return difficulty==='easy'||difficulty==='normal'&&!boss;
 }
 
-export function renderFighters({session,visible,interactive,layout,marked,fighterBox,partyBox,chooseTarget,chooseActor,inspect,frame=session.frame,sceneHealth=false,healthVisible=()=>true}) {
+export function renderFighters({session,visible,interactive,layout,marked,describe,fighterBox,partyBox,chooseTarget,chooseActor,inspect,frame=session.frame,sceneHealth=false,healthVisible=()=>true}) {
   const {phase}=session;
   const actors=new Map([...visible.foes,...visible.party].map(actor=>[actor.id,actor]));
   const targets=interactive&&['target','group'].includes(phase)?session.targets():[];
@@ -146,6 +154,7 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
     }
     if(inspectable) {item.type='button';item.dataset.inspect=actor.id;item.onclick=()=>inspect(actor.id);}
     item.toggleAttribute('data-marker',isMarked(actor.id));
+    if(session.quickQueue)item.toggleAttribute('data-eligible',targetIds.has(actor.id));
     item.toggleAttribute('data-active',interactive&&actor.id===session.active && ['command','special'].includes(phase));
     item.toggleAttribute('data-acting',actorsInMotion.has(actor.id));
     item.toggleAttribute('data-aim',aimed.has(actor.id)&&actor.hp);
@@ -165,16 +174,18 @@ export function renderFighters({session,visible,interactive,layout,marked,fighte
     const status=effects(actor);
     status.classList.add('party-effects');
     const queued=interactive?session.queued(actor.id):null;
+    const summary=queued&&describe?describe(queued):queueLabel(queued);
     details.append(label);
     if(status.childElementCount)details.append(status);
     details.append(resource('HP',actor.hp,actor.stats.hp),resource('MP',actor.mp,actor.stats.mp),
-      node('span','queued',!actor.hp?'Knocked out':actorsInMotion.has(actor.id)?'Acting now':aimed.has(actor.id)?'Targeted':queueLabel(queued)));
+      node('span','queued',!actor.hp?'Knocked out':actorsInMotion.has(actor.id)?'Acting now':aimed.has(actor.id)?'Targeted':summary));
     item.append(portrait,details);
     item.toggleAttribute('data-active',interactive&&actor.id===session.active && phase!=='playback');
     item.toggleAttribute('data-ko',!actor.hp);
     item.toggleAttribute('data-acting',actorsInMotion.has(actor.id));
     item.toggleAttribute('data-aim',aimed.has(actor.id)&&actor.hp);
     item.toggleAttribute('data-marker',isMarked(actor.id));
+    if(session.quickQueue)item.toggleAttribute('data-eligible',targetIds.has(actor.id));
     if(valid) {
       item.dataset.target=actor.id;
       item.onclick=()=>{if(item.isConnected)chooseTarget(actor.id);};
@@ -213,25 +224,32 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
     commandBox.append(button);
     return button;
   };
+  function secondary(){
+    const control=add('Back',back);
+    if(session.quickQueue)control.classList.add('battle-back');
+  }
   if(phase==='command') {
     heading(actorName(active));
-    for(const [id,label] of [['attack','Attack'],['special',abilityLabel],[session.defenseCommand,commandName(session.defenseCommand,chapter1)],['flee','Flee']]) {
+    for(const [id,label] of [[session.primaryCommand,commandName(session.primaryCommand,chapter1)],['special',abilityLabel],[session.defenseCommand,commandName(session.defenseCommand,chapter1)],['flee','Flee']]) {
       if(id==='flee'&&endPractice){
         add('End Practice',endPractice).dataset.command='end-practice';
         continue;
       }
       const reason=id==='special'?(session.specials().length?'':'No learned abilities'):session.blocked(id);
       const activate=id==='special'?()=>commit(()=>session.openSpecial()):()=>beginTarget(id,'command');
-      add(label,activate,{disabled:reason,detail:chapter1&&id==='flee'&&reason?'':reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'')}).dataset.command=id;
+      const hideDetail=id==='flee'&&(session.quickQueue||chapter1&&reason);
+      const detail=hideDetail?'':reason||(id==='flee'?Math.round(session.chanceToFlee*100)+'% chance':'');
+      add(label,activate,{disabled:reason,detail}).dataset.command=id;
     }
+    if(session.state.letGo)add('Let Go',()=>beginTarget('let_go','command')).dataset.command='let_go';
     if(autoAttack&&session.autoAvailable)add('Auto Attack',()=>commit(()=>session.autoAttack())).dataset.command='auto';
-    if(session.actions().length)add('Back',back);
+    if(session.actions().length||(session.quickQueue&&session.queued(active)))secondary();
   } else if(phase==='awakening'||phase==='awakeningChoice'){
     heading('Lyra + Halo');
     if(phase==='awakening')add('Combo',()=>commit(()=>session.openAwakening()));
     else {
       add('Radiant Blade',()=>commit(()=>session.confirm()),{detail:chapter1?'Combo Ability · 0 MP':'Awaken together · 0 MP',cls:'confirm-button'});
-      add('Back',back);
+      secondary();
     }
   } else if(phase==='special') {
     heading(actorName(active)+' · '+abilityLabel);
@@ -245,32 +263,44 @@ export function renderCommands({session,data,commandBox,beginTarget,commit,back,
       list.append(button);
     }
     commandBox.append(list);
-    add('Back',back);
+    secondary();
   } else if(phase==='group') {
     add('Confirm',()=>commit(()=>session.confirm()),
       {cls:'confirm-button',ariaLabel:'Confirm '+titleCase(session.choice)});
-    add('Cancel',back);
+    if(session.quickQueue)secondary();
+    else add('Cancel',back);
   } else if(phase==='target') {
-    add('Cancel target',back);
+    if(session.quickQueue){
+      for(const actor of session.targets()) {
+        const control=add(actor.name,()=>commit(()=>session.target(actor.id)));
+        control.dataset.pick=actor.id;
+      }
+      secondary();
+    }else add('Cancel target',back);
   } else if(phase==='review') {
-    heading('Confirm round');
+    heading(session.quickQueue?'Review actions':'Confirm round');
     const list=node('div','choices');
     for(const action of session.actions()) {
       const combo=data.combos[action.skill];
-      const kind=(data.skills[action.skill]??combo)?.target;
-      const target=action.target?actorName(action.target):kind==='enemies'?'All enemies':kind==='allies'?'All allies':'';
+      const target=actionTarget(action,data,actorName,session.quickQueue);
       list.append(actionButton((combo?combo.participants.map(actorName).join(' + '):actorName(action.actor))+' · '+queueLabel(action,chapter1),
         ()=>commit(()=>session.choose(action.actor)),{detail:target}));
     }
-    add('Resolve round',()=>commit(()=>session.confirm()),{cls:'confirm-button'});
-    commandBox.append(list);
+    if(session.quickQueue)commandBox.append(list);
+    add(session.quickQueue?'Resolve Round':'Resolve round',()=>commit(()=>session.confirm()),{cls:'confirm-button'});
+    if(session.quickQueue)secondary();
+    else commandBox.append(list);
   } else if(phase==='decision'||phase==='warning') {
     const flee=phase==='decision';
-    heading(flee?'Flee encounter?':'Replace queued actions?');
-    commandBox.append(node('p','',flee?'The party will attempt to escape together.':
+    const release=flee&&session.pending?.skill==='let_go';
+    heading(release?'Let the enemies go?':flee?'Flee encounter?':'Replace queued actions?');
+    const soleTarget=!flee&&session.quickQueue&&session.targets().length===1;
+    commandBox.append(node('p','',release?'End the encounter peacefully.':flee?'The party will attempt to escape together.':
+      soleTarget?'Replace both actions with '+titleCase(session.choice)+' on '+session.targets()[0].name+'?':
       'Radiant Blade reserves Lyra and Halo. Queued actions are replaced only after you choose a target.'));
-    add(flee?'Attempt escape':'Choose target',()=>commit(()=>session.confirm()),{cls:'confirm-button'});
-    add('Back',back);
+    const proceed=release?'Let Go':flee?'Attempt escape':soleTarget?'Replace actions':'Choose target';
+    add(proceed,()=>commit(()=>session.confirm()),{cls:'confirm-button'});
+    secondary();
   } else if(phase==='result') result({heading,add});
 }
 export function moveFocus(direction,{fromPad,choices,entries,sounds}) {

@@ -361,7 +361,8 @@ test('an encounter due on the stepping-stone landing waits for the exchange and 
   assert.equal(intro.encounter,null);
   assert.equal(intro.state.encounter.deferred,undefined);
   const afterDialogue=reload(advance(intro.state));
-  assert.equal(afterDialogue.encounter.deferred,'middle');
+  assert.equal(afterDialogue.encounter.deferred,'brookside_trail');
+  assert.deepEqual(reload({...afterDialogue,encounter:{...afterDialogue.encounter,deferred:'middle'}}),afterDialogue);
   const result=releaseDeferredEncounter(afterDialogue,data);
   assert.ok(result.encounter?.enemies.length);
   assert.equal(result.state.encounter.deferred,undefined);

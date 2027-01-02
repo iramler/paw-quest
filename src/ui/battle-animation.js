@@ -1,3 +1,4 @@
+import {actionBeats,expiredEffects} from './battle-presentation.js';
 import {enemyAbilityAnnouncement} from './encounter-settings.js';
 import {abilityAudio,battleEvents} from './battle-audio-cues.js';
 
@@ -81,13 +82,20 @@ const changes=(before,after,key,predicate,type)=>{
 };
 
 export function createChoreographedPlayback(before,events,options) {
-  const actions=[], audioCues=[], dialogues=[];
+  const actions=[], audioCues=[], dialogues=[], notices=[];
+  const message=(at,frame,beat)=>notices.push({at,frame,action:beat});
+  // Story pauses live only on the playback timeline, never in saves or the resolver.
+  let haloReacted=false;
   let elapsed=0,state=before,logLength=before.log?.length??0;
   for(let i=0;i<events.length;i++){
     const action=events[i];
     if(action.type==='dialogue'){
       dialogues.push({at:elapsed,scene:action.scene,frame:{state:action.state,feedback:[],logLength:action.logLength}});
       continue;
+    }
+    if(options?.readable&&action.type==='state'&&action.reason){
+      message(elapsed,{state:action.state,feedback:[],logLength:action.logLength},
+        {message:action.reason,critical:true});
     }
     if(action.type==='state'){
       for(const event of battleEvents(state,action.state))audioCues.push({
@@ -98,6 +106,14 @@ export function createChoreographedPlayback(before,events,options) {
       continue;
     }
     if(action.type!=='action')continue;
+    // The resolver already queued the forced retaliation. Do not grant a
+    // turn or change the boss trigger; pause before its launch/audio boundary.
+    const retaliation=options?.readable&&before.bossStory&&action.skill==='wing_buffet'&&
+      action.state.foes.some(foe=>foe.definition==='gaunt'&&foe.id===action.actor)&&
+      action.state.foes.some(foe=>foe.definition==='angel'&&!foe.hp);
+    if(retaliation){
+      dialogues.push({at:elapsed,scene:before.frantic||dialogues.some(d=>d.scene==='frantic')?'captiveLoss':'captiveReaction',frame:{state,feedback:[],logLength}});
+    }
     const plan=animationFor(action,options);
     const impact=events[i+1]?.type==='impact'?events[++i]:null;
     const launch=action.state, result=impact?.state??launch;
@@ -137,17 +153,51 @@ export function createChoreographedPlayback(before,events,options) {
       launchLog:action.logLength??logLength,impactLog:impact?.logLength??action.logLength??logLength});
     logLength=impact?.logLength??action.logLength??logLength;
     elapsed+=plan.duration;
+    const entry=actions.at(-1);
+    if(options?.readable){
+      const frame={state:result,feedback:[],logLength};
+      const captive=before.bossStory&&result.foes.find(foe=>foe.definition==='angel');
+      if(captive&&action.skill==='wibble'){
+        const fraction=captive.mp/captive.stats.mp;
+        dialogues.push({at:elapsed-1,frame,scene:fraction>.5?'wibble':fraction>0?'wibbleWeary':'wibbleFaint'});
+      }
+      // One plea per round, after actual damage, never on a miss or on top
+      // of Gaunt's existing collapse sequence. No target or outcome changes.
+      if(captive?.hp&&!haloReacted&&launch.party.some(a=>a.id===action.actor)&&
+         damage.some(hit=>hit.actor===captive.id&&hit.amount>0)){
+        haloReacted=true;
+        const fresh=launch.foes.find(a=>a.id===captive.id).hp===captive.stats.hp;
+        const scene=captive.hp<=captive.stats.hp/4?'haloUrgent':fresh?'haloAlarm':'haloPlea';
+        dialogues.push({at:elapsed-1,frame,scene});
+      }
+      // Finish the movement first. Stop just short of the next launch, so
+      // no new audio, MP cost or health change can leak through a message.
+      for(const beat of actionBeats(entry)){
+        // Compact results are already in the action strip and on the fighters.
+        if(beat.routine&&options.notifications!=='detailed')continue;
+        message(elapsed-1,frame,beat);
+      }
+      entry.retaliation=retaliation;
+    }
     state=result;
+  }
+  if(options?.readable&&options.resolved){
+    const final=options.resolved;
+    for(const beat of expiredEffects(state,final)){
+      message(elapsed,{state:final,feedback:[],logLength:final.log.length},beat);
+    }
   }
   return {
     duration:Math.max(350,elapsed),
     dialogues,
+    notices,
     announcements:actions.flatMap(entry=>{
       const {action,start,launch,result,plan}=entry;
+      if(entry.retaliation||(options?.readable&&action.assistedBy&&action.skill==='heal'&&before.bossStory)||(options?.readable&&dialogues.some(d=>d.at===start&&d.scene==='frantic')))return [];
       if(enemyAbilityAnnouncement(action))return [{
         at:start,action,frame:{state:entry.before,feedback:[],logLength:entry.priorLog},
       }];
-      if(options?.chapter1&&action.skill==='wait'&&
+      if(!options?.readable&&options?.chapter1&&action.skill==='wait'&&
           launch.party.some(actor=>actor.id===action.actor&&actor.entangled)&&
           result.party.some(actor=>actor.id===action.actor&&!actor.entangled)){
         return [{at:start+plan.impact,action:{...action,breakFree:true}}];
@@ -176,7 +226,7 @@ export function createChoreographedPlayback(before,events,options) {
 }
 
 export function animationClock(timeline, announce=false) {
-  const boundaries=[...(timeline.dialogues??[]),...(announce?timeline.announcements??[]:[])]
+  const boundaries=[...(timeline.notices??[]),...(timeline.dialogues??[]),...(announce?timeline.announcements??[]:[])]
     .sort((a,b)=>a.at-b.at);
   let elapsed=0,cursor=0,noticeIndex=0,pending;
   return {

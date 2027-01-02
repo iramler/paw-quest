@@ -1,4 +1,9 @@
 const announcementModes=[['manual','Manual'],['extended','Automatic — Extended'],['quick','Automatic — Quick'],['off','Off']];
+const notificationModes=[['minimal','Minimal'],['standard','Standard'],['detailed','Detailed']];
+export const combatPreferences=saved=>({
+  combatNotifications:notificationModes.some(([id])=>id===saved?.combatNotifications)?saved.combatNotifications:'standard',
+});
+
 const introductionModes=[['dynamic','Dynamic'],['classic','Classic']];
 
 export function encounterPreferences(saved={}) {
@@ -9,7 +14,8 @@ export function encounterPreferences(saved={}) {
 }
 
 export function encounterSetting(key,settings,change) {
-  const [name,choices]=key==='enemyAnnouncements'
+  const [name,choices]=key==='combatNotifications'
+    ? ['Combat Notifications',notificationModes] : key==='enemyAnnouncements'
     ? ['Battle Ability Announcements',announcementModes] : ['Encounter Introduction',introductionModes];
   const label=document.createElement('label'), select=document.createElement('select');
   label.textContent=name+' ';

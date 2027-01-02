@@ -1,9 +1,11 @@
+import {canTravel,combineDirections,travelDistance} from '../src/engine/exploration.js';
+import {recordTravel} from '../src/engine/woodland.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {data as legacy} from '../tools/simulate-trail.mjs';
 import {dataForEdition,mapsForEdition} from '../src/data/game-editions.js';
 import {woodlandEdition as edition} from '../src/data/woodland-phase1.js';
-import {mapForState,findTarget,interactVillage,walkVillage} from '../src/engine/willowbrook.js';
+import {parseSave,serializeSave,mapForState,findTarget,interactVillage,walkVillage} from '../src/engine/willowbrook.js';
 import {advanceExplorationEvent} from '../src/engine/proximity-events.js';
 import {woodlandPlaytestFixture,placeWoodlandPlaytest} from '../src/ui/woodland-playtest.js';
 import {interactiveTargetAt,planRoute} from '../v2/route.js';
@@ -114,4 +116,62 @@ test('V2 hover shares pointer aperture and object geometry but suppresses known 
   assert.ok(hover(fixture('foothills-upper'),37,27));
   assert.ok(hover(fixture('entrance'),16,7));
   assert.ok(hover(fixture('cave-spring'),4,15));
+});
+
+test('a destination beyond an entry scene routes through it and stops at the first crossing',()=>{
+  for(const [key,x,y,id] of [
+    ['cave-entrance',12,24,'cave-arrival'],['cave-cry',18,11,'cave-cry'],
+    ['cave-gaunt',18,7,'cave-confrontation'],['hollow-first',12,10,'hidden-hollow-friendship'],
+    ['deep-first',15,11,'deep-woodland-unease'],['deep-return',8,8,'deep-woodland-unease'],
+  ]){
+    let state=fixture(key);
+    const route=plan(state,x,y);
+    assert.ok(route&&!route.nearby,key);
+    for(const direction of route.steps){
+      state=walkVillage(state,direction,maps);
+      if(state.scriptedEvent)break;
+    }
+    assert.equal(state.scriptedEvent?.id,id,key);
+    assert.notDeepEqual([state.x,state.y],[x,y]);
+    assert.equal(walkVillage(state,'up',maps),state);
+  }
+});
+
+test('Diagonal steps respect corners, occupants, gates, scripted tiles and slope edges',()=>{
+  const floor={tiles:['...','...','...'],npcs:[],doors:[]};
+  const from={x:1,y:1};
+  assert.ok(canTravel(floor,from,2,2));
+  for(const obstacle of [
+    {tiles:['...','..#','...']},{npcs:[{x:1,y:2}]},{doors:[{x:2,y:2}]},
+    {doors:[{x:2,y:1}]},{events:[{activation:'on-enter',tiles:[[1,2]]}]},
+    {elevations:['000','000','001']},{terrain:['...','...','..s']},
+  ])assert.equal(canTravel({...floor,...obstacle},from,2,2),false);
+  assert.equal(canTravel(floor,from,2,2,(x,y)=>x===2&&y===1),false);
+  assert.equal(combineDirections('right','up'),'upRight');
+  assert.equal(combineDirections('up','down'),'down');
+  assert.equal(travelDistance('downLeft'),Math.SQRT2);
+  assert.equal(travelDistance('down'),1);
+});
+
+test('Diagonal distance survives saves without changing the next roll or the threshold',()=>{
+  const state={...fixture('foothills-southern'),x:16,y:31};
+  const map=maps[state.mapId];
+  const zone=map.zone;
+  let s={...state,encounter:{zone,steps:0,threshold:99,seed:314}};
+  const credit=()=>s.encounter.steps*4+(s.encounter.trailQuarter??0)+(s.encounter.tickRemainder??0);
+  let expected=0;
+  for(let i=0;i<8;i++){
+    const next=walkVillage(s,i%2?'upLeft':'downRight',maps);
+    assert.equal(next.steps,s.steps+1);
+    const result=recordTravel(s,next,data);
+    assert.equal(result.encounter,null);
+    if(!map.safe?.(next.x,next.y)){
+      expected+=(map.mainTrail?.[next.y]?.[next.x]?map.mainTrailCredit:4)*Math.SQRT2;
+    }
+    s=parseSave(serializeSave(result.state),data,{edition});
+    assert.ok(Math.abs(credit()-expected)<1e-9);
+    assert.equal(s.encounter.seed,314);
+    assert.equal(s.encounter.threshold,99);
+  }
+  assert.ok(expected>0);
 });

@@ -152,3 +152,39 @@ test('the original edition keeps its original training data and skill availabili
   assert.ok(!data.characters.lyra.skills.includes('whirlwind'));
   assert.ok(!data.characters.lyra.skills.includes('blade_storm'));
 });
+
+test('Buck can reach either living hero in every tier; practice replays the same isolated rolls',()=>{
+  for(const tier of Object.keys(buckSparring)){
+    const fixture=woodlandPlaytestFixture(data,tier==='master'?'purified':'entrance',1);
+    const seen=new Set();
+    function run(seed) {
+      const initial={...fixture,party:fixture.party.slice(0,2),encounter:{...fixture.encounter,seed}};
+      const match=beginBuckPractice(initial,data,tier);
+      let battle=match.battle;
+      const sequence=[];
+      for(let i=0;i<6&&battle.outcome==='active'&&battle.party.every(actor=>actor.hp);i++){
+        const events=[];
+        const commands=battle.party.map(({id})=>({actor:id,skill:'defend'}));
+        battle=resolvePartyRound(battle,commands,data,match.rng,events);
+        const hit=events.find(event=>event.type==='action'&&event.actor==='enemy_0');
+        if(hit?.targets.length===1)seen.add(hit.targets[0]);
+        sequence.push(hit?.targets);
+      }
+      return sequence;
+    }
+    for(let seed=0;seed<16;seed++)assert.deepEqual(run(seed),run(seed));
+    assert.deepEqual([...seen].sort(),['halo','lyra'],tier);
+  }
+});
+
+test('rematch seeds vary practice streams without advancing the travel seed',()=>{
+  const state=woodlandPlaytestFixture(data,'entrance',1);
+  const before=structuredClone(state);
+  const draws=seed=>{
+    const {rng}=beginBuckPractice(state,data,'standard',seed);
+    return [rng(),rng(),rng()];
+  };
+  assert.deepEqual(draws(37),draws(37));
+  assert.notDeepEqual(draws(37),draws(38));
+  assert.deepEqual(state,before);
+});

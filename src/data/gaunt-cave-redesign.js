@@ -68,6 +68,7 @@ const angelReaction=caveLines.shrineInspectAfter.slice(3);
 const onShrineVisit={shrineSceneThisVisit:true};
 const includeAngel=(lines,state)=>has(state,'angel')?lines:lines.filter(([who,text])=>
   who!=='angel'&&text!=='Angel stays close to Lyra.'&&text!=="You don't like it either, huh?");
+const revisitGaunt=state=>sawCave(state,caveFlags.gauntReflection)?[]:caveLines.revisitGaunt;
 const cryCues={0:'cave-cry-listen',2:'cave-cry-check',4:'captive-wibble',7:'cave-cry-forward'};
 const cry=caveLines.cry.map((line,index)=>cryCues[index]?narrate(line[1],cryCues[index]):line);
 const chamberStaging=[stage('lyra',18,6),stage('halo',17,6)];
@@ -86,8 +87,11 @@ const events=[
       ...caveLines.shrineReturn.slice(0,-1),
       ...(has(state,'angel')?angelReaction:[]),
       caveLines.shrineReturn.at(-1),
+      ...revisitGaunt(state),
     ],[],{plan:afterShrineStaging,stateOnComplete:onShrineVisit}),
-    variant('first-after',caveFlags.shrineAfter,after,state=>includeAngel(caveLines.shrineDiscoverAfter,state),
+    variant('first-after',caveFlags.shrineAfter,after,state=>[
+      ...includeAngel(caveLines.shrineDiscoverAfter,state),...revisitGaunt(state),
+    ],
       [],{plan:afterShrineStaging,stateOnComplete:onShrineVisit}),
   ]),
   event('cave-cry',cut(13).filter(([x])=>x>=17&&x<=19),[

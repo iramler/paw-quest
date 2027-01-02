@@ -1,9 +1,10 @@
 import test from 'node:test';
+import {finaleScenes,chapterOneBattleScenes,chamberConfrontation} from '../src/data/chapter-finale.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {audioDefaults,audioPreferences,createAudioManager} from '../src/ui/audio-manager.js';
-import {battleMusicTracks,encounterMusicTracks,encounterPhaseTrack,encounterSoundtrack,explorationMusic,musicTracks,titleMusic} from '../src/data/music.js';
+import {v2ExplorationTracks,battleMusicTracks,encounterMusicTracks,encounterPhaseTrack,encounterSoundtrack,explorationMusic,musicTracks,titleMusic} from '../src/data/music.js';
 
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture() {
@@ -229,7 +230,13 @@ test('Gaunt music follows the presented frantic dialogue and terminal captive re
   const foes=[{id:'enemy_0',definition:'gaunt',hp:1},{id:'enemy_1',definition:'angel',hp:50}];
   const frame={action:{actor:'enemy_0',skill:'wing_buffet',state:{foes}}};
   assert.equal(encounterPhaseTrack(music,'forcedHealing',frame),undefined);
-  assert.equal(encounterPhaseTrack(music,'frantic'), 'gaunt_frantic');
+  assert.equal(encounterPhaseTrack(music,'frantic'),undefined);
+  for(const pages of [chamberConfrontation,...Object.values(chapterOneBattleScenes)]){
+    for(const page of pages)assert.equal(encounterPhaseTrack(music,page[2]),undefined);
+  }
+  const cues=finaleScenes.frantic.map(page=>encounterPhaseTrack(music,page[2],frame));
+  assert.deepEqual(cues,[undefined,undefined,'gaunt_frantic',undefined]);
+  assert.match(finaleScenes.frantic[2][1],/Stay back!/);
   assert.equal(encounterPhaseTrack(music,'learned'),undefined);
   assert.equal(encounterPhaseTrack(music,undefined,frame),undefined);
   foes[1].hp=0;
@@ -451,4 +458,14 @@ test('the recruitment music dip honors the mix controls and releases cleanly',as
   release();
   audio.setPreferences(audioDefaults);
   assert.equal(created[0].weight,.5);
+});
+
+test('V2 balances both forest routes without changing the reference mix or loop metadata',()=>{
+  const v2=v2ExplorationTracks();
+  for(const [id,track] of Object.entries(musicTracks)){
+    if(id==='forest'||id.startsWith('woodland_')){
+      assert.deepEqual(v2[id],{...track,gain:6});
+      assert.equal(track.gain,undefined);
+    }else assert.equal(v2[id],track);
+  }
 });

@@ -1,5 +1,6 @@
+import {readingChoices,motionRate,readingLabel,readingDuration} from './battle-presentation.js';
 import {encounterPhaseTrack} from '../data/music.js';
-import {chapterOneBattleScenes,finaleScenes} from '../data/chapter-finale.js';
+import {readableBattleScenes,chapterOneBattleScenes,finaleScenes} from '../data/chapter-finale.js';
 import {createScriptedBattleDialogue} from './scripted-battle-dialogue.js';
 import {preloadDialoguePortraits} from './dialogue-portrait.js';
 import {announcementDuration,encounterSetting,enemyAbilityName} from './encounter-settings.js';
@@ -12,17 +13,18 @@ import {createBattleResultsAudio} from './battle-results-audio.js';
 import {showBattleResults} from './battle-results-view.js';
 import {mountBattleInterface} from './battle-interface-shell.js';
 import {
-  actionNarration,approximateHealth,battleLayout,battleSpeeds,canFocus,enemyHealthVisible,moveFocus,node,renderCommands,renderFighters,renderHistory,statusDetails,
+  actionSummary,actionNarration,approximateHealth,battleLayout,battleSpeeds,canFocus,enemyHealthVisible,moveFocus,node,renderCommands,renderFighters,renderHistory,statusDetails,
 } from './battle-interface-view.js';
 
 const directions={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
 
-export async function createProductionBattle(root,{data,edition,audio,sounds,preferences,changePreferences,reduced,fullscreen}) {
+export async function createProductionBattle(root,{data,edition,quickQueue=false,readable=false,audio,sounds,preferences,changePreferences,reduced,fullscreen}) {
   mountBattleInterface(root,{tools:`
     <button id="inspect" class="panel icon" type="button" aria-label="Inspect combatants" title="Inspect combatants">ⓘ</button>
     <button id="battle-settings" class="panel" type="button">Settings</button>
     <button id="battle-fullscreen" class="panel icon" type="button" aria-label="Toggle fullscreen">⛶</button>
   `});
+  root.toggleAttribute('data-readable',readable);
   const get=id=>root.querySelector('#'+id);
   const toolbar=get('toolbar'), commandBox=get('commands'), partyBox=get('party'), fighterBox=get('fighters'), narration=get('narration');
   get('speed').remove();
@@ -47,7 +49,14 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   announcementText.setAttribute('role','status');
   const acknowledge=node('button','','Continue');
   acknowledge.type='button';
-  announcement.append(announcementText,acknowledge);
+  announcement.append(announcementText);
+  if(readable){
+    acknowledge.className='battle-continue';
+    acknowledge.hidden=true;
+    announcementText.id='battle-notice';
+    acknowledge.setAttribute('aria-describedby',announcementText.id);
+    field.append(acknowledge);
+  }else announcement.append(acknowledge);
   announcement.hidden=true;
   root.append(announcement);
   let announced, shownScene, announcementElapsed=0, announcementMode;
@@ -55,7 +64,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     session.acknowledge();
     shownScene=undefined;
     root.focus({preventScroll:true});
-  },{synchronize:!!edition});
+  },{synchronize:!!edition,tapToAdvance:readable});
   const dialog=node('dialog','panel battle-dialog'), body=node('div','battle-dialog-content');
   const dialogHeader=node('div','dialog-heading'), dialogTitle=node('h1');
   dialogTitle.id='battle-dialog-title';
@@ -72,7 +81,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   const options=()=>[...(dialog.open?dialog:root).querySelectorAll('button,input,select,[tabindex]')].filter(canFocus);
   const labelButtons=()=>{root.dataset.style=preferences().battleTheme==='c'?'c':'d';};
   const playbackRate=speed=>session?.state.bossStory&&session.state.radiantUnlocked&&session.phase==='playback'
-    ? (reduced()?2:.5) : speed===1?.72:speed;
+    ? (reduced()?2:.5) : motionRate(speed);
   const showHealth=actor=>enemyHealthVisible(session.state.difficulty,session.state.boss&&['gaunt','angel'].includes(actor.definition));
   function syncTools(){
     const locked=session.phase==='playback';
@@ -84,7 +93,11 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     if(session.error)text=session.error;
     else if(intro>0)text=session.state.boss?'Gaunt blocks the way.':'An encounter!';
     else if(session.phase==='group')text=titleCase(session.choice)+' · '+(data.skills[session.choice]?.target==='enemies'?'All enemies':'All allies');
-    else if(session.phase==='target')text=titleCase(session.choice)+' · Select target';
+    else if(session.phase==='target')text=titleCase(session.choice)+' · '+(quickQueue
+      ? (session.state.foes.includes(session.targets()[0])?'Choose a highlighted enemy':'Choose a highlighted ally') : 'Select target');
+    else if(quickQueue&&session.phase==='special')text=actorName(session.active)+' · Choose an available ability';
+    else if(quickQueue&&session.phase==='review')text='Select an action to change it, or resolve the round.';
+    else if(quickQueue&&session.phase==='command')text=actorName(session.active)+' · Choose an action';
     else if(session.phase==='playback')text=actionNarration(session.frame,actorName,session.state.round,!!edition);
     else if(session.phase!=='result')text+=' · Round '+(session.state.round+1);
     const actor=session.frame?.action;
@@ -94,6 +107,10 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
         actor.state.party.some(member=>member.id===actor.actor&&member.entangled)){
       text='';
     }
+    if(readable&&session.phase==='playback'&&(
+      session.dialogue||session.announcement||actor?.skill==='wibble'||
+      preferences().combatNotifications!=='standard'||
+      (actor?.skill==='heal'&&actor.assistedBy)))text='';
     if(narration.textContent!==text)narration.textContent=text;
   }
   function fighters() {
@@ -101,7 +118,9 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     const fighter=focus.dataset.fighter;
     const party=partyBox.contains(focus) && (focus.dataset.target??focus.dataset.actor);
     renderFighters({session,visible:session.visible,interactive:intro<=0&&session.phase!=='result',
-      layout,marked,sceneHealth:true,healthVisible:showHealth,fighterBox,partyBox,chooseTarget:id=>commit(()=>session.target(id)),
+      layout,marked,sceneHealth:true,healthVisible:showHealth,fighterBox,partyBox,
+      describe:quickQueue?action=>actionSummary(action,data,actorName):undefined,
+      chooseTarget:id=>commit(()=>session.target(id)),
       chooseActor:id=>commit(()=>session.choose(id)),inspect});
     if(fighter||party){
       const box=fighter?fighterBox:partyBox;
@@ -119,10 +138,14 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     if(focus&&!dialog.open)focusCommands();
   }
   function focusCommands() {
-    const target=[...fighterBox.querySelectorAll('[data-target]')].find(el=>el.dataset.target===marked);
+    const target=[...fighterBox.querySelectorAll('[data-target]')].find(el=>el.dataset.target===marked)
+      ??(quickQueue?partyBox.querySelector('[data-target]'):null);
     const remembered=[...commandBox.querySelectorAll('[data-special]')].find(el=>el.dataset.special===session.lastSpecial);
-    const first=target??remembered??commandBox.querySelector('.confirm-button, button:not([aria-disabled=true])')??(session.phase==='playback'?root:get('log'));
-    first.focus({preventScroll:!remembered});
+    // Selecting the last command must not turn a repeated Enter into execution.
+    const revise=quickQueue&&session.phase==='review'?commandBox.querySelector('.choices button'):null;
+    const first=target??remembered??revise??commandBox.querySelector('.confirm-button, button:not([aria-disabled=true])')
+      ??(session.phase==='playback'?root:get('log'));
+    first.focus({preventScroll:!remembered&&!revise});
   }
   function commit(change,feedback='confirm') {
     const was=session.phase;
@@ -227,11 +250,12 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     theme.append(select);
     const speedLabel=node('label','','Battle speed'), speedSelect=node('select');
     speedSelect.setAttribute('aria-label','Battle speed');
-    for(const speed of battleSpeeds)speedSelect.add(new Option(speed+'×',speed));
+    for(const speed of readable?readingChoices(preferences().battleSpeed):battleSpeeds)speedSelect.add(new Option(readable?readingLabel(speed):speed+'×',speed));
     speedSelect.value=preferences().battleSpeed;
     speedSelect.onchange=()=>changePreferences({battleSpeed:Number(speedSelect.value)});
     speedLabel.append(speedSelect);
-    body.append(theme,speedLabel,encounterSetting('enemyAnnouncements',preferences(),changePreferences),accessibilityControls(preferences(),patch=>{
+    body.append(theme,speedLabel,encounterSetting('enemyAnnouncements',preferences(),changePreferences),
+      ...(readable?[encounterSetting('combatNotifications',preferences(),changePreferences)]:[]),accessibilityControls(preferences(),patch=>{
       changePreferences(patch);
       updateLayout();
     },{restoreDefaults:!!edition}));
@@ -324,13 +348,15 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   get('log').onclick=log;
   get('inspect').onclick=()=>inspect();
   get('battle-settings').onclick=settings;
-  get('battle-fullscreen').onclick=fullscreen;
+  if(readable)get('battle-fullscreen').remove();
+  else get('battle-fullscreen').onclick=fullscreen;
   root.addEventListener('pointerdown',()=>root.classList.remove('navigating'));
   root.addEventListener('focusin',event=>{
-    if(session?.phase!=='target'||!event.target.dataset.target)return;
-    marked=event.target.dataset.target;
-    for(const target of root.querySelectorAll('[data-target]')){
-      target.toggleAttribute('data-marker',session.multiTarget||target.dataset.target===marked);
+    const id=event.target.dataset.target??event.target.dataset.pick;
+    if(session?.phase!=='target'||!id)return;
+    marked=id;
+    for(const target of root.querySelectorAll('[data-target],[data-pick]')){
+      target.toggleAttribute('data-marker',session.multiTarget||(target.dataset.target??target.dataset.pick)===marked);
     }
   });
   function move(direction,fromPad=false) {
@@ -347,7 +373,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       return;
     }
     if(fromPad&&session.phase==='command'&&!dialog.open){
-      const commands=[...commandBox.querySelectorAll('[data-command]')];
+      const commands=[...commandBox.querySelectorAll(quickQueue?'[data-command], .battle-back':'[data-command]')];
       const index=commands.indexOf(current);
       let next;
       if(direction==='up'||direction==='down'){
@@ -369,17 +395,24 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
     session.acknowledge();
     announced=undefined;
     announcement.hidden=true;
+    acknowledge.hidden=true;
     if(document.activeElement===acknowledge)root.focus({preventScroll:true});
   }
   acknowledge.onclick=()=>{
-    if(!announcement.hidden&&session?.announcement===announced&&preferences().enemyAnnouncements==='manual')dismissAnnouncement();
+    if(!announcement.hidden&&session?.announcement===announced&&
+        (readable||preferences().enemyAnnouncements==='manual'))dismissAnnouncement();
   };
   function showAnnouncement(dt,speed){
-    const action=session.announcement, mode=preferences().enemyAnnouncements;
+    const action=session.announcement;
+    // Notices use the same pause/input surface as ability previews, but an
+    // optional preview setting must never disable a consequence.
+    const mode=action.message?(action.critical?'manual':'timed'):preferences().enemyAnnouncements;
     if(mode==='off'){dismissAnnouncement();return;}
     if(action!==announced||mode!==announcementMode){
       announced=action;announcementMode=mode;announcementElapsed=0;
-      if(action.breakFree){
+      if(action.message){
+        announcementText.replaceChildren(node('strong','',action.message));
+      }else if(action.breakFree){
         announcementText.replaceChildren(node('strong','',actorName(action.actor)+' breaks free of the entanglement!'));
       }else{
         announcementText.replaceChildren(
@@ -388,16 +421,24 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
           ...(!edition?[node('span','','Preparing special attack!')]:[]),
         );
       }
+      announcement.scrollTop=0;
       announcement.hidden=false;
       acknowledge.hidden=mode!=='manual';
       if(mode==='manual')acknowledge.focus({preventScroll:true});
     }
     announcementElapsed+=dt;
-    if(announcementElapsed>=announcementDuration(mode,speed))dismissAnnouncement();
+    const duration=action.message?readingDuration(action,speed):announcementDuration(mode,speed);
+    if(announcementElapsed>=duration)dismissAnnouncement();
   }
+  // A click belongs to the displayed notice only; never forward it to the
+  // command box or to an unrevealed page on the following animation frame.
+  announcement.onclick=event=>{
+    if(readable&&event.target!==acknowledge&&!announcement.hidden)acknowledge.click();
+  };
   function closeBattle() {
     announced=undefined;
     announcement.hidden=true;
+    acknowledge.hidden=true;
     script.hide();
     shownScene=undefined;
     previewExit?.remove();
@@ -433,14 +474,14 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
   return {
     start({battle,rng,region,name,remembered,remember,finish,exitPreview,music,purified,suspendBattle,resume,practice:practiceMode=false}) {
       practice=practiceMode;
-      session=createBattleSession({data,battle,rng,remembered,remember,announce:true,resume:resume?.selection,chapter1:!!edition});
+      session=createBattleSession({data,battle,rng,quickQueue,remembered,remember,announce:true,readable,notifications:()=>preferences().combatNotifications,resume:resume?.selection,chapter1:!!edition});
       initial=resume?.initial??battle;
       suspension=suspendBattle;
       restoreLocked=!!resume;
       root.inert=restoreLocked;
       soundtrack=music;
       onPurified=purified;
-      const restoredTrack=resume&&battle.frantic?encounterPhaseTrack(soundtrack,'frantic'):undefined;
+      const restoredTrack=resume&&battle.frantic?encounterPhaseTrack(soundtrack,'gaunt-frantic'):undefined;
       playBattleMusic(restoredTrack??soundtrack?.track);
       if(soundtrack?.track)resumeExplorationMusic=audio.holdExploration();
       title=name;
@@ -493,7 +534,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
         if(shownScene!==session.dialogue){
           shownScene=session.dialogue;
           if(shownScene==='learned')preloadDialoguePortraits(finaleScenes.purification,{purified:true});
-          const pages=(edition&&chapterOneBattleScenes[shownScene])||finaleScenes[shownScene];
+          const pages=(readable&&readableBattleScenes[shownScene])||(edition&&chapterOneBattleScenes[shownScene])||finaleScenes[shownScene];
           script.show(pages,{lyra:'Lyra',halo:'Halo',gaunt:'Gaunt',angel:'Angel',notification:''});
         }
       } else if(!wait&&session.announcement){
@@ -512,16 +553,16 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
             syncTools();
             fighters();
             results=showBattleResults(resultsBox,{start:initial,state,data,finish,audio:resultsAudio,reduced,edition,practice,
-              manualDetails:()=>reduced()||preferences().textSize!=='standard'});
+              manualDetails:()=>readable||reduced()||preferences().textSize!=='standard'});
           } else if(session.phase==='playback'){fighters();syncNarration();}
           else render(true);
         }
       } else if(!wait&&results)results.update(dt);
       const prefs=preferences();
       if(session){
-        if(session.phase!=='result')playBattleMusic(encounterPhaseTrack(soundtrack,session.dialogue,session.frame));
+        if(session.phase!=='result')playBattleMusic(encounterPhaseTrack(soundtrack,script.visibleCue,session.frame));
         renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
-          {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue,storyBoss:session.state.bossStory});
+          {detailed:readable&&prefs.combatNotifications==='detailed',shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue,storyBoss:session.state.bossStory});
       }
       audio.update();
     },
@@ -534,7 +575,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
         if(['enter','z',' '].includes(key)&&!event.target.closest('#toolbar')){
           event.preventDefault();
           if(script.active)script.advance();
-          else if(session.announcement&&preferences().enemyAnnouncements==='manual')acknowledge.click();
+          else if(session.announcement&&(readable||preferences().enemyAnnouncements==='manual'))acknowledge.click();
         }
         return;
       }
@@ -557,7 +598,7 @@ export async function createProductionBattle(root,{data,edition,audio,sounds,pre
       if(session?.phase==='playback'){
         if(action==='confirm'){
           if(script.active)script.advance();
-          else if(session.announcement&&preferences().enemyAnnouncements==='manual')acknowledge.click();
+          else if(session.announcement&&(readable||preferences().enemyAnnouncements==='manual'))acknowledge.click();
         } else if(script.active&&['up','down'].includes(action))script.scroll(action);
         return;
       }

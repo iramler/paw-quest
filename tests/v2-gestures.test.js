@@ -52,7 +52,7 @@ function setup(t) {
   return {maps,nav,canvas,calls,send,tap,tick,set hit(value){hit=value;},set enabled(value){enabled=value;},get state(){return state;}};
 }
 
-test('V2 rejects drags, multitouch, overlays and interrupted gestures',t=>{
+test('V2 stops released drags and rejects multitouch, overlays and interrupted gestures',t=>{
   const {send,nav,tap}=setup(t);
   send('pointerdown');send('pointermove',9);send('pointerup');
   assert.equal(nav.active,false);
@@ -173,18 +173,18 @@ test('V2 touch and compatibility mouse input cannot share a double-click gesture
   assert.equal(h.tick().run,false);
 });
 
-test('V2 diagonal destinations use legal cardinal steps and avoid furniture',t=>{
+test('V2 diagonal destinations use legal diagonal steps and avoid furniture',t=>{
   const h=setup(t);
   h.tap(12,7,{pointerType:'mouse'});
   let walked=0;
   for(let i=0;i<40&&h.nav.active;i++){
     const before=h.state,move=h.tick();
     if(!move)continue;
-    assert.equal(Math.abs(h.state.x-before.x)+Math.abs(h.state.y-before.y),1);
+    assert.equal(Math.max(Math.abs(h.state.x-before.x),Math.abs(h.state.y-before.y)),1);
     walked++;
   }
   assert.deepEqual([h.state.x,h.state.y],[12,7]);
-  assert.equal(walked,13);
+  assert.ok(walked>=9&&walked<13);
 });
 
 for(const pointerType of ['mouse','touch']){
@@ -269,4 +269,15 @@ test('V2 mouse hover is passive, follows camera and resets on departures/interru
   h.send('pointermove',4,4,mouse);assert.ok(hand());h.nav.cancel();assert.equal(hand(),false);
   assert.equal(serializeSave(h.state),initial);
   assert.equal(h.nav.active,false);assert.deepEqual(h.calls,[]);
+});
+
+for(const pointerType of ['mouse','touch'])test('Quick '+pointerType+' drag steers immediately and releases without tapping',t=>{
+  const h=setup(t),p={pointerType};
+  h.send('pointerdown',3,3,{...p,timeStamp:100});
+  h.send('pointermove',9,3,{...p,timeStamp:132});
+  assert.equal(h.tick(143).direction,'right');
+  h.send('pointerup',9,3,{...p,timeStamp:153});
+  assert.equal(h.tick(500),undefined);
+  assert.equal(h.nav.active,false);
+  assert.deepEqual(h.calls,[]);
 });
