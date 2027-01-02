@@ -15,7 +15,7 @@ import {cumulativeXp} from '../engine/calculations.js';
 import {renderHistory} from './battle-interface-view.js';
 import {levelPlaytestParty,placePlaytestParty,playtestDestinations,playtestParty} from './playtest-tools.js';
 import {accessibilityControls,accessibilityPreferences,applyAccessibility,movementDelay} from './accessibility-settings.js';
-import {encounterPreferences,encounterSetting} from './encounter-settings.js';
+import {combatPreferences,encounterPreferences,encounterSetting} from './encounter-settings.js';
 import {encounterIntros} from '../data/encounter-intros.js';
 import {encounterPose,planEncounterIntro} from './encounter-intro.js';
 import {decodeImage,observeCanvasResolution} from './canvas-resolution.js';
@@ -124,7 +124,9 @@ let partyOverview, selectedPartyMember, pauseSelection;
 let battleHistory=[], recordView={tab:'bestiary'};
 let partyDetail, state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
 // A saved preview preference always wins, including changes from another tab.
-const battleNotices=saved=>encounterPreferences(privateV2?{enemyAnnouncements:'extended',...saved}:saved);
+const battleNotices=saved=>privateV2
+  ? {...encounterPreferences({enemyAnnouncements:'extended',...saved}),...combatPreferences(saved)}
+  : encounterPreferences(saved);
 let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences(),...battleNotices({})};
 function changePreferences(patch) {
   settings={...settings,...patch};
@@ -939,6 +941,7 @@ function preferencesPanel(fromTitle=false) {
   heading(fromTitle?'Accessibility':'Settings',fromTitle?title:backToMenu);
   panel.append(accessibilityControls(settings,changePreferences,{includeMovement:true,includeCompass:!!edition,restoreDefaults:!!edition}),
     encounterSetting('enemyAnnouncements',settings,changePreferences),encounterSetting('encounterIntroduction',settings,changePreferences));
+  if(privateV2)panel.append(encounterSetting('combatNotifications',settings,changePreferences));
   if(!fromTitle) {
     const speed=document.createElement('fieldset');
     speed.className='row';

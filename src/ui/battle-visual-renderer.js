@@ -119,7 +119,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       -footX*scale,-footY*scale,spriteSize,spriteSize);
     ctx.restore();
   }
-  function draw(state,layout,frame,now,reduced,debug,{shake=true,brightEffects=true,textScale=1,sceneCue,storyBoss=state.bossStory}={}) {
+  function draw(state,layout,frame,now,reduced,debug,{detailed=false,shake=true,brightEffects=true,textScale=1,sceneCue,storyBoss=state.bossStory}={}) {
     if(!width||!height)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,width,height);
@@ -245,6 +245,7 @@ export async function createBattleRenderer(canvas,{production=false,edition}={})
       }
     }
     for(const hit of frame?.feedback??[]){
+      if(detailed&&hit.type!=='mp')continue;
       const spot=spots.find(s=>s.id===hit.actor);
       if(!spot)continue;
       const point=entries.find(e=>e.spot===spot).view;

@@ -180,6 +180,8 @@ main[data-v2] .production-battle[data-readable] .battle-continue {
 }
 main[data-v2] .production-battle .battle-continue[hidden] {display:none}
 main[data-v2] .production-battle[data-readable] .scripted-battle-dialogue {
+  left:3%;right:3%;align-items:center;gap:.75em;
+  background:var(--panel);border:2px solid var(--accent);border-radius:12px;
   bottom:64px;max-height:calc(100% - 116px);min-height:0;overflow:auto
 }
 main[data-v2] .production-battle[data-readable] .scripted-battle-dialogue .dialogue-copy {

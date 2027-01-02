@@ -31,7 +31,8 @@ export function createScriptedBattleDialogue(container,onFinish,{synchronize=fal
     const current=entry, pageIndex=index;
     const page=current.pages[pageIndex], actor=page[0];
     if(synchronize)box.hidden=button.hidden=true;
-    speaker.textContent=current.names[actor]??actor??'';
+    const who=tapToAdvance&&page[3]?.character==='halo'?'halo':actor;
+    speaker.textContent=current.names[who]??who??'';
     speaker.hidden=!speaker.textContent;
     const image=showPortrait(page);
     box.dataset.cue=page[2]??'';

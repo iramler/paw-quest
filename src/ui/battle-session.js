@@ -18,7 +18,7 @@ export function specialDescription(id,skill) {
 
 const commandPhases=new Set(['command','special','target','group','decision','warning','review','awakening','awakeningChoice']);
 
-export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0,announce=false,resume,chapter1=false,quickQueue=false,readable=false}) {
+export function createBattleSession({data,battle,rng,remembered={},remember=()=>{},historyOffset=0,announce=false,resume,chapter1=false,quickQueue=false,readable=false,notifications=()=>'standard'}) {
   let state=battle, clock, frame, active, phase, choice, origin, pending, revising=false;
   let error='', logLength=state.log.length;
   const observed=new Map();
@@ -110,7 +110,7 @@ export function createBattleSession({data,battle,rng,remembered={},remember=()=>
       if(readable&&flee&&resolved.fleeAttempts>(before.fleeAttempts??0)&&resolved.outcome!=='fled'){
         events.unshift({type:'state',state:before,reason:resolved.log[before.log.length],logLength:before.log.length+1});
       }
-      const playback=createChoreographedPlayback(before,events,{chapter1,readable,resolved});
+      const playback=createChoreographedPlayback(before,events,{chapter1,readable,resolved,notifications:notifications()});
       clock=animationClock(playback,announce);
       if(resolved.log[before.log.length]==='Round '+resolved.round)logLength=before.log.length+1;
       frame=announce?{state:before,feedback:[],logLength}:clock.advance(0,1,true);

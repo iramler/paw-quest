@@ -84,6 +84,8 @@ const changes=(before,after,key,predicate,type)=>{
 export function createChoreographedPlayback(before,events,options) {
   const actions=[], audioCues=[], dialogues=[], notices=[];
   const message=(at,frame,beat)=>notices.push({at,frame,action:beat});
+  // Story pauses live only on the playback timeline, never in saves or the resolver.
+  let haloReacted=false;
   let elapsed=0,state=before,logLength=before.log?.length??0;
   for(let i=0;i<events.length;i++){
     const action=events[i];
@@ -154,9 +156,27 @@ export function createChoreographedPlayback(before,events,options) {
     const entry=actions.at(-1);
     if(options?.readable){
       const frame={state:result,feedback:[],logLength};
+      const captive=before.bossStory&&result.foes.find(foe=>foe.definition==='angel');
+      if(captive&&action.skill==='wibble'){
+        const fraction=captive.mp/captive.stats.mp;
+        dialogues.push({at:elapsed-1,frame,scene:fraction>.5?'wibble':fraction>0?'wibbleWeary':'wibbleFaint'});
+      }
+      // One plea per round, after actual damage, never on a miss or on top
+      // of Gaunt's existing collapse sequence. No target or outcome changes.
+      if(captive?.hp&&!haloReacted&&launch.party.some(a=>a.id===action.actor)&&
+         damage.some(hit=>hit.actor===captive.id&&hit.amount>0)){
+        haloReacted=true;
+        const fresh=launch.foes.find(a=>a.id===captive.id).hp===captive.stats.hp;
+        const scene=captive.hp<=captive.stats.hp/4?'haloUrgent':fresh?'haloAlarm':'haloPlea';
+        dialogues.push({at:elapsed-1,frame,scene});
+      }
       // Finish the movement first. Stop just short of the next launch, so
       // no new audio, MP cost or health change can leak through a message.
-      for(const beat of actionBeats(entry))message(elapsed-1,frame,beat);
+      for(const beat of actionBeats(entry)){
+        // Compact results are already in the action strip and on the fighters.
+        if(beat.routine&&options.notifications!=='detailed')continue;
+        message(elapsed-1,frame,beat);
+      }
       entry.retaliation=retaliation;
     }
     state=result;
@@ -173,7 +193,7 @@ export function createChoreographedPlayback(before,events,options) {
     notices,
     announcements:actions.flatMap(entry=>{
       const {action,start,launch,result,plan}=entry;
-      if(entry.retaliation||(options?.readable&&dialogues.some(d=>d.at===start&&d.scene==='frantic')))return [];
+      if(entry.retaliation||(options?.readable&&action.assistedBy&&action.skill==='heal'&&before.bossStory)||(options?.readable&&dialogues.some(d=>d.at===start&&d.scene==='frantic')))return [];
       if(enemyAbilityAnnouncement(action))return [{
         at:start,action,frame:{state:entry.before,feedback:[],logLength:entry.priorLog},
       }];

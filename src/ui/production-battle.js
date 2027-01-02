@@ -107,6 +107,10 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
         actor.state.party.some(member=>member.id===actor.actor&&member.entangled)){
       text='';
     }
+    if(readable&&session.phase==='playback'&&(
+      session.dialogue||session.announcement||actor?.skill==='wibble'||
+      preferences().combatNotifications!=='standard'||
+      (actor?.skill==='heal'&&actor.assistedBy)))text='';
     if(narration.textContent!==text)narration.textContent=text;
   }
   function fighters() {
@@ -250,7 +254,8 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
     speedSelect.value=preferences().battleSpeed;
     speedSelect.onchange=()=>changePreferences({battleSpeed:Number(speedSelect.value)});
     speedLabel.append(speedSelect);
-    body.append(theme,speedLabel,encounterSetting('enemyAnnouncements',preferences(),changePreferences),accessibilityControls(preferences(),patch=>{
+    body.append(theme,speedLabel,encounterSetting('enemyAnnouncements',preferences(),changePreferences),
+      ...(readable?[encounterSetting('combatNotifications',preferences(),changePreferences)]:[]),accessibilityControls(preferences(),patch=>{
       changePreferences(patch);
       updateLayout();
     },{restoreDefaults:!!edition}));
@@ -469,7 +474,7 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
   return {
     start({battle,rng,region,name,remembered,remember,finish,exitPreview,music,purified,suspendBattle,resume,practice:practiceMode=false}) {
       practice=practiceMode;
-      session=createBattleSession({data,battle,rng,quickQueue,remembered,remember,announce:true,readable,resume:resume?.selection,chapter1:!!edition});
+      session=createBattleSession({data,battle,rng,quickQueue,remembered,remember,announce:true,readable,notifications:()=>preferences().combatNotifications,resume:resume?.selection,chapter1:!!edition});
       initial=resume?.initial??battle;
       suspension=suspendBattle;
       restoreLocked=!!resume;
@@ -557,7 +562,7 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
       if(session){
         if(session.phase!=='result')playBattleMusic(encounterPhaseTrack(soundtrack,script.visibleCue,session.frame));
         renderer.draw(session.visible,layout,session.frame,now,reduced(),false,
-          {shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue,storyBoss:session.state.bossStory});
+          {detailed:readable&&prefs.combatNotifications==='detailed',shake:prefs.screenShake,brightEffects:prefs.brightEffects,textScale:textScale(prefs.textSize),sceneCue:script.cue,storyBoss:session.state.bossStory});
       }
       audio.update();
     },

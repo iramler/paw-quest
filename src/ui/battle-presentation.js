@@ -28,8 +28,7 @@ export function actionBeats({action,before,result,damage,heals,fallen,revived}){
   const name=id=>old.get(id)?.name??id;
   const actor=name(action.actor);
   if(action.skill==='defend')add(actor+' defends this round.',false,true);
-  // Only the story resolver emits the captive’s wibble; animation snapshots omit bossStory.
-  if(action.narration&&!damage.length&&!heals.length&&action.skill!=='wait')add(action.narration,action.skill==='wibble');
+  if(!action.assistedBy&&action.narration&&!damage.length&&!heals.length&&!['wait','wibble'].includes(action.skill))add(action.narration);
   if(action.skill==='wait'&&action.narration){
     if(action.interrupted)add(action.narration);
     else if(!old.get(action.actor)?.entangled)add(action.narration);

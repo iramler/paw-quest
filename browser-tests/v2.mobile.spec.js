@@ -178,9 +178,13 @@ test('V2 readable consequences support phone touch and tablet keyboard',async({p
   const speed=battle.getByLabel('Battle speed',{exact:true});
   await expect(speed.locator('option')).toHaveText(['Slow','Normal','Fast']);
   await expect(speed).toHaveValue('1');
+  const mode=battle.getByLabel('Combat Notifications',{exact:true});
+  await expect(mode).toHaveValue('standard');
+  await mode.selectOption('detailed');
   await speed.selectOption('1.5');
   await battle.locator('dialog').getByRole('button',{name:'Done',exact:true}).tap();
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('paw-quest.v2.settings')).battleSpeed)).toBe(1.5);
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('paw-quest.v2.settings')).combatNotifications)).toBe('detailed');
   await attack.tap();
   await battle.locator('#fighters [data-target="enemy_0"]').first().tap();
   await expect(battle.locator('#party .queued').first()).toContainText('Attack →');
@@ -216,7 +220,7 @@ test('V2 Gaunt holds the captive warning above a single lower Continue across ro
   await defend.tap();
   await defend.tap();
   await battle.locator('#commands .confirm-button').tap();
-  const notice=battle.locator('.enemy-announcement'),advance=battle.locator('.battle-continue:visible');
+  const notice=battle.locator('.scripted-battle-dialogue'),advance=battle.locator('.battle-continue:visible');
   await expect(notice).toContainText('wibbles nervously',{timeout:30000});
   for(const size of [portrait,landscape,{width:1180,height:720}]){
     await page.setViewportSize(size);

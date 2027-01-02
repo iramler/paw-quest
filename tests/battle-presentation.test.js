@@ -11,7 +11,7 @@ import {encounterSoundtrack,encounterPhaseTrack} from '../src/data/music.js';
 
 const heroes=[{id:'lyra',level:5},{id:'halo',level:5}];
 const start=(boss=false)=>startPartyBattle(data,heroes,boss?['gaunt','angel']:['green_slime'],{bossStory:boss});
-const options={readable:true,chapter1:true};
+const options={readable:true,chapter1:true,notifications:'detailed'};
 const timeline=(initial,events)=>createChoreographedPlayback(initial,events,options);
 const speeds=readingChoices();
 const line=message=>({message,critical:false});
@@ -71,7 +71,7 @@ test('session resumes at command boundaries only; speed, pauses and skips cannot
   function run(speed,readable){
     const battle=start(),rng=createRng(314);
     battle.foes[0].hp=500;
-    const session=createBattleSession({battle,data,rng,readable,announce:true,chapter1:true});
+    const session=createBattleSession({battle,data,rng,readable,notifications:()=>'detailed',announce:true,chapter1:true});
     session.autoAttack();
     assert.equal(session.phase,'playback',session.error);
     assert.throws(()=>session.snapshot());
@@ -193,11 +193,48 @@ test('Angel’s warning and the forced healing scene hold even at fast speed',()
       clock.advance(1e6,3);
       assert.equal(clock.dialogue,'forcedHealing');
     }else{
-      const warning=clock.announcement;
-      assert.match(warning.message,/wibbles nervously/);
-      assert.equal(readingDuration(warning,3),Infinity);
+      assert.equal(clock.dialogue,'wibble');
       clock.advance(1e6,3);
-      assert.equal(clock.announcement,warning);
+      assert.equal(clock.dialogue,'wibble');
     }
   }
+});
+
+test('notification modes select one routine text layer while keeping knockouts and counters',async()=>{
+  const {combatPreferences}=await import('../src/ui/encounter-settings.js');
+  assert.equal(combatPreferences({enemyAnnouncements:'manual'}).combatNotifications,'standard');
+  assert.equal(combatPreferences({combatNotifications:'obsolete'}).combatNotifications,'standard');
+  for(const mode of ['minimal','standard','detailed']){
+    assert.equal(combatPreferences({combatNotifications:mode}).combatNotifications,mode);
+    const battle=start(),target=battle.foes[0],events=[];
+    target.hp=1;
+    resolvePartyRound(battle,battle.party.map(a=>({actor:a.id,skill:'attack',target:target.id})),data,()=>.5,events);
+    const playback=createChoreographedPlayback(battle,events,{...options,notifications:mode});
+    assert.equal(playback.notices.some(n=>n.action.routine),mode==='detailed');
+    assert.ok(playback.notices.some(n=>/defeated/.test(n.action.message)));
+    const hit=playback.cues.find(a=>a.kind==='impact');
+    assert.ok(playback.frame(hit.time).feedback.some(x=>x.amount>0));
+  }
+});
+
+test('Halo reacts once to a real captive hit per round, even without ability previews',()=>{
+  const battle=start(true),events=[],angel=battle.foes[1];
+  const result=resolvePartyRound(battle,battle.party.map(a=>({actor:a.id,skill:'attack',target:angel.id})),data,()=>.5,events);
+  for(const notifications of ['minimal','standard','detailed']){
+    const playback=createChoreographedPlayback(battle,events,{...options,notifications});
+    assert.deepEqual(playback.dialogues.filter(d=>d.scene.startsWith('halo')).map(d=>d.scene),['haloAlarm']);
+    assert.equal(playback.notices.some(n=>n.action.message.includes('wibble')),false);
+    const clock=animationClock(playback,false);
+    for(let i=0;i<30&&!clock.done;i++){
+      clock.advance(1e6,3);
+      if(clock.dialogue==='haloAlarm')break;
+      clock.acknowledge();
+    }
+    assert.equal(clock.dialogue,'haloAlarm');
+    clock.advance(1e6,3);
+    assert.equal(clock.dialogue,'haloAlarm');
+    clock.acknowledge();
+    assert.notEqual(clock.dialogue,'haloAlarm');
+  }
+  assert.ok(result.foes[1].hp<angel.hp);
 });
