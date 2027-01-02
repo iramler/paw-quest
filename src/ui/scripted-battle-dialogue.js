@@ -16,14 +16,21 @@ export function createScriptedBattleDialogue(container,onFinish,{synchronize=fal
   button.type='button';
   button.textContent='Continue';
   copy.append(speaker,line);
-  box.append(portrait,copy,button);
+  box.append(portrait,copy);
+  if(tapToAdvance){
+    button.className='battle-continue';
+    button.hidden=true;
+    copy.id='battle-script-copy';
+    button.setAttribute('aria-describedby',copy.id);
+    container.append(button);
+  }else box.append(button);
   container.append(box);
   box.hidden=true;
   let entry, index=0;
   function render(){
     const current=entry, pageIndex=index;
     const page=current.pages[pageIndex], actor=page[0];
-    if(synchronize)box.hidden=true;
+    if(synchronize)box.hidden=button.hidden=true;
     speaker.textContent=current.names[actor]??actor??'';
     speaker.hidden=!speaker.textContent;
     const image=showPortrait(page);
@@ -33,7 +40,7 @@ export function createScriptedBattleDialogue(container,onFinish,{synchronize=fal
     copy.scrollTop=0;
     const reveal=()=>{
       if(entry!==current||index!==pageIndex)return;
-      box.hidden=false;
+      box.hidden=button.hidden=false;
       button.focus({preventScroll:true});
     };
     if(synchronize)image.then(reveal);
@@ -50,7 +57,7 @@ export function createScriptedBattleDialogue(container,onFinish,{synchronize=fal
   if(tapToAdvance)box.onclick=event=>{
     if(!event.target.closest('button')&&copy.scrollHeight<=copy.clientHeight)advance();
   };
-  function hide(){entry=undefined;box.hidden=true;}
+  function hide(){entry=undefined;box.hidden=button.hidden=true;}
   return {
     show(pages,names){entry={pages,names};index=0;preloadDialoguePortraits(pages);render();},
     hide,advance,

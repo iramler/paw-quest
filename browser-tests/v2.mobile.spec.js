@@ -187,25 +187,47 @@ test('V2 readable consequences support phone touch and tablet keyboard',async({p
   await battle.locator('[data-command="defend"]').tap();
   await battle.locator('#commands .confirm-button').tap();
   const panel=battle.locator('.enemy-announcement');
-  const advance=panel.getByRole('button');
-  await expect(advance).toBeVisible({timeout:12000});
-  const fits=async()=>{
-    await expect(advance).toBeInViewport({ratio:1});
-    expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight)).toBe(true);
-    expect((await advance.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  };
-  await fits();
-  await advance.tap();
-  await expect(battle).toHaveAttribute('data-phase','playback');
-  await page.setViewportSize({width:1024,height:768});
-  await expect(advance).toBeVisible({timeout:12000});
-  await fits();
-  await page.keyboard.press('Enter');
-  await expect(battle).toHaveAttribute('data-phase','playback');
-  await expect(advance).toBeVisible({timeout:12000});
+  await expect(panel).toBeVisible({timeout:12000});
   await expect(panel).not.toHaveText('');
-  // Routine notices must retire without a third input. The exact time
-  // between notices depends on the selected action and browser frame rate.
-  const last=await panel.innerText();
-  await expect.poll(async()=>await panel.isHidden()||await panel.innerText()!==last).toBe(true);
+  await expect(battle.locator('.battle-continue:visible')).toHaveCount(0);
+  // No tap, key or timeout dismissal should be required to finish this round.
+  await expect(attack).toBeVisible({timeout:30000});
+  await expect(page.locator('#fullscreen')).toBeInViewport();
+  await expect(battle.locator('#battle-fullscreen')).toHaveCount(0);
+});
+
+test('V2 Gaunt holds the captive warning above a single lower Continue across rotations',async({page,diagnostics})=>{
+  await page.setViewportSize(portrait);
+  await title(page,diagnostics,'/v2/?dev=1&xmas05=1');
+  await button(page,'Playtest tools').tap();
+  await page.getByRole('button',{name:/automatic confrontation/}).tap();
+  await expect(page.locator('#menu')).toBeVisible();
+  await page.keyboard.press('ArrowUp');
+  const battle=page.locator('.production-battle');
+  for(let i=0;i<20;i++){
+    const next=page.locator('#next');
+    await expect(next.or(battle).filter({visible:true}).first()).toBeVisible();
+    if(await battle.isVisible())break;
+    await next.tap();
+  }
+  const defend=battle.locator('[data-command="defend"]');
+  await defend.tap();
+  await defend.tap();
+  await battle.locator('#commands .confirm-button').tap();
+  const notice=battle.locator('.enemy-announcement'),advance=battle.locator('.battle-continue:visible');
+  await expect(notice).toContainText('wibbles nervously',{timeout:30000});
+  for(const size of [portrait,landscape,{width:1180,height:720}]){
+    await page.setViewportSize(size);
+    await expect(advance).toHaveCount(1);
+    await expect(advance).toBeInViewport({ratio:1});
+    await expect(page.locator('#fullscreen')).toBeInViewport();
+    await expect(battle.locator('#battle-fullscreen')).toHaveCount(0);
+    const box=await advance.boundingBox(),message=await notice.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.y).toBeGreaterThan(message.y+message.height);
+    await advance.tap({trial:true});
+  }
+  await advance.tap();
+  await expect(advance).toHaveCount(0);
+  await expect(defend).toBeVisible();
 });

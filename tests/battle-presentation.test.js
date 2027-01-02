@@ -58,7 +58,8 @@ test('attack, miss, interrupted skill, recovery, vines, defeat and KO use separa
     clock.acknowledge(); // Cannot pre-acknowledge the next, undisplayed event.
   }
   assert.ok(clock.done);
-  assert.deepEqual(messages.map(m=>m.critical),[false,true,false,true,false,false,true,false]);
+  assert.ok(messages.every(m=>!m.critical&&Number.isFinite(readingDuration(m,1))));
+  assert.ok(readingDuration(messages[0],1)<readingDuration(messages[1],1));
   assert.match(messages[0].message,/4 HP/);
   assert.match(messages[2].message,/misses/);
   assert.match(messages[4].message,/3 HP/);
@@ -174,4 +175,29 @@ test('a failed escape has its own critical stop before the free enemy turn',()=>
   session.acknowledge();
   session.advance(1e5,3);
   assert.notEqual(session.announcement,held);
+});
+
+test('Angel’s warning and the forced healing scene hold even at fast speed',()=>{
+  for(const weakened of [false,true]){
+    const battle=start(true),events=[];
+    if(weakened)battle.foes[0].hp=1;
+    resolvePartyRound(battle,battle.party.map(a=>({actor:a.id,skill:'defend'})),data,()=>.5,events);
+    const clock=animationClock(createChoreographedPlayback(battle,events,{...options,chapter1:true}),true);
+    for(let i=0;i<30&&!clock.done;i++){
+      clock.advance(1e6,3);
+      if(clock.dialogue||clock.announcement?.critical)break;
+      if(clock.announcement)clock.acknowledge();
+    }
+    if(weakened){
+      assert.equal(clock.dialogue,'forcedHealing');
+      clock.advance(1e6,3);
+      assert.equal(clock.dialogue,'forcedHealing');
+    }else{
+      const warning=clock.announcement;
+      assert.match(warning.message,/wibbles nervously/);
+      assert.equal(readingDuration(warning,3),Infinity);
+      clock.advance(1e6,3);
+      assert.equal(clock.announcement,warning);
+    }
+  }
 });

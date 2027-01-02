@@ -123,7 +123,9 @@ let endingSession=false, importedEndingEligible=false, regionalMap;
 let partyOverview, selectedPartyMember, pauseSelection;
 let battleHistory=[], recordView={tab:'bestiary'};
 let partyDetail, state, previous, painter, data, lastFrame, started=0, walkStarted=null, scene='loading', messageTimer, lastDialogue;
-let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences(),...encounterPreferences()};
+// A saved preview preference always wins, including changes from another tab.
+const battleNotices=saved=>encounterPreferences(privateV2?{enemyAnnouncements:'extended',...saved}:saved);
+let settings={battleSpeed:1,battleTheme:'d',...audioDefaults,...accessibilityPreferences(),...battleNotices({})};
 function changePreferences(patch) {
   settings={...settings,...patch};
   audio.setPreferences(settings);
@@ -1843,7 +1845,7 @@ try {
   }catch{/* Storage denial must not block startup. */}
   try {
     const saved={...(v2?{}:readSettings(localStorage)),...readSettings(localStorage,settingsKey)};
-    settings={battleSpeed:privateV2?readingSpeed(saved.battleSpeed):battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...encounterPreferences(saved)};
+    settings={battleSpeed:privateV2?readingSpeed(saved.battleSpeed):battleSpeed(saved.battleSpeed),battleTheme:saved.battleTheme==='c'?'c':'d',...audioPreferences(saved),...accessibilityPreferences(saved),...battleNotices(saved)};
   } catch { /* Defaults work without storage. */ }
   updateAccessibility();
   productionBattle=await createProductionBattle(battleRoot,{data,edition,quickQueue:!!v2,readable:privateV2,audio,sounds:battleSounds,
@@ -1866,7 +1868,7 @@ try {
   window.addEventListener('storage',event=>{
     if(event.key!==settingsKey)return;
     const saved=readSettings(localStorage,settingsKey);
-    Object.assign(settings,audioPreferences(saved),accessibilityPreferences(saved),encounterPreferences(saved));
+    Object.assign(settings,audioPreferences(saved),accessibilityPreferences(saved),battleNotices(saved));
     audio.setPreferences(settings);
     updateAccessibility();
   });

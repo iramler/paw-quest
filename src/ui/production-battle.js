@@ -49,7 +49,14 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
   announcementText.setAttribute('role','status');
   const acknowledge=node('button','','Continue');
   acknowledge.type='button';
-  announcement.append(announcementText,acknowledge);
+  announcement.append(announcementText);
+  if(readable){
+    acknowledge.className='battle-continue';
+    acknowledge.hidden=true;
+    announcementText.id='battle-notice';
+    acknowledge.setAttribute('aria-describedby',announcementText.id);
+    field.append(acknowledge);
+  }else announcement.append(acknowledge);
   announcement.hidden=true;
   root.append(announcement);
   let announced, shownScene, announcementElapsed=0, announcementMode;
@@ -336,7 +343,8 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
   get('log').onclick=log;
   get('inspect').onclick=()=>inspect();
   get('battle-settings').onclick=settings;
-  get('battle-fullscreen').onclick=fullscreen;
+  if(readable)get('battle-fullscreen').remove();
+  else get('battle-fullscreen').onclick=fullscreen;
   root.addEventListener('pointerdown',()=>root.classList.remove('navigating'));
   root.addEventListener('focusin',event=>{
     const id=event.target.dataset.target??event.target.dataset.pick;
@@ -382,6 +390,7 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
     session.acknowledge();
     announced=undefined;
     announcement.hidden=true;
+    acknowledge.hidden=true;
     if(document.activeElement===acknowledge)root.focus({preventScroll:true});
   }
   acknowledge.onclick=()=>{
@@ -409,8 +418,7 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
       }
       announcement.scrollTop=0;
       announcement.hidden=false;
-      acknowledge.hidden=!readable&&mode!=='manual';
-      if(readable)acknowledge.textContent=mode==='manual'?'Continue':'Next';
+      acknowledge.hidden=mode!=='manual';
       if(mode==='manual')acknowledge.focus({preventScroll:true});
     }
     announcementElapsed+=dt;
@@ -425,6 +433,7 @@ export async function createProductionBattle(root,{data,edition,quickQueue=false
   function closeBattle() {
     announced=undefined;
     announcement.hidden=true;
+    acknowledge.hidden=true;
     script.hide();
     shownScene=undefined;
     previewExit?.remove();
