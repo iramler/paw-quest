@@ -202,7 +202,9 @@ test('V2 Gaunt holds the captive warning above a single lower Continue across ro
   await button(page,'Playtest tools').tap();
   await page.getByRole('button',{name:/automatic confrontation/}).tap();
   await expect(page.locator('#menu')).toBeVisible();
-  await page.keyboard.press('ArrowUp');
+  await page.keyboard.down('ArrowUp');
+  await expect(page.locator('#next')).toBeVisible();
+  await page.keyboard.up('ArrowUp');
   const battle=page.locator('.production-battle');
   for(let i=0;i<20;i++){
     const next=page.locator('#next');
