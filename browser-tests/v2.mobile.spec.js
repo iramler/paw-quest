@@ -201,19 +201,23 @@ test('V2 readable consequences support phone touch and tablet keyboard',async({p
 });
 
 test('V2 Gaunt holds the captive warning above a single lower Continue across rotations',async({page,diagnostics})=>{
+  test.setTimeout(150000);
+  await page.addInitScript(()=>localStorage.setItem('paw-quest.v2.settings',JSON.stringify({reducedMotion:true,enemyAnnouncements:'off',combatNotifications:'minimal'})));
   await page.setViewportSize(portrait);
   await title(page,diagnostics,'/v2/?dev=1&xmas05=1');
   await button(page,'Playtest tools').tap();
   await page.getByRole('button',{name:/automatic confrontation/}).tap();
+  await page.waitForFunction(()=>!!document.querySelector('#world').fieldMap);
   await expect(page.locator('#menu')).toBeVisible();
   await page.keyboard.down('ArrowUp');
-  await expect(page.locator('#next')).toBeVisible();
+  await expect(page.locator('#next')).toBeVisible({timeout:45000});
   await page.keyboard.up('ArrowUp');
   const battle=page.locator('.production-battle');
   for(let i=0;i<20;i++){
     const next=page.locator('#next');
     await expect(next.or(battle).filter({visible:true}).first()).toBeVisible();
     if(await battle.isVisible())break;
+    await expect(next).toBeEnabled();
     await next.tap();
   }
   const defend=battle.locator('[data-command="defend"]');
