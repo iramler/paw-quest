@@ -95,9 +95,10 @@ function arrival(seed,style) {
   exit('gathering_grounds');
   function mark(id){results[id]=state.party.map(a=>a.xp);}
   mark('gathering');
+  const thorough=['thorough','grind','extreme'].includes(style);
   if(style!=='direct'){
     exit('beaver_workshop');exit('gathering_grounds');
-    if(!['moderate','flee'].includes(style)){
+    if(thorough||style==='moderate-boar'){
       exit('brookside_trail');go([13,29]);win(data.encounters[boarGuard],boarGuard);
       go([12,33]);state=awardEnhancement(state,'spiritstone',data);exit('gathering_grounds');
     }
@@ -105,12 +106,12 @@ function arrival(seed,style) {
   }
   exit('deep_woodland');
   mark('deep');
-  if(style!=='direct'&&!['moderate','flee'].includes(style)){
+  if(thorough){
     go([15,32]);go([44,20]);go([15,32]);
   }
   exit(rockyFoothillsId);
   mark('rocky');
-  if(style!=='direct'&&!['moderate','flee'].includes(style)){
+  if(thorough||style==='moderate-beetle'){
     go([18,35]);win(data.encounters[beetleGuard],beetleGuard);
     go([18,38]);state=awardEnhancement(state,'mightstone',data);
   }
@@ -138,11 +139,17 @@ const routes=new Map();
 // 'old' replays the Session 1 Chapter 1 edition; 'double' is the literal
 // XMAS-05 XP table. 'trial' is a simulation-only sensitivity check.
 const mode=process.argv[3]??'session2';
-if(!['old','double','trial','session2'].includes(mode))throw Error('Expected old, double, trial or session2');
+if(!['old','double','trial','session2','calibrate'].includes(mode))throw Error('Expected old, double, trial, session2 or calibrate');
 const chapter=dataForEdition(legacyData,woodlandEdition);
 // Historical comparisons predate ordinary beetles in the Foothills.
-if(mode!=='session2')chapter.encounters[rockyFoothillsId]=chapter.encounters.upper;
+if(!['session2','calibrate'].includes(mode))chapter.encounters[rockyFoothillsId]=chapter.encounters.upper;
 const data=mode==='old'?chapter:withPlaytestProgression(chapter);
+const guardPercent=mode==='calibrate'?Number(process.env.GUARD_PERCENT??data.encounters[boarGuard].xpPercent):100;
+if(![100,150,200,250].includes(guardPercent))throw Error('Expected 100, 150, 200 or 250');
+if(mode!=='old'){
+  for(const id of [boarGuard,beetleGuard])data.encounters[id].xpPercent=guardPercent;
+  if(mode==='session2')for(const enemy of Object.values(data.enemies))if(enemy.regularXp)enemy.regularXp=enemy.xp*85/100;
+}
 if(mode==='double'||mode==='trial'){
   data.balance.encounterInterval=2;
   for(const enemy of Object.values(data.enemies))if(enemy.regularXp)enemy.regularXp=enemy.xp*2;
@@ -155,6 +162,7 @@ if(mode==='trial'){
 const samples=Number(process.argv[2]??64);
 if(!Number.isSafeInteger(samples)||samples<1)throw Error('Expected a positive sample size');
 const styles=['direct','moderate','flee','thorough','grind','extreme'];
+if(mode==='calibrate')styles.splice(2,0,'moderate-boar','moderate-beetle');
 for(const style of process.argv.slice(4).length?process.argv.slice(4):styles){
   if(!styles.includes(style))throw Error('Unknown route '+style);
   const runs=[],stalled={};
@@ -180,9 +188,30 @@ for(const style of process.argv.slice(4).length?process.argv.slice(4):styles){
   }
   const both=runs.filter(r=>r.gaunt.every(xp=>xp>=cumulativeXp(5,data.balance))).length;
   const over=runs.filter(r=>r.gaunt.some(xp=>xp>=cumulativeXp(7,data.balance))).length;
-  console.log(JSON.stringify({mode,style,samples,arrivals:runs.length,stalled,both,over,
+  console.log(JSON.stringify({mode,guardPercent,style,samples,arrivals:runs.length,stalled,both,over,
     rollRange:quantiles(runs.map(r=>r.rolls)),
     boost:[0,1].map(i=>quantiles(runs.map(r=>r.boost[i]))),
     split:runs.filter(r=>r.gaunt[0]!==r.gaunt[1]).length,...Object.fromEntries(['rolls','battles','ran','let','guards','retries','fled'].map(k=>[k,mean(k)])),
     ...Object.fromEntries(['gathering','deep','rocky','gaunt','after'].map(key=>[key,[describe(key,0),describe(key,1)]]))}));
+}
+
+// Keep route XP conditional on victory; benchmark the actual scripted fight
+// separately so unsuccessful attempts cannot select for higher arrival levels.
+import {createRng} from '../src/engine/rng.js';
+import {startPartyBattle,awakenRadiantBlade} from '../src/engine/party-battle.js';
+if(mode==='calibrate'&&!process.argv.slice(4).length){
+  for(const level of [3,4,5,6])for(const strategy of ['basic','specials','coordinated']){
+    const outcomes={};
+    for(let i=0;i<samples;i++){
+      const rng=createRng(42000+i);
+      const heroes=['lyra','halo'].map(id=>({id,level}));
+      let battle=startPartyBattle(data,heroes,data.encounters.gaunt.enemies,{scripted:true,bossStory:true});
+      while(battle.outcome==='active'&&battle.round<100){
+        battle=resolvePartyRound(battle,policy(battle,strategy,data),data,rng);
+      }
+      battle=awakenRadiantBlade(battle,data);
+      outcomes[battle.outcome]=(outcomes[battle.outcome]??0)+1;
+    }
+    console.log(JSON.stringify({level,strategy,samples,outcomes}));
+  }
 }

@@ -101,6 +101,9 @@ export function decodeBattleContinuation(raw,data,{edition}={}) {
   if(initial.letGo)restored.letGo=true;
   const tracking=battle.individualXp;
   if(tracking){
+    // Re-derive authored rewards from the validated encounter, including older saves.
+    delete tracking.basePercent;
+    if(encounter?.kind==='miniboss'&&encounter.xpPercent)tracking.basePercent=encounter.xpPercent;
     const expected=initial.individualXp;
     const ids=initial.party.map(hero=>hero.id);
     if(!expected||tracking.eligible!==expected.eligible||tracking.policy!==expected.policy||

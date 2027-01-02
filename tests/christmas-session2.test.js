@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {levelPlaytestParty} from '../src/ui/playtest-tools.js';
 import {data as original,departedParty} from '../tools/simulate-trail.mjs';
 import {dataForEdition,withPlaytestProgression} from '../src/data/game-editions.js';
-import {woodlandEdition,boarGuard} from '../src/data/woodland-phase1.js';
+import {woodlandEdition,boarGuard,beetleGuard} from '../src/data/woodland-phase1.js';
 import {weakEncounter} from '../src/engine/weak-encounters.js';
 import {recordTravel,releaseDeferredEncounter,beginEncounter,finishEncounter} from '../src/engine/woodland.js';
 import {letGo,startPartyBattle} from '../src/engine/party-battle.js';
-import {battleXpForActor} from '../src/engine/individual-xp.js';
+import {battleXpForActor,xpMultiplierPercent} from '../src/engine/individual-xp.js';
 import {createRng} from '../src/engine/rng.js';
 import {createBattleSession} from '../src/ui/battle-session.js';
 import {victoryProgression} from '../src/ui/battle-progression.js';
@@ -23,27 +23,54 @@ const slime='green_slime';
 const second=Object.keys(data.enemies).find(id=>data.enemies[id].level===2&&data.enemies[id].regularXp);
 const party=(a,b)=>[{id:'lyra',level:a},{id:'halo',level:b,hp:0}];
 
-test('regular XP is 85% of the original once; guards and other editions keep authored rewards',()=>{
+test('regular XP is 100% of authored XP; no species bonus for ordinary or unmarked scripted enemies',()=>{
   assert.equal(chapter.enemies[slime].regularXp,undefined);
   const again=withPlaytestProgression(data);
   for(const [id,enemy] of Object.entries(data.enemies)){
-    if(enemy.regularXp)assert.equal(again.enemies[id].regularXp,chapter.enemies[id].xp*85/100);
+    if(enemy.regularXp)assert.equal(again.enemies[id].regularXp,chapter.enemies[id].xp);
     assert.equal(enemy.xp,chapter.enemies[id].xp);
   }
   const guard=data.encounters[boarGuard], id=guard.enemies[0], level=data.enemies[id].level;
   for(const scripted of [true,false]){
     const battle=startPartyBattle(data,party(level,level),[id],{scripted,difficulty:'easy'});
     battle.outcome='victory';
-    assert.equal(battleXpForActor(battle,battle.party[0],data),Math.ceil(data.enemies[id].xp*(scripted?1:.85)));
+    assert.equal(battleXpForActor(battle,battle.party[0],data),Math.ceil(data.enemies[id].xp));
+  }
+});
+
+test('only authored guards double base XP before scaling and the final ceiling',()=>{
+  const game=woodlandPlaytestFixture(data,'entrance',1);
+  assert.equal(data.balance.encounterInterval,4/3);
+  assert.deepEqual(data.encounters.gaunt,chapter.encounters.gaunt);
+  for(const [id,entry] of Object.entries(chapter.encounters)){
+    if(![boarGuard,beetleGuard].includes(id))assert.deepEqual(data.encounters[id],entry);
+  }
+  for(const id of [boarGuard,beetleGuard]){
+    const encounter=data.encounters[id];
+    const {battle}=beginEncounter(game,encounter,data);
+    battle.outcome='victory';
+    const control=structuredClone(battle);
+    delete control.individualXp.basePercent;
+    assert.equal(battle.individualXp.policy,'full');
+    assert.equal(battle.individualXp.basePercent,200);
+    for(const actor of battle.party){
+      actor.hp=0;
+      const units=battle.foes.reduce((sum,foe)=>{
+        const enemy=data.enemies[foe.definition];
+        return sum+enemy.xp*xpMultiplierPercent(actor.level-(enemy.xpTargetLevel??enemy.level));
+      },0);
+      assert.equal(battleXpForActor(battle,actor,data),Math.ceil(units*2/100));
+      assert.equal(battleXpForActor(control,actor,data),Math.ceil(units/100));
+    }
   }
 });
 
 test('fractional base XP is aggregated before the single ceiling and catch-up still doubles it',()=>{
   const battle=startPartyBattle(data,party(1,1),[slime,slime],{difficulty:'easy'});
   battle.outcome='victory';
-  assert.equal(battleXpForActor(battle,battle.party[0],data),17);
+  assert.equal(battleXpForActor(battle,battle.party[0],data),20);
   const higher={...data,enemies:{...data.enemies,[slime]:{...data.enemies[slime],xpTargetLevel:5}}};
-  assert.equal(battleXpForActor(battle,battle.party[0],higher),34);
+  assert.equal(battleXpForActor(battle,battle.party[0],higher),40);
 });
 
 test('exact mean, weakest member (including KO), strongest foe, exemptions and capped odds',()=>{

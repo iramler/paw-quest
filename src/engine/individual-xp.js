@@ -37,7 +37,7 @@ export function battleXpForActor(state, actor, data) {
     const enemy=data.enemies[foe.definition];
     // Hundredths of base XP retain fractional playtest awards. Apply level and
     // participation factors before the one final ceiling, including mixed groups.
-    const base=Math.round((state.scripted?enemy.xp:enemy.regularXp??enemy.xp)*100);
+    const base=Math.round((state.scripted?enemy.xp:enemy.regularXp??enemy.xp)*(progression.basePercent??100));
     if (base===0) return sum;
     const target=enemy.xpTargetLevel??enemy.level;
     if (!Number.isSafeInteger(base)||base<0||!Number.isInteger(target)||target<1) {

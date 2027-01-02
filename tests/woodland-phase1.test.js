@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {dataForEdition,mapsForEdition,progressionKey} from '../src/data/game-editions.js';
+import {withPlaytestProgression,dataForEdition,mapsForEdition,progressionKey} from '../src/data/game-editions.js';
 import {boarGuard,brooksideId,encampmentId,entranceId,gatheringId,woodlandEdition} from '../src/data/woodland-phase1.js';
 import {decodeBattleContinuation,encodeBattleContinuation} from '../src/engine/battle-continuation.js';
 import {directions,walkable} from '../src/engine/exploration.js';
@@ -586,6 +586,18 @@ test('private suspension rejects cross-edition loads and validates the new scrip
   assert.equal(restored.game.edition,edition);
   assert.equal(restored.rng.snapshot(),begun.rng.snapshot());
   assert.equal(restored.battle.scripted,true);
+  const v2=withPlaytestProgression(data);
+  const migrated=decodeBattleContinuation(raw,v2,{edition});
+  // A pre-individual save keeps its legacy shared reward policy.
+  assert.equal(migrated.battle.individualXp,undefined);
+  const next=beginEncounter(game,data.encounters[boarGuard],v2);
+  const ui=createBattleSession({data:v2,...next,announce:true});
+  const record={game:next.state,guardId:boarGuard,encounterId:boarGuard,...ui.snapshot()};
+  for(const stored of [undefined,999]){
+    record.battle.individualXp.basePercent=stored;
+    const resumed=decodeBattleContinuation(encodeBattleContinuation(record),v2,{edition});
+    assert.equal(resumed.battle.individualXp.basePercent,200);
+  }
   assert.equal(restored.selection.phase,session.phase);
 });
 

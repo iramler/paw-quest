@@ -106,6 +106,9 @@ export function beginEncounter(state,encounter,data,{bossStory=false}={}) {
   const [random,counter]=nextRoll(state.encounter);
   const battle=startPartyBattle(data,state.party,encounter.enemies,{difficulty:state.difficulty,scripted:encounter.scripted,allowFlee:encounter.allowFlee,radiantUnlocked:state.radiantUnlocked,bossStory,
     encounterKind:encounter.kind,xpEligible:encounter.xpEligible,xpParticipation:encounter.xpParticipation});
+  if(battle.individualXp&&encounter.kind==='miniboss'&&encounter.xpPercent){
+    battle.individualXp.basePercent=encounter.xpPercent;
+  }
   return {state:{...state,encounter:counter},battle,rng:createRng(Math.floor(random*0x100000000))};
 }
 
